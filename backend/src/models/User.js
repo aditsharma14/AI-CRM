@@ -5,9 +5,14 @@ import mongoose from 'mongoose'
 
 const { Schema } = mongoose
 
+// One per issued refresh token. A login starts a family; each refresh marks its token rotated and adds the next one
+// to the same family. Rotated tokens stay until they expire, so a replay can be recognised (authService.refresh).
 const refreshTokenSchema = new Schema(
   {
     hash: { type: String, required: true },
+    // Absent only on tokens stored before families existed; refresh gives them one.
+    familyId: { type: String },
+    rotatedAt: { type: Date },
     createdAt: { type: Date, default: Date.now },
   },
   { _id: false },

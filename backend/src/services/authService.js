@@ -7,6 +7,7 @@ import jwt from 'jsonwebtoken'
 import { env } from '../config/index.js'
 import Organization from '../models/Organization.js'
 import User from '../models/User.js'
+import { ttlToMs } from '../utils/duration.js'
 import { badRequest, unauthorized } from '../utils/http.js'
 import { hashToken } from '../utils/tokens.js'
 
@@ -76,12 +77,17 @@ function serializeUser(user) {
  * or React's StrictMode double-invoking an effect in development. $push
  * has no such conflict: both requests' new tokens land safely either way.
  * @param {UserDoc} user
- * @param {{ session?: import('mongoose').ClientSession }} [options] Store the token inside this transaction.
+ * @param {{ session?: import('mongoose').ClientSession, familyId?: string }} [options] session: store the token
+ *   inside this transaction. familyId: the family a refresh continues; a login starts a new one.
  * @returns {Promise<Session>}
  */
-async function issueSession(user, { session } = {}) {
+async function issueSession(user, { session, familyId = newFamilyId() } = {}) {
   const rawRefresh = crypto.randomBytes(40).toString('hex')
-  await User.updateOne({ _id: user._id }, { $push: { refreshTokens: { hash: hashToken(rawRefresh) } } }, { session })
+  await User.updateOne(
+    { _id: user._id },
+    { $push: { refreshTokens: { hash: hashToken(rawRefresh), familyId } } },
+    { session },
+  )
   // Sign while orgId is still a raw ObjectId — populating first would make
   // `.toString()` below serialize the whole populated document instead.
   const accessToken = signAccessToken(user)
@@ -132,32 +138,109 @@ export async function login({ email, password }) {
 }
 
 /**
+ * How long after its rotation a refresh token may still be presented as a concurrent refresh rather than a replay.
+ * Two tabs share one cookie, and each refreshes when its access token expires; the second request carries the token
+ * the first just rotated. Inside the window it gets a sibling token in the same family; after it, presenting a rotated
+ * token is reuse and revokes the family. The cost: a token stolen and replayed within this window isn't caught
+ * (docs/known-issues.md).
+ */
+export const REFRESH_REUSE_GRACE_MS = 10_000
+
+/** @returns {string} */
+const newFamilyId = () => crypto.randomBytes(16).toString('hex')
+
+/**
+ * The family of a stored token. Tokens from before families existed get one derived from their hash, so concurrent
+ * requests agree on it without a write; it's a hash of the hash, so it reveals nothing that logging it could leak.
+ * @param {{ familyId?: string | null }} entry
+ * @param {string} hash
+ * @returns {string}
+ */
+const familyOf = (entry, hash) => entry.familyId ?? hashToken(hash).slice(0, 32)
+
+/**
+ * @typedef {object} SecurityLog
+ * @property {(obj: Record<string, unknown>, msg?: string) => void} warn
+ */
+
+/**
+ * Rotates a refresh token. A live token is marked rotated and replaced by the next one in its family. A rotated token
+ * inside the grace window gets a sibling (two tabs); after it, the whole family is revoked and a security event logged.
  * @param {string | undefined} rawRefreshToken From the httpOnly cookie, if any.
+ * @param {SecurityLog} log req.log
  * @returns {Promise<Session>}
  * @throws {import('../utils/http.js').AppError} 401
  */
-export async function refresh(rawRefreshToken) {
+export async function refresh(rawRefreshToken, log) {
   if (!rawRefreshToken) throw unauthorized('Missing refresh token.')
   const hash = hashToken(rawRefreshToken)
+  const now = new Date()
+  const notBefore = new Date(now.getTime() - ttlToMs(env.refreshTokenTtl))
 
-  // Atomic find-and-remove: only the request that actually matches and
-  // pulls this exact hash "wins" it. A second, concurrent request presenting
-  // the same (already-rotated-away) token now correctly gets a clean 401
-  // instead of racing the first request's write (see issueSession above).
-  const user = await User.findOneAndUpdate({ 'refreshTokens.hash': hash }, { $pull: { refreshTokens: { hash } } })
-  if (!user) throw unauthorized('Invalid or expired refresh token.')
+  // Atomic: only the request that flips this live token to rotated wins it (see issueSession above for why it's not
+  // save()). It returns the document as it was, which carries the entry's family.
+  const winner = await User.findOneAndUpdate(
+    { refreshTokens: { $elemMatch: { hash, rotatedAt: null, createdAt: { $gt: notBefore } } } },
+    { $set: { 'refreshTokens.$.rotatedAt': now } },
+  ).select('+refreshTokens')
+  if (winner) {
+    const entry = winner.refreshTokens.find((t) => t.hash === hash)
+    const familyId = familyOf(entry ?? {}, hash)
+    // Expired entries go; a token from before families gets its family written. Two updates: one array can't take
+    // a $pull and a positional $set at once.
+    await User.updateOne({ _id: winner._id }, { $pull: { refreshTokens: { createdAt: { $lte: notBefore } } } })
+    if (!entry?.familyId) {
+      await User.updateOne(
+        { _id: winner._id, 'refreshTokens.hash': hash },
+        { $set: { 'refreshTokens.$.familyId': familyId } },
+      )
+    }
+    return issueSession(winner, { familyId })
+  }
 
-  return issueSession(user)
+  const holder = await User.findOne({ 'refreshTokens.hash': hash }).select('+refreshTokens')
+  const entry = holder?.refreshTokens.find((t) => t.hash === hash)
+  // Unknown, revoked or expired: refused, and nothing else changes.
+  if (!holder || !entry || entry.createdAt <= notBefore) throw unauthorized('Invalid or expired refresh token.')
+
+  // Not live and not expired, so rotated.
+  const familyId = familyOf(entry, hash)
+  if (now.getTime() - (entry.rotatedAt?.getTime() ?? 0) <= REFRESH_REUSE_GRACE_MS) {
+    return issueSession(holder, { familyId })
+  }
+
+  const before = await User.findOneAndUpdate(
+    { _id: holder._id },
+    { $pull: { refreshTokens: { $or: [{ familyId }, { hash }] } } },
+  ).select('+refreshTokens')
+  log.warn(
+    {
+      event: 'refresh_token_reuse',
+      userId: String(holder._id),
+      orgId: String(holder.orgId),
+      familyId,
+      revoked: before?.refreshTokens.filter((t) => t.familyId === familyId || t.hash === hash).length ?? 0,
+    },
+    'refresh token reused after rotation: family revoked',
+  )
+  throw unauthorized('Invalid or expired refresh token.')
 }
 
 /**
+ * Ends the session: revokes the token's whole family, rotated tokens included. Other devices keep theirs.
  * @param {string | undefined} rawRefreshToken From the httpOnly cookie, if any.
  * @returns {Promise<void>}
  */
 export async function logout(rawRefreshToken) {
   if (!rawRefreshToken) return
   const hash = hashToken(rawRefreshToken)
-  await User.updateOne({ 'refreshTokens.hash': hash }, { $pull: { refreshTokens: { hash } } })
+  const holder = await User.findOne({ 'refreshTokens.hash': hash }).select('+refreshTokens')
+  const entry = holder?.refreshTokens.find((t) => t.hash === hash)
+  if (!holder || !entry) return
+  await User.updateOne(
+    { _id: holder._id },
+    { $pull: { refreshTokens: { $or: [{ familyId: familyOf(entry, hash) }, { hash }] } } },
+  )
 }
 
 /**
