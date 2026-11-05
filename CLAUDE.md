@@ -148,8 +148,12 @@ decides *which records*. It is enforced in services, never routes, and mirrored 
 
 ### Auth
 15m access JWT (`sub`, `orgId`, `role`) kept in memory only. 7d refresh token in an httpOnly `SameSite=strict` cookie
-  scoped to `/api/v1/auth`, stored hashed, rotated on every use with atomic `$push`/`$pull` (keep them atomic; see
-  `authService.js`), all revoked by a password reset. Role changes take effect when the access token expires. Passwords:
+  scoped to `/api/v1/auth`, stored hashed, rotated on every use with atomic updates (keep them atomic; see
+  `authService.js`), all revoked by a password reset. **Reuse detection:** a login starts a token family; a refresh
+  marks its token rotated and adds the next to the family. A rotated token presented within 10 s
+  (`REFRESH_REUSE_GRACE_MS`, two tabs refreshing at once) gets a sibling; later, it revokes the family and logs a
+  `refresh_token_reuse` warning. Logout revokes the family. Trade-offs in [known-issues](docs/known-issues.md).
+  Role changes take effect when the access token expires. Passwords:
   one rule, `password` in [validators.js](backend/src/utils/validators.js) (8+ characters, not only whitespace, ≤ 72 UTF-8 bytes), mirrored by [password.js](frontend/src/lib/password.js).
 
 ## 6. Running locally
