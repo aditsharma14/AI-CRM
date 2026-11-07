@@ -198,6 +198,18 @@ describe('expiry, logout and older tokens', () => {
     expect((await refreshWith(otherDevice)).status).toBe(200)
   })
 
+  it('logging out twice, or with an unknown token, is a 200 that changes nothing', async () => {
+    const { user, email, password, refresh } = await signedIn('logout-twice')
+    const { refresh: otherDevice } = await login(email, password)
+    const logout = (raw) => request(app).post(`${api}/logout`).set('Cookie', asRefreshCookie(raw))
+
+    expect((await logout(refresh)).status).toBe(200)
+    expect((await logout(refresh)).status).toBe(200)
+    expect((await logout('not-a-token-we-issued')).status).toBe(200)
+    expect(await sessionCount(user._id)).toBe(1)
+    expect((await refreshWith(otherDevice)).status).toBe(200)
+  })
+
   it('a token stored before families existed still refreshes, and its successor starts a family', async () => {
     const { user, refresh: first } = await signedIn('legacy')
     await User.updateOne(
