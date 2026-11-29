@@ -118,11 +118,12 @@ export async function login(email, password) {
 }
 
 /**
- * Number of refresh-token hashes stored for a user (one per live session).
+ * Number of live refresh tokens for a user (one per session). Rotated tokens stay stored until they expire, for
+ * reuse detection, and aren't counted.
  * @param {Id} userId
  * @returns {Promise<number>}
  */
 export async function sessionCount(userId) {
   const user = await User.findById(userId).select('+refreshTokens')
-  return user?.refreshTokens.length ?? 0
+  return user?.refreshTokens.filter((t) => !t.rotatedAt).length ?? 0
 }

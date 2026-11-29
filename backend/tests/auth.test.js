@@ -95,7 +95,8 @@ describe('POST /auth/login', () => {
 })
 
 describe('POST /auth/refresh', () => {
-  it('rotates the refresh token: new one works, old one is dead', async () => {
+  // Replaying the old token and concurrent refreshes (the grace window, reuse detection) are in refresh-reuse.test.js.
+  it('rotates the refresh token: a new one is issued and the old one is no longer live', async () => {
     const { email, password, user } = await createUserWithPassword(org, { email: uniqueEmail('rotate') })
     const { refresh: first } = await login(email, password)
 
@@ -105,22 +106,7 @@ describe('POST /auth/refresh', () => {
     expect(second).toEqual(expect.any(String))
     expect(second).not.toBe(first)
 
-    expect((await request(app).post(`${api}/refresh`).set('Cookie', asRefreshCookie(first))).status).toBe(401)
     expect((await request(app).post(`${api}/refresh`).set('Cookie', asRefreshCookie(second))).status).toBe(200)
-    expect(await sessionCount(user._id)).toBe(1)
-  })
-
-  it('lets exactly one of two concurrent refreshes with the same token win', async () => {
-    const { email, password, user } = await createUserWithPassword(org, { email: uniqueEmail('race') })
-    const { refresh } = await login(email, password)
-
-    const results = await Promise.all([
-      request(app).post(`${api}/refresh`).set('Cookie', asRefreshCookie(refresh)),
-      request(app).post(`${api}/refresh`).set('Cookie', asRefreshCookie(refresh)),
-    ])
-
-    expect(results.map((r) => r.status).sort()).toEqual([200, 401])
-    // The winner swapped the old hash for one new one; the loser added nothing.
     expect(await sessionCount(user._id)).toBe(1)
   })
 
@@ -202,12 +188,15 @@ describe('POST /auth/forgot-password', () => {
     const { email, user } = await createUserWithPassword(org, { email: uniqueEmail('forgot') })
     const before = Date.now()
     expect((await request(app).post(`${api}/forgot-password`).send({ email })).status).toBe(200)
+    const after = Date.now()
 
     const stored = await User.findById(user._id).select('+passwordResetTokenHash +passwordResetExpires')
     expect(stored.passwordResetTokenHash).toMatch(/^[0-9a-f]{64}$/)
-    const minutes = (stored.passwordResetExpires.getTime() - before) / 60_000
-    expect(minutes).toBeGreaterThan(14.9)
-    expect(minutes).toBeLessThanOrEqual(15.1)
+    // Exactly 15 minutes from whenever the server handled the request, so a slow request can't fail it (a fixed
+    // slack after `before` would, once the request took over 6 s).
+    const fifteenMinutes = 15 * 60_000
+    expect(stored.passwordResetExpires.getTime()).toBeGreaterThanOrEqual(before + fifteenMinutes)
+    expect(stored.passwordResetExpires.getTime()).toBeLessThanOrEqual(after + fifteenMinutes)
   })
 })
 

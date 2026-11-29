@@ -30,7 +30,7 @@ Read this before changing anything. Overview: [readme.md](readme.md). History: [
 | Path | Role |
 |---|---|
 | [backend/src/config/](backend/src/config/) | Env loading, fail-fast check of required vars, `connectDB()`, the pino `logger` |
-| [backend/src/middleware/](backend/src/middleware/) | `auth` (JWT → `req.user`), `guards` (`requirePermission`, `validate`), `errorHandler`, `observability` |
+| [backend/src/middleware/](backend/src/middleware/) | `auth` (JWT → `req.user`), `guards` (`requirePermission`, `validate`), `errorHandler`, `observability`, `idempotency` (Idempotency-Key, [conventions](docs/conventions.md#idempotency)) |
 | [backend/src/routes/](backend/src/routes/) | HTTP wiring: permission → validation → service → `apiResponse` |
 | [backend/src/services/](backend/src/services/) | Business logic. `crudService` factory, `activityLogService` (sole writer of audit log + notifications) |
 | [backend/src/policies/](backend/src/policies/) | `ownership.js` (which records) and `membership.js` (which members), §5. Pure rules + a 403/404 helper each |
@@ -69,11 +69,12 @@ Error: `GET /api/v1/leads/<unknown id>` → 404 (thrown by `getById` in [crudSer
 
 | Status | Codes | Source |
 |---|---|---|
-| 400 | `VALIDATION_ERROR` (`field: message`, joined by `; `), `BAD_REQUEST`, domain codes like `ALREADY_CONVERTED`, `INVALID_CURSOR` | `validate()` in [guards.js](backend/src/middleware/guards.js), services, bad JSON, Mongoose validation/cast errors |
+| 400 | `VALIDATION_ERROR` (`field: message`, joined by `; `; also a malformed `idempotency-key`), `BAD_REQUEST`, domain codes like `ALREADY_CONVERTED`, `INVALID_CURSOR` | `validate()` in [guards.js](backend/src/middleware/guards.js), services, bad JSON, Mongoose validation/cast errors |
 | 401 | `UNAUTHORIZED`, `INVALID_CREDENTIALS` | [auth.js](backend/src/middleware/auth.js), `authService` |
 | 403 | `FORBIDDEN` | `requirePermission()` |
 | 404 | `NOT_FOUND` | services; unknown routes (but an unknown path under a resource, e.g. `/leads/x/y`, is 401 for a guest: that router authenticates first) |
-| 409 | `DUPLICATE_KEY` | Mongo error 11000 |
+| 409 | `DUPLICATE_KEY`, `IDEMPOTENCY_IN_PROGRESS` | Mongo error 11000, [idempotency.js](backend/src/middleware/idempotency.js) |
+| 422 | `IDEMPOTENCY_KEY_REUSED` | an Idempotency-Key sent with another body or path |
 | 413, 429 | `PAYLOAD_TOO_LARGE` (body over 100 kB), `RATE_LIMITED`, `AI_RATE_LIMITED` | `express.json()`, the `/api` rate limiter, the AI limits |
 | 502, 503 | `AI_BAD_OUTPUT`, `AI_UNAVAILABLE` (AI off, down or too slow) | [aiProxyService.js](backend/src/services/aiProxyService.js) |
 | 500 | `INTERNAL_ERROR` | anything else, logged with the request id |
@@ -147,8 +148,15 @@ decides *which records*. It is enforced in services, never routes, and mirrored 
 
 ### Auth
 15m access JWT (`sub`, `orgId`, `role`) kept in memory only. 7d refresh token in an httpOnly `SameSite=strict` cookie
-  scoped to `/api/v1/auth`, stored hashed, rotated on every use with atomic `$push`/`$pull` (keep them atomic; see
-  `authService.js`), all revoked by a password reset. Role changes take effect when the access token expires. Passwords:
+  scoped to `/api/v1/auth`, stored hashed with its own `expiresAt` (the server judges by it, not by the cookie; entries
+  from before it existed fall back to `createdAt` + TTL), rotated on every use with atomic updates (keep them atomic; see
+  `authService.js`). Every write (login, register, invite, refresh) prunes expired entries first. A password reset clears
+  every token. **Families:** a login starts one; a refresh marks its token rotated and adds the next to the family.
+  A rotated token presented within 10 s (`REFRESH_REUSE_GRACE_MS`, two tabs at once) gets a sibling; later, it revokes the
+  family and logs a `refresh_token_reuse` warning. Logout revokes the family. **Cap:** at most 10 families per user
+  (`MAX_REFRESH_FAMILIES`); a login that would start an 11th revokes the oldest by family start. A refresh is never
+  capped. Trade-offs in [known-issues](docs/known-issues.md).
+  Role changes take effect when the access token expires. Passwords:
   one rule, `password` in [validators.js](backend/src/utils/validators.js) (8+ characters, not only whitespace, ≤ 72 UTF-8 bytes), mirrored by [password.js](frontend/src/lib/password.js).
 
 ## 6. Running locally
@@ -187,7 +195,8 @@ Read in [backend/src/config/index.js](backend/src/config/index.js) (`GIT_COMMIT`
 - **Tests:** `npm test` in `backend/` (Vitest + supertest + mongodb-memory-server; first run downloads a ~70 MB mongod) and in
   `frontend/` (Vitest + Testing Library + MSW). No `.env` needed. **e2e:** `npm run e2e` in `frontend/` (Playwright; starts its
   own API on in-memory Mongo, the AI service + Vite on :5055/:5057/:5175; first time: `npx playwright install chromium`). AI: `pytest` in `AI/`.
-- **Coverage and budgets:** `npm run test:coverage` in both (backend `src/services` 99.77% lines, 88.85% branches, 2026-11-06, aiProxyService included;
+- **Coverage and budgets:** `npm run test:coverage` in both (backend `src/services`, aiProxyService included: the README's
+  coverage badges are the one source, taken from the CI run named in [docs/ci.md](docs/ci.md#coverage); don't repeat the numbers here;
   the frontend number covers only `src/api` and `src/context`, not the pages, and isn't gated). Budgets ([bench/](bench/)): lead
   list p95 under 200 ms at 100k leads on the bench machine (28 ms); first-load JS under [bundle-budget.json](frontend/bundle-budget.json) (CI).
 - **Checks (repo root):** `npm run lint` (ESLint, zero warnings, plus ruff), `npm run typecheck`, `npm run format:check`. The husky
@@ -216,8 +225,10 @@ Read in [backend/src/config/index.js](backend/src/config/index.js) (`GIT_COMMIT`
 4. **Never bypass `orgId` or the ownership policy** (§4, §5). New tenant models get a required, indexed `orgId`; new
    owned resources get an `OWNER_FIELD` entry and matrix tests.
 5. **Never log secrets or tokens** (raw tokens, passwords, JWTs, API keys, cookies).
-   *Known dev-only violations, never run in production (tested), removed once email exists:* [authService.js:219](backend/src/services/authService.js#L219)
-   (reset token) and [orgAdminService.js:83](backend/src/services/orgAdminService.js#L83) (invite token). Do not add more.
+   *Known dev-only violations, never run in production (tested), removed once email exists:* `forgotPassword` in
+   [authService.js](backend/src/services/authService.js) (reset token) and `inviteMember` in
+   [orgAdminService.js](backend/src/services/orgAdminService.js) (invite token). Do not add more. Cite code by file and
+   function name, never by line number: line numbers go stale.
 6. CRM mutations go through `activityLogService.logActivity` (the CRUD factory does this when given `activityLabel`).
 7. Keep the envelope: throw `AppError` helpers; never hand-build error JSON or call `res.json` in routes. Log with `req.log`.
 8. Style: Prettier and sorted imports (both enforced), ESM, a one-line purpose comment per file, comments that explain *why*.
