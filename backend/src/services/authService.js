@@ -2,6 +2,7 @@
 // Credential checks, token issuance/rotation, password reset tokens.
 import crypto from 'node:crypto'
 
+import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 
 import { env } from '../config/index.js'
@@ -10,6 +11,7 @@ import User from '../models/User.js'
 import { ttlToMs } from '../utils/duration.js'
 import { badRequest, unauthorized } from '../utils/http.js'
 import { hashToken } from '../utils/tokens.js'
+import { recordLoginSuccess, reserveLoginAttempt } from './loginThrottleService.js'
 
 /** @typedef {InstanceType<typeof User>} UserDoc A hydrated User, including comparePassword(). */
 /** @typedef {{ _id: unknown, name: string, plan: string, currency: string }} PopulatedOrg */
@@ -130,15 +132,26 @@ export async function registerOrg({ orgName, name, email, password }) {
 }
 
 /**
- * @param {import('../schemas/auth.js').LoginInput} input
- * @returns {Promise<Session>}
- * @throws {import('../utils/http.js').AppError} 401 INVALID_CREDENTIALS
+ * A bcrypt hash of a random string nobody knows, at the cost User.js uses. login() compares against it when the email
+ * is unknown, so that case costs a bcrypt compare too and response time doesn't reveal registered emails.
  */
-export async function login({ email, password }) {
+export const DUMMY_PASSWORD_HASH = '$2b$10$Y/Ru9f0yBHplJ09AKv7rAuMyh3Cw.6kO7t6MV7xTxg5RXbF7ms5sC'
+
+/**
+ * @param {import('../schemas/auth.js').LoginInput} input
+ * @param {{ ip: string }} client Where the request came from, for the throttle.
+ * @returns {Promise<Session>}
+ * @throws {import('../utils/http.js').AppError} 401 INVALID_CREDENTIALS, 429 LOGIN_RATE_LIMITED
+ */
+export async function login({ email, password }, { ip }) {
+  // Counted before bcrypt runs, so a blocked request costs nothing and parallel guesses can't slip past a check.
+  await reserveLoginAttempt({ email, ip })
   const user = await User.findOne({ email }).select('+password +refreshTokens')
-  if (!user || !(await user.comparePassword(password))) {
-    throw unauthorized('Invalid email or password.', 'INVALID_CREDENTIALS')
-  }
+  // Unknown email: still one bcrypt compare, so the response time is the same as for a wrong password.
+  const ok = user ? await user.comparePassword(password) : (await bcrypt.compare(password, DUMMY_PASSWORD_HASH), false)
+  // One message for both, so the answer doesn't reveal which emails are registered.
+  if (!user || !ok) throw unauthorized('Invalid email or password.', 'INVALID_CREDENTIALS')
+  await recordLoginSuccess({ email, ip })
   return issueSession(user)
 }
 

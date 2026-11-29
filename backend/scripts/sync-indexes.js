@@ -17,6 +17,7 @@ import AiJob from '../src/models/AiJob.js'
 import { Company, Contact, Lead } from '../src/models/CRM.js'
 import Deal from '../src/models/Deal.js'
 import IdempotencyRecord from '../src/models/IdempotencyRecord.js'
+import LoginAttempt from '../src/models/LoginAttempt.js'
 import { Log } from '../src/models/Logs.js'
 import Note from '../src/models/Note.js'
 import Organization from '../src/models/Organization.js'
@@ -36,6 +37,7 @@ export const MODELS = [
   AiJob,
   AiCall,
   IdempotencyRecord,
+  LoginAttempt,
 ]
 
 /** Per model, the indexes the database has that no model defines (toDrop) and those it lacks (toCreate). */
