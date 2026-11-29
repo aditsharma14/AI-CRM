@@ -72,6 +72,21 @@ describe('per (account, IP): 5 failures in 15 minutes', () => {
     expect((await post(b.email, b.password)).status).toBe(200)
   })
 
+  it('Retry-After is the longest wait among the counters that are over their limit', async () => {
+    const { email } = await createUserWithPassword(org, { email: uniqueEmail('longest') })
+    for (let i = 0; i < LOGIN_LIMITS.accountIp; i += 1) await post(email, 'wrong-password')
+    await LoginAttempt.updateMany({ key: /^account-ip:/ }, { $set: { expiresAt: new Date(Date.now() + 60_000) } })
+    await LoginAttempt.updateMany(
+      { key: /^account:/ },
+      { $set: { count: LOGIN_LIMITS.account, expiresAt: new Date(Date.now() + 600_000) } },
+    )
+
+    const res = await post(email, 'wrong-password') // over on both: 60 s and 600 s left
+    expect(res.status).toBe(429)
+    expect(Number(res.headers['retry-after'])).toBeGreaterThan(590)
+    expect(Number(res.headers['retry-after'])).toBeLessThanOrEqual(600)
+  })
+
   it('a success clears this (account, IP) counter: four failures, a success, four more are still 401s', async () => {
     const { email, password } = await createUserWithPassword(org, { email: uniqueEmail('reset') })
     for (let i = 0; i < 4; i += 1) expect((await post(email, 'wrong-password')).status).toBe(401)
@@ -134,6 +149,21 @@ describe('per IP across all accounts: 50 failures in 15 minutes', () => {
 
     expect(await statusFrom('10.9.9.9', known.email, known.password)).toBe(429)
     expect(await statusFrom('10.9.9.10', known.email, known.password)).toBe(200)
+  })
+})
+
+describe('successes are not failures', () => {
+  it('3 successes between 49 failures and the 50th leave the IP at 50: the 50th is a 401, the 51st a 429', async () => {
+    const users = await Promise.all(
+      [1, 2, 3].map((i) => createUserWithPassword(org, { email: uniqueEmail(`success-${i}`) })),
+    )
+    for (let i = 0; i < LOGIN_LIMITS.ip - 1; i += 1) {
+      await statusFrom('10.8.8.8', uniqueEmail('guess'), 'wrong-password')
+    }
+    for (const u of users) expect(await statusFrom('10.8.8.8', u.email, u.password)).toBe(200)
+
+    expect(await statusFrom('10.8.8.8', uniqueEmail('guess'), 'wrong-password')).toBe(401)
+    expect(await statusFrom('10.8.8.8', uniqueEmail('guess'), 'wrong-password')).toBe(429)
   })
 })
 
