@@ -438,3 +438,55 @@ CLAUDE.md and the README resolves; `npm run format:check` clean.
 
 **Next:** the owner rewords "How I built this"; update the badges and the run link in docs/ci.md when the refresh
 reuse-detection branch lands.
+
+## 2026-11-29 · A1: Refresh tokens kept honest on the server (#69)
+
+**Goal:** close the refresh-token gap from the due-diligence review: a token's lifetime lived only in the cookie, the
+stored array was never pruned or capped, and a stolen token worked until a password reset.
+
+**Changed** (one PR, `feat/refresh-reuse-detection`, rebased onto `main` after #56, #57, #61 and #66)
+- Token families and reuse detection (the three commits that had never been pushed): a login starts a family, a refresh
+  continues it, a rotated token inside the 10 s grace window gets a sibling, after it the family is revoked and
+  `refresh_token_reuse` is logged with ids only. Logout revokes the family.
+- Each stored token has its own `expiresAt`; `refresh()` judges by it. Entries from before it existed fall back to
+  `createdAt` + TTL (a test each way).
+- `issueSession` prunes expired entries first, so login, register, accept-invite and refresh all prune.
+- `MAX_REFRESH_FAMILIES` = 10: a login that would start an 11th revokes the oldest family, by family start. A refresh
+  is never capped.
+- Docs: CLAUDE.md §5 Auth says what the code does; known-issues gains the sliding lifetime and the cap's overshoot by
+  one under two simultaneous logins.
+
+**Red first:** `backend/tests/refresh-lifetime.test.js` (12 tests) was run before the change: 9 failed, 3 passed (below
+the cap, a refresh not counting against it, reset clearing everything: behaviour that already held). One 3a test
+changed meaning and was updated: it expired a token by `createdAt`, which `expiresAt` now overrides.
+
+**Mutation-checked** (each break applied to `authService.js`, `refresh-lifetime`, `refresh-reuse` and `auth` files run,
+file restored; the number is the tests that turned red):
+
+| Break | Red |
+|---|---|
+| `refresh()` ignores `expiresAt` when picking a live token | 2 |
+| `isExpired` ignores `expiresAt` | 1 |
+| `issueSession` skips pruning | 3 |
+| cap off by one (allows 11) | 3 |
+| cap revokes the newest family | 3 |
+| cap ranks by newest token, not family start | 1 |
+| a refresh also runs the cap | 2 |
+| `expiresAt` not stored | 3 |
+| legacy `createdAt` fallback removed | 4 |
+| password reset keeps the tokens | 2 |
+
+**Verified** (Windows 11 dev machine, Node 24.16): `npm run test:coverage` in `backend/`: 42 files, 768 passed, 1
+skipped; `src/services` 99.49% lines, 88.44% branches (gate 98.65%). Frontend 358 passed; AI `pytest` 152 passed; e2e
+3 of 3 in 22.2 s; root lint, typecheck and format clean.
+
+**Found on the way**
+- From Git Bash, `vitest run <file filter>` fails every file with "failed to find the runner" at the `setup.js`
+  `beforeAll`; the full run and PowerShell both work. The cause is the shell, not the code (the same tree passes in
+  PowerShell), so the new tests were run from PowerShell.
+- The e2e teardown hang in [conventions](docs/conventions.md#end-to-end-playwright) happened again in a shell without
+  `C:\Windows\System32` on `PATH`; the documented cleanup cleared it, and a rerun with System32 appended exited
+  normally.
+
+**Next:** A2 (login throttle with three counters, dummy compare, timing test, hasher measurement), then A3 (containers)
+and A4 (CI governance).
