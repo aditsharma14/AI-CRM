@@ -95,7 +95,8 @@ describe('POST /auth/login', () => {
 })
 
 describe('POST /auth/refresh', () => {
-  it('rotates the refresh token: new one works, old one is dead', async () => {
+  // Replaying the old token and concurrent refreshes (the grace window, reuse detection) are in refresh-reuse.test.js.
+  it('rotates the refresh token: a new one is issued and the old one is no longer live', async () => {
     const { email, password, user } = await createUserWithPassword(org, { email: uniqueEmail('rotate') })
     const { refresh: first } = await login(email, password)
 
@@ -105,22 +106,7 @@ describe('POST /auth/refresh', () => {
     expect(second).toEqual(expect.any(String))
     expect(second).not.toBe(first)
 
-    expect((await request(app).post(`${api}/refresh`).set('Cookie', asRefreshCookie(first))).status).toBe(401)
     expect((await request(app).post(`${api}/refresh`).set('Cookie', asRefreshCookie(second))).status).toBe(200)
-    expect(await sessionCount(user._id)).toBe(1)
-  })
-
-  it('lets exactly one of two concurrent refreshes with the same token win', async () => {
-    const { email, password, user } = await createUserWithPassword(org, { email: uniqueEmail('race') })
-    const { refresh } = await login(email, password)
-
-    const results = await Promise.all([
-      request(app).post(`${api}/refresh`).set('Cookie', asRefreshCookie(refresh)),
-      request(app).post(`${api}/refresh`).set('Cookie', asRefreshCookie(refresh)),
-    ])
-
-    expect(results.map((r) => r.status).sort()).toEqual([200, 401])
-    // The winner swapped the old hash for one new one; the loser added nothing.
     expect(await sessionCount(user._id)).toBe(1)
   })
 

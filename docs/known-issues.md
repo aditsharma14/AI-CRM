@@ -38,6 +38,21 @@ plus a record of what has been resolved. Newest resolutions first.
   is let through over the limit.
 - **Mongoose warns that `new: true` is deprecated** (`returnDocument: 'after'`): the job service uses the new option;
   the older services (crud, orgAdmin, notifications) still pass `new`. Harmless until a Mongoose major.
+- **Refresh-token reuse detection has a 10 s blind spot, by design.** A rotated token presented again within
+  `REFRESH_REUSE_GRACE_MS` (10 s) of its rotation gets a sibling token instead of revoking the family, so two tabs
+  refreshing together don't sign each other out. The cost: a stolen token replayed within those 10 s is not caught.
+  After them, the replay revokes the family and logs `refresh_token_reuse`
+  ([authService.js](../backend/src/services/authService.js)).
+- **The reverse: a refresh delayed past 10 s reads as reuse.** If a request carrying the old token reaches the API
+  more than 10 s after another request rotated it (a very slow network, a laptop waking mid-request), the family is
+  revoked and that browser signs in again. Annoying, never unsafe.
+- **Two-tab refreshes leave one spare live token.** Each tab gets its own sibling and the browser keeps the last
+  cookie, so the other sibling stays valid, unused, until it expires (`REFRESH_TOKEN_TTL`) or the family is revoked.
+- **A refresh token's lifetime slides.** Each refresh issues a new token with a full `REFRESH_TOKEN_TTL` from that moment,
+  so a session that is used at least once per TTL never ends by age; only logout, a reset, reuse detection or the cap
+  end it. There is no absolute limit on a family's age.
+- **The family cap can overshoot by one.** Two logins at the same instant can both read 9 families and both add one, leaving
+  11; the next login trims back to 10 (the read and the revoke are not one atomic step).
 - **Output checks catch contact details, links and invented citations, not a subtly wrong summary.** A note that
   misleads (a false "budget approved") yields a confident, cited, wrong brief. The draft is for a person to review,
   never sent by the app; the evals measure the rest ([docs/ai.md](ai.md#threat-model)).

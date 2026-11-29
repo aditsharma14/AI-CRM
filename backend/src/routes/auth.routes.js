@@ -46,7 +46,7 @@ router.post(
 router.post(
   '/refresh',
   asyncHandler(async (req, res) => {
-    sendSession(res, await authService.refresh(req.cookies[REFRESH_COOKIE]))
+    sendSession(res, await authService.refresh(req.cookies[REFRESH_COOKIE], req.log))
   }),
 )
 
