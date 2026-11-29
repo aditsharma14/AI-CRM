@@ -1,0 +1,14 @@
+{
+  "label": "a2-login-argon2",
+  "hasher": "argon2",
+  "concurrency": 50,
+  "rounds": 5,
+  "clientRetries": 0,
+  "p50Ms": 1431,
+  "p95Ms": 2586,
+  "maxMs": 2795,
+  "burstWallMs": 2572,
+  "lagP99Ms": 28,
+  "lagMaxMs": 82,
+  "machine": "AMD Ryzen 7 8840HS w/ Radeon 780M Graphics, 16 threads, 31 GB, win32 10.0.26200, node v24.16.0"
+}

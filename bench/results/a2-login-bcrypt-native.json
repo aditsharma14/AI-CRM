@@ -1,0 +1,14 @@
+{
+  "label": "a2-login-bcrypt-native",
+  "hasher": "shipped",
+  "concurrency": 50,
+  "rounds": 5,
+  "clientRetries": 0,
+  "p50Ms": 941,
+  "p95Ms": 1664,
+  "maxMs": 1926,
+  "burstWallMs": 1676,
+  "lagP99Ms": 28,
+  "lagMaxMs": 98,
+  "machine": "AMD Ryzen 7 8840HS w/ Radeon 780M Graphics, 16 threads, 31 GB, win32 10.0.26200, node v24.16.0"
+}

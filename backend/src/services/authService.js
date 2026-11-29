@@ -2,7 +2,7 @@
 // Credential checks, token issuance/rotation, password reset tokens.
 import crypto from 'node:crypto'
 
-import bcrypt from 'bcryptjs'
+import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
 
 import { env } from '../config/index.js'

@@ -7,7 +7,7 @@ import { createRequire } from 'node:module'
 
 const require = createRequire(new URL('../../backend/package.json', import.meta.url))
 const mongoose = require('mongoose')
-const bcrypt = require('bcryptjs')
+const bcrypt = require('bcrypt')
 
 export const BENCH_DB = 'nimbus-bench'
 export const BENCH_URI = process.env.BENCH_MONGO_URI ?? `mongodb://localhost:27017/${BENCH_DB}`
