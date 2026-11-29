@@ -81,13 +81,18 @@ function serializeUser(user) {
  *   inside this transaction. familyId: the family a refresh continues; a login starts a new one.
  * @returns {Promise<Session>}
  */
-async function issueSession(user, { session, familyId = newFamilyId() } = {}) {
+async function issueSession(user, { session, familyId } = {}) {
+  const now = new Date()
+  // Every write prunes first. A $pull and a $push on one array can't share an update, so these are two.
+  await User.updateOne({ _id: user._id }, { $pull: { refreshTokens: expiredEntries(now) } }, { session })
+  if (!familyId) await makeRoomForFamily(user._id, session)
   const rawRefresh = crypto.randomBytes(40).toString('hex')
-  await User.updateOne(
-    { _id: user._id },
-    { $push: { refreshTokens: { hash: hashToken(rawRefresh), familyId } } },
-    { session },
-  )
+  const entry = {
+    hash: hashToken(rawRefresh),
+    familyId: familyId ?? newFamilyId(),
+    expiresAt: new Date(now.getTime() + ttlToMs(env.refreshTokenTtl)),
+  }
+  await User.updateOne({ _id: user._id }, { $push: { refreshTokens: entry } }, { session })
   // Sign while orgId is still a raw ObjectId — populating first would make
   // `.toString()` below serialize the whole populated document instead.
   const accessToken = signAccessToken(user)
@@ -146,8 +151,71 @@ export async function login({ email, password }) {
  */
 export const REFRESH_REUSE_GRACE_MS = 10_000
 
+/** Most refresh-token families (devices or logins) a user keeps; a login past it revokes the oldest. */
+export const MAX_REFRESH_FAMILIES = 10
+
 /** @returns {string} */
 const newFamilyId = () => crypto.randomBytes(16).toString('hex')
+
+/**
+ * Expired stored tokens, as a query. The token's own expiresAt decides; entries stored before it existed fall back to
+ * createdAt plus the TTL. `expiresAt: null` also matches a missing field.
+ * @param {Date} now
+ * @returns {Record<string, unknown>}
+ */
+function expiredEntries(now) {
+  const notBefore = new Date(now.getTime() - ttlToMs(env.refreshTokenTtl))
+  return { $or: [{ expiresAt: { $lte: now } }, { expiresAt: null, createdAt: { $lte: notBefore } }] }
+}
+
+/**
+ * The same rule as expiredEntries, for an entry already in memory.
+ * @param {{ expiresAt?: Date | null, createdAt?: Date | null }} entry
+ * @param {Date} now
+ * @returns {boolean}
+ */
+function isExpired(entry, now) {
+  if (entry.expiresAt) return entry.expiresAt <= now
+  return (entry.createdAt?.getTime() ?? 0) <= now.getTime() - ttlToMs(env.refreshTokenTtl)
+}
+
+/**
+ * Before a login starts a new family: if the user already has MAX_REFRESH_FAMILIES, revokes the oldest ones (by when the
+ * family started, not by its newest token) so the new one makes exactly that many. A refresh continues its family and
+ * never comes here. Two logins at the same instant can both read the same count and overshoot by one; the next login
+ * trims it.
+ * @param {import('mongoose').Types.ObjectId} userId
+ * @param {import('mongoose').ClientSession | undefined} session
+ * @returns {Promise<void>}
+ */
+async function makeRoomForFamily(userId, session) {
+  const stored = await User.findById(userId)
+    .select('+refreshTokens')
+    .session(session ?? null)
+    .lean()
+  const entries = stored?.refreshTokens ?? []
+  /** @type {Map<string, number>} family id -> when its first token was issued */
+  const started = new Map()
+  for (const t of entries) {
+    const id = familyOf(t, t.hash)
+    started.set(id, Math.min(started.get(id) ?? Infinity, t.createdAt?.getTime() ?? 0))
+  }
+  const excess = started.size - (MAX_REFRESH_FAMILIES - 1)
+  if (excess <= 0) return
+  const doomed = new Set(
+    [...started]
+      .sort((a, b) => a[1] - b[1])
+      .slice(0, excess)
+      .map(([id]) => id),
+  )
+  // By hash as well as family id: an entry from before families existed has only a derived id.
+  const hashes = entries.filter((t) => doomed.has(familyOf(t, t.hash))).map((t) => t.hash)
+  await User.updateOne(
+    { _id: userId },
+    { $pull: { refreshTokens: { $or: [{ familyId: { $in: [...doomed] } }, { hash: { $in: hashes } }] } } },
+    { session },
+  )
+}
 
 /**
  * The family of a stored token. Tokens from before families existed get one derived from their hash, so concurrent
@@ -175,20 +243,17 @@ export async function refresh(rawRefreshToken, log) {
   if (!rawRefreshToken) throw unauthorized('Missing refresh token.')
   const hash = hashToken(rawRefreshToken)
   const now = new Date()
-  const notBefore = new Date(now.getTime() - ttlToMs(env.refreshTokenTtl))
 
   // Atomic: only the request that flips this live token to rotated wins it (see issueSession above for why it's not
-  // save()). It returns the document as it was, which carries the entry's family.
+  // save()). It returns the document as it was, which carries the entry's family. Live = not rotated and not expired.
   const winner = await User.findOneAndUpdate(
-    { refreshTokens: { $elemMatch: { hash, rotatedAt: null, createdAt: { $gt: notBefore } } } },
+    { refreshTokens: { $elemMatch: { hash, rotatedAt: null, $nor: [expiredEntries(now)] } } },
     { $set: { 'refreshTokens.$.rotatedAt': now } },
   ).select('+refreshTokens')
   if (winner) {
     const entry = winner.refreshTokens.find((t) => t.hash === hash)
     const familyId = familyOf(entry ?? {}, hash)
-    // Expired entries go; a token from before families gets its family written. Two updates: one array can't take
-    // a $pull and a positional $set at once.
-    await User.updateOne({ _id: winner._id }, { $pull: { refreshTokens: { createdAt: { $lte: notBefore } } } })
+    // A token from before families gets its family written; issueSession prunes the expired ones.
     if (!entry?.familyId) {
       await User.updateOne(
         { _id: winner._id, 'refreshTokens.hash': hash },
@@ -201,7 +266,7 @@ export async function refresh(rawRefreshToken, log) {
   const holder = await User.findOne({ 'refreshTokens.hash': hash }).select('+refreshTokens')
   const entry = holder?.refreshTokens.find((t) => t.hash === hash)
   // Unknown, revoked or expired: refused, and nothing else changes.
-  if (!holder || !entry || entry.createdAt <= notBefore) throw unauthorized('Invalid or expired refresh token.')
+  if (!holder || !entry || isExpired(entry, now)) throw unauthorized('Invalid or expired refresh token.')
 
   // Not live and not expired, so rotated.
   const familyId = familyOf(entry, hash)

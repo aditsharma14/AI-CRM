@@ -164,7 +164,7 @@ describe('expiry, logout and older tokens', () => {
     const second = refreshCookieFrom(await refreshWith(first))
     await User.updateOne(
       { _id: user._id, 'refreshTokens.hash': hashToken(first) },
-      { $set: { 'refreshTokens.$.createdAt': new Date(Date.now() - 8 * 86_400_000) } },
+      { $set: { 'refreshTokens.$.expiresAt': new Date(Date.now() - 1000) } },
     )
 
     expect((await refreshWith(first)).status).toBe(401)

@@ -13,6 +13,9 @@ const refreshTokenSchema = new Schema(
     // Absent only on tokens stored before families existed; refresh gives them one.
     familyId: { type: String },
     rotatedAt: { type: Date },
+    // The server's own deadline for this token (issue time + REFRESH_TOKEN_TTL), whatever the cookie says. Absent on
+    // tokens stored before it existed: those are judged by createdAt plus the TTL.
+    expiresAt: { type: Date },
     createdAt: { type: Date, default: Date.now },
   },
   { _id: false },
