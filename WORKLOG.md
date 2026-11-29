@@ -490,3 +490,69 @@ skipped; `src/services` 99.49% lines, 88.44% branches (gate 98.65%). Frontend 35
 
 **Next:** A2 (login throttle with three counters, dummy compare, timing test, hasher measurement), then A3 (containers)
 and A4 (CI governance).
+
+## 2026-11-29 · A2: Login hardening (#70)
+
+**Goal:** limit credential guessing across replicas, stop the response time from revealing which emails are registered,
+and find out whether `bcryptjs` is safe under a burst of logins.
+
+**Changed** (one PR, `feat/login-hardening`)
+- `loginThrottleService.js` + `LoginAttempt` model: three counters in MongoDB in a fixed 15-minute window (5 per
+  account+IP, 20 per account, 50 per IP). A login counts one attempt on all three **before** bcrypt runs (so parallel
+  guesses can't pass a check-then-count gap: 12 simultaneous wrong attempts let exactly 5 through); a success deletes the
+  account+IP counter and gives its attempt back on the other two. 429 `LOGIN_RATE_LIMITED` with `Retry-After` set from
+  `AppError.retryAfterSeconds` in `errorHandler`. Keys hold an HMAC of the email, never the email.
+- Unknown email: one bcrypt compare against `DUMMY_PASSWORD_HASH` (cost 10). Same 401 message for both cases (a test).
+- Hasher: `bcryptjs` -> native `bcrypt` 6. `bench/login-hashers.md` has the table, command and machine.
+- Docs: CLAUDE.md §3 (the 429 code) and §5 Auth; known-issues gains four entries (lockout, `req.ip` and `TRUST_PROXY`,
+  fixed windows, the unthrottled `EMAIL_TAKEN` endpoints).
+
+**Measured** (`node scripts/bench/login.mjs`, Ryzen 7 8840HS, 16 threads, Node 24.16, 50 simultaneous logins, 5 bursts):
+
+| Hasher | p95 | Event-loop delay max |
+|---|---:|---:|
+| `bcryptjs` | 5.7 to 6.0 s | 3.7 to 4.6 s |
+| `bcrypt` native (shipped) | 1.3 to 1.7 s | 27 to 98 ms |
+| `argon2` | 2.2 to 2.6 s | 68 to 82 ms |
+
+Switched because the loop stall is the whole burst under `bcryptjs`; no rehash migration because native `bcrypt` reads
+and writes the same `$2b$` hashes (tests with `$2a$` and `$2b$` hashes made by `bcryptjs`). `argon2` is slower and would
+need one.
+
+**Red first:** throttle and timing tests: 10 of 15 failed before the change. The event-loop guard in
+`login-hashing.test.js` failed with `bcryptjs` (1,103 ms held at 20 logins) and passes after.
+
+**Mutation-checked** (number = tests that turned red):
+
+| Break | Red |
+|---|---|
+| unknown email skips the dummy compare | 1 |
+| login never reserves an attempt | 10 |
+| per-account limit 20 to 21 / per-IP 50 to 51 | 1 / 1 |
+| success clears the account-wide counter | 1 |
+| success does not hand back its attempt, per-IP / per-account | 1 / 1 |
+| success does not clear the account+IP counter | 1 |
+| an ended window never restarts | 1 |
+| no `Retry-After` header | 2 |
+| `Retry-After` from the shortest wait | 1 |
+| account counter keyed by the raw email | 1 |
+| synchronous compare (blocks the loop) | 1 |
+| new passwords at cost 8 / dummy hash at another cost | 3 / 2 |
+
+My first pass found two gaps (the IP hand-back and the longest-wait `Retry-After` were not asserted); both got tests. Its
+first harness also counted zero red for everything, because a `×` in the script was read in the wrong encoding; the
+summary line is parsed now.
+
+**Verified** (Windows 11 dev machine, Node 24.16): `npm run test:coverage` in `backend/`: 45 files, 791 passed, 1
+skipped, `src/services` 99.19% lines, 87.39% branches (gate 98.65%). Frontend 358, AI 152, e2e 3 of 3, root lint,
+typecheck and format clean. **Not verified locally:** the `node:24-alpine` image (no Docker on this machine); the
+package ships a musl prebuilt binary and the CI `docker` job builds and logs in through the image.
+
+**Found on the way**
+- The bench's load-generator process crashes now and then on Windows (exit 0xC0000409), cause not found; closing stdin
+  before exit didn't remove it. The harness discards and reruns a crashed burst and records `clientRetries`.
+- `docs/known-issues.md` already said the `/api` limiter is per process; the login throttle is the first shared one
+  (MongoDB). Its cost on `POST /auth/login` is one 3-document upsert round trip, not measured separately from the
+  bcrypt work it sits beside.
+
+**Next:** A3 (containers: non-root `USER`, `HEALTHCHECK`, no published Mongo port), then A4 (CI governance).

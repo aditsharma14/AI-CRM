@@ -4,7 +4,7 @@
 everyone else? Measured for the hasher the app had (`bcryptjs`, pure JavaScript) and two native ones.
 
 **Result:** `bcryptjs` held the event loop for up to 4.5 s and took about 5.8 s at p95. Native `bcrypt` took about 1.3 to
-1.7 s and held the loop for under 100 ms. The app now ships native `bcrypt` (A2, see its WORKLOG entry).
+1.7 s and held the loop for under 100 ms. The app now ships native `bcrypt` (A2, #70).
 
 ## Setup
 
