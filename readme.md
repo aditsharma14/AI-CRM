@@ -23,9 +23,11 @@ in Ollama.
 
 ## How I built this
 
-I built this with Claude Code as a pair programmer. The design decisions and the reviews of every change were mine.
-[CLAUDE.md](CLAUDE.md) is the brief I keep for the agent: the architecture, the rules it must follow and how it
-should work in this repo.
+I designed this project and I own it: the architecture, the tenancy and permission rules, and the habit of measuring
+before optimising. I built it with an AI coding assistant and say so plainly. I wrote the requirements and the rules it
+works under ([the project brief](CLAUDE.md)), reviewed what it produced, and put every change through a pull request that
+had to pass CI before I merged it. The tests, the benchmarks and the list of known issues are there so that none of it
+has to be taken on trust.
 
 ## The live demo
 
