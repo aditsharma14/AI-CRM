@@ -48,6 +48,11 @@ plus a record of what has been resolved. Newest resolutions first.
   revoked and that browser signs in again. Annoying, never unsafe.
 - **Two-tab refreshes leave one spare live token.** Each tab gets its own sibling and the browser keeps the last
   cookie, so the other sibling stays valid, unused, until it expires (`REFRESH_TOKEN_TTL`) or the family is revoked.
+- **A refresh token's lifetime slides.** Each refresh issues a new token with a full `REFRESH_TOKEN_TTL` from that moment,
+  so a session that is used at least once per TTL never ends by age; only logout, a reset, reuse detection or the cap
+  end it. There is no absolute limit on a family's age.
+- **The family cap can overshoot by one.** Two logins at the same instant can both read 9 families and both add one, leaving
+  11; the next login trims back to 10 (the read and the revoke are not one atomic step).
 - **Output checks catch contact details, links and invented citations, not a subtly wrong summary.** A note that
   misleads (a false "budget approved") yields a confident, cited, wrong brief. The draft is for a person to review,
   never sent by the app; the evals measure the rest ([docs/ai.md](ai.md#threat-model)).
