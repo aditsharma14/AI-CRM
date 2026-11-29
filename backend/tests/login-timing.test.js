@@ -53,7 +53,7 @@ describe('login timing', () => {
   }, 60_000)
 
   it('the dummy hash is a real bcrypt hash at the same cost as stored passwords', async () => {
-    const bcrypt = (await import('bcryptjs')).default
+    const bcrypt = (await import('bcrypt')).default
     const { user } = await createUserWithPassword(org, { email: 'timing.cost@timing.test' })
     const stored = (await (await import('../src/models/User.js')).default.findById(user._id).select('+password'))
       .password

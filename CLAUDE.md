@@ -75,7 +75,7 @@ Error: `GET /api/v1/leads/<unknown id>` → 404 (thrown by `getById` in [crudSer
 | 404 | `NOT_FOUND` | services; unknown routes (but an unknown path under a resource, e.g. `/leads/x/y`, is 401 for a guest: that router authenticates first) |
 | 409 | `DUPLICATE_KEY`, `IDEMPOTENCY_IN_PROGRESS` | Mongo error 11000, [idempotency.js](backend/src/middleware/idempotency.js) |
 | 422 | `IDEMPOTENCY_KEY_REUSED` | an Idempotency-Key sent with another body or path |
-| 413, 429 | `PAYLOAD_TOO_LARGE` (body over 100 kB), `RATE_LIMITED`, `AI_RATE_LIMITED` | `express.json()`, the `/api` rate limiter, the AI limits |
+| 413, 429 | `PAYLOAD_TOO_LARGE` (body over 100 kB), `RATE_LIMITED`, `LOGIN_RATE_LIMITED` (with `Retry-After`), `AI_RATE_LIMITED` | `express.json()`, the `/api` rate limiter, the login throttle, the AI limits |
 | 502, 503 | `AI_BAD_OUTPUT`, `AI_UNAVAILABLE` (AI off, down or too slow) | [aiProxyService.js](backend/src/services/aiProxyService.js) |
 | 500 | `INTERNAL_ERROR` | anything else, logged with the request id |
 
@@ -156,6 +156,13 @@ decides *which records*. It is enforced in services, never routes, and mirrored 
   family and logs a `refresh_token_reuse` warning. Logout revokes the family. **Cap:** at most 10 families per user
   (`MAX_REFRESH_FAMILIES`); a login that would start an 11th revokes the oldest by family start. A refresh is never
   capped. Trade-offs in [known-issues](docs/known-issues.md).
+  **Login throttle** ([loginThrottleService.js](backend/src/services/loginThrottleService.js), counters in MongoDB so every
+  replica shares them): each login counts one attempt on three counters before bcrypt runs, in a fixed 15-minute window:
+  5 per (account, IP), 20 per account across all IPs, 50 per IP across all accounts. Over any of them it is a 429
+  `LOGIN_RATE_LIMITED` with `Retry-After` (the longest wait). A success clears only the (account, IP) counter and gives
+  its attempt back on the other two. Unknown emails are counted and answered like known ones (same 401 message), and cost
+  one bcrypt compare against a fixed dummy hash. Passwords are hashed with the native `bcrypt` package (cost 10), not
+  `bcryptjs`: [bench/login-hashers.md](bench/login-hashers.md).
   Role changes take effect when the access token expires. Passwords:
   one rule, `password` in [validators.js](backend/src/utils/validators.js) (8+ characters, not only whitespace, ≤ 72 UTF-8 bytes), mirrored by [password.js](frontend/src/lib/password.js).
 

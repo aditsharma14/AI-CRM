@@ -1,6 +1,6 @@
 // @ts-check
 // Account schema: credentials, org ref, role, refresh-token hashes, profile.
-import bcrypt from 'bcryptjs'
+import bcrypt from 'bcrypt'
 import mongoose from 'mongoose'
 
 const { Schema } = mongoose

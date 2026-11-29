@@ -25,6 +25,21 @@ plus a record of what has been resolved. Newest resolutions first.
 - **[#27] The Dashboard sums deals in mixed currencies without conversion.** Totals are formatted in the org's currency
   (S1.8-GH), but a deal created in another currency is added at face value. No exchange rates yet.
 
+- **The login throttle can lock a victim out.** The per-(account, IP) counter is keyed by the attacker's IP too, so five
+  failures from one address block only that address for that account. The per-account counter (20 across all IPs) is
+  not: someone who sends 20 wrong passwords for an email, spread over addresses, blocks that account's logins from
+  everywhere for up to 15 minutes. The numbers are a trade between that and letting guessing spread across many
+  addresses ([loginThrottleService.js](../backend/src/services/loginThrottleService.js)).
+- **The login throttle's IP is `req.ip`.** It is the client's address only when `TRUST_PROXY` matches the real number of
+  proxies in front of the API (compose sets 1). Too low and everyone shares the proxy's address (the 50 per IP limit
+  blocks all of them); too high and a client can choose its own by sending `X-Forwarded-For`.
+- **Counters are fixed windows, and a blocked attempt still counts.** A window starts at its first attempt and ends 15
+  minutes later, so a burst across a window edge can get up to twice the limit through. Attempts refused with a 429
+  are counted too, but cannot extend a window. A crash between counting an attempt and the password check counts it as a
+  failure.
+- **`POST /auth/register-org`, invite acceptance and password reset are not throttled per account**, and the first two
+  still answer `EMAIL_TAKEN`, which reveals that an email is registered. Only `/api`'s general limit (per process)
+  applies to them.
 - **The `/api` rate limiter counts per API process** (express-rate-limit's MemoryStore). Compose runs one api; with
   N replicas a client gets up to N times `RATE_LIMIT_MAX`. A MongoDB store was built and measured in S2.1 (#58): it
   added 14–27% to the filtered lead list's p95, over the 10% allowed, so it was not kept. A shared store waits for
