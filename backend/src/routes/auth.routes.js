@@ -39,7 +39,7 @@ router.post(
   '/login',
   validate({ body: login }),
   asyncHandler(async (req, res) => {
-    sendSession(res, await authService.login(req.body))
+    sendSession(res, await authService.login(req.body, { ip: req.ip ?? 'unknown' }))
   }),
 )
 

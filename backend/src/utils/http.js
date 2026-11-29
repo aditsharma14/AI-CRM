@@ -34,11 +34,13 @@ export class AppError extends Error {
    * @param {number} status HTTP status code.
    * @param {string} code Machine-readable code, e.g. 'NOT_FOUND'.
    * @param {string} message Safe to show to the client.
+   * @param {number} [retryAfterSeconds] For a 429: sent as the Retry-After header.
    */
-  constructor(status, code, message) {
+  constructor(status, code, message, retryAfterSeconds) {
     super(message)
     this.status = status
     this.code = code
+    this.retryAfterSeconds = retryAfterSeconds
   }
 }
 

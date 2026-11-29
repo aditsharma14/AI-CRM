@@ -29,7 +29,10 @@ export function notFoundHandler(req, res, next) {
 // Express recognises error middleware by its four parameters, so _next must stay.
 export function errorHandler(err, req, res, _next) {
   // Thrown on purpose (services, guards, validate()): status, code and message are safe to send.
-  if (err instanceof AppError) return sendError(res, err.status, err.code, err.message)
+  if (err instanceof AppError) {
+    if (err.retryAfterSeconds !== undefined) res.set('Retry-After', String(err.retryAfterSeconds))
+    return sendError(res, err.status, err.code, err.message)
+  }
 
   // A Zod .parse() that threw instead of going through validate(); same message format.
   if (err.name === 'ZodError') return sendError(res, 400, 'VALIDATION_ERROR', zodIssuesMessage(err.issues))
