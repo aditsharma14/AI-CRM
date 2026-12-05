@@ -5,7 +5,7 @@ import Deal from '../models/Deal.js'
 import Organization from '../models/Organization.js'
 import { missOrForbidden, scopeFor } from '../policies/ownership.js'
 import { dealList } from '../schemas/deals.js'
-import { badRequest, notFound } from '../utils/http.js'
+import { badRequest, conflict, notFound } from '../utils/http.js'
 import { logActivity, notify } from './activityLogService.js'
 import { createCrudService } from './crudService.js'
 
@@ -76,7 +76,12 @@ export async function create(actor, body, { session } = {}) {
   if (!stageKey) throw badRequest('stageKey: this organization has no pipeline stages.', 'VALIDATION_ERROR')
   const toStage = stageIn(stages, stageKey)
   const deal = await crud.create(actor, { ...body, currency: body.currency ?? currency, stageKey }, { session })
-  await applyStageTransition(deal, null, toStage, actor, { session })
+  const closing = closesAs(toStage)
+  deal.stageKey = toStage.key
+  if (closing) Object.assign(deal, { status: closing, closedAt: new Date() })
+  // A deal created in an open stage is already in that state: no second write.
+  if (deal.isModified()) await deal.save({ session })
+  await recordStage(deal, toStage, actor, { isCreate: true, session })
   return deal
 }
 
@@ -100,22 +105,60 @@ export async function update(actor, id, body) {
 }
 
 /**
+ * One conditional write: the deal changes only while it is still in the stage this request read it in, and its audit
+ * entry and notification are written in the same transaction. Of two moves at once, one wins; the other finds the
+ * deal moved and gets 409 CONFLICT, having written nothing. A move to the stage the deal is already in does nothing.
  * @param {AuthUser} actor
  * @param {string} dealId
  * @param {string} stageKey Must be one of the org's pipeline stage keys.
- * @param {string} [wonLostReason] Kept only when moving to 'won' or 'lost'.
+ * @param {string} [wonLostReason] Kept only when moving to a closing stage.
  * @returns {Promise<import('mongoose').HydratedDocument<import('../models/Deal.js').DealRecord>>}
- * @throws {import('../utils/http.js').AppError} 400 VALIDATION_ERROR, 403, 404
+ * @throws {import('../utils/http.js').AppError} 400 VALIDATION_ERROR, 403, 404, 409 CONFLICT
  */
 export async function moveStage(actor, dealId, stageKey, wonLostReason) {
   const { orgId } = actor
+  const scope = { orgId, ...scopeFor(actor, 'deal', 'write') }
   // Access first, so a 403/404 never depends on what stage was asked for.
-  const deal = await Deal.findOne({ _id: dealId, orgId, ...scopeFor(actor, 'deal', 'write') })
+  const deal = await Deal.findOne({ _id: dealId, ...scope })
   if (!deal) throw await missOrForbidden(Deal, actor, dealId)
 
   const toStage = stageIn((await pipelineOf(orgId)).stages, stageKey)
-  await applyStageTransition(deal, deal.stageKey, toStage, actor, { wonLostReason })
-  return deal
+  if (deal.stageKey === toStage.key) return deal
+
+  // Mongoose reruns the callback on a transient error (a write conflict with a parallel move); the rerun's filter
+  // then misses, and that is the 409 below.
+  return Deal.db.transaction(async (session) => {
+    const moved = await Deal.findOneAndUpdate(
+      { _id: dealId, ...scope, stageKey: deal.stageKey },
+      stageChange(toStage, wonLostReason),
+      { returnDocument: 'after', session },
+    )
+    if (!moved) {
+      // Still ours but not where we read it: someone moved it first. Gone or no longer ours: the usual 404 / 403.
+      if (await Deal.exists({ _id: dealId, ...scope })) {
+        throw conflict('This deal was moved by someone else. Reload it and try again.')
+      }
+      throw await missOrForbidden(Deal, actor, dealId)
+    }
+    await recordStage(moved, toStage, actor, { isCreate: false, session })
+    return moved
+  })
+}
+
+/**
+ * The update for a deal entering `toStage`: a closing stage closes it (status, closedAt, the reason if given, else none
+ * left over from an earlier close); any other stage reopens it and clears all three.
+ * @param {Stage} toStage
+ * @param {string} [wonLostReason]
+ * @returns {import('mongoose').UpdateQuery<import('../models/Deal.js').DealRecord>}
+ */
+function stageChange(toStage, wonLostReason) {
+  const closing = closesAs(toStage)
+  if (!closing) {
+    return { $set: { stageKey: toStage.key, status: 'open' }, $unset: { closedAt: '', wonLostReason: '' } }
+  }
+  const $set = { stageKey: toStage.key, status: closing, closedAt: new Date() }
+  return wonLostReason ? { $set: { ...$set, wonLostReason } } : { $set, $unset: { wonLostReason: '' } }
 }
 
 // Closing is keyed on these two keys, whatever an org labels them. Kept
@@ -123,37 +166,25 @@ export async function moveStage(actor, dealId, stageKey, wonLostReason) {
 const CLOSING_KEYS = ['won', 'lost']
 
 /**
- * The one place a deal's stage changes take effect: status and closedAt,
- * the audit entry, and the won/lost notification. moveStage calls it for a
- * move; create calls it for a deal born in a stage, so a deal created in
- * won/lost is closed exactly as if it had been moved there.
- * @param {import('mongoose').HydratedDocument<import('../models/Deal.js').DealRecord>} deal Saved here.
- * @param {string | null} fromKey The stage it left, or null when the deal is being created.
- * @param {Stage} toStage One of the org's stages (already checked by stageIn).
+ * @param {Stage} stage
+ * @returns {'won' | 'lost' | null} The status a deal gets in this stage, or null if the stage doesn't close it.
+ */
+function closesAs(stage) {
+  // Boundary cast: includes() proved the key is 'won' or 'lost'; tsc can't narrow through it.
+  return CLOSING_KEYS.includes(stage.key) ? /** @type {'won' | 'lost'} */ (stage.key) : null
+}
+
+/**
+ * The audit entry and the won/lost notification for a deal that has just entered `toStage`. A move is always logged;
+ * a creation is already logged by the CRUD factory, so only one that closes the deal gets an entry of its own.
+ * @param {{ _id: unknown, title: string, ownerId: unknown }} deal
+ * @param {Stage} toStage
  * @param {AuthUser} actor
- * @param {{ wonLostReason?: string, session?: import('mongoose').ClientSession }} [options] The reason is kept only
- *   when closing; with a session, every write here joins that transaction.
+ * @param {{ isCreate: boolean, session?: import('mongoose').ClientSession }} options
  * @returns {Promise<void>}
  */
-async function applyStageTransition(deal, fromKey, toStage, actor, { wonLostReason, session } = {}) {
-  const closing = CLOSING_KEYS.includes(toStage.key)
-  const isCreate = fromKey === null
-
-  deal.stageKey = toStage.key
-  if (closing) {
-    // Boundary cast: CLOSING_KEYS.includes() proved the key is 'won' or 'lost'; tsc can't narrow through includes().
-    deal.status = /** @type {'won' | 'lost'} */ (toStage.key)
-    deal.closedAt = new Date()
-    if (wonLostReason) deal.wonLostReason = wonLostReason
-  } else {
-    deal.status = 'open'
-    deal.closedAt = undefined
-  }
-  // A deal created in an open stage is already in that state: no second write.
-  if (deal.isModified()) await deal.save({ session })
-
-  // Every move is logged. A creation is already logged by the CRUD factory,
-  // so only a creation that closes the deal gets an entry of its own.
+async function recordStage(deal, toStage, actor, { isCreate, session }) {
+  const closing = closesAs(toStage)
   if (!isCreate || closing) {
     await logActivity(
       {
@@ -161,7 +192,7 @@ async function applyStageTransition(deal, fromKey, toStage, actor, { wonLostReas
         userId: actor.id,
         action: isCreate ? 'close' : 'move-stage',
         entityType: 'deal',
-        entityId: deal._id,
+        entityId: /** @type {import('mongoose').Types.ObjectId} */ (deal._id),
         message: isCreate
           ? `Created deal "${deal.title}" in ${toStage.label}`
           : `Moved deal "${deal.title}" to ${toStage.label}`,
@@ -174,9 +205,9 @@ async function applyStageTransition(deal, fromKey, toStage, actor, { wonLostReas
     await notify(
       {
         orgId: actor.orgId,
-        userId: deal.ownerId,
+        userId: /** @type {import('mongoose').Types.ObjectId} */ (deal.ownerId),
         entityType: 'deal',
-        entityId: deal._id,
+        entityId: /** @type {import('mongoose').Types.ObjectId} */ (deal._id),
         message: `Deal "${deal.title}" was marked ${toStage.key}.`,
       },
       { session },

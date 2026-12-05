@@ -73,7 +73,7 @@ Error: `GET /api/v1/leads/<unknown id>` → 404 (thrown by `getById` in [crudSer
 | 401 | `UNAUTHORIZED`, `INVALID_CREDENTIALS` | [auth.js](backend/src/middleware/auth.js), `authService` |
 | 403 | `FORBIDDEN` | `requirePermission()` |
 | 404 | `NOT_FOUND` | services; unknown routes (but an unknown path under a resource, e.g. `/leads/x/y`, is 401 for a guest: that router authenticates first) |
-| 409 | `DUPLICATE_KEY`, `IDEMPOTENCY_IN_PROGRESS` | Mongo error 11000, [idempotency.js](backend/src/middleware/idempotency.js) |
+| 409 | `DUPLICATE_KEY`, `IDEMPOTENCY_IN_PROGRESS`, `CONFLICT` (a lost race: the record changed since it was read; an Idempotency-Key stores and replays it) | Mongo error 11000, [idempotency.js](backend/src/middleware/idempotency.js), `moveStage` in [dealsService.js](backend/src/services/dealsService.js) |
 | 422 | `IDEMPOTENCY_KEY_REUSED` | an Idempotency-Key sent with another body or path |
 | 413, 429 | `PAYLOAD_TOO_LARGE` (body over 100 kB), `RATE_LIMITED`, `LOGIN_RATE_LIMITED` (with `Retry-After`), `AI_RATE_LIMITED` | `express.json()`, the `/api` rate limiter, the login throttle, the AI limits |
 | 502, 503 | `AI_BAD_OUTPUT`, `AI_UNAVAILABLE` (AI off, down or too slow) | [aiProxyService.js](backend/src/services/aiProxyService.js) |

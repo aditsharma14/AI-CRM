@@ -82,6 +82,14 @@ export const forbidden = (message = 'Forbidden', code = 'FORBIDDEN') => new AppE
 export const notFound = (message = 'Not found', code = 'NOT_FOUND') => new AppError(404, code, message)
 
 /**
+ * The request was fine, but the record changed under it (a lost race): the client reloads and decides again.
+ * @param {string} [message]
+ * @param {string} [code]
+ * @returns {AppError}
+ */
+export const conflict = (message = 'Conflict', code = 'CONFLICT') => new AppError(409, code, message)
+
+/**
  * Express 5 forwards rejected async handlers to error middleware on its own,
  * but routes stay explicit about that contract instead of depending on it.
  * @param {(req: Request, res: Response, next: NextFunction) => unknown} fn
