@@ -209,7 +209,7 @@ Read in [backend/src/config/index.js](backend/src/config/index.js) (`GIT_COMMIT`
 - **Checks (repo root):** `npm run lint` (ESLint, zero warnings, plus ruff), `npm run typecheck`, `npm run format:check`. The husky
   pre-commit hook runs them on staged files and blocks the commit; see [CONTRIBUTING.md](CONTRIBUTING.md). Logs are pino JSON.
 - **CI** ([docs/ci.md](docs/ci.md)): `repo`, `ai`, `backend` (fails below 98.65% `src/services` line coverage), `frontend`, `e2e`,
-  `docker` (compose stack, PRIMARY replica set, [smoke.mjs](scripts/smoke.mjs) through nginx). Its 6 jobs are required checks on `main`'s ruleset: a PR merges only when they pass ([CONTRIBUTING.md](CONTRIBUTING.md)).
+  `docker` (compose stack, PRIMARY replica set, [smoke.mjs](scripts/smoke.mjs) through nginx). They run on every push to `main` (never cancelled there). The ruleset requires the 6 checks on PRs; the repository admin bypasses it for direct pushes, so the local checks come first and a red `main` is fixed forward immediately ([CONTRIBUTING.md](CONTRIBUTING.md)).
 - **Docker:** compose sets the api's own env (replica-set `MONGO_URI`, `CLIENT_ORIGIN`, a dev-only JWT secret); `backend/.env` is optional;
   `.dockerignore` keeps `.env` and `node_modules` out. An existing DB after an index change: `node scripts/sync-indexes.js --apply` (backend/).
 - **Replica set:** a standalone mongod makes lead convert fail ("Transaction numbers are only allowed on a replica set").
@@ -249,12 +249,16 @@ Read in [backend/src/config/index.js](backend/src/config/index.js) (`GIT_COMMIT`
 1. **Plan first.** For anything beyond a trivial fix, explore, then present a plan and wait for approval.
 2. **Run tests and lint before saying done**, and show the output. If no tests exist for the area, say so explicitly.
 3. **Update [WORKLOG.md](WORKLOG.md) at the end of every session:** goal, what changed, how it was verified, next steps.
-4. **Every change is a PR** (enforced since #29; earlier history was mostly pushed to `main` directly). A short branch
-   off `main` (`<type>/<short-description>`), one task per PR. Once the 6 CI
-   checks are green, the owner merges it with **Rebase and merge** (Claude never merges). Never push to `main` (a
-   ruleset blocks it, and force pushes). Commit, push and open the PR only when asked.
+4. **Work happens on `main`: commit and push directly** (PRs were required from #29 until this change). Before every
+   push run `npm run lint`, `npm run typecheck`, `npm run format:check` and every affected test suite locally
+   (`backend/`, `frontend/`, `npm run e2e`, `pytest` in `AI/`); all must pass. CI runs on every push to `main`; a red
+   `main` is fixed forward immediately, before any other work. Force pushes stay blocked and history stays linear
+   (rebase, never merge commits). Commit and push only when asked. **One exception:** Dependabot PRs, the only PRs
+   left, skip the local checks (CI is theirs); the owner merges them with Rebase and merge once all 6 jobs are green
+   ([CONTRIBUTING.md](CONTRIBUTING.md#dependabot)); Claude never merges.
 5. When editing this file, re-run the path check so every referenced path exists.
-6. **Docs cite PR numbers (#35), never commit ids:** Rebase and merge rewrites ids ([conventions](docs/conventions.md#citing-changes)).
+6. **Docs cite PR numbers (#35) for changes that had a PR, and a short commit subject for newer ones** (for example
+   "native bcrypt login"). Never cite a commit id ([conventions](docs/conventions.md#citing-changes)).
 
 ## 9. Known gaps
 

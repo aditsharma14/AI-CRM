@@ -7,10 +7,11 @@ on:
   pull_request:
   workflow_dispatch:
 
-# A newer push to the same branch (or PR) cancels the run it supersedes.
+# A newer push to the same non-main ref (or PR) cancels the run it supersedes.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Every push to main gets a full run; other refs (Dependabot PR branches) cancel superseded runs.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   # Prettier over the whole repo (JS, JSON, YAML, CSS). Python formatting is the ai job's.
