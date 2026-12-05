@@ -1,12 +1,22 @@
 # CI
 
 [.github/workflows/ci.yml](../.github/workflows/ci.yml) runs six jobs in parallel on every push and pull request, and
-by hand with `gh workflow run ci.yml --ref <branch>`. A newer push to the same branch cancels the run it supersedes.
+by hand with `gh workflow run ci.yml --ref <branch>`. Every push to `main` gets a full run; runs on other refs
+(Dependabot PR branches) still cancel superseded runs.
 
-**CI gates merges.** `main` takes changes only through pull requests, and its ruleset requires all six jobs below
-to pass before a PR merges ([CONTRIBUTING.md](../CONTRIBUTING.md#pull-requests)). The pre-commit hook (lint, typecheck,
-format, ruff on staged files) is the fast local check; CI is the full one on a clean machine, including the test
-suites and the Docker stack.
+**CI checks `main` after the push; it doesn't gate it.** Work happens on `main`. Before every push, lint, typecheck,
+format:check and every affected test suite must pass locally; CI then runs all six jobs below on every push to `main`,
+and a red `main` is fixed forward immediately, before any other work. Force pushes stay blocked and history stays
+linear ([CONTRIBUTING.md](../CONTRIBUTING.md#workflow)). The pre-commit hook (lint, typecheck, format, ruff on staged
+files) is the fast local check; CI is the full one on a clean machine, including the test suites and the Docker stack.
+
+**The ruleset and Dependabot.** The ruleset on `main` still requires a pull request and all six jobs (`repo`, `ai`,
+`backend`, `frontend`, `e2e`, `docker`) for everyone except the repository admin, who has an "always" bypass for
+direct pushes; force pushes and deletion stay blocked and history stays linear. Dependabot is the only source of
+pull requests: it is exempt from "work happens on `main`" and from the pre-push local checks (CI is its check). The
+owner merges its PR with **Rebase and merge** only after all six jobs are green; if it is behind `main`, comment
+`@dependabot rebase` (never "Update branch", which makes a merge commit)
+([CONTRIBUTING.md](../CONTRIBUTING.md#dependabot)).
 
 ## Jobs
 
