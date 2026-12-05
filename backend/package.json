@@ -39,7 +39,7 @@
     "@types/supertest": "^7.2.1",
     "@vitest/coverage-v8": "^5.0.5",
     "eslint": "^10.6.0",
-    "eslint-config-prettier": "10.1.8",
+    "eslint-config-prettier": "10.1.9",
     "eslint-plugin-jsdoc": "^65.4.2",
     "eslint-plugin-simple-import-sort": "14.0.0",
     "globals": "^17.7.0",
