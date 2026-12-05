@@ -60,7 +60,7 @@ jobs:
       - run: mkdir -p dist && tar -xf artifact.tar -C dist && rm artifact.tar
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e:demo
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: demo-playwright-traces
