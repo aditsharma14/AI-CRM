@@ -36,7 +36,7 @@ jobs:
         working-directory: AI
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
           cache: pip
@@ -107,7 +107,7 @@ jobs:
       - run: npm ci
         working-directory: frontend
       # The AI service (fake provider) for the lead-brief spec; playwright.config.js starts it via scripts/ai-serve.mjs.
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
           cache: pip
