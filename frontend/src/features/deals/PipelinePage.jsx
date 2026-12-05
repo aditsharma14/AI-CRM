@@ -1,7 +1,7 @@
 // Deal table, deal form and stage moves. The Kanban board is planned for S2.7.
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
@@ -10,6 +10,7 @@ import { DataTable } from '../../components/DataTable.jsx'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
 import { FormField, inputClasses } from '../../components/FormField.jsx'
 import { ConfirmDialog, Modal } from '../../components/Modal.jsx'
+import { Toast } from '../../components/Toast.jsx'
 import { Badge, Button } from '../../components/ui.jsx'
 import { useSession } from '../../context/SessionContext.jsx'
 import { useCrudQuery, useCursorPagination, useDisclosure, useMutationError, usePipelineStages } from '../../hooks.js'
@@ -32,17 +33,29 @@ const STAGE_VARIANT = { won: 'success', lost: 'danger' }
  * dealsService.moveStage on the backend). The plain update endpoint would
  * silently skip all of that.
  */
-function useMoveStage() {
+function useMoveStage(onConflict) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: moveStage,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['deals'] }),
+    onError: (err) => {
+      // 409 CONFLICT: someone moved the deal first, so what the dialog shows is stale. Refetch the deals and the
+      // pipeline, and let the page say so.
+      if (err?.response?.status !== 409 || err.response.data?.error?.code !== 'CONFLICT') return
+      queryClient.invalidateQueries({ queryKey: ['deals'] })
+      queryClient.invalidateQueries({ queryKey: ['org', 'pipeline-stages'] })
+      onConflict()
+    },
   })
 }
+
+const CONFLICT_NOTICE = 'This deal was moved by someone else'
 
 export default function PipelinePage() {
   const pager = useCursorPagination({ sort: '-createdAt' })
   const [editing, setEditing] = useState(null)
+  const [notice, setNotice] = useState(null)
+  const dismissNotice = useCallback(() => setNotice(null), [])
   const confirmDelete = useDisclosure()
   const { user, can } = useSession()
   // Members can open anyone's deal but only change (or move) their own.
@@ -53,7 +66,11 @@ export default function PipelinePage() {
   const createDeal = deals.useCreate()
   const updateDeal = deals.useUpdate()
   const removeDeal = deals.useRemove()
-  const moveStage = useMoveStage()
+  // The dialog is closed on a conflict: its deal is stale, and reopening shows the refetched one.
+  const moveStage = useMoveStage(() => {
+    setEditing(null)
+    setNotice(CONFLICT_NOTICE)
+  })
   const { stages, labelFor } = usePipelineStages()
   // Save and move fail inside the open dialog; delete closes it first, so
   // its error shows on the page instead.
@@ -124,6 +141,7 @@ export default function PipelinePage() {
         <Button onClick={openCreate}>New deal</Button>
       </div>
 
+      <Toast message={notice} onDismiss={dismissNotice} />
       {!editing && <ErrorAlert message={deleteError.message} />}
 
       <DataTable

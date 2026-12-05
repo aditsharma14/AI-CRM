@@ -21,6 +21,9 @@ const pipelineStageSchema = new Schema(
     key: { type: String, required: true },
     label: { type: String, required: true },
     order: { type: Number, required: true },
+    // What entering this stage does to a deal: close it as won or lost. null = closes nothing, on purpose; absent = an
+    // org from before the flag (scripts/backfill-closing-stages.js sets it; utils/pipeline.js reads it).
+    closes: { type: String, enum: ['won', 'lost', null] },
   },
   { _id: false },
 )
@@ -49,8 +52,8 @@ const DEFAULT_PIPELINE_STAGES = [
   { key: 'qualified', label: 'Qualified', order: 1 },
   { key: 'proposal', label: 'Proposal', order: 2 },
   { key: 'negotiation', label: 'Negotiation', order: 3 },
-  { key: 'won', label: 'Closed Won', order: 4 },
-  { key: 'lost', label: 'Closed Lost', order: 5 },
+  { key: 'won', label: 'Closed Won', order: 4, closes: 'won' },
+  { key: 'lost', label: 'Closed Lost', order: 5, closes: 'lost' },
 ]
 
 const organizationSchema = new Schema(

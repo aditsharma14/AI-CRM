@@ -81,8 +81,8 @@ export default function PipelineTab() {
       <div>
         <h2 className="mb-3 font-serif text-lg font-semibold">Pipeline stages</h2>
         <p className="mb-3 text-sm text-muted dark:text-muted-dark">
-          These labels show up everywhere a deal's stage is displayed. The <code>won</code>/<code>lost</code> stages are
-          what trigger a deal closing — only their labels can be changed.
+          These labels show up everywhere a deal's stage is displayed. The stages that close a deal as won or lost are
+          set when the pipeline is configured (the <code>closes</code> flag) — only their labels can be changed here.
         </p>
         <div className="flex flex-col gap-2">
           {activeStages

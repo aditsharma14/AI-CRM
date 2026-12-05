@@ -2,6 +2,7 @@
 import jwt from 'jsonwebtoken'
 import mongoose from 'mongoose'
 
+import { backfillClosing } from '../scripts/backfill-closing-stages.js'
 import Activity from '../src/models/Activity.js'
 import { Company, Contact, Lead } from '../src/models/CRM.js'
 import Deal from '../src/models/Deal.js'
@@ -103,3 +104,9 @@ export function makeRecord(resource, org, user) {
 
 /** "Someone else in the same org" for a given acting role. */
 export const otherRoleThan = (role) => (role === 'member' ? 'owner' : 'member')
+
+/**
+ * Fixtures that write an org's stages straight to the database (a legacy shape, with no `closes`) call this after, as
+ * the deploy of scripts/backfill-closing-stages.js would have: the won/lost stages then carry their flags.
+ */
+export const backfillLegacyStages = () => backfillClosing({ apply: true })

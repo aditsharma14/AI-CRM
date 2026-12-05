@@ -1,11 +1,13 @@
 // @ts-check
 // Stage-transition validation, win/loss side effects, logging/notifying.
+import { logger } from '../config/logger.js'
 import { Company, Contact } from '../models/CRM.js'
 import Deal from '../models/Deal.js'
 import Organization from '../models/Organization.js'
 import { missOrForbidden, scopeFor } from '../policies/ownership.js'
 import { dealList } from '../schemas/deals.js'
 import { badRequest, conflict, notFound } from '../utils/http.js'
+import { closesOf, isUnflaggedClosing } from '../utils/pipeline.js'
 import { logActivity, notify } from './activityLogService.js'
 import { createCrudService } from './crudService.js'
 
@@ -28,7 +30,10 @@ const crud = createCrudService(Deal, {
 /** @typedef {import('../types/index.js').AuthUser} AuthUser */
 
 export const { list, getById, remove } = crud
-/** @typedef {{ key: string, label: string, order: number }} Stage */
+/** @typedef {{ key: string, label: string, order: number, closes: import('../utils/pipeline.js').ClosingStatus | null }} Stage */
+
+/** Orgs already warned about unflagged closing stages, so the warning is logged once per org and process. */
+const warnedUnflagged = new Set()
 
 /**
  * The org's pipeline stages (stage keys are only meaningful per org) and its currency.
@@ -39,7 +44,16 @@ export const { list, getById, remove } = crud
 async function pipelineOf(orgId) {
   const org = await Organization.findById(orgId).select('pipelineStages currency')
   if (!org) throw notFound('Organization not found.')
-  return { stages: org.pipelineStages, currency: org.currency }
+  // The one place a stage's `closes` is read (utils/pipeline.js): the rest of this file sees it settled.
+  const stages = org.pipelineStages.map((s) => ({ key: s.key, label: s.label, order: s.order, closes: closesOf(s) }))
+  if (org.pipelineStages.some(isUnflaggedClosing) && !warnedUnflagged.has(String(orgId))) {
+    warnedUnflagged.add(String(orgId))
+    logger.warn(
+      { orgId: String(orgId) },
+      'pipeline stages carry no `closes` flag: closing on the keys won/lost. Run scripts/backfill-closing-stages.js --apply',
+    )
+  }
+  return { stages, currency: org.currency }
 }
 
 /**
@@ -76,7 +90,7 @@ export async function create(actor, body, { session } = {}) {
   if (!stageKey) throw badRequest('stageKey: this organization has no pipeline stages.', 'VALIDATION_ERROR')
   const toStage = stageIn(stages, stageKey)
   const deal = await crud.create(actor, { ...body, currency: body.currency ?? currency, stageKey }, { session })
-  const closing = closesAs(toStage)
+  const closing = toStage.closes
   deal.stageKey = toStage.key
   if (closing) Object.assign(deal, { status: closing, closedAt: new Date() })
   // A deal created in an open stage is already in that state: no second write.
@@ -131,7 +145,7 @@ export async function moveStage(actor, dealId, stageKey, wonLostReason) {
     const moved = await Deal.findOneAndUpdate(
       { _id: dealId, ...scope, stageKey: deal.stageKey },
       stageChange(toStage, wonLostReason),
-      { returnDocument: 'after', session },
+      { returnDocument: 'after', runValidators: true, session },
     )
     if (!moved) {
       // Still ours but not where we read it: someone moved it first. Gone or no longer ours: the usual 404 / 403.
@@ -153,25 +167,12 @@ export async function moveStage(actor, dealId, stageKey, wonLostReason) {
  * @returns {import('mongoose').UpdateQuery<import('../models/Deal.js').DealRecord>}
  */
 function stageChange(toStage, wonLostReason) {
-  const closing = closesAs(toStage)
+  const closing = toStage.closes
   if (!closing) {
     return { $set: { stageKey: toStage.key, status: 'open' }, $unset: { closedAt: '', wonLostReason: '' } }
   }
   const $set = { stageKey: toStage.key, status: closing, closedAt: new Date() }
   return wonLostReason ? { $set: { ...$set, wonLostReason } } : { $set, $unset: { wonLostReason: '' } }
-}
-
-// Closing is keyed on these two keys, whatever an org labels them. Kept
-// hardcoded until S2.7 (docs/known-issues.md).
-const CLOSING_KEYS = ['won', 'lost']
-
-/**
- * @param {Stage} stage
- * @returns {'won' | 'lost' | null} The status a deal gets in this stage, or null if the stage doesn't close it.
- */
-function closesAs(stage) {
-  // Boundary cast: includes() proved the key is 'won' or 'lost'; tsc can't narrow through it.
-  return CLOSING_KEYS.includes(stage.key) ? /** @type {'won' | 'lost'} */ (stage.key) : null
 }
 
 /**
@@ -184,7 +185,7 @@ function closesAs(stage) {
  * @returns {Promise<void>}
  */
 async function recordStage(deal, toStage, actor, { isCreate, session }) {
-  const closing = closesAs(toStage)
+  const closing = toStage.closes
   if (!isCreate || closing) {
     await logActivity(
       {

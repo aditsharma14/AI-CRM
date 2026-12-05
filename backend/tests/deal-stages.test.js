@@ -6,7 +6,7 @@ import app from '../src/app.js'
 import Deal from '../src/models/Deal.js'
 import { ActivityLog, Notification } from '../src/models/Logs.js'
 import Organization from '../src/models/Organization.js'
-import { bearer, makeRecord, seedOrg } from './helpers.js'
+import { backfillLegacyStages, bearer, makeRecord, seedOrg } from './helpers.js'
 
 const api = '/api/v1/deals'
 let base, custom, other
@@ -28,6 +28,7 @@ beforeAll(async () => {
     { _id: other.org._id },
     { pipelineStages: [{ key: 'only_in_other', label: 'Theirs', order: 0 }] },
   )
+  await backfillLegacyStages()
 })
 
 const as = (ctx, role = 'owner') => bearer(ctx.tokens[role])
@@ -169,8 +170,9 @@ describe('closing stages on create', () => {
     expect(notifications).toHaveLength(0)
   })
 
-  it('the closing keys are the hardcoded won/lost, whatever the org calls them', async () => {
-    // custom org labels 'won' as "Signed": still a close (keys stay hardcoded until S2.7).
+  it('a closing stage closes whatever the org calls it', async () => {
+    // The custom org labels 'won' "Signed": still a close, because the backfill flagged it (closing-stages.test.js
+    // covers keys other than won/lost).
     const res = await create(custom, { stageKey: 'won' })
     expect(res.body.data.status).toBe('won')
   })

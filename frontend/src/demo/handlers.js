@@ -464,16 +464,19 @@ export function createDemoApi({ now = () => new Date() } = {}) {
     return stage
   }
   const applyStage = (deal, fromKey, toStage, actor, wonLostReason) => {
-    const closing = CLOSING_KEYS.includes(toStage.key)
+    // The stage's own flag decides, as in dealsService (the demo's org is always flagged).
+    const closing = toStage.closes ?? null
     const isCreate = fromKey === null
     deal.stageKey = toStage.key
     if (closing) {
-      deal.status = toStage.key
+      deal.status = closing
       deal.closedAt = stamp()
       if (wonLostReason) deal.wonLostReason = wonLostReason
+      else delete deal.wonLostReason
     } else {
       deal.status = 'open'
       delete deal.closedAt
+      delete deal.wonLostReason
     }
     deal.updatedAt = stamp()
     if (!isCreate || closing) {
@@ -487,7 +490,7 @@ export function createDemoApi({ now = () => new Date() } = {}) {
           : `Moved deal "${deal.title}" to ${toStage.label}`,
       )
     }
-    if (closing) notify(deal.ownerId, 'deal', deal, `Deal "${deal.title}" was marked ${toStage.key}.`)
+    if (closing) notify(deal.ownerId, 'deal', deal, `Deal "${deal.title}" was marked ${closing}.`)
   }
 
   const create = (resource, actor, body, extra = {}) => {
@@ -699,6 +702,7 @@ export function createDemoApi({ now = () => new Date() } = {}) {
         if (typeof body?.stageKey !== 'string' || !body.stageKey.trim()) throw badRequest('stageKey: is required')
         const deal = findWritable('deals', actor, params.id)
         const toStage = stageIn(body.stageKey.trim())
+        if (deal.stageKey === toStage.key) return [deal] // already there: nothing changes, nothing is logged
         applyStage(deal, deal.stageKey, toStage, actor, body.wonLostReason?.trim() || undefined)
         return [deal]
       },

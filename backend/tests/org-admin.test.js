@@ -328,7 +328,8 @@ describe('pipeline stages', () => {
     ]
     const res = await request(app).patch(`${api}/pipeline-stages`).set(as('owner')).send(stages)
     expect(res.status).toBe(200)
-    expect(res.body.data).toEqual(stages)
+    // The won and lost keys come back flagged: that is what closes a deal (closing-stages.test.js).
+    expect(res.body.data).toEqual([stages[0], { ...stages[1], closes: 'won' }, { ...stages[2], closes: 'lost' }])
   })
 
   it('forbids members from configuring the pipeline', async () => {

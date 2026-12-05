@@ -7,7 +7,7 @@ import { Lead } from '../src/models/CRM.js'
 import Deal from '../src/models/Deal.js'
 import { ActivityLog, Notification } from '../src/models/Logs.js'
 import Organization from '../src/models/Organization.js'
-import { bearer, makeRecord, seedOrg } from './helpers.js'
+import { backfillLegacyStages, bearer, makeRecord, seedOrg } from './helpers.js'
 
 let base, custom, other
 
@@ -31,6 +31,7 @@ beforeAll(async () => {
     { _id: other.org._id },
     { pipelineStages: [{ key: 'only_in_other', label: 'Theirs', order: 0 }] },
   )
+  await backfillLegacyStages()
 })
 
 afterEach(() => vi.restoreAllMocks())

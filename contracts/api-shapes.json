@@ -488,7 +488,8 @@
         {
           "key": "string",
           "label": "string",
-          "order": "number"
+          "order": "number",
+          "closes?": "string|null"
         }
       ],
       "emailTemplates": [],
@@ -536,7 +537,8 @@
       {
         "key": "string",
         "label": "string",
-        "order": "number"
+        "order": "number",
+        "closes?": "string|null"
       }
     ],
     "error": "null",

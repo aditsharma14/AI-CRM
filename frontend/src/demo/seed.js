@@ -29,8 +29,8 @@ const STAGES = [
   { key: 'qualified', label: 'Qualified', order: 1 },
   { key: 'proposal', label: 'Proposal', order: 2 },
   { key: 'negotiation', label: 'Negotiation', order: 3 },
-  { key: 'won', label: 'Closed Won', order: 4 },
-  { key: 'lost', label: 'Closed Lost', order: 5 },
+  { key: 'won', label: 'Closed Won', order: 4, closes: 'won' },
+  { key: 'lost', label: 'Closed Lost', order: 5, closes: 'lost' },
 ]
 
 const ORG_ID = oid(KIND.org, 1)

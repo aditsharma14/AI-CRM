@@ -2,6 +2,7 @@
 // Org admin and "me" request schemas — validators plus z.infer input types for orgAdminService.
 import { z } from 'zod'
 
+import { closesOf } from '../utils/pipeline.js'
 import { currency, email, objectId, password } from '../utils/validators.js'
 
 export const orgProfileUpdate = z
@@ -22,9 +23,25 @@ export const teamUpdate = z.object({
   memberIds: z.array(objectId).optional(),
 })
 
-export const pipelineStagesUpdate = z.array(
-  z.object({ key: z.string().trim().min(1), label: z.string().trim().min(1), order: z.number() }),
-)
+const pipelineStage = z.object({
+  key: z.string().trim().min(1),
+  label: z.string().trim().min(1),
+  order: z.number(),
+  // Which stages close a deal is config: exactly one closes as won, at least one as lost. null says "closes
+  // nothing" on purpose; leaving it out is read as the won/lost keys' old meaning (closesOf).
+  closes: z.enum(['won', 'lost']).nullable().optional(),
+})
+
+export const pipelineStagesUpdate = z.array(pipelineStage).superRefine((stages, ctx) => {
+  const closing = stages.map(closesOf)
+  const won = closing.filter((c) => c === 'won').length
+  if (won !== 1) {
+    ctx.addIssue({ code: 'custom', message: `closes: exactly one stage must close deals as won (got ${won})` })
+  }
+  if (!closing.includes('lost')) {
+    ctx.addIssue({ code: 'custom', message: 'closes: at least one stage must close deals as lost' })
+  }
+})
 
 export const emailTemplateCreate = z.object({
   name: z.string().trim().min(1),

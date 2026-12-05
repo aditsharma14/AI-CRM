@@ -8,6 +8,7 @@ import User from '../models/User.js'
 import { assertCanAssign, assertNotSelf, manageableRoles, memberMissOrForbidden } from '../policies/membership.js'
 import { assertReferencesInOrg, scopedPopulate } from '../policies/references.js'
 import { badRequest, notFound } from '../utils/http.js'
+import { closesOf } from '../utils/pipeline.js'
 import { hashToken } from '../utils/tokens.js'
 
 /** @typedef {import('../types/index.js').Role} Role */
@@ -213,9 +214,15 @@ export async function getPipelineStages(orgId) {
  * @throws {AppError} 404
  */
 export async function updatePipelineStages(orgId, stages) {
+  // Stored flagged: a client that doesn't know `closes` and sends won/lost gets them flagged, so the key fallback is
+  // never needed for an org that has saved its pipeline. A flag the client sent (null included) is kept as sent.
+  const flagged = stages.map((stage) => {
+    const closes = closesOf(stage)
+    return closes === null && stage.closes === undefined ? stage : { ...stage, closes }
+  })
   const org = await Organization.findByIdAndUpdate(
     orgId,
-    { pipelineStages: stages },
+    { pipelineStages: flagged },
     { new: true, runValidators: true },
   )
   if (!org) throw notFound('Organization not found.')
