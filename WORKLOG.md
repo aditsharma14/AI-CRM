@@ -556,3 +556,61 @@ package ships a musl prebuilt binary and the CI `docker` job builds and logs in 
   bcrypt work it sits beside.
 
 **Next:** A3 (containers: non-root `USER`, `HEALTHCHECK`, no published Mongo port), then A4 (CI governance).
+
+---
+
+## 2026-12-05 · Atomic deal moves, closing stages from config, and the move to direct pushes
+
+**Goal:** fix the race in `dealsService.moveStage` (two concurrent moves both succeeded, both logged, a "won"
+notification could fire twice) and take the closing stages from the org's pipeline instead of the hardcoded
+`CLOSING_KEYS` (known-issues #18). Also catch this log up on two things that happened since A2.
+
+**Catch-up**
+- **Direct pushes to `main`** replace "every change is a PR" (commits "ci: never cancel runs on main" and "docs: direct
+  pushes to main, Dependabot PRs the one exception"). Before every push lint, typecheck, format:check and every affected
+  suite pass locally; CI runs on every push to `main`, and a red `main` is fixed forward first. The repository admin
+  has an "always" bypass in the ruleset; force pushes and deletion stay blocked and history stays linear. Dependabot
+  PRs are the one exception: the owner merges them with Rebase and merge once the 6 jobs are green. `cancel-in-progress`
+  is off for `main`, so every push gets a full run. Docs now cite PR numbers for older changes and a short commit
+  subject for newer ones (CLAUDE.md §8, CONTRIBUTING.md, docs/ci.md, docs/conventions.md).
+- **Dependabot PRs #71 to #77 merged:** the ai, backend and frontend minor-and-patch groups, jsdom 30 to 31,
+  `@testing-library/jest-dom`, `actions/upload-artifact` 4 to 7 and `actions/setup-python` 5 to 7. CI was green on each.
+
+**Changed** (directly on `main`)
+- **"fix(deals): move-stage is one conditional update":** `moveStage` reads the deal (access first, so a 403/404 never
+  depends on the stage asked for), then runs one `findOneAndUpdate` filtered on `{ _id, orgId, ...scopeFor(write),
+  stageKey: <stage it read> }`, with the audit entry and the notification in the same transaction. A lost race is 409
+  `CONFLICT` (new `conflict()` helper, a row in CLAUDE.md §3); a stale read, a deleted deal and a deal that is no longer
+  the member's are told apart by `exists` and `missOrForbidden`. A move to the stage the deal is already in is a 200
+  no-op (no audit entry, no notification). A reopen clears `closedAt` and `wonLostReason`; a move between closing
+  stages without a reason doesn't keep the old one. A 409 is stored and replayed for its Idempotency-Key (the outcome is
+  final); a new key after a refetch can succeed.
+- **"feat(deals): closing stages come from the org's pipeline":** `closes: 'won' | 'lost' | null` on a pipeline stage
+  (`null` = closes nothing, on purpose). The pipeline update needs exactly one `won` and at least one `lost`, else 400
+  `VALIDATION_ERROR`, and stores won/lost-keyed stages flagged. `scripts/backfill-closing-stages.js` (dry run by default,
+  `--apply`, idempotent, never touches a stage that already has a flag) flags existing orgs; until it runs, a stage
+  with no flag at all falls back to its key and logs a warning once per org (`utils/pipeline.js`). Removing a stage
+  that holds deals has no rule and still hasn't (a known-issues finding, now pinned by a test); only the closing rules
+  can refuse a removal.
+- **Clients:** the Pipeline page answers a 409 with a toast ("This deal was moved by someone else"), closes the stale
+  dialog and refetches the deals and the pipeline. Settings sends `closes` back unchanged when stage labels are saved.
+  The demo's seed and handlers follow (`closes`, the same-stage no-op, reopen clearing the reason). The demo never
+  answers 409: it handles one request at a time and a move names no expected stage, so nothing can race. The 409 body is
+  the generic error envelope, already in `contracts/api-shapes.json`; the contract gained `closes?` on a stage.
+
+**Verified** (Windows 11, Node 24): failing tests first, run locally before each fix: `deal-move-race.test.js` 11 of 12
+red, `closing-stages.test.js` 16 of 18 red, the 409 toast test red. After: `npm run test:coverage` in `backend/` 47
+files, 822 passed, 1 skipped, `src/services` 99.05% lines (gate 98.65%); frontend 33 files, 361 passed; e2e 3 of 3;
+demo e2e 4 of 4; pytest 152; root lint, typecheck and format:check clean. The ownership matrix, cross-org and
+idempotency suites pass unchanged.
+
+**Found on the way**
+- After the Dependabot merges the local `node_modules` (backend, frontend, root) were behind the lockfiles, and the
+  Playwright bump needed `npx playwright install chromium`. Vitest also fails with "failed to find the runner" now and
+  then when started right after another run; a rerun passes.
+- Mongoose prints a deprecation warning for `new: true` in `orgAdminService.updatePipelineStages` (and other
+  `findOneAndUpdate` calls); `returnDocument: 'after'` is the replacement. Not changed here.
+
+**Next:** an ADR pass (the next task writes them); a UI to choose which stage closes (today only the API sets
+`closes`); a rule for deals in a removed stage.
+

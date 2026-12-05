@@ -202,8 +202,9 @@ never retries them, and `PATCH /activities/:id/toggle-status`, which flips (know
 - **Same key, another body or path:** 422 `IDEMPOTENCY_KEY_REUSED`. The body is compared as a sha256 of the validated
   body with its keys sorted, so field order doesn't matter. `/leads/A/convert` and `/leads/B/convert` are different
   paths.
-- **A 4xx from the handler** (`ALREADY_CONVERTED`, 403, 404, …) is stored and replayed like a success: the answer
-  won't change on a retry.
+- **A 4xx from the handler** (`ALREADY_CONVERTED`, 403, 404, 409 `CONFLICT`, …) is stored and replayed like a success: the answer
+  won't change on a retry. For a lost race that is right: the same key replays the same 409 (`Idempotent-Replayed:
+  true`), and the client retries with a new key after it has refetched.
 - **A 5xx deletes the record**, so the retry runs the handler again. A 5xx is the server failing, not an answer
   about the request: the transaction rolled back or the write never happened, and the next attempt may well
   succeed. Storing it would replay the failure for 24 h to a client that did nothing wrong.

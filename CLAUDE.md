@@ -212,6 +212,7 @@ Read in [backend/src/config/index.js](backend/src/config/index.js) (`GIT_COMMIT`
   `docker` (compose stack, PRIMARY replica set, [smoke.mjs](scripts/smoke.mjs) through nginx). They run on every push to `main` (never cancelled there). The ruleset requires the 6 checks on PRs; the repository admin bypasses it for direct pushes, so the local checks come first and a red `main` is fixed forward immediately ([CONTRIBUTING.md](CONTRIBUTING.md)).
 - **Docker:** compose sets the api's own env (replica-set `MONGO_URI`, `CLIENT_ORIGIN`, a dev-only JWT secret); `backend/.env` is optional;
   `.dockerignore` keeps `.env` and `node_modules` out. An existing DB after an index change: `node scripts/sync-indexes.js --apply` (backend/).
+  An existing DB whose orgs predate `closes` on pipeline stages: `node scripts/backfill-closing-stages.js` (a dry run) then `--apply` (backend/; idempotent, flags only unflagged won/lost stages; until it runs, closing falls back to the keys `won`/`lost` and logs a warning once per org).
 - **Replica set:** a standalone mongod makes lead convert fail ("Transaction numbers are only allowed on a replica set").
   To convert a local service: add `replication:` / `  replSetName: rs0` to `mongod.cfg`, restart the service, then run
   `mongosh --eval "rs.initiate()"` once. Tests and e2e start their own in-memory replica sets.

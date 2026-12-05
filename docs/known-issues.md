@@ -14,8 +14,17 @@ plus a record of what has been resolved. Newest resolutions first.
   [bench/sde1-baseline.md](../bench/sde1-baseline.md) (relevance order or Atlas Search).
 - **The Dashboard's counts and sums walk every index key of the org** (S1.9: covered, no documents read, 46 ms p95 at
   100k leads). They grow linearly; running totals per org would make them constant.
-- **[#18] The `won`/`lost` stage keys are hardcoded** (`CLOSING_KEYS` in [dealsService.js](../backend/src/services/dealsService.js);
-  closing a deal is keyed on them). An org that renames its closing stages' *keys* never closes a deal. Open for S2.7.
+- **Removing a pipeline stage that still holds deals leaves them on an unknown `stageKey`.** The pipeline update
+  replaces the list as sent; a deal in a removed stage keeps its `stageKey` (the UI shows the raw key) and can still be
+  moved out of it. Only the closing
+  rules refuse a removal: exactly one stage closes as won and at least one as lost
+  ([closing-stages.test.js](../backend/tests/closing-stages.test.js)). A guard needs a rule for where the deals go.
+- **Mongoose's `new: true` option is deprecated on `findOneAndUpdate`** (it prints a warning in tests and the API
+  log; seen on `updatePipelineStages` in [orgAdminService.js](../backend/src/services/orgAdminService.js) and the CRUD
+  factory). The replacement is `returnDocument: 'after'`, already used by `moveStage`. Switch the rest in one change.
+- **Vitest sometimes fails with "failed to find the runner"** (every file in the run, "no tests") when started right
+  after another run on Windows. Seen in `backend/` and `frontend/` after the Dependabot merges (2026-12-05); a rerun
+  passes. Cause not found; stale `node_modules` after a lockfile bump was ruled out by `npm ci`.
 - **[#19] Pipeline save is two calls (move-stage, then update), not atomic;** revisit with a single endpoint or transaction in
   S2.7. (S1.3b made the UI resync after a partial failure, and a retry doesn't repeat the move.)
 - **A hard load of a demo route with a parameter answers HTTP 404** (`/AI-CRM/leads/<id>`, `/AI-CRM/invite/<token>`).
@@ -82,7 +91,8 @@ plus a record of what has been resolved. Newest resolutions first.
 - **Idempotency: a lost "done" save can run a write twice** (S2.2, #60). If saving the answer fails after the
   handler committed, the answer is still sent and the error logged (`idempotency record not saved`), but the key stays
   in progress. Within its 60 s lease a retry gets 409; after it, the retry runs the handler again: a second lead or
-  deal, or a second move-stage audit entry (the brief's own single-flight and cache usually absorb a second POST).
+  deal (a second move-stage is a no-op: the deal is already in the stage; the brief's own single-flight and cache
+  usually absorb a second POST).
   Lead convert has no such window: it saves inside its transaction. Tested both ways in
   [idempotency.test.js](../backend/tests/idempotency.test.js). Closing it for the others means a transaction around
   each of them.
@@ -119,6 +129,8 @@ plus a record of what has been resolved. Newest resolutions first.
 ## Resolved
 | Date | Issue | Fix |
 |---|---|---|
+| 2026-12-05 | **Two concurrent moves of a deal both succeeded** (find, then save): two audit entries, and a "won" notification could fire twice | move-stage is one conditional update on the stage it read, with its audit entry and notification in the same transaction; the loser gets 409 `CONFLICT`, a move to the stage the deal is in is a no-op, a reopen clears `closedAt` and `wonLostReason` ("fix(deals): move-stage is one conditional update") |
+| 2026-12-05 | **[#18] The `won`/`lost` stage keys were hardcoded** (`CLOSING_KEYS`): an org that renamed its closing stages' keys never closed a deal | `closes: 'won' \| 'lost'` on a pipeline stage, validated on update (one won, at least one lost); `scripts/backfill-closing-stages.js` flags existing orgs, and the key fallback remains only as a logged safety net ("feat(deals): closing stages come from the org's pipeline") |
 | 2026-11-07 | **The AI brief's limits and single-flight lived in the API process** (two Maps and an in-flight promise table): each replica had its own, and a slow brief held an HTTP request open for up to 90 s | the brief is a job in MongoDB, run by separate worker processes: a partial unique index is the single-flight, the limits are rows counted on `at`, and every claim, lease, retry and shutdown path is tested, including a real worker killed mid-job (#58) |
 | 2026-11-06 | **Every demo deep link answered HTTP 404** (`/AI-CRM/login`, `/AI-CRM/deals`): Pages served `404.html`, which is the app, so it loaded, but crawlers and link previews saw a 404 | the demo build writes a copy of `index.html` per route without a parameter, which Pages serves with 200; a test keeps the list in step with `App.jsx`, and the demo e2e checks both statuses (#39) |
 | 2026-11-06 | **A link stated plainly in a note was allowed in the email** (the check allowed any link the history held) | links only from the company's website (`Company.domain`, or an ASCII subdomain), never from history text; hosts compared lower case, without a trailing dot and as punycode, so Cyrillic look-alikes, IDNs and `user@host` don't match; prompt `lead-brief/2` (#36) |
