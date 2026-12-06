@@ -1,5 +1,5 @@
 // @ts-check
-// Generic factory: list/getById/create/update/remove for any model.
+// Generic factory: list/getById/create/update/remove for any model. Every write commits with its audit entry.
 import User from '../models/User.js'
 import { canReassign, missOrForbidden, ownerField, sanitizeWrite, scopeFor } from '../policies/ownership.js'
 import { assertReferencesInOrg, scopedPopulate } from '../policies/references.js'
@@ -23,6 +23,8 @@ import { labelFor, logActivity } from './activityLogService.js'
  * @property {string} [dateField]
  * @property {import('mongoose').PopulateOptions | import('mongoose').PopulateOptions[]} [populate]
  * @property {string} [activityLabel] e.g. "Lead" — enables audit-trail logging of create/update/delete.
+ * @property {(doc: import('mongoose').HydratedDocument<any>) => string} [describe] What the audit message calls a record
+ *   (default: the lowercase label and the record's name, `lead "Acme"`); an activity says `task "Call back"`.
  * @property {(body: Record<string, unknown>) => import('../policies/references.js').Reference[]} [references]
  *   The ids a write body points at; create and update reject any outside the caller's org.
  */
@@ -37,7 +39,16 @@ import { labelFor, logActivity } from './activityLogService.js'
  * @returns The five operations, typed to the model's documents.
  */
 export function createCrudService(Model, options) {
-  const { resource, list = { filters: {} }, searchFields, dateField, populate, activityLabel, references } = options
+  const {
+    resource,
+    list = { filters: {} },
+    searchFields,
+    dateField,
+    populate,
+    activityLabel,
+    describe,
+    references,
+  } = options
   const filterableFields = Object.keys(list.filters)
   const sortableFields = list.sort ?? []
   const field = ownerField(resource) // throws at boot for a resource with no policy
@@ -60,7 +71,9 @@ export function createCrudService(Model, options) {
         // Boundary cast: with T generic, Mongoose can't resolve _id's type, but
         // every model in this app uses the default ObjectId _id.
         entityId: /** @type {import('mongoose').Types.ObjectId} */ (doc._id),
-        message: `${action === 'create' ? 'Created' : action === 'update' ? 'Updated' : 'Deleted'} ${activityLabel.toLowerCase()} "${labelFor(doc)}"`,
+        message: `${action === 'create' ? 'Created' : action === 'update' ? 'Updated' : 'Deleted'} ${
+          describe ? describe(doc) : `${activityLabel.toLowerCase()} "${labelFor(doc)}"`
+        }`,
       },
       { session },
     )
@@ -71,15 +84,27 @@ export function createCrudService(Model, options) {
   /**
    * @param {AuthUser} actor
    * @param {Record<string, unknown>} body
+   * @param {import('mongoose').ClientSession} session
    * @returns {Promise<void>}
    * @throws {import('../utils/http.js').AppError} 400 INVALID_OWNER
    */
-  const assertOwnerInOrg = async (actor, body) => {
+  const assertOwnerInOrg = async (actor, body, session) => {
     if (!canReassign(actor, resource) || body[field] === undefined || String(body[field]) === String(actor.id)) return
-    if (!(await User.exists({ _id: String(body[field]), orgId: actor.orgId }))) {
+    if (!(await User.exists({ _id: String(body[field]), orgId: actor.orgId }).session(session))) {
       throw badRequest(`${field} must be a member of your organization.`, 'INVALID_OWNER')
     }
   }
+
+  /**
+   * Runs `work` in the caller's transaction, or in one of its own. The write and its audit entry are in `work`, so
+   * they commit or roll back together. Mongoose reruns `work` after a transient error (a write conflict), so it must
+   * only touch the database through `session`: no logging and no in-memory state that a rerun would repeat.
+   * @template R
+   * @param {import('mongoose').ClientSession | undefined} session
+   * @param {(session: import('mongoose').ClientSession) => Promise<R>} work
+   * @returns {Promise<R>}
+   */
+  const transact = (session, work) => (session ? work(session) : Model.db.transaction(work))
 
   return {
     /**
@@ -116,62 +141,70 @@ export function createCrudService(Model, options) {
      * @throws {import('../utils/http.js').AppError} 400 INVALID_OWNER, 400 VALIDATION_ERROR (a reference outside the org)
      */
     async create(actor, body, { session } = {}) {
-      const clean = sanitizeWrite(actor, resource, body, { isCreate: true })
-      await assertOwnerInOrg(actor, clean)
-      if (references) await assertReferencesInOrg(actor.orgId, references(clean), { session })
-      // orgId last, so nothing in the body can ever override it.
-      // Boundary cast: `clean` was validated by the resource's Zod schema and
-      // sanitised by the policy, but tsc can't relate that to the generic T.
-      const created =
-        /** @type {import('mongoose').DeepPartial<import('mongoose').ApplyBasicCreateCasting<import('mongoose').Require_id<T>>>} */ (
-          /** @type {unknown} */ ({ ...clean, orgId: actor.orgId })
-        )
-      // Array form: it's the only way Model.create takes a session.
-      const [first] = await Model.create([created], { session })
-      // Boundary cast: create([one doc]) resolves to exactly one document, but tsc only
-      // sees the array overload's loosely typed, possibly-undefined element.
-      const doc = /** @type {import('mongoose').HydratedDocument<T>} */ (first)
-      await log(actor, 'create', doc, { session })
-      return doc
+      return transact(session, async (tx) => {
+        const clean = sanitizeWrite(actor, resource, body, { isCreate: true })
+        await assertOwnerInOrg(actor, clean, tx)
+        if (references) await assertReferencesInOrg(actor.orgId, references(clean), { session: tx })
+        // orgId last, so nothing in the body can ever override it.
+        // Boundary cast: `clean` was validated by the resource's Zod schema and
+        // sanitised by the policy, but tsc can't relate that to the generic T.
+        const created =
+          /** @type {import('mongoose').DeepPartial<import('mongoose').ApplyBasicCreateCasting<import('mongoose').Require_id<T>>>} */ (
+            /** @type {unknown} */ ({ ...clean, orgId: actor.orgId })
+          )
+        // Array form: it's the only way Model.create takes a session.
+        const [first] = await Model.create([created], { session: tx })
+        // Boundary cast: create([one doc]) resolves to exactly one document, but tsc only
+        // sees the array overload's loosely typed, possibly-undefined element.
+        const doc = /** @type {import('mongoose').HydratedDocument<T>} */ (first)
+        await log(actor, 'create', doc, { session: tx })
+        return doc
+      })
     },
 
     /**
      * @param {AuthUser} actor
      * @param {string} id
      * @param {Record<string, unknown>} body A validated update body (see src/schemas).
+     * @param {import('./activityLogService.js').WriteOptions} [options] Pass a session to update inside a transaction.
      * @returns {Promise<import('mongoose').HydratedDocument<T>>}
      * @throws {import('../utils/http.js').AppError} 400 INVALID_OWNER, 400 VALIDATION_ERROR (a reference outside the org), 403, 404
      */
-    async update(actor, id, body) {
-      const clean = sanitizeWrite(actor, resource, body)
-      await assertOwnerInOrg(actor, clean)
-      if (references) await assertReferencesInOrg(actor.orgId, references(clean))
-      // One atomic, scoped write: a record the caller can't change is simply
-      // not matched, so there's no check-then-write race.
-      const doc = await Model.findOneAndUpdate(
-        { _id: id, orgId: actor.orgId, ...scopeFor(actor, resource, 'write') },
-        clean,
-        {
-          new: true,
-          runValidators: true,
-        },
-      )
-      if (!doc) throw await missOrForbidden(Model, actor, id)
-      await log(actor, 'update', doc)
-      return doc
+    async update(actor, id, body, { session } = {}) {
+      return transact(session, async (tx) => {
+        const clean = sanitizeWrite(actor, resource, body)
+        await assertOwnerInOrg(actor, clean, tx)
+        if (references) await assertReferencesInOrg(actor.orgId, references(clean), { session: tx })
+        // One atomic, scoped write: a record the caller can't change is simply
+        // not matched, so there's no check-then-write race.
+        const doc = await Model.findOneAndUpdate(
+          { _id: id, orgId: actor.orgId, ...scopeFor(actor, resource, 'write') },
+          clean,
+          { returnDocument: 'after', runValidators: true, session: tx },
+        )
+        if (!doc) throw await missOrForbidden(Model, actor, id)
+        await log(actor, 'update', doc, { session: tx })
+        return doc
+      })
     },
 
     /**
      * @param {AuthUser} actor
      * @param {string} id
+     * @param {import('./activityLogService.js').WriteOptions} [options] Pass a session to delete inside a transaction.
      * @returns {Promise<import('mongoose').HydratedDocument<T>>}
      * @throws {import('../utils/http.js').AppError} 403, 404
      */
-    async remove(actor, id) {
-      const doc = await Model.findOneAndDelete({ _id: id, orgId: actor.orgId, ...scopeFor(actor, resource, 'delete') })
-      if (!doc) throw await missOrForbidden(Model, actor, id)
-      await log(actor, 'delete', doc)
-      return doc
+    async remove(actor, id, { session } = {}) {
+      return transact(session, async (tx) => {
+        const doc = await Model.findOneAndDelete(
+          { _id: id, orgId: actor.orgId, ...scopeFor(actor, resource, 'delete') },
+          { session: tx },
+        )
+        if (!doc) throw await missOrForbidden(Model, actor, id)
+        await log(actor, 'delete', doc, { session: tx })
+        return doc
+      })
     },
   }
 }

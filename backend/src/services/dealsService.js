@@ -79,11 +79,14 @@ function stageIn(stages, stageKey) {
  * these rules and close-on-create can't be skipped.
  * @param {AuthUser} actor
  * @param {import('../schemas/deals.js').DealCreateInput & { convertedFromLeadId?: unknown }} body
- * @param {import('./activityLogService.js').WriteOptions} [options] Pass a session to create inside a transaction.
+ * @param {import('./activityLogService.js').WriteOptions} [options] Pass a session to create inside the caller's
+ *   transaction; without one the deal, its audit entries and its notification commit in one of their own.
  * @returns {Promise<import('mongoose').HydratedDocument<import('../models/Deal.js').DealRecord>>}
  * @throws {import('../utils/http.js').AppError} 400 VALIDATION_ERROR, 400 INVALID_OWNER, 404
  */
 export async function create(actor, body, { session } = {}) {
+  // Mongoose reruns the callback after a transient error, so it only touches the database through `tx`.
+  if (!session) return Deal.db.transaction((tx) => create(actor, body, { session: tx }))
   const { stages, currency } = await pipelineOf(actor.orgId)
   const first = [...stages].sort((a, b) => a.order - b.order)[0]
   const stageKey = body.stageKey ?? first?.key

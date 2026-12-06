@@ -103,6 +103,9 @@ export const notesRoutes = crudRouter(
     resource: 'note',
     list: noteList,
     populate: { path: 'authorId', select: 'name avatarUrl' },
+    activityLabel: 'Note',
+    // "Created note "Called, will ring back" on a lead": the first 40 characters, and what it is attached to.
+    describe: (doc) => `note "${doc.body.length > 40 ? `${doc.body.slice(0, 40)}…` : doc.body}" on a ${doc.entityType}`,
     // What a note is attached to is fixed after create, so only a create body carries entityId.
     references: (body) =>
       body.entityId === undefined

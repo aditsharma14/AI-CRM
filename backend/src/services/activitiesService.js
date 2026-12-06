@@ -10,10 +10,12 @@ import { createCrudService } from './crudService.js'
 /** @typedef {import('../types/index.js').PageMeta} PageMeta */
 /** @typedef {import('mongoose').HydratedDocument<import('../models/Activity.js').ActivityRecord>} ActivityDoc */
 
-// get/update/remove come from the factory, scoped by assigneeId. Update and
-// delete aren't audit-logged, so no activityLabel.
+// get/create/update/remove come from the factory, scoped by assigneeId; each is audit-logged with the activity's own
+// type in the message ("Created task ..."), in the same transaction as the write.
 export const crud = createCrudService(Activity, {
   resource: 'activity',
+  activityLabel: 'Activity',
+  describe: (doc) => `${doc.type} "${doc.title}"`,
   populate: { path: 'assigneeId', select: 'name' },
   references: (body) => {
     const linkedTo = /** @type {{ entityType?: unknown, entityId?: unknown } | undefined} */ (body.linkedTo)
@@ -62,35 +64,45 @@ export async function list(actor, { page, limit, type, status, assigneeId, entit
 }
 
 /**
- * Factory create (owner rules, same-org assignee check) plus the type-aware log message.
+ * Factory create (owner rules, same-org assignee check), which logs the type-aware message in its own transaction.
  * @param {AuthUser} actor
  * @param {import('../schemas/activities.js').ActivityCreateInput} body
  * @returns {Promise<ActivityDoc>}
  * @throws {import('../utils/http.js').AppError} 400 INVALID_OWNER
  */
 export async function create(actor, body) {
-  const doc = await crud.create(actor, body)
-  await logActivity({
-    orgId: actor.orgId,
-    userId: actor.id,
-    action: 'create',
-    entityType: 'activity',
-    entityId: doc._id,
-    message: `Created ${doc.type} "${doc.title}"`,
-  })
-  return doc
+  return crud.create(actor, body)
 }
 
 /**
+ * Flips done/open and logs it ("Marked task ... as done" / "Reopened task ..."), in one transaction.
  * @param {AuthUser} actor
  * @param {string} id
  * @returns {Promise<ActivityDoc>}
  * @throws {import('../utils/http.js').AppError} 403, 404
  */
 export async function toggleStatus(actor, id) {
-  const doc = await Activity.findOne({ _id: id, orgId: actor.orgId, ...scopeFor(actor, 'activity', 'write') })
-  if (!doc) throw await missOrForbidden(Activity, actor, id)
-  doc.status = doc.status === 'done' ? 'open' : 'done'
-  await doc.save()
-  return doc
+  // Mongoose reruns the callback after a transient error: it reads the status afresh each time and keeps no state.
+  return Activity.db.transaction(async (session) => {
+    const doc = await Activity.findOne({
+      _id: id,
+      orgId: actor.orgId,
+      ...scopeFor(actor, 'activity', 'write'),
+    }).session(session)
+    if (!doc) throw await missOrForbidden(Activity, actor, id)
+    doc.status = doc.status === 'done' ? 'open' : 'done'
+    await doc.save({ session })
+    await logActivity(
+      {
+        orgId: actor.orgId,
+        userId: actor.id,
+        action: 'toggle',
+        entityType: 'activity',
+        entityId: doc._id,
+        message: `${doc.status === 'done' ? 'Marked' : 'Reopened'} ${doc.type} "${doc.title}"${doc.status === 'done' ? ' as done' : ''}`,
+      },
+      { session },
+    )
+    return doc
+  })
 }

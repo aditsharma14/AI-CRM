@@ -1,0 +1,54 @@
+{
+  "label": "s2-3-write10b-after-1",
+  "date": "2026-12-06T04:45:17.962Z",
+  "machine": {
+    "cpu": "AMD Ryzen 7 8840HS w/ Radeon 780M Graphics",
+    "threads": 16,
+    "ramGb": 31,
+    "os": "Windows_NT 10.0.26200",
+    "node": "v24.16.0",
+    "mongo": "8.2.6"
+  },
+  "method": {
+    "warmupSeconds": 5,
+    "runs": 3,
+    "runSeconds": 10,
+    "leads": 5000
+  },
+  "results": [
+    {
+      "name": "PATCH /leads/:id, 10 connections",
+      "connections": 10,
+      "runs": [
+        {
+          "p50": 16,
+          "p95": 31,
+          "mean": 19.31,
+          "reqPerSec": 502
+        },
+        {
+          "p50": 16,
+          "p95": 30,
+          "mean": 17.76,
+          "reqPerSec": 545
+        },
+        {
+          "p50": 15,
+          "p95": 29,
+          "mean": 16.4,
+          "reqPerSec": 589
+        }
+      ],
+      "p50": 16,
+      "p95": 30,
+      "mean": 17.76,
+      "reqPerSec": 545,
+      "spread": {
+        "p50": "15-16",
+        "p95": "29-31",
+        "mean": "16.4-19.31",
+        "reqPerSec": "502-589"
+      }
+    }
+  ]
+}

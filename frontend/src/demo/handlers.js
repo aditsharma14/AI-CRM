@@ -77,6 +77,8 @@ const RESOURCES = {
     fields: ['name', 'email', 'phone', 'title', 'companyId', 'tags', 'ownerId'],
     required: ['name'],
     defaults: () => ({ tags: [] }),
+    label: (r) => r.name,
+    logged: 'contact',
   },
   companies: {
     model: 'Company',
@@ -89,6 +91,8 @@ const RESOURCES = {
     fields: ['name', 'domain', 'industry', 'size', 'ownerId'],
     required: ['name'],
     defaults: () => ({}),
+    label: (r) => r.name,
+    logged: 'company',
   },
   deals: {
     model: 'Deal',
@@ -139,6 +143,9 @@ const RESOURCES = {
     ],
     required: ['type', 'title'],
     defaults: () => ({ allDay: false, status: 'open' }),
+    logged: 'activity',
+    // What an audit message calls it, as in the API: "Created task "Call back"".
+    describe: (r) => `${r.type} "${r.title}"`,
   },
   notes: {
     model: 'Note',
@@ -150,6 +157,8 @@ const RESOURCES = {
     fields: ['entityType', 'entityId', 'body'],
     required: ['entityType', 'entityId', 'body'],
     defaults: () => ({}),
+    logged: 'note',
+    describe: (r) => `note "${r.body.length > 40 ? `${r.body.slice(0, 40)}…` : r.body}" on a ${r.entityType}`,
   },
 }
 
@@ -249,6 +258,8 @@ export function createDemoApi({ now = () => new Date() } = {}) {
     return record
   }
 
+  /** What an audit message calls a record: `lead "Acme"`, `task "Call back"`. */
+  const noun = (spec, record) => (spec.describe ? spec.describe(record) : `${spec.logged} "${spec.label(record)}"`)
   const log = (actor, action, entityType, record, message) => {
     const when = stamp()
     db.logs.push({
@@ -517,8 +528,7 @@ export function createDemoApi({ now = () => new Date() } = {}) {
       return record
     }
     db[resource].push(record)
-    if (spec.logged) log(actor, 'create', spec.logged, record, `Created ${spec.logged} "${spec.label(record)}"`)
-    if (resource === 'activities') log(actor, 'create', 'activity', record, `Created ${record.type} "${record.title}"`)
+    if (spec.logged) log(actor, 'create', spec.logged, record, `Created ${noun(spec, record)}`)
     return record
   }
   const update = (resource, actor, recordId, body) => {
@@ -530,7 +540,7 @@ export function createDemoApi({ now = () => new Date() } = {}) {
       throw badRequest('body: is required')
     const record = findWritable(resource, actor, recordId)
     Object.assign(record, clean, { updatedAt: stamp() })
-    if (spec.logged) log(actor, 'update', spec.logged, record, `Updated ${spec.logged} "${spec.label(record)}"`)
+    if (spec.logged) log(actor, 'update', spec.logged, record, `Updated ${noun(spec, record)}`)
     return record
   }
   const remove = (resource, actor, recordId) => {
@@ -538,7 +548,7 @@ export function createDemoApi({ now = () => new Date() } = {}) {
     const spec = RESOURCES[resource]
     const record = findWritable(resource, actor, recordId)
     db[resource] = db[resource].filter((r) => r !== record)
-    if (spec.logged) log(actor, 'delete', spec.logged, record, `Deleted ${spec.logged} "${spec.label(record)}"`)
+    if (spec.logged) log(actor, 'delete', spec.logged, record, `Deleted ${noun(spec, record)}`)
   }
 
   // ---- routing
@@ -711,6 +721,14 @@ export function createDemoApi({ now = () => new Date() } = {}) {
     route('patch', '/activities/:id/toggle-status', ({ actor, params }) => {
       const activity = findWritable('activities', actor, params.id)
       Object.assign(activity, { status: activity.status === 'done' ? 'open' : 'done', updatedAt: stamp() })
+      const done = activity.status === 'done'
+      log(
+        actor,
+        'toggle',
+        'activity',
+        activity,
+        `${done ? 'Marked' : 'Reopened'} ${activity.type} "${activity.title}"${done ? ' as done' : ''}`,
+      )
       return [activity]
     }),
     ...Object.keys(RESOURCES).flatMap(crudRoutes),
