@@ -614,3 +614,65 @@ idempotency suites pass unchanged.
 **Next:** an ADR pass (the next task writes them); a UI to choose which stage closes (today only the API sets
 `closes`); a rule for deals in a removed stage.
 
+
+---
+
+## 2026-12-05 · Audit entries in the write's transaction; per-currency totals
+
+**Goal:** (A) every CRM write commits together with its audit entry, and every CRM mutation is logged (CLAUDE.md §7
+rule 6); (B) the Dashboard never adds amounts of different currencies (known-issues #27).
+
+**Changed** (directly on `main`, three commits)
+- **"fix: audit entries in the same transaction as their write":** `crudService` `update` and `remove` (and `create`)
+  run in one transaction with their `logActivity`; reference and owner checks join the session. `describe` option for the
+  message. Activity create, update, delete and **toggle** (new entry: "Marked task … as done" / "Reopened task …") and
+  note create, update, delete are now logged too, each in the same transaction. Callbacks are rerun-safe (no `req.log`,
+  no state that outlives a retry). The demo logs the same writes, so "Recent activity" matches.
+- **"fix: per-currency insights":** `currency` is required on a deal. `dealsByStage` is `[{ stageKey, count, totals:
+  [{ currency, value }] }]`, `openPipelineValue` became `openPipelineTotals`, and `wonLostByMonth` rows carry `totals`.
+  Never converted (no rates). The aggregations group on `$currency` and `$match` `orgId` first; the two covered indexes
+  became `{orgId, stageKey, currency, value}` and `{orgId, status, currency, value}` and `query-plans.test.js` proves both
+  sums read only the index (`totalDocsExamined` 0). `sync-indexes.js --apply` drops the two old ones.
+  `scripts/backfill-deal-currency.js` (dry run by default, `--apply`, idempotent) gives deals without a currency the
+  org's. Existing database: backfill `--apply`, then `sync-indexes --apply` (CLAUDE.md §6). UI: one line per currency,
+  the org's first; Reports has one chart per currency (a single-currency org looks as before). Contract, demo handlers
+  and seed (one USD deal) follow; the demo e2e reads the INR line.
+- **"docs: known-issues #27 resolved, …":** known-issues, conventions ("Write and audit entry in one transaction",
+  "Money is never summed across currencies"), CLAUDE.md §6 and §7 rule 6, this entry.
+
+**Bench** (`scripts/bench/write.mjs`, `PATCH /leads/:id`, 5,000 leads of the 100k-lead `nimbus-bench` org, local
+single-node replica set from the mongodb-memory-server binary on :27018, data outside the repo, deleted afterwards;
+one 5 s warm-up then 3 x 10 s; median and spread of the 3 runs):
+
+| | p50 ms | p95 ms | req/s |
+|---|---|---|---|
+| before, 1 connection | 31 (31-31) | 32 (32-32) | 32 |
+| after, 1 connection | 15 (15-15) | 16 (16-16) | 63 (62-64) |
+| before, 10 connections (3 more invocations of 3 runs) | 31 (31-31) | 33 (33-33) | 316 (315-318) |
+| after, 10 connections (3 more invocations of 3 runs) | 16 (16-16) | 30 (30-31) | 545 (533-546) |
+
+The transaction adds no latency: the write is not slower, it is faster. The before medians are multiples of about
+15.6 ms, the Windows timer tick, so the 2x is probably the before path crossing one more tick, not a real halving; read
+it as "no overhead", not as a speed-up.
+
+**The 10-connection p95 rise did not hold.** The first measurement (34 to 44 ms) came from a noisy machine. Repeated
+with the port checked free before each run, nothing else running and 3 invocations of 3 runs per side, p95 is 33 ms
+before and 30 to 31 ms after. Two earlier repeat batches (other programs running on the machine) ranged from 11 to 46
+ms p95 on both sides with no pattern, and one `after` run aborted with 10 errors and 9 timeouts that did not come back in
+the clean batch (not explained). Transaction retries: a counter around the callback (bench only, not committed) saw
+**0 retries in 55,605 transactions** in the clean batch (18,778, 18,618 and 18,209 callbacks for as many calls), and none
+in 32,699 more in an earlier one. One machine, a local one-node replica set.
+
+**Verified** (Windows 11, Node 24): `backend/` `npm run test:coverage` 50 files, 877 passed, 1 skipped, `src/services`
+99.07% lines (gate 98.65%); `audit-atomic.test.js` 43 tests (rollback and exactly-one-entry per write); frontend
+34 files, 368 passed; e2e 3 of 3; demo e2e 4 of 4; pytest 152; root lint, typecheck and format:check clean. The
+ownership matrix, cross-org and idempotency suites pass unchanged. The frontend dashboard tests were written after the
+code, not red first.
+
+**Found on the way**
+- Vitest "failed to find the runner" came in streaks of failed starts when a run followed another closely (see
+  known-issues); waiting about a minute between runs avoided it.
+- `new: true` deprecation warnings are still open (known-issues).
+
+**Next:** a UI to choose which stage closes; a rule for deals in a removed stage; exchange rates if a converted total is
+ever wanted; the stage-removal and Vitest-flake findings in known-issues.

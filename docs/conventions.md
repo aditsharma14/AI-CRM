@@ -230,6 +230,35 @@ refresh-on-401 replay resends the same config and so the same key. Any other ans
 honours the key the same way, except that it stores only successes and never answers 409 (it answers one request
 at a time).
 
+## Write and audit entry in one transaction
+
+Every CRM mutation (create, update, delete, convert, move-stage, activity toggle, and the same for notes and
+activities) is logged through `activityLogService.logActivity`, and the write and its log entry (and notification, where
+there is one) commit together or not at all. [crudService.js](../backend/src/services/crudService.js) does it for every
+resource that gets an `activityLabel` (and an optional `describe` for the message); a custom write wraps itself:
+
+```js
+return Model.db.transaction(async (session) => {
+  const doc = await Model.findOneAndUpdate(filter, update, { session, returnDocument: 'after' })
+  if (!doc) throw await missOrForbidden(/* … the same session */)
+  await logActivity({ /* … */ }, { session })
+  return doc
+})
+```
+
+- **Rerun-safe callbacks:** Mongoose reruns the callback on a transient transaction error, so it must not log with
+  `req.log` or keep state that survives a retry. Do that outside it, after the commit.
+- **Reads and checks join the session** (`assertReferencesInOrg`, the owner check), so they see what the transaction sees.
+- **A new write path** ships with a rollback test like [audit-atomic.test.js](../backend/tests/audit-atomic.test.js):
+  make `logActivity` throw, expect a 500 and the record unchanged, and expect exactly one entry when nothing fails.
+- **Cost:** none measurable on the bench; numbers in [WORKLOG.md](../WORKLOG.md).
+
+## Money is never summed across currencies
+
+A deal has its own `currency`. Anything that adds deals up groups by it and returns one total per currency
+(`[{ currency, value }]`); there are no exchange rates, so nothing converts. The clients show one line per currency, the
+org's currency first.
+
 ## Citing changes
 
 Changes #29 to #70 went through pull requests merged with **Rebase and merge**, which replays each commit onto `main`

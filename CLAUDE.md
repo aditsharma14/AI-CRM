@@ -212,6 +212,7 @@ Read in [backend/src/config/index.js](backend/src/config/index.js) (`GIT_COMMIT`
   `docker` (compose stack, PRIMARY replica set, [smoke.mjs](scripts/smoke.mjs) through nginx). They run on every push to `main` (never cancelled there). The ruleset requires the 6 checks on PRs; the repository admin bypasses it for direct pushes, so the local checks come first and a red `main` is fixed forward immediately ([CONTRIBUTING.md](CONTRIBUTING.md)).
 - **Docker:** compose sets the api's own env (replica-set `MONGO_URI`, `CLIENT_ORIGIN`, a dev-only JWT secret); `backend/.env` is optional;
   `.dockerignore` keeps `.env` and `node_modules` out. An existing DB after an index change: `node scripts/sync-indexes.js --apply` (backend/).
+  An existing DB whose deals predate the required `currency` (per-currency totals): in `backend/`, `node scripts/backfill-deal-currency.js` (a dry run) then `--apply` (idempotent, sets the org's currency on deals without one), **then** `node scripts/sync-indexes.js --apply` (builds the two new dashboard indexes and drops the two old ones). Backfill first: until every deal has a currency a currency-less deal is grouped under `null`.
   An existing DB whose orgs predate `closes` on pipeline stages: `node scripts/backfill-closing-stages.js` (a dry run) then `--apply` (backend/; idempotent, flags only unflagged won/lost stages; until it runs, closing falls back to the keys `won`/`lost` and logs a warning once per org).
 - **Replica set:** a standalone mongod makes lead convert fail ("Transaction numbers are only allowed on a replica set").
   To convert a local service: add `replication:` / `  replSetName: rs0` to `mongod.cfg`, restart the service, then run
@@ -237,7 +238,9 @@ Read in [backend/src/config/index.js](backend/src/config/index.js) (`GIT_COMMIT`
    [authService.js](backend/src/services/authService.js) (reset token) and `inviteMember` in
    [orgAdminService.js](backend/src/services/orgAdminService.js) (invite token). Do not add more. Cite code by file and
    function name, never by line number: line numbers go stale.
-6. CRM mutations go through `activityLogService.logActivity` (the CRUD factory does this when given `activityLabel`).
+6. **Every CRM mutation is logged** through `activityLogService.logActivity` (the CRUD factory does this when given
+   `activityLabel`), **in the same transaction as its write**: a failed log write rolls the write back
+   ([conventions](docs/conventions.md#write-and-audit-entry-in-one-transaction)). Callbacks must be safe to rerun.
 7. Keep the envelope: throw `AppError` helpers; never hand-build error JSON or call `res.json` in routes. Log with `req.log`.
 8. Style: Prettier and sorted imports (both enforced), ESM, a one-line purpose comment per file, comments that explain *why*.
 9. **Types are JSDoc checked by `tsc` under `strict`.** No build step and no `any`. Files in `src/types`, `utils`,

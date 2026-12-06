@@ -24,15 +24,15 @@ plus a record of what has been resolved. Newest resolutions first.
   factory). The replacement is `returnDocument: 'after'`, already used by `moveStage`. Switch the rest in one change.
 - **Vitest sometimes fails with "failed to find the runner"** (every file in the run, "no tests") when started right
   after another run on Windows. Seen in `backend/` and `frontend/` after the Dependabot merges (2026-12-05); a rerun
-  passes. Cause not found; stale `node_modules` after a lockfile bump was ruled out by `npm ci`.
+  passes. Cause not found; stale `node_modules` after a lockfile bump was ruled out by `npm ci`. Seen again on
+  2026-12-05 while a second Vitest run (backend coverage) was still going, and once as a streak of about ten
+  consecutive failed starts in `frontend/` that ended on its own; running two Vitest processes at once makes it likelier.
 - **[#19] Pipeline save is two calls (move-stage, then update), not atomic;** revisit with a single endpoint or transaction in
   S2.7. (S1.3b made the UI resync after a partial failure, and a retry doesn't repeat the move.)
 - **A hard load of a demo route with a parameter answers HTTP 404** (`/AI-CRM/leads/<id>`, `/AI-CRM/invite/<token>`).
   GitHub Pages has no rewrites, so only a file can answer 200; the demo build writes one per route without a
   parameter ([pages-routes.mjs](../frontend/scripts/pages-routes.mjs)), and these fall through to `404.html`, which
   is the app and loads normally. Only crawlers and link previews see the 404. The Docker build (nginx) is unaffected.
-- **[#27] The Dashboard sums deals in mixed currencies without conversion.** Totals are formatted in the org's currency
-  (S1.8-GH), but a deal created in another currency is added at face value. No exchange rates yet.
 
 - **The login throttle can lock a victim out.** The per-(account, IP) counter is keyed by the attacker's IP too, so five
   failures from one address block only that address for that account. The per-account counter (20 across all IPs) is
@@ -129,6 +129,8 @@ plus a record of what has been resolved. Newest resolutions first.
 ## Resolved
 | Date | Issue | Fix |
 |---|---|---|
+| 2026-12-05 | **[#27] The Dashboard summed deals in mixed currencies at face value** | totals are per currency, never converted (no exchange rates): `dealsByStage[].totals`, `openPipelineTotals` and `wonLostByMonth[].totals`, one line (and, in Reports, one chart) per currency with the org's first; `currency` is required on a deal and the dashboard sums group on it directly, reading only the index (`{orgId, stageKey, currency, value}`, `{orgId, status, currency, value}`, `totalDocsExamined` 0). An existing database: `backfill-deal-currency.js --apply`, then `sync-indexes.js --apply` ("fix: per-currency insights") |
+| 2026-12-05 | **Not every CRM write was logged, and none shared a transaction with its log entry** (update and remove of leads, contacts, companies and deals; activity create, update, delete and toggle; note create, update and delete): a failed log write left the change in place, or left no entry | every CRM mutation is logged through `logActivity` in the same transaction as its write, so a failed log write rolls the write back; the toggle and the activity and note writes are now logged too ("fix: audit entries in the same transaction as their write") |
 | 2026-12-05 | **Two concurrent moves of a deal both succeeded** (find, then save): two audit entries, and a "won" notification could fire twice | move-stage is one conditional update on the stage it read, with its audit entry and notification in the same transaction; the loser gets 409 `CONFLICT`, a move to the stage the deal is in is a no-op, a reopen clears `closedAt` and `wonLostReason` ("fix(deals): move-stage is one conditional update") |
 | 2026-12-05 | **[#18] The `won`/`lost` stage keys were hardcoded** (`CLOSING_KEYS`): an org that renamed its closing stages' keys never closed a deal | `closes: 'won' \| 'lost'` on a pipeline stage, validated on update (one won, at least one lost); `scripts/backfill-closing-stages.js` flags existing orgs, and the key fallback remains only as a logged safety net ("feat(deals): closing stages come from the org's pipeline") |
 | 2026-11-07 | **The AI brief's limits and single-flight lived in the API process** (two Maps and an in-flight promise table): each replica had its own, and a slow brief held an HTTP request open for up to 90 s | the brief is a job in MongoDB, run by separate worker processes: a partial unique index is the single-flight, the limits are rows counted on `at`, and every claim, lease, retry and shutdown path is tested, including a real worker killed mid-job (#58) |
