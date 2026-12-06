@@ -158,13 +158,13 @@ describe('Dashboard funnel with custom stages', () => {
       http.get(`${API}/dashboard/overview`, () =>
         ok({
           leadsByStatus: {},
-          openPipelineValue: 0,
+          openPipelineTotals: [],
           recentActivity: [],
           // Aggregation order, not pipeline order.
           dealsByStage: [
-            { stageKey: 'won', count: 1, value: 200 },
-            { stageKey: 'discovery', count: 2, value: 50 },
-            { stageKey: 'trial', count: 3, value: 100 },
+            { stageKey: 'won', count: 1, totals: [{ currency: 'USD', value: 200 }] },
+            { stageKey: 'discovery', count: 2, totals: [{ currency: 'USD', value: 50 }] },
+            { stageKey: 'trial', count: 3, totals: [{ currency: 'USD', value: 100 }] },
           ],
         }),
       ),

@@ -32,10 +32,37 @@ function useDashboardReports() {
   })
 }
 
-/** Formats an amount in the org's currency (USD for a session from before orgs had one). */
-function useMoney() {
-  const currency = useSession().org?.currency
-  return (value) => formatCurrency(value, currency)
+/** The org's currency (USD for a session from before orgs had one). */
+function useOrgCurrency() {
+  return useSession().org?.currency ?? 'USD'
+}
+
+/**
+ * Per-currency totals ([{ currency, value }]) in display order: the org's currency first, the others by code. The API
+ * never converts between currencies (there are no exchange rates), so neither does the UI.
+ */
+function orderTotals(totals, orgCurrency) {
+  const rank = (currency) => (currency === orgCurrency ? 0 : 1)
+  return [...totals].sort((a, b) => rank(a.currency) - rank(b.currency) || a.currency.localeCompare(b.currency))
+}
+
+/** One line per currency, each its own element (`data-currency`) so a line can be found on its own. */
+function MoneyLines({ totals, prefix, orgCurrency, className }) {
+  const lines = orderTotals(totals, orgCurrency)
+  // No deals: a zero in the org's currency, as before.
+  if (lines.length === 0)
+    return (
+      <span className={className}>
+        {prefix}
+        {formatCurrency(0, orgCurrency)}
+      </span>
+    )
+  return lines.map(({ currency, value }, i) => (
+    <span key={currency} data-currency={currency} className={cn('block', className)}>
+      {i === 0 ? prefix : ''}
+      {formatCurrency(value, currency)}
+    </span>
+  ))
 }
 
 /**
@@ -68,7 +95,7 @@ function BreakdownBars({ rows, emptyLabel }) {
 function OverviewTab() {
   const { data, isLoading, isError, error, refetch } = useDashboardOverview()
   const { labelFor, positionOf } = usePipelineStages()
-  const money = useMoney()
+  const orgCurrency = useOrgCurrency()
 
   if (isLoading) {
     return (
@@ -93,7 +120,7 @@ function OverviewTab() {
         <StatCard
           icon={Banknote}
           label="Open pipeline value"
-          value={money(data?.openPipelineValue ?? 0)}
+          value={<MoneyLines totals={data?.openPipelineTotals ?? []} orgCurrency={orgCurrency} />}
           tone="primary"
         />
         <StatCard icon={Flame} label="Total leads" value={totalLeads} tone="accent" />
@@ -115,7 +142,7 @@ function OverviewTab() {
             rows={dealsByStage.map((s) => ({
               label: labelFor(s.stageKey),
               value: s.count,
-              formattedValue: `${s.count} · ${money(s.value)}`,
+              formattedValue: <MoneyLines totals={s.totals} prefix={`${s.count} · `} orgCurrency={orgCurrency} />,
             }))}
             emptyLabel="No deals yet — convert a lead to start the pipeline."
           />
@@ -148,7 +175,7 @@ function OverviewTab() {
 
 function ReportsTab() {
   const { data, isLoading, isError, error, refetch } = useDashboardReports()
-  const money = useMoney()
+  const orgCurrency = useOrgCurrency()
 
   if (isLoading) {
     return (
@@ -166,15 +193,23 @@ function ReportsTab() {
   const monthLabel = (row) =>
     new Date(row._id.year, row._id.month - 1, 1).toLocaleDateString(undefined, { month: 'short', year: '2-digit' })
 
-  const byMonth = new Map()
+  // One chart per currency: bars of different currencies can't share a scale. Only the currencies that have a closed
+  // deal get one, the org's first.
+  const byCurrency = new Map()
   for (const row of data?.wonLostByMonth ?? []) {
-    const key = monthKey(row)
-    const entry = byMonth.get(key) ?? { label: monthLabel(row), won: 0, lost: 0 }
-    entry[row._id.status] = row.value
-    byMonth.set(key, entry)
+    for (const { currency, value } of row.totals) {
+      const months = byCurrency.get(currency) ?? new Map()
+      const key = monthKey(row)
+      const entry = months.get(key) ?? { label: monthLabel(row), won: 0, lost: 0 }
+      entry[row._id.status] = value
+      months.set(key, entry)
+      byCurrency.set(currency, months)
+    }
   }
-  const months = [...byMonth.values()]
-  const maxValue = Math.max(1, ...months.flatMap((m) => [m.won, m.lost]))
+  const charts = orderTotals(
+    [...byCurrency.keys()].map((currency) => ({ currency })),
+    orgCurrency,
+  ).map(({ currency }) => ({ currency, months: [...byCurrency.get(currency).values()] }))
 
   return (
     <div className="flex flex-col gap-6">
@@ -189,32 +224,53 @@ function ReportsTab() {
         <StatCard icon={Kanban} label="Deals lost" value={data?.lost ?? 0} tone="danger" />
       </div>
 
-      <div className="rounded-lg border border-border bg-card p-5 dark:border-border-dark dark:bg-card-dark">
-        <h2 className="mb-4 font-serif text-lg font-semibold">Won vs. lost, by month</h2>
-        {months.length === 0 ? (
+      {charts.length === 0 ? (
+        <div className="rounded-lg border border-border bg-card p-5 dark:border-border-dark dark:bg-card-dark">
+          <h2 className="mb-4 font-serif text-lg font-semibold">Won vs. lost, by month</h2>
           <EmptyState title="No closed deals yet" description="Win or lose a deal and this chart fills in." />
-        ) : (
-          <div className="flex items-end gap-4" style={{ height: 160 }}>
-            {months.map((m) => (
-              <div key={m.label} className="flex flex-1 flex-col items-center gap-2">
-                <div className="flex h-32 items-end gap-1">
-                  <div
-                    className={cn('w-3 rounded-t', m.won === 0 ? 'bg-black/[0.06] dark:bg-white/[0.08]' : 'bg-success')}
-                    style={{ height: `${Math.max(4, (m.won / maxValue) * 100)}%` }}
-                    title={`Won: ${money(m.won)}`}
-                  />
-                  <div
-                    className={cn('w-3 rounded-t', m.lost === 0 ? 'bg-black/[0.06] dark:bg-white/[0.08]' : 'bg-danger')}
-                    style={{ height: `${Math.max(4, (m.lost / maxValue) * 100)}%` }}
-                    title={`Lost: ${money(m.lost)}`}
-                  />
-                </div>
-                <span className="text-xs text-muted dark:text-muted-dark">{m.label}</span>
+        </div>
+      ) : (
+        charts.map(({ currency, months }) => {
+          const maxValue = Math.max(1, ...months.flatMap((m) => [m.won, m.lost]))
+          const money = (value) => formatCurrency(value, currency)
+          return (
+            <div
+              key={currency}
+              data-currency={currency}
+              className="rounded-lg border border-border bg-card p-5 dark:border-border-dark dark:bg-card-dark"
+            >
+              <h2 className="mb-4 font-serif text-lg font-semibold">
+                Won vs. lost, by month{charts.length > 1 ? ` (${currency})` : ''}
+              </h2>
+              <div className="flex items-end gap-4" style={{ height: 160 }}>
+                {months.map((m) => (
+                  <div key={m.label} className="flex flex-1 flex-col items-center gap-2">
+                    <div className="flex h-32 items-end gap-1">
+                      <div
+                        className={cn(
+                          'w-3 rounded-t',
+                          m.won === 0 ? 'bg-black/[0.06] dark:bg-white/[0.08]' : 'bg-success',
+                        )}
+                        style={{ height: `${Math.max(4, (m.won / maxValue) * 100)}%` }}
+                        title={`Won: ${money(m.won)}`}
+                      />
+                      <div
+                        className={cn(
+                          'w-3 rounded-t',
+                          m.lost === 0 ? 'bg-black/[0.06] dark:bg-white/[0.08]' : 'bg-danger',
+                        )}
+                        style={{ height: `${Math.max(4, (m.lost / maxValue) * 100)}%` }}
+                        title={`Lost: ${money(m.lost)}`}
+                      />
+                    </div>
+                    <span className="text-xs text-muted dark:text-muted-dark">{m.label}</span>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        )}
-      </div>
+            </div>
+          )
+        })
+      )}
     </div>
   )
 }

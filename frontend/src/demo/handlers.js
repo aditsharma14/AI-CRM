@@ -47,6 +47,14 @@ const ENTITY_TYPES = ['lead', 'contact', 'company', 'deal']
 const ACTIVITY_TYPES = ['task', 'event', 'call', 'meeting']
 const CLOSING_KEYS = ['won', 'lost']
 
+/** Adds `value` to the total of `currency` in a [{ currency, value }] list, sorted by code like the API. */
+function addTotal(totals, currency, value) {
+  const entry = totals.find((t) => t.currency === currency)
+  if (entry) entry.value += value
+  else totals.push({ currency, value })
+  totals.sort((a, b) => a.currency.localeCompare(b.currency))
+}
+
 // Per resource, what backend/src/schemas and the services accept: list filters, sorts, text search, writable fields.
 const id = (v) => ID.test(v) || 'Invalid id'
 const oneOf = (values) => (v) => values.includes(v) || `must be one of ${values.join(', ')}`
@@ -784,17 +792,19 @@ export function createDemoApi({ now = () => new Date() } = {}) {
       for (const lead of db.leads) leadsByStatus[lead.status] = (leadsByStatus[lead.status] ?? 0) + 1
       const byStage = new Map()
       for (const deal of db.deals) {
-        const row = byStage.get(deal.stageKey) ?? { stageKey: deal.stageKey, count: 0, value: 0 }
+        const row = byStage.get(deal.stageKey) ?? { stageKey: deal.stageKey, count: 0, totals: [] }
         row.count += 1
-        row.value += deal.value
+        addTotal(row.totals, deal.currency, deal.value)
         byStage.set(deal.stageKey, row)
       }
-      const openPipelineValue = db.deals.filter((d) => d.status === 'open').reduce((sum, d) => sum + d.value, 0)
+      const openPipelineTotals = []
+      for (const deal of db.deals.filter((d) => d.status === 'open'))
+        addTotal(openPipelineTotals, deal.currency, deal.value)
       const recentActivity = [...db.logs]
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
         .slice(0, 10)
         .map((entry) => ({ ...entry, userId: populateRef(entry.userId) }))
-      return [{ leadsByStatus, dealsByStage: [...byStage.values()], openPipelineValue, recentActivity }]
+      return [{ leadsByStatus, dealsByStage: [...byStage.values()], openPipelineTotals, recentActivity }]
     }),
     route('get', '/dashboard/reports', () => {
       const closed = db.deals.filter((d) => CLOSING_KEYS.includes(d.status))
@@ -805,10 +815,10 @@ export function createDemoApi({ now = () => new Date() } = {}) {
         const row = groups.get(key) ?? {
           _id: { year: at.getUTCFullYear(), month: at.getUTCMonth() + 1, status: deal.status },
           count: 0,
-          value: 0,
+          totals: [],
         }
         row.count += 1
-        row.value += deal.value
+        addTotal(row.totals, deal.currency, deal.value)
         groups.set(key, row)
       }
       const wonLostByMonth = [...groups.values()].sort((a, b) => a._id.year - b._id.year || a._id.month - b._id.month)

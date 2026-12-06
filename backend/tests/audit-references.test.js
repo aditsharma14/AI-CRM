@@ -28,6 +28,7 @@ beforeAll(async () => {
     orgId: A.org._id,
     title: 'D',
     value: 1,
+    currency: 'USD',
     stageKey: 'new',
     ownerId: owner,
     contactIds: [ownContact._id, theirContact._id], // one fine, one crossOrg

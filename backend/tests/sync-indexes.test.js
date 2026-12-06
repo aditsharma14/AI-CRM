@@ -32,3 +32,29 @@ describe('sync-indexes', () => {
     expect(await Lead.collection.indexExists('orgId_1_name_text_email_text')).toBe(true)
   })
 })
+
+// S2.3: the two deal sum indexes gained `currency`, so the dashboard can group by it from the index alone. A database
+// built before still has the old ones; --apply drops them and builds the new ones.
+describe('sync-indexes after the currency indexes', () => {
+  const OLD = [
+    ['orgId_1_stageKey_1_value_1', { orgId: 1, stageKey: 1, value: 1 }],
+    ['orgId_1_status_1_value_1', { orgId: 1, status: 1, value: 1 }],
+  ]
+
+  it('--apply drops the two old deal indexes and builds the new ones', async () => {
+    const { default: Deal } = await import('../src/models/Deal.js')
+    await Deal.collection.dropIndex('orgId_1_stageKey_1_currency_1_value_1')
+    await Deal.collection.dropIndex('orgId_1_status_1_currency_1_value_1')
+    for (const [, spec] of OLD) await Deal.collection.createIndex(spec)
+
+    const deals = (await diff()).find((c) => c.collection === 'deals')
+    expect(deals.toDrop.sort()).toEqual(OLD.map(([name]) => name).sort())
+    expect(deals.toCreate).toHaveLength(2)
+
+    await apply()
+    expect(await diff()).toEqual([])
+    for (const [name] of OLD) expect(await Deal.collection.indexExists(name)).toBe(false)
+    expect(await Deal.collection.indexExists('orgId_1_stageKey_1_currency_1_value_1')).toBe(true)
+    expect(await Deal.collection.indexExists('orgId_1_status_1_currency_1_value_1')).toBe(true)
+  })
+})

@@ -63,6 +63,7 @@ beforeAll(async () => {
       orgId: org._id,
       title: `Deal ${i}`,
       value: 1000 * (i % 4),
+      currency: 'USD',
       stageKey: i % 3 ? 'new' : 'won',
       status: i % 3 ? 'open' : 'won',
       ...(i % 3 ? {} : { closedAt: new Date(Date.UTC(2026, 5, 1 + (i % 2))) }),

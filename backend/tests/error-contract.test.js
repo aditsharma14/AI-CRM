@@ -84,14 +84,28 @@ describe('Mongoose errors', () => {
 
   it('any other validator keeps its own wording, without "Path" or the full stop', async () => {
     const id = '64b7f0000000000000000001'
-    const err = new Deal({ orgId: id, title: 'D', value: -1, stageKey: 'new', ownerId: id }).validateSync()
+    const err = new Deal({
+      orgId: id,
+      title: 'D',
+      value: -1,
+      currency: 'USD',
+      stageKey: 'new',
+      ownerId: id,
+    }).validateSync()
     const res = await request(throwing(() => err)).get('/')
     expectError(res, 400, 'VALIDATION_ERROR')
     expect(res.body.error.message).toBe('value: (-1) is less than minimum allowed value (0)')
   })
 
   it('a cast failure inside a ValidationError names the field', async () => {
-    const err = new Deal({ orgId: 'nope', title: 'D', value: 1, stageKey: 'new', ownerId: 'nope' }).validateSync()
+    const err = new Deal({
+      orgId: 'nope',
+      title: 'D',
+      value: 1,
+      currency: 'USD',
+      stageKey: 'new',
+      ownerId: 'nope',
+    }).validateSync()
     const res = await request(throwing(() => err)).get('/')
     expectError(res, 400, 'VALIDATION_ERROR')
     expect(res.body.error.message).toBe('orgId: invalid id; ownerId: invalid id')

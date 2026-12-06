@@ -49,6 +49,7 @@ async function seedRecords({ org, users }, leads, deals) {
         orgId,
         title: `Deal ${i}`,
         value: 1000 * (1 + (i % 50)),
+        currency: ['INR', 'USD', 'EUR'][i % 3],
         stageKey,
         status: closed ? stageKey : 'open',
         ...(closed ? { closedAt: new Date(Date.UTC(2026, 3, 1) + (i % 60) * day) } : {}),
@@ -194,6 +195,21 @@ describe('query plans of the five most-used reads', () => {
     expect(aggregates.length).toBeGreaterThan(0)
     for (const { plan, docsExamined } of aggregates) {
       expect(docsExamined, plan).toBe(0) // covered: answered from the index alone
+    }
+  })
+
+  it('dashboard overview: both deal sums, per currency, read only the {stage|status, currency, value} indexes', async () => {
+    const deals = onlyOn(await plansFor('/dashboard/overview'), 'deals')
+    expect(deals).toHaveLength(2)
+    const [byStage, open] = [
+      deals.find((p) => p.plan.includes('{orgId_1_stageKey_1_currency_1_value_1}')),
+      deals.find((p) => p.plan.includes('{orgId_1_status_1_currency_1_value_1}')),
+    ]
+    expect(byStage, JSON.stringify(deals)).toBeDefined()
+    expect(open, JSON.stringify(deals)).toBeDefined()
+    for (const { plan, docsExamined } of [byStage, open]) {
+      expect(plan).not.toContain('FETCH')
+      expect(docsExamined, plan).toBe(0) // totalDocsExamined 0: no deal document is read
     }
   })
 

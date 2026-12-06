@@ -96,7 +96,8 @@ export function StatCard({ icon: Icon, label, value, tone = 'primary' }) {
           </span>
         )}
       </div>
-      <p className="font-serif text-2xl font-semibold">{value}</p>
+      {/* A div, not a p: a value may be several lines (one per currency). */}
+      <div className="font-serif text-2xl font-semibold">{value}</div>
     </div>
   )
 }

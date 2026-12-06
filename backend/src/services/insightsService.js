@@ -10,9 +10,18 @@ import { scopedPopulate } from '../policies/references.js'
 // Aggregation output shapes. Mongoose types every pipeline result as any[],
 // so each pipeline's rows are named here and the result cast once at the call.
 /** @typedef {{ _id: string, count: number }} CountRow */
-/** @typedef {{ _id: string, count: number, value: number }} StageRow */
-/** @typedef {{ _id: null, total: number }} TotalRow */
-/** @typedef {{ _id: { year: number, month: number, status: 'won' | 'lost' }, count: number, value: number }} MonthRow */
+/** One currency's sum. Currencies are never added together: there are no exchange rates. */
+/** @typedef {{ currency: string, value: number }} CurrencyTotal */
+/** @typedef {{ _id: string, count: number, totals: CurrencyTotal[] }} StageRow */
+/** @typedef {{ _id: string, value: number }} CurrencyRow */
+/** @typedef {{ _id: { year: number, month: number, status: 'won' | 'lost' }, count: number, totals: CurrencyTotal[] }} MonthRow */
+
+/**
+ * Per-currency totals in a stable order (currency code), so a response doesn't depend on how Mongo grouped.
+ * @param {CurrencyTotal[]} totals
+ * @returns {CurrencyTotal[]}
+ */
+const byCurrency = (totals) => [...totals].sort((a, b) => a.currency.localeCompare(b.currency))
 
 /**
  * @param {string} s
@@ -63,7 +72,7 @@ async function leadCountsByStatus(orgId) {
 
 /**
  * @param {string} orgId
- * @returns Lead/deal counts, open pipeline value and the latest audit entries.
+ * @returns Lead/deal counts, per-currency deal and open pipeline totals, and the latest audit entries.
  */
 export async function dashboardOverview(orgId) {
   const oid = new mongoose.Types.ObjectId(orgId)
@@ -71,15 +80,30 @@ export async function dashboardOverview(orgId) {
   const [leadsByStatus, dealsByStage, openPipeline, recentActivity] = await Promise.all([
     leadCountsByStatus(oid),
     /** @type {Promise<StageRow[]>} */ (
+      // $match on orgId first, then a $group on {stageKey, currency} that the {orgId, stageKey, currency, value} index
+      // answers alone (no document read); the second $group only folds the few (stage, currency) rows per stage.
       Deal.aggregate([
         { $match: { orgId: oid } },
-        { $group: { _id: '$stageKey', count: { $sum: 1 }, value: { $sum: '$value' } } },
+        {
+          $group: {
+            _id: { stageKey: '$stageKey', currency: '$currency' },
+            count: { $sum: 1 },
+            value: { $sum: '$value' },
+          },
+        },
+        {
+          $group: {
+            _id: '$_id.stageKey',
+            count: { $sum: '$count' },
+            totals: { $push: { currency: '$_id.currency', value: '$value' } },
+          },
+        },
       ]).exec()
     ),
-    /** @type {Promise<TotalRow[]>} */ (
+    /** @type {Promise<CurrencyRow[]>} */ (
       Deal.aggregate([
         { $match: { orgId: oid, status: 'open' } },
-        { $group: { _id: null, total: { $sum: '$value' } } },
+        { $group: { _id: '$currency', value: { $sum: '$value' } } },
       ]).exec()
     ),
     ActivityLog.find({ orgId })
@@ -91,15 +115,15 @@ export async function dashboardOverview(orgId) {
 
   return {
     leadsByStatus: Object.fromEntries(leadsByStatus.map((r) => [r._id, r.count])),
-    dealsByStage: dealsByStage.map((r) => ({ stageKey: r._id, count: r.count, value: r.value })),
-    openPipelineValue: openPipeline[0]?.total ?? 0,
+    dealsByStage: dealsByStage.map((r) => ({ stageKey: r._id, count: r.count, totals: byCurrency(r.totals) })),
+    openPipelineTotals: byCurrency(openPipeline.map((r) => ({ currency: r._id, value: r.value }))),
     recentActivity,
   }
 }
 
 /**
  * @param {string} orgId
- * @returns Won/lost counts and value per month, plus the overall win rate (null with no closed deals).
+ * @returns Won/lost counts and per-currency value per month, plus the overall win rate (null with no closed deals).
  */
 export async function dashboardReports(orgId) {
   const oid = new mongoose.Types.ObjectId(orgId)
@@ -110,12 +134,24 @@ export async function dashboardReports(orgId) {
         { $match: { orgId: oid, status: { $in: ['won', 'lost'] }, closedAt: { $ne: null } } },
         {
           $group: {
-            _id: { year: { $year: '$closedAt' }, month: { $month: '$closedAt' }, status: '$status' },
+            _id: {
+              year: { $year: '$closedAt' },
+              month: { $month: '$closedAt' },
+              status: '$status',
+              currency: '$currency',
+            },
             count: { $sum: 1 },
             value: { $sum: '$value' },
           },
         },
-        { $sort: { '_id.year': 1, '_id.month': 1 } },
+        {
+          $group: {
+            _id: { year: '$_id.year', month: '$_id.month', status: '$_id.status' },
+            count: { $sum: '$count' },
+            totals: { $push: { currency: '$_id.currency', value: '$value' } },
+          },
+        },
+        { $sort: { '_id.year': 1, '_id.month': 1, '_id.status': 1 } },
       ]).exec()
     ),
     /** @type {Promise<CountRow[]>} */ (
@@ -130,5 +166,10 @@ export async function dashboardReports(orgId) {
   const lost = winRateInputs.find((r) => r._id === 'lost')?.count ?? 0
   const winRate = won + lost > 0 ? won / (won + lost) : null
 
-  return { wonLostByMonth, winRate, won, lost }
+  return {
+    wonLostByMonth: wonLostByMonth.map((r) => ({ ...r, totals: byCurrency(r.totals) })),
+    winRate,
+    won,
+    lost,
+  }
 }

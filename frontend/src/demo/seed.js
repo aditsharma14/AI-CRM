@@ -119,7 +119,8 @@ const LEADS = [
   ['Rekha Nambiar', 'rekha@malabarspice.example', '+91 94470 21811', 'Website', 'converted', 4, MEMBER_ID, 51],
 ]
 
-// title, value (INR), stage, probability, company #, contact #s, owner, days ago, closed days ago, reason, from lead #
+// title, value (INR unless the last field says otherwise), stage, probability, company #, contact #s, owner, days ago,
+// closed days ago, reason, from lead #, currency (default: the org's). One deal is in USD so the demo shows per-currency totals.
 const DEALS = [
   ['Ganesh Pawar: home office set-up', 45000, 'new', 20, 0, [], MEMBER_ID, 2, null, null, null],
   ['Agarwal CPA: annual stationery', 84000, 'new', 25, 0, [], MANAGER_ID, 3, null, null, null],
@@ -143,6 +144,7 @@ const DEALS = [
     13,
   ],
   ['Godavari Textiles: ergonomic chairs', 720000, 'negotiation', 70, 3, [5, 6], MEMBER_ID, 33, null, null, null],
+  ['Pune Expats Club: imported desk lamps (USD)', 4200, 'proposal', 40, 1, [], MANAGER_ID, 12, null, null, null, 'USD'],
   [
     'Sahyadri Traders: Diwali gifting order',
     265000,
@@ -370,13 +372,16 @@ export function createSeed(now = new Date()) {
   }))
 
   const deals = DEALS.map(
-    ([title, value, stageKey, probability, company, contactNos, ownerId, days, closed, reason, fromLead], i) => {
+    (
+      [title, value, stageKey, probability, company, contactNos, ownerId, days, closed, reason, fromLead, currency],
+      i,
+    ) => {
       const deal = {
         _id: oid(KIND.deal, i + 1),
         orgId: ORG_ID,
         title,
         value,
-        currency: 'INR',
+        currency: currency ?? org.currency,
         stageKey,
         probability,
         companyId: companyId(company),

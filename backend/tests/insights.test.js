@@ -19,7 +19,7 @@ let b
  */
 const lead = (org, owner, name, status) => Lead.create({ orgId: org._id, ownerId: owner._id, name, status })
 const deal = (org, owner, title, value, stageKey, status = 'open', closedAt) =>
-  Deal.create({ orgId: org._id, ownerId: owner._id, title, value, stageKey, status, closedAt })
+  Deal.create({ orgId: org._id, ownerId: owner._id, title, value, currency: 'USD', stageKey, status, closedAt })
 
 beforeAll(async () => {
   // Search uses $text, which needs the text indexes to actually exist.
@@ -69,17 +69,17 @@ describe('GET /dashboard/overview', () => {
   it('counts leads by status, deals by stage, and the open pipeline value', async () => {
     const res = await request(app).get('/api/v1/dashboard/overview').set(bearer(a.tokens.owner))
     expect(res.status).toBe(200)
-    const { leadsByStatus, dealsByStage, openPipelineValue } = res.body.data
+    const { leadsByStatus, dealsByStage, openPipelineTotals } = res.body.data
 
     expect(leadsByStatus).toEqual({ new: 2, contacted: 1, converted: 1 })
-    expect(openPipelineValue).toBe(450)
+    expect(openPipelineTotals).toEqual([{ currency: 'USD', value: 450 }])
     expect(dealsByStage).toHaveLength(4)
     expect(dealsByStage).toEqual(
       expect.arrayContaining([
-        { stageKey: 'new', count: 2, value: 150 },
-        { stageKey: 'proposal', count: 1, value: 300 },
-        { stageKey: 'won', count: 2, value: 1500 },
-        { stageKey: 'lost', count: 1, value: 200 },
+        { stageKey: 'new', count: 2, totals: [{ currency: 'USD', value: 150 }] },
+        { stageKey: 'proposal', count: 1, totals: [{ currency: 'USD', value: 300 }] },
+        { stageKey: 'won', count: 2, totals: [{ currency: 'USD', value: 1500 }] },
+        { stageKey: 'lost', count: 1, totals: [{ currency: 'USD', value: 200 }] },
       ]),
     )
   })
@@ -104,9 +104,9 @@ describe('GET /dashboard/reports', () => {
     expect(wonLostByMonth).toHaveLength(3)
     expect(wonLostByMonth).toEqual(
       expect.arrayContaining([
-        { _id: { year: 2026, month: 1, status: 'won' }, count: 1, value: 1000 },
-        { _id: { year: 2026, month: 2, status: 'won' }, count: 1, value: 500 },
-        { _id: { year: 2026, month: 2, status: 'lost' }, count: 1, value: 200 },
+        { _id: { year: 2026, month: 1, status: 'won' }, count: 1, totals: [{ currency: 'USD', value: 1000 }] },
+        { _id: { year: 2026, month: 2, status: 'won' }, count: 1, totals: [{ currency: 'USD', value: 500 }] },
+        { _id: { year: 2026, month: 2, status: 'lost' }, count: 1, totals: [{ currency: 'USD', value: 200 }] },
       ]),
     )
     // Sorted chronologically: January first.
@@ -142,7 +142,7 @@ describe('isolation and access', () => {
   it("never counts or returns another org's data", async () => {
     const overview = (await request(app).get('/api/v1/dashboard/overview').set(bearer(b.tokens.owner))).body.data
     expect(overview.leadsByStatus).toEqual({ new: 1 })
-    expect(overview.openPipelineValue).toBe(9999)
+    expect(overview.openPipelineTotals).toEqual([{ currency: 'USD', value: 9999 }])
 
     const reports = (await request(app).get('/api/v1/dashboard/reports').set(bearer(b.tokens.owner))).body.data
     expect({ won: reports.won, lost: reports.lost }).toEqual({ won: 1, lost: 0 })

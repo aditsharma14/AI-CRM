@@ -82,7 +82,7 @@ describe('a failed load shows an error with Retry', () => {
 
   it('Dashboard overview: not zeros', async () => {
     const overview = brokenUntilFixed('/dashboard/overview', () =>
-      ok({ leadsByStatus: { new: 7 }, dealsByStage: [], openPipelineValue: 0, recentActivity: [] }),
+      ok({ leadsByStatus: { new: 7 }, dealsByStage: [], openPipelineTotals: [], recentActivity: [] }),
     )
     server.use(http.get(`${API}/org/pipeline-stages`, () => ok([])))
     const user = userEvent.setup()
@@ -96,7 +96,7 @@ describe('a failed load shows an error with Retry', () => {
   it('Dashboard reports: not a 0 win count', async () => {
     server.use(
       http.get(`${API}/dashboard/overview`, () =>
-        ok({ leadsByStatus: {}, dealsByStage: [], openPipelineValue: 0, recentActivity: [] }),
+        ok({ leadsByStatus: {}, dealsByStage: [], openPipelineTotals: [], recentActivity: [] }),
       ),
       http.get(`${API}/org/pipeline-stages`, () => ok([])),
     )

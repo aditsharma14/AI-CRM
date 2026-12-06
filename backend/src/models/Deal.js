@@ -9,7 +9,9 @@ const dealSchema = new Schema(
     orgId: { type: Schema.Types.ObjectId, ref: 'Organization', required: true, index: true },
     title: { type: String, required: true, trim: true },
     value: { type: Number, required: true, min: 0 },
-    currency: { type: String, default: 'USD' },
+    // Required, no default: every dashboard total groups on it, and a deal without one would be a total of nothing.
+    // scripts/backfill-deal-currency.js gives older deals their org's currency.
+    currency: { type: String, required: true },
 
     // Resolved against the parent org's embedded pipelineStages — validated
     // in dealsService, not here (that requires reading a second document).
@@ -29,10 +31,11 @@ const dealSchema = new Schema(
 )
 
 // The Pipeline page's order (-createdAt, _id breaking ties; see CRM.js on ESR), and the Dashboard's sums per stage and
-// of open deals, answered from the index alone (value is in the key, so no document is read).
+// of open deals, per currency, answered from the index alone (currency and value are in the key, so no document is
+// read). Currency is required for exactly that: a missing field would be an index key a $group can't cover.
 dealSchema.index({ orgId: 1, createdAt: -1, _id: -1 })
-dealSchema.index({ orgId: 1, stageKey: 1, value: 1 })
-dealSchema.index({ orgId: 1, status: 1, value: 1 })
+dealSchema.index({ orgId: 1, stageKey: 1, currency: 1, value: 1 })
+dealSchema.index({ orgId: 1, status: 1, currency: 1, value: 1 })
 dealSchema.index({ orgId: 1, ownerId: 1 })
 dealSchema.index({ orgId: 1, closedAt: 1 })
 

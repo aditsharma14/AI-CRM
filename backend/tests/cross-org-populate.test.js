@@ -43,6 +43,7 @@ beforeAll(async () => {
     orgId,
     title: 'Deal',
     value: 1,
+    currency: 'USD',
     stageKey: 'new',
     ownerId,
     companyId: theirs.company._id,

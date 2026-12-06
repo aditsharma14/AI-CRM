@@ -9,7 +9,8 @@ const DEAL_VALUE = 125000
 const amount = (text) => Number(text.replace(/[^\d]/g, ''))
 
 test('sign in as the Sales Manager, close a deal as Won from the Pipeline, the Dashboard follows', async ({ page }) => {
-  const openPipeline = () => page.getByRole('group', { name: 'Open pipeline value' })
+  // The card has a line per currency (the seed has one USD deal); the deal closed here is INR, so read that line.
+  const openPipeline = () => page.getByRole('group', { name: 'Open pipeline value' }).locator('[data-currency="INR"]')
   let before = 0
 
   await test.step('sign in with the demo button; the banner is on every page', async () => {

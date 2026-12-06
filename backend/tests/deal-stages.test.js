@@ -114,6 +114,7 @@ describe('move-stage', () => {
       orgId: custom.org._id,
       title: 'C',
       value: 1,
+      currency: 'USD',
       stageKey: 'discovery',
       ownerId: custom.users.owner._id,
     })

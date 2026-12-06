@@ -244,10 +244,20 @@
         {
           "stageKey": "string",
           "count": "number",
+          "totals": [
+            {
+              "currency": "string",
+              "value": "number"
+            }
+          ]
+        }
+      ],
+      "openPipelineTotals": [
+        {
+          "currency": "string",
           "value": "number"
         }
       ],
-      "openPipelineValue": "number",
       "recentActivity": [
         {
           "_id": "id",
@@ -281,7 +291,12 @@
             "status": "string"
           },
           "count": "number",
-          "value": "number"
+          "totals": [
+            {
+              "currency": "string",
+              "value": "number"
+            }
+          ]
         }
       ],
       "winRate": "number",
@@ -489,7 +504,7 @@
           "key": "string",
           "label": "string",
           "order": "number",
-          "closes?": "string|null"
+          "closes?": "string"
         }
       ],
       "emailTemplates": [],
@@ -538,7 +553,7 @@
         "key": "string",
         "label": "string",
         "order": "number",
-        "closes?": "string|null"
+        "closes?": "string"
       }
     ],
     "error": "null",

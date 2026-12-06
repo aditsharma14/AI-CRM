@@ -82,7 +82,7 @@ export function makeRecord(resource, org, user) {
     case 'leads':
       return Lead.create({ orgId, name: 'Lead', ownerId: owner })
     case 'deals':
-      return Deal.create({ orgId, title: 'Deal', value: 100, stageKey: 'new', ownerId: owner })
+      return Deal.create({ orgId, title: 'Deal', value: 100, currency: 'USD', stageKey: 'new', ownerId: owner })
     case 'contacts':
       return Contact.create({ orgId, name: 'Contact', ownerId: owner })
     case 'companies':
