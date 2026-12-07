@@ -220,7 +220,7 @@ export default function AppLayout() {
                   <button
                     type="button"
                     onClick={toggleProfileMenu}
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-white"
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-fg"
                   >
                     {initials(user?.name)}
                   </button>
@@ -253,7 +253,7 @@ export default function AppLayout() {
                 </Link>
                 <Link
                   to="/register"
-                  className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white hover:opacity-90"
+                  className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-fg hover:opacity-90"
                 >
                   Sign up
                 </Link>

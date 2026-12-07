@@ -1,59 +1,80 @@
+// Tailwind reads every color, size, shadow, layer and timing from the CSS variables in src/styles/tokens.css, so a
+// class names a role (bg-surface, text-muted, z-popover) and the theme decides the value. No raw colors here.
+const color = (name) => `rgb(var(--c-${name}) / <alpha-value>)`
+
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: 'class',
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
-      // See the design-system writeup for the reasoning behind each color —
-      // short version: teal is the brand, violet means "AI touched this,"
-      // and background/surface/card are three deliberate depth levels.
+      // Teal is the brand, violet means "AI touched this", and background/surface/card are three depth levels.
+      // `fg` is the text color on a solid fill of that color. The `*-dark` keys are the dark theme's values for the
+      // `dark:` variant that pages not yet moved onto the tokens still write; they go when the last page moves.
       colors: {
-        background: { DEFAULT: '#F8FAFC', dark: '#0B0F14' },
-        surface: { DEFAULT: '#FFFFFF', dark: '#111827' },
-        card: { DEFAULT: '#FFFFFF', dark: '#161E2A' },
-        border: { DEFAULT: '#E2E8F0', dark: '#1F2937' },
-        text: { DEFAULT: '#0F172A', dark: '#F1F5F9' },
-        muted: { DEFAULT: '#64748B', dark: '#94A3B8' },
-        primary: {
-          DEFAULT: '#0D9488',
-          dark: '#14B8A6',
-          50: '#F0FDFA',
-          100: '#CCFBF1',
-        },
-        secondary: { DEFAULT: '#334155', dark: '#94A3B8' },
-        accent: {
-          DEFAULT: '#8B5CF6',
-          dark: '#A78BFA',
-          50: '#F5F3FF',
-          100: '#EDE9FE',
-        },
-        success: { DEFAULT: '#16A34A', dark: '#4ADE80' },
-        warning: { DEFAULT: '#D97706', dark: '#FBBF24' },
-        danger: { DEFAULT: '#DC2626', dark: '#F87171' },
+        background: { DEFAULT: color('background'), dark: '#0B0F14' },
+        surface: { DEFAULT: color('surface'), dark: '#111827' },
+        card: { DEFAULT: color('card'), dark: '#161E2A' },
+        border: { DEFAULT: color('border'), strong: color('border-strong'), dark: '#1F2937' },
+        text: { DEFAULT: color('text'), dark: '#F1F5F9' },
+        muted: { DEFAULT: color('muted'), dark: '#94A3B8' },
+        primary: { DEFAULT: color('primary'), fg: color('primary-fg'), 50: color('primary-50'), dark: '#14B8A6' },
+        secondary: { DEFAULT: color('secondary'), dark: '#94A3B8' },
+        accent: { DEFAULT: color('accent'), fg: color('accent-fg'), 50: color('accent-50'), dark: '#A78BFA' },
+        success: { DEFAULT: color('success'), fg: color('success-fg'), dark: '#4ADE80' },
+        warning: { DEFAULT: color('warning'), fg: color('warning-fg'), dark: '#FBBF24' },
+        danger: { DEFAULT: color('danger'), fg: color('danger-fg'), dark: '#F87171' },
+        ring: color('ring'),
       },
       fontFamily: {
         serif: ['ui-serif', 'Georgia', 'serif'],
         sans: ['ui-sans-serif', 'system-ui', '-apple-system', '"Segoe UI"', 'sans-serif'],
       },
       fontSize: {
-        xs: '0.75rem',
-        sm: '0.8125rem',
-        base: '0.875rem',
-        md: '1rem',
-        lg: '1.25rem',
-        xl: '1.75rem',
-        '2xl': '2.25rem',
+        xs: 'var(--text-xs)',
+        sm: 'var(--text-sm)',
+        base: 'var(--text-base)',
+        md: 'var(--text-md)',
+        lg: 'var(--text-lg)',
+        xl: 'var(--text-xl)',
+        '2xl': 'var(--text-2xl)',
+      },
+      spacing: {
+        0: 'var(--space-0)',
+        1: 'var(--space-1)',
+        2: 'var(--space-2)',
+        3: 'var(--space-3)',
+        4: 'var(--space-4)',
+        5: 'var(--space-5)',
+        6: 'var(--space-6)',
+        8: 'var(--space-8)',
+        10: 'var(--space-10)',
+        12: 'var(--space-12)',
+        16: 'var(--space-16)',
       },
       boxShadow: {
-        // Soft, low-spread shadows only — no harsh drop-shadows anywhere.
-        soft: '0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.06)',
-        'soft-dark': '0 1px 2px rgba(0, 0, 0, 0.2), 0 4px 16px rgba(0, 0, 0, 0.3)',
+        // Soft, low-spread shadows only: no harsh drop-shadows anywhere.
+        soft: 'var(--shadow-soft)',
+        overlay: 'var(--shadow-overlay)',
       },
       borderRadius: {
-        md: '0.5rem',
-        lg: '0.75rem',
-        xl: '1rem',
+        md: 'var(--radius-md)',
+        lg: 'var(--radius-lg)',
+        xl: 'var(--radius-xl)',
       },
+      zIndex: {
+        sticky: 'var(--z-sticky)',
+        header: 'var(--z-header)',
+        overlay: 'var(--z-overlay)',
+        popover: 'var(--z-popover)',
+        toast: 'var(--z-toast)',
+      },
+      transitionDuration: {
+        fast: 'var(--duration-fast)',
+        base: 'var(--duration-base)',
+        slow: 'var(--duration-slow)',
+      },
+      transitionTimingFunction: { out: 'var(--ease-out)' },
       // Enter animations for overlays, menus and dialogs (CSS, not a JS animation library: framer-motion was ~70 kB
       // gzip of the first load for these). Used with motion-safe:, so reduced-motion users get none.
       keyframes: {
@@ -62,9 +83,9 @@ export default {
         'rise-in': { from: { opacity: '0', transform: 'translateY(8px) scale(0.98)' } },
       },
       animation: {
-        'fade-in': 'fade-in 150ms ease-out',
-        'drop-in': 'drop-in 120ms ease-out',
-        'rise-in': 'rise-in 150ms ease-out',
+        'fade-in': 'fade-in var(--duration-base) var(--ease-out)',
+        'drop-in': 'drop-in var(--duration-fast) var(--ease-out)',
+        'rise-in': 'rise-in var(--duration-base) var(--ease-out)',
       },
     },
   },

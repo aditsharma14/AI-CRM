@@ -2,10 +2,10 @@
 import { cn } from '../lib/utils.js'
 
 const BUTTON_VARIANTS = {
-  primary: 'bg-primary text-white hover:opacity-90 disabled:opacity-50',
+  primary: 'bg-primary text-primary-fg hover:opacity-90 disabled:opacity-50',
   secondary: 'border border-border hover:bg-black/[0.03] dark:border-border-dark dark:hover:bg-white/[0.05]',
   ghost: 'hover:bg-black/[0.04] dark:hover:bg-white/[0.06]',
-  danger: 'bg-danger text-white hover:opacity-90 disabled:opacity-50',
+  danger: 'bg-danger text-danger-fg hover:opacity-90 disabled:opacity-50',
 }
 
 export function Button({ variant = 'primary', className, children, ...props }) {

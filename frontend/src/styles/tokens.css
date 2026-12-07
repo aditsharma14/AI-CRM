@@ -1,0 +1,119 @@
+/*
+ * Design tokens: every color, size, shadow, layer and timing the UI uses, as CSS variables. tailwind.config.js maps
+ * them to classes (bg-surface, text-muted, z-modal, duration-base, ...), so components never write a raw color.
+ * Colors are space-separated RGB channels (`--c-*`) so Tailwind opacity modifiers work (bg-primary/10).
+ * `:root` is the light theme and `.dark` the dark one (index.html's inline script toggles the class); both must define
+ * the same `--c-*` set. tokens.test.js checks that, and the WCAG contrast of every text/surface pair.
+ */
+:root {
+  --c-background: 248 250 252;
+  --c-surface: 255 255 255;
+  --c-card: 255 255 255;
+  --c-text: 15 23 42;
+  --c-muted: 71 85 105;
+  --c-border: 226 232 240;
+  --c-border-strong: 107 122 144;
+  --c-primary: 15 118 110;
+  --c-primary-fg: 255 255 255;
+  --c-primary-50: 240 253 250;
+  --c-secondary: 51 65 85;
+  --c-accent: 124 58 237;
+  --c-accent-fg: 255 255 255;
+  --c-accent-50: 245 243 255;
+  --c-success: 20 115 55;
+  --c-success-fg: 255 255 255;
+  --c-warning: 161 72 8;
+  --c-warning-fg: 255 255 255;
+  --c-danger: 197 30 30;
+  --c-danger-fg: 255 255 255;
+  --c-ring: 15 118 110;
+}
+
+.dark {
+  --c-background: 11 15 20;
+  --c-surface: 17 24 39;
+  --c-card: 22 30 42;
+  --c-text: 241 245 249;
+  --c-muted: 148 163 184;
+  --c-border: 31 41 55;
+  --c-border-strong: 100 116 139;
+  --c-primary: 20 184 166;
+  --c-primary-fg: 11 15 20;
+  --c-primary-50: 20 45 50;
+  --c-secondary: 148 163 184;
+  --c-accent: 167 139 250;
+  --c-accent-fg: 11 15 20;
+  --c-accent-50: 36 30 62;
+  --c-success: 74 222 128;
+  --c-success-fg: 11 15 20;
+  --c-warning: 251 191 36;
+  --c-warning-fg: 11 15 20;
+  --c-danger: 248 113 113;
+  --c-danger-fg: 11 15 20;
+  --c-ring: 45 212 191;
+}
+
+/* Scales (theme-independent, except the shadows). Same values as Tailwind's defaults for the spacing keys it names. */
+:root {
+  --space-0: 0px;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.25rem;
+
+  --shadow-soft: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px rgb(15 23 42 / 0.06);
+  --shadow-overlay: 0 8px 32px rgb(15 23 42 / 0.18);
+
+  /* Layers, lowest to highest. Popovers sit above dialogs so a menu opened inside one is not hidden by it. */
+  --z-sticky: 20;
+  --z-header: 30;
+  --z-overlay: 50;
+  --z-popover: 60;
+  --z-toast: 70;
+
+  --duration-fast: 120ms;
+  --duration-base: 150ms;
+  --duration-slow: 200ms;
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+}
+
+.dark {
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.2), 0 4px 16px rgb(0 0 0 / 0.3);
+  --shadow-overlay: 0 8px 32px rgb(0 0 0 / 0.5);
+}
+
+/* No motion for people who ask for none: every duration collapses, and enter animations are skipped. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0.01ms;
+    --duration-base: 0.01ms;
+    --duration-slow: 0.01ms;
+  }
+
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

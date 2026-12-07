@@ -32,7 +32,7 @@ export function NotificationsBell({ buttonRef, onClick }) {
     >
       <Bell size={18} strokeWidth={1.75} />
       {unreadCount > 0 && (
-        <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-medium text-white">
+        <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-medium text-danger-fg">
           {unreadCount > 9 ? '9+' : unreadCount}
         </span>
       )}

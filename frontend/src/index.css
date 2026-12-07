@@ -1,24 +1,21 @@
-/* Tailwind directives and global base styles. */
+/* Design tokens first (a CSS @import must come first), then Tailwind's layers and the global base styles. */
+@import './styles/tokens.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/*
- * Written with theme() instead of @apply on purpose: Tailwind's JIT compiler
- * only generates a utility class if it sees that exact class name written
- * somewhere in a scanned file (see `content` in tailwind.config.js, which
- * only looks at .html/.jsx files). Since "bg-background" and "text-text"
- * appear nowhere but here, @apply would fail — theme() reads the color
- * value straight out of the config instead, so it always works.
- */
-body {
-  background-color: theme('colors.background.DEFAULT');
-  color: theme('colors.text.DEFAULT');
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+@layer base {
+  body {
+    background-color: rgb(var(--c-background));
+    color: rgb(var(--c-text));
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 
-.dark body {
-  background-color: theme('colors.background.dark');
-  color: theme('colors.text.dark');
+  /* One visible focus style for every keyboard-focusable thing (3:1 against every surface: tokens.test.js). */
+  :focus-visible {
+    outline: 2px solid rgb(var(--c-ring));
+    outline-offset: 2px;
+  }
 }

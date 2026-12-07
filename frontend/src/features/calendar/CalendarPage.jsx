@@ -189,7 +189,7 @@ export default function CalendarPage() {
                   className={cn(
                     'flex h-6 w-6 items-center justify-center rounded-full text-xs',
                     key === today
-                      ? 'bg-primary font-semibold text-white'
+                      ? 'bg-primary font-semibold text-primary-fg'
                       : isCurrentMonth
                         ? 'text-text dark:text-text-dark'
                         : 'text-muted dark:text-muted-dark',
