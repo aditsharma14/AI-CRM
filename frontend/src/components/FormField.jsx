@@ -1,17 +1,13 @@
 // Input wrapper with label, error and help text.
 import { cloneElement, isValidElement, useId } from 'react'
 
-import { cn } from '../lib/utils.js'
+import { fieldClasses } from './ui/field-classes.js'
 
-// Kept beside FormField since it's the input styling half of the same
-// label/error/hint convention, not a general-purpose utility.
+// Kept beside FormField since it's the input styling half of the same label/error/hint convention; the look itself is
+// ui/field-classes.js, shared with Input, Select and Combobox.
 // eslint-disable-next-line react-refresh/only-export-components
 export function inputClasses(hasError) {
-  return cn(
-    'w-full rounded-md border bg-surface px-3 py-2 text-sm outline-none dark:bg-surface-dark',
-    'focus:border-primary focus:ring-1 focus:ring-primary',
-    hasError ? 'border-danger' : 'border-border dark:border-border-dark',
-  )
+  return fieldClasses(hasError)
 }
 
 /**
@@ -45,7 +41,7 @@ export function FormField({ label, htmlFor, error, hint, children }) {
         </p>
       ) : (
         hint && (
-          <p id={messageId} className="mt-1 text-xs text-muted dark:text-muted-dark">
+          <p id={messageId} className="mt-1 text-xs text-muted">
             {hint}
           </p>
         )

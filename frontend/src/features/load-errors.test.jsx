@@ -40,7 +40,7 @@ describe('a failed load shows an error with Retry', () => {
     server.use(http.get(`${API}/org/teams`, () => ok([])))
     const user = userEvent.setup()
     renderWithProviders(<SettingsPage />, { session: makeUser('owner') })
-    await user.click(await screen.findByRole('button', { name: 'Members & Teams' }))
+    await user.click(await screen.findByRole('tab', { name: 'Members & Teams' }))
 
     await expectRetryRecovers(user, members, 'The member')
   })
@@ -50,7 +50,7 @@ describe('a failed load shows an error with Retry', () => {
     const teams = brokenUntilFixed('/org/teams', () => ok([{ _id: 't1', name: 'Closers', memberIds: [] }]))
     const user = userEvent.setup()
     renderWithProviders(<SettingsPage />, { session: makeUser('owner') })
-    await user.click(await screen.findByRole('button', { name: 'Members & Teams' }))
+    await user.click(await screen.findByRole('tab', { name: 'Members & Teams' }))
 
     expect(screen.queryByText('No teams yet.')).toBeNull()
     await expectRetryRecovers(user, teams, 'Closers')
@@ -61,7 +61,7 @@ describe('a failed load shows an error with Retry', () => {
     server.use(http.get(`${API}/org/email-templates`, () => ok([])))
     const user = userEvent.setup()
     renderWithProviders(<SettingsPage />, { session: makeUser('owner') })
-    await user.click(await screen.findByRole('button', { name: 'Pipeline & Templates' }))
+    await user.click(await screen.findByRole('tab', { name: 'Pipeline & Templates' }))
 
     const alert = await screen.findByRole('alert', {}, SETTLED)
     expect(alert).toHaveTextContent(LOAD_FAILED)
@@ -105,7 +105,7 @@ describe('a failed load shows an error with Retry', () => {
     )
     const user = userEvent.setup()
     renderWithProviders(<DashboardPage />, { session: makeUser('owner') })
-    await user.click(await screen.findByRole('button', { name: 'Reports' }))
+    await user.click(await screen.findByRole('tab', { name: 'Reports' }))
 
     await screen.findByRole('alert', {}, SETTLED)
     expect(screen.queryByRole('group', { name: 'Deals won' })).toBeNull()

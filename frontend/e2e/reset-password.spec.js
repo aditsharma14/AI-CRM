@@ -54,7 +54,11 @@ test('forgot password → reset with the emailed link → old sessions signed ou
     await other.getByRole('button', { name: 'Set new password' }).click()
 
     await expect(other).toHaveURL('/login')
-    await expect(other.getByRole('status')).toHaveText('Password changed. Sign in with your new password.')
+    await expect(
+      other
+        .getByRole('region', { name: /Notifications/ })
+        .getByText('Password changed. Sign in with your new password.'),
+    ).toBeVisible()
   })
 
   await test.step('the old password no longer signs in', async () => {

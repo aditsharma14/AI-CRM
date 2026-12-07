@@ -21,7 +21,7 @@ test('register → create lead → convert → move deal to Won → dashboard wi
   const winRate = page.getByRole('group', { name: 'Win rate' })
 
   await test.step('no closed deals yet: win rate is empty', async () => {
-    await page.getByRole('button', { name: 'Reports' }).click()
+    await page.getByRole('tab', { name: 'Reports' }).click()
     await expect(winRate).toContainText('—')
   })
 
@@ -63,7 +63,7 @@ test('register → create lead → convert → move deal to Won → dashboard wi
 
   await test.step('the dashboard counts the win', async () => {
     await nav.getByRole('link', { name: 'Dashboard' }).click()
-    await page.getByRole('button', { name: 'Reports' }).click()
+    await page.getByRole('tab', { name: 'Reports' }).click()
     await expect(winRate).toContainText('100%')
     await expect(page.getByRole('group', { name: 'Deals won' })).toContainText('1')
   })

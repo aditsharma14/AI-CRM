@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest'
 import { makeUser } from '../../../tests/factories.js'
 import { renderWithProviders } from '../../../tests/render.jsx'
 import { API, fail, ok, page, server } from '../../../tests/server.js'
+import { toastRegion } from '../../../tests/toast.js'
 import PipelinePage from './PipelinePage.jsx'
 
 const DEAL = { _id: 'd1', title: 'Big deal', value: 100, stageKey: 'new', ownerId: 'user-owner' }
@@ -45,7 +46,7 @@ describe('Pipeline when a stage move loses a race', () => {
     await user.selectOptions(dialog.getByLabelText('Stage'), 'qualified')
     await user.click(dialog.getByRole('button', { name: 'Save' }))
 
-    expect(await screen.findByRole('status')).toHaveTextContent('This deal was moved by someone else')
+    expect(await (await toastRegion()).findByText(/This deal was moved by someone else/)).toBeInTheDocument()
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Edit deal' })).toBeNull())
     await waitFor(() => expect(state.deals).toBeGreaterThan(dealsBefore))
     await waitFor(() => expect(state.stages).toBeGreaterThan(stagesBefore))
@@ -68,6 +69,6 @@ describe('Pipeline when a stage move loses a race', () => {
     await user.click(dialog.getByRole('button', { name: 'Save' }))
 
     expect(await dialog.findByRole('alert')).toHaveTextContent('You can only change records you own.')
-    expect(screen.queryByRole('status')).toBeNull()
+    expect((await toastRegion()).queryByText(/moved by someone else/)).toBeNull()
   })
 })

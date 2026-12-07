@@ -28,7 +28,7 @@ async function openTab(tabName) {
   )
   const user = userEvent.setup()
   renderWithProviders(<SettingsPage />, { session: makeUser('owner') })
-  if (tabName !== 'Profile') await user.click(await screen.findByRole('button', { name: tabName }))
+  if (tabName !== 'Profile') await user.click(await screen.findByRole('tab', { name: tabName }))
   return user
 }
 

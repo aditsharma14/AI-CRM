@@ -2,7 +2,7 @@
 import { Suspense } from 'react'
 import { Outlet } from 'react-router-dom'
 
-import { Loader } from '../components/ui.jsx'
+import { Loader } from '../components/ui/Loader.jsx'
 
 export default function AuthLayout() {
   return (

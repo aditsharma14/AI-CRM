@@ -30,7 +30,7 @@ async function openMembersTab(viewerRole) {
   serveRoster()
   const user = userEvent.setup()
   renderWithProviders(<SettingsPage />, { session: makeUser(viewerRole) })
-  await user.click(await screen.findByRole('button', { name: 'Members & Teams' }))
+  await user.click(await screen.findByRole('tab', { name: 'Members & Teams' }))
   await screen.findByText('Peer admin')
   return user
 }

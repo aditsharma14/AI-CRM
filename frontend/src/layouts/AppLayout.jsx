@@ -21,7 +21,7 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 
 import GlobalSearch from '../components/GlobalSearch.jsx'
-import { PageSkeleton } from '../components/ui.jsx'
+import { PageSkeleton } from '../components/ui/Skeleton.jsx'
 import { useSession } from '../context/SessionContext.jsx'
 import NotificationsPanel, { NotificationsBell } from '../features/notifications/NotificationsPanel.jsx'
 import { useClickOutside } from '../hooks.js'

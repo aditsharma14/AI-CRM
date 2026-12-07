@@ -23,7 +23,7 @@ test('sign in as the Sales Manager, close a deal as Won from the Pipeline, the D
   })
 
   await test.step('Reports: 4 deals won', async () => {
-    await page.getByRole('button', { name: 'Reports' }).click()
+    await page.getByRole('tab', { name: 'Reports' }).click()
     await expect(page.getByRole('group', { name: 'Deals won' })).toContainText('4')
   })
 
@@ -43,7 +43,7 @@ test('sign in as the Sales Manager, close a deal as Won from the Pipeline, the D
   await test.step('Dashboard: one more win, and the open pipeline is smaller by its value', async () => {
     await page.getByRole('link', { name: 'Dashboard' }).click()
     await expect.poll(async () => amount(await openPipeline().innerText())).toBe(before - DEAL_VALUE)
-    await page.getByRole('button', { name: 'Reports' }).click()
+    await page.getByRole('tab', { name: 'Reports' }).click()
     await expect(page.getByRole('group', { name: 'Deals won' })).toContainText('5')
   })
 })

@@ -36,12 +36,12 @@ async function setup() {
   )
   const user = userEvent.setup()
   renderWithProviders(<LeadsPage />, { session: makeUser('owner') })
-  await screen.findByRole('cell', { name: 'Acme' })
+  await screen.findByRole('cell', { name: 'Acme', hidden: true })
   return user
 }
 
 async function openLead(user) {
-  await user.click(screen.getByRole('cell', { name: 'Acme' }))
+  await user.click(screen.getByRole('cell', { name: 'Acme', hidden: true }))
   return within(await screen.findByRole('dialog', { name: 'Edit lead' }))
 }
 
@@ -57,7 +57,7 @@ describe.each(FAILURES)('Leads when the API answers %i', (status, code, serverMe
 
     expect(await dialog.findByRole('alert')).toHaveTextContent(shown)
     expect(dialog.getByLabelText('Name')).toHaveValue('Acme renamed')
-    expect(screen.getByRole('cell', { name: 'Acme' })).toBeInTheDocument()
+    expect(screen.getByRole('cell', { name: 'Acme', hidden: true })).toBeInTheDocument()
   })
 
   it('create: shows the error and keeps the dialog open with the input', async () => {
@@ -71,7 +71,7 @@ describe.each(FAILURES)('Leads when the API answers %i', (status, code, serverMe
 
     expect(await dialog.findByRole('alert')).toHaveTextContent(shown)
     expect(dialog.getByLabelText('Name')).toHaveValue('Brand new')
-    expect(screen.queryByRole('cell', { name: 'Brand new' })).toBeNull()
+    expect(screen.queryByRole('cell', { name: 'Brand new', hidden: true })).toBeNull()
   })
 
   it('convert: shows the error in the dialog and the lead stays unconverted', async () => {
@@ -82,7 +82,7 @@ describe.each(FAILURES)('Leads when the API answers %i', (status, code, serverMe
     await user.click(dialog.getByRole('button', { name: 'Convert to deal' }))
 
     expect(await dialog.findByRole('alert')).toHaveTextContent(shown)
-    expect(screen.getByRole('row', { name: /Acme/ })).toHaveTextContent('new')
+    expect(screen.getByRole('row', { name: /Acme/, hidden: true })).toHaveTextContent('new')
   })
 
   it('delete: shows the error on the page and the row stays', async () => {
@@ -96,7 +96,7 @@ describe.each(FAILURES)('Leads when the API answers %i', (status, code, serverMe
     )
 
     expect(await screen.findByRole('alert')).toHaveTextContent(shown)
-    expect(screen.getByRole('cell', { name: 'Acme' })).toBeInTheDocument()
+    expect(screen.getByRole('cell', { name: 'Acme', hidden: true })).toBeInTheDocument()
   })
 })
 

@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { renderWithProviders } from '../../../tests/render.jsx'
 import { API, fail, ok, server } from '../../../tests/server.js'
+import { toastRegion } from '../../../tests/toast.js'
 import { ForgotPasswordPage, LoginPage, ResetPasswordPage } from './AuthPages.jsx'
 
 const TOKEN = 'a'.repeat(64)
@@ -90,7 +91,9 @@ describe('Reset password: submitting', () => {
     openResetLink()
     await fillAndSubmit(user)
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Password changed. Sign in with your new password.')
+    expect(
+      await (await toastRegion()).findByText('Password changed. Sign in with your new password.'),
+    ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeInTheDocument()
   })
 
@@ -105,7 +108,7 @@ describe('Reset password: submitting', () => {
 
     expect(await screen.findByRole('button', { name: 'Saving…' })).toBeDisabled()
     release()
-    expect(await screen.findByRole('status')).toBeInTheDocument()
+    expect(await (await toastRegion()).findByText(/Password changed/)).toBeInTheDocument()
   })
 
   it('expired or used token: the expired state, with a link to request a new email', async () => {

@@ -21,7 +21,7 @@ async function openTab(role, tabName) {
   )
   const user = userEvent.setup()
   renderWithProviders(<SettingsPage />, { session: makeUser(role) })
-  await user.click(await screen.findByRole('button', { name: tabName }))
+  await user.click(await screen.findByRole('tab', { name: tabName }))
 }
 
 describe('Settings: Organization tab (org:manage)', () => {

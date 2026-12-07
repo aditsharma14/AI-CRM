@@ -57,7 +57,7 @@ describe('Dashboard totals use the org currency', () => {
     serveDashboard()
     const user = userEvent.setup()
     renderWithProviders(<DashboardPage />, { session: inr })
-    await user.click(await screen.findByRole('button', { name: 'Reports' }))
+    await user.click(await screen.findByRole('tab', { name: 'Reports' }))
 
     expect(await screen.findByTitle(`Won: ${money(300000, 'INR')}`)).toBeInTheDocument()
     expect(screen.getByTitle(`Lost: ${money(120000, 'INR')}`)).toBeInTheDocument()
@@ -149,7 +149,7 @@ describe('Dashboard with deals in several currencies', () => {
     serveMixed()
     const user = userEvent.setup()
     renderWithProviders(<DashboardPage />, { session: inr })
-    await user.click(await screen.findByRole('button', { name: 'Reports' }))
+    await user.click(await screen.findByRole('tab', { name: 'Reports' }))
     expect(await screen.findByTitle(`Won: ${money(300000, 'INR')}`)).toBeInTheDocument()
     expect(screen.getByTitle(`Won: ${money(4000, 'USD')}`)).toBeInTheDocument()
     expect(screen.getByTitle(`Lost: ${money(800, 'USD')}`)).toBeInTheDocument()
@@ -182,7 +182,7 @@ describe('Settings → Organization: currency', () => {
       </>,
       { session: makeUser('owner', { org: { ...ORG, currency: 'USD' } }) },
     )
-    await user.click(await screen.findByRole('button', { name: 'Organization' }))
+    await user.click(await screen.findByRole('tab', { name: 'Organization' }))
 
     const select = await screen.findByLabelText('Currency')
     expect(
@@ -202,7 +202,7 @@ describe('Settings → Organization: currency', () => {
     server.use(http.get(`${API}/org`, () => ok({ _id: 'org-1', name: 'Acme', currency: 'GBP' })))
     const user = userEvent.setup()
     renderWithProviders(<SettingsPage />, { session: makeUser('admin') })
-    await user.click(await screen.findByRole('button', { name: 'Organization' }))
+    await user.click(await screen.findByRole('tab', { name: 'Organization' }))
     const select = await screen.findByLabelText('Currency')
     expect(select).toHaveValue('GBP')
     expect(select).toBeDisabled()

@@ -47,16 +47,16 @@ function serveDeals(rows = [DEAL]) {
 async function setup() {
   const user = userEvent.setup()
   renderWithProviders(<PipelinePage />, { session: makeUser('owner') })
-  await screen.findByRole('cell', { name: 'Big deal' })
+  await screen.findByRole('cell', { name: 'Big deal', hidden: true })
   return user
 }
 
 async function openDeal(user) {
-  await user.click(screen.getByRole('cell', { name: 'Big deal' }))
+  await user.click(screen.getByRole('cell', { name: 'Big deal', hidden: true }))
   return within(await screen.findByRole('dialog', { name: 'Edit deal' }))
 }
 
-const rowOf = (title) => screen.getByRole('row', { name: new RegExp(title) })
+const rowOf = (title) => screen.getByRole('row', { name: new RegExp(title), hidden: true })
 
 describe.each(FAILURES)('Pipeline when the API answers %i', (status, code, serverMessage, shown) => {
   it('save: shows the error, keeps the dialog and the typed title; the table keeps the saved title', async () => {
@@ -71,7 +71,7 @@ describe.each(FAILURES)('Pipeline when the API answers %i', (status, code, serve
 
     expect(await dialog.findByRole('alert')).toHaveTextContent(shown)
     expect(dialog.getByLabelText('Title')).toHaveValue('Bigger deal')
-    expect(screen.getByRole('cell', { name: 'Big deal' })).toBeInTheDocument()
+    expect(screen.getByRole('cell', { name: 'Big deal', hidden: true })).toBeInTheDocument()
   })
 
   it('stage move: shows the error and the table keeps the old stage', async () => {
@@ -99,7 +99,7 @@ describe.each(FAILURES)('Pipeline when the API answers %i', (status, code, serve
     )
 
     expect(await screen.findByRole('alert')).toHaveTextContent(shown)
-    expect(screen.getByRole('cell', { name: 'Big deal' })).toBeInTheDocument()
+    expect(screen.getByRole('cell', { name: 'Big deal', hidden: true })).toBeInTheDocument()
   })
 })
 

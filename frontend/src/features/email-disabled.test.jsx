@@ -39,7 +39,7 @@ async function openMembers(role, inviteResponse) {
   )
   const user = userEvent.setup()
   renderWithProviders(<SettingsPage />, { session: makeUser(role) })
-  await user.click(await screen.findByRole('button', { name: 'Members & Teams' }))
+  await user.click(await screen.findByRole('tab', { name: 'Members & Teams' }))
   await screen.findByText('The admin')
   return { user, posted }
 }

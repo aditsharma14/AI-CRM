@@ -3,7 +3,7 @@
 import '@testing-library/jest-dom/vitest'
 
 import { cleanup, configure } from '@testing-library/react'
-import { afterAll, afterEach, beforeAll } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest'
 
 import { setAccessToken, setOnUnauthorized } from '../src/api/client.js'
 import { queryClient } from '../src/lib/queryClient.js'
@@ -43,6 +43,39 @@ afterEach(() => {
   queryClient.clear()
   setAccessToken(null)
   setOnUnauthorized(() => {})
+})
+
+// jsdom lacks what Radix's popper and focus handling call. Inert stand-ins are enough: layout isn't under test.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+// (A few tests run in the node environment, where there is no Element.)
+if (typeof Element !== 'undefined') {
+  Element.prototype.hasPointerCapture ??= () => false
+  Element.prototype.setPointerCapture ??= () => {}
+  Element.prototype.releasePointerCapture ??= () => {}
+  Element.prototype.scrollIntoView ??= () => {}
+}
+
+// ui/a11y.js reports a missing label with console.error("[a11y] ..."); in a test that is a failure, unless the test
+// is about exactly that and takes the messages with takeA11yErrors() (tests/a11y.js).
+/** @type {string[]} */
+export const a11yErrors = []
+beforeEach(() => {
+  const original = console.error
+  vi.spyOn(console, 'error').mockImplementation((...args) => {
+    if (typeof args[0] === 'string' && args[0].startsWith('[a11y]')) a11yErrors.push(args[0])
+    else original(...args)
+  })
+})
+afterEach(() => {
+  vi.restoreAllMocks()
+  if (a11yErrors.length) {
+    const messages = a11yErrors.splice(0)
+    throw new Error(['Accessibility problem(s) reported:', ...messages].join('\n'))
+  }
 })
 
 afterAll(() => server.close())

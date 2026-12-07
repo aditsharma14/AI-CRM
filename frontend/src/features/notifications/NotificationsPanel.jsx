@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bell, CheckCheck, Inbox } from 'lucide-react'
 
 import { api } from '../../api/client.js'
-import { Loader } from '../../components/ui.jsx'
+import { Loader } from '../../components/ui/Loader.jsx'
 import { cn, formatDateTime } from '../../lib/utils.js'
 
 /** The latest notifications and `meta.unreadCount` for the bell badge. */
