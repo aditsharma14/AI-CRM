@@ -91,7 +91,7 @@ export default function GlobalSearch({ isOpen, onClose }) {
     <>
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 pt-24 motion-safe:animate-fade-in"
+          className="fixed inset-0 z-overlay flex items-start justify-center bg-black/40 p-3 pt-4 motion-safe:animate-fade-in sm:pt-24"
           onClick={handleClose}
         >
           <div
@@ -105,14 +105,14 @@ export default function GlobalSearch({ isOpen, onClose }) {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search leads, contacts, companies, deals…"
-                className="w-full bg-transparent text-base outline-none placeholder:text-muted dark:placeholder:text-muted-dark"
+                className="min-w-0 flex-1 bg-transparent text-md outline-none placeholder:text-muted dark:placeholder:text-muted-dark"
               />
-              <kbd className="rounded border border-border px-1.5 py-0.5 text-xs text-muted dark:border-border-dark dark:text-muted-dark">
+              <kbd className="hidden rounded border border-border px-1.5 py-0.5 text-xs text-muted dark:border-border-dark dark:text-muted-dark sm:block">
                 Esc
               </kbd>
             </div>
 
-            <div className="max-h-96 overflow-y-auto p-2">
+            <div className="max-h-[60vh] overflow-y-auto p-2">
               {!hasQuery &&
                 QUICK_LINKS.map((link) => (
                   <button

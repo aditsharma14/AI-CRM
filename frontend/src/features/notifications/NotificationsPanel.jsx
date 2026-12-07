@@ -1,10 +1,8 @@
-// Bell dropdown with the latest notifications, mark-read and mark-all-read.
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bell, CheckCheck, Inbox } from 'lucide-react'
+// The notifications bell with its unread count, and the query behind it. The panel's content is NotificationsList.jsx.
+import { useQuery } from '@tanstack/react-query'
+import { Bell } from 'lucide-react'
 
 import { api } from '../../api/client.js'
-import { Loader } from '../../components/ui/Loader.jsx'
-import { cn, formatDateTime } from '../../lib/utils.js'
 
 /** The latest notifications and `meta.unreadCount` for the bell badge. */
 // eslint-disable-next-line react-refresh/only-export-components
@@ -17,99 +15,24 @@ export function useNotifications() {
   })
 }
 
-/** The bell icon + unread-count badge that sits in AppLayout's header. */
-export function NotificationsBell({ buttonRef, onClick }) {
+/** The bell icon + unread-count badge in AppLayout's header. Spreads its props so it can be a Radix trigger. */
+export function NotificationsBell(props) {
   const { data } = useNotifications()
   const unreadCount = data?.meta?.unreadCount ?? 0
 
   return (
     <button
-      ref={buttonRef}
       type="button"
-      onClick={onClick}
-      className="relative rounded-md p-2 hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
-      aria-label="Notifications"
+      className="relative flex h-10 w-10 items-center justify-center rounded-md hover:bg-black/[0.04] dark:hover:bg-white/[0.06] sm:h-9 sm:w-9"
+      aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'}
+      {...props}
     >
       <Bell size={18} strokeWidth={1.75} />
       {unreadCount > 0 && (
-        <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-medium text-danger-fg">
+        <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-medium text-danger-fg">
           {unreadCount > 9 ? '9+' : unreadCount}
         </span>
       )}
     </button>
-  )
-}
-
-/** The dropdown panel itself (a CSS enter animation; it closes at once). */
-export default function NotificationsPanel({ onClose }) {
-  const { data, isLoading } = useNotifications()
-  const queryClient = useQueryClient()
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: ['notifications'] })
-
-  const markRead = useMutation({
-    mutationFn: (id) => api.patch(`/notifications/${id}/read`),
-    onSuccess: invalidate,
-  })
-  const markAllRead = useMutation({
-    mutationFn: () => api.patch('/notifications/read-all'),
-    onSuccess: invalidate,
-  })
-
-  const notifications = data?.data ?? []
-
-  return (
-    <div className="absolute right-0 top-full z-40 mt-2 w-80 motion-safe:animate-drop-in rounded-lg border border-border bg-surface shadow-soft dark:border-border-dark dark:bg-surface-dark">
-      <div className="flex items-center justify-between border-b border-border px-4 py-3 dark:border-border-dark">
-        <p className="text-sm font-medium">Notifications</p>
-        <button
-          type="button"
-          onClick={() => markAllRead.mutate()}
-          className="flex items-center gap-1 text-xs text-muted hover:text-text dark:text-muted-dark dark:hover:text-text-dark"
-        >
-          <CheckCheck size={14} strokeWidth={1.75} />
-          Mark all read
-        </button>
-      </div>
-
-      <div className="max-h-96 overflow-y-auto">
-        {isLoading ? (
-          <div className="flex justify-center py-8">
-            <Loader className="h-5 w-5" />
-          </div>
-        ) : notifications.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 py-10 text-center">
-            <Inbox size={24} strokeWidth={1.75} className="text-muted dark:text-muted-dark" />
-            <p className="text-sm text-muted dark:text-muted-dark">You're all caught up.</p>
-          </div>
-        ) : (
-          notifications.map((note) => (
-            <button
-              key={note._id}
-              onClick={() => {
-                if (!note.read) markRead.mutate(note._id)
-                onClose()
-              }}
-              className={cn(
-                'flex w-full flex-col gap-1 border-b border-border px-4 py-3 text-left last:border-0 hover:bg-black/[0.03] dark:border-border-dark dark:hover:bg-white/[0.04]',
-                !note.read && 'bg-primary-50 dark:bg-primary/10',
-              )}
-            >
-              <div className="flex items-start gap-2">
-                {!note.read && <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />}
-                <p
-                  className={cn(
-                    'text-sm',
-                    note.read ? 'text-muted dark:text-muted-dark' : 'text-text dark:text-text-dark',
-                  )}
-                >
-                  {note.message}
-                </p>
-              </div>
-              <p className="pl-3.5 text-xs text-muted dark:text-muted-dark">{formatDateTime(note.createdAt)}</p>
-            </button>
-          ))
-        )}
-      </div>
-    </div>
   )
 }

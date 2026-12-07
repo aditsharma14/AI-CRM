@@ -1,4 +1,6 @@
-// Authenticated shell: sidebar, top nav, command palette, notifications, outlet.
+// Authenticated shell. From 360 px up: below md the sidebar is a drawer behind a menu button; md shows an icon rail;
+// lg and up the full sidebar, which can be collapsed to the rail (and is remembered). The header is sticky, with the
+// search palette (Ctrl+K, or the search button on a phone), notifications and the account menu.
 import {
   Building2,
   Calendar,
@@ -8,7 +10,7 @@ import {
   Kanban,
   LayoutDashboard,
   ListChecks,
-  LogOut,
+  Menu,
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
@@ -17,15 +19,22 @@ import {
   Sun,
   Users,
 } from 'lucide-react'
-import { Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 
 import GlobalSearch from '../components/GlobalSearch.jsx'
+import { Avatar } from '../components/ui/Avatar.jsx'
+import { Button } from '../components/ui/Button.jsx'
 import { PageSkeleton } from '../components/ui/Skeleton.jsx'
 import { useSession } from '../context/SessionContext.jsx'
-import NotificationsPanel, { NotificationsBell } from '../features/notifications/NotificationsPanel.jsx'
-import { useClickOutside } from '../hooks.js'
-import { cn, initials } from '../lib/utils.js'
+import { NotificationsBell } from '../features/notifications/NotificationsPanel.jsx'
+import { cn } from '../lib/utils.js'
+import { preloadOnIdle, preloadOverlays } from './preloadOverlays.js'
+
+// The Radix overlays are a lazy chunk, requested early (preloadOverlays.js) so a first tap doesn't wait for it.
+const MobileNav = lazy(() => preloadOverlays().then((m) => ({ default: m.MobileNav })))
+const ProfileMenu = lazy(() => preloadOverlays().then((m) => ({ default: m.ProfileMenu })))
+const NotificationsMenu = lazy(() => preloadOverlays().then((m) => ({ default: m.NotificationsMenu })))
 
 const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', end: true, icon: LayoutDashboard },
@@ -40,7 +49,29 @@ const NAV_ITEMS = [
 // Settings isn't in NAV_ITEMS (it's rendered as its own link below the main
 // list, visible to every role), but the breadcrumb still needs to know its
 // label — this is the one extra entry that covers it.
-const BREADCRUMB_ITEMS = [...NAV_ITEMS, { to: '/settings', label: 'Settings', icon: Settings }]
+const SETTINGS_ITEM = { to: '/settings', label: 'Settings', icon: Settings }
+const BREADCRUMB_ITEMS = [...NAV_ITEMS, SETTINGS_ITEM]
+
+const SIDEBAR_KEY = 'sidebar-collapsed'
+
+// Storage can throw (private windows, blocked site data); the shell works the same without it.
+function readCollapsed() {
+  try {
+    return localStorage.getItem(SIDEBAR_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+function writeCollapsed(value) {
+  try {
+    localStorage.setItem(SIDEBAR_KEY, value ? '1' : '0')
+  } catch {
+    // not remembered; fine
+  }
+}
+
+// Anything that signals "someone is about to open an overlay": start the download now (a no-op once started).
+const warmUp = { onPointerEnter: preloadOverlays, onTouchStart: preloadOverlays, onFocus: preloadOverlays }
 
 /**
  * A small "is dark mode on" toggle. It reads/writes the same localStorage
@@ -52,18 +83,85 @@ function ThemeToggle() {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark)
-    localStorage.setItem('theme', isDark ? 'dark' : 'light')
+    try {
+      localStorage.setItem('theme', isDark ? 'dark' : 'light')
+    } catch {
+      // not remembered; fine
+    }
   }, [isDark])
 
   return (
+    <Button variant="ghost" iconOnly onClick={() => setIsDark((v) => !v)} aria-label="Toggle color theme">
+      {isDark ? <Sun size={18} strokeWidth={1.75} /> : <Moon size={18} strokeWidth={1.75} />}
+    </Button>
+  )
+}
+
+/** The avatar button that opens the account menu. Spreads its props so it can be a Radix trigger. */
+function ProfileTrigger({ user, ...props }) {
+  return (
     <button
       type="button"
-      onClick={() => setIsDark((v) => !v)}
-      className="rounded-md p-2 hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
-      aria-label="Toggle color theme"
+      aria-label="Account menu"
+      className="flex h-10 w-10 items-center justify-center rounded-full sm:h-9 sm:w-9"
+      {...props}
     >
-      {isDark ? <Sun size={18} strokeWidth={1.75} /> : <Moon size={18} strokeWidth={1.75} />}
+      <Avatar name={user?.name} />
     </button>
+  )
+}
+
+/**
+ * The links, for the sidebar (`mode="sidebar"`: icons only on the rail, labels from lg unless collapsed) and for the
+ * drawer (`mode="drawer"`: always labelled). Every link has an aria-label, since a rail hides the text.
+ */
+function NavLinks({ mode, collapsed, user, onNavigate }) {
+  const inDrawer = mode === 'drawer'
+  const linkClass = ({ isActive }) =>
+    cn(
+      'flex min-h-10 items-center gap-3 rounded-md py-2 text-sm',
+      inDrawer ? 'px-3' : collapsed ? 'justify-center px-0' : 'justify-center px-0 lg:justify-start lg:px-3',
+      isActive
+        ? 'bg-primary-50 font-medium text-primary'
+        : 'text-secondary hover:bg-black/[0.04] dark:hover:bg-white/[0.06]',
+    )
+  const labelClass = inDrawer ? '' : cn('hidden', !collapsed && 'lg:inline')
+
+  return (
+    <>
+      {/* Organization display. There's one org per account today, so this is an honest label, not a fake
+          multi-workspace switcher: it links straight to org settings. */}
+      {user?.org && (
+        <NavLink
+          to="/settings"
+          onClick={onNavigate}
+          className={cn(
+            'mx-3 mb-2 items-center justify-between rounded-md border border-border-strong px-3 py-2 text-sm hover:bg-black/[0.03] dark:hover:bg-white/[0.04]',
+            inDrawer ? 'flex' : cn('hidden', !collapsed && 'lg:flex'),
+          )}
+        >
+          <span className="truncate font-medium">{user.org.name}</span>
+          <ChevronsUpDown size={14} strokeWidth={1.75} className="text-muted" />
+        </NavLink>
+      )}
+
+      <nav aria-label="Main" className="flex flex-1 flex-col gap-1 px-3">
+        {[...NAV_ITEMS, SETTINGS_ITEM].map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.end}
+            aria-label={item.label}
+            title={inDrawer ? undefined : item.label}
+            onClick={onNavigate}
+            className={linkClass}
+          >
+            <item.icon size={18} strokeWidth={1.75} />
+            <span className={labelClass}>{item.label}</span>
+          </NavLink>
+        ))}
+      </nav>
+    </>
   )
 }
 
@@ -71,22 +169,22 @@ export default function AppLayout() {
   const { user, isAuthenticated, logout } = useSession()
   const location = useLocation()
 
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(readCollapsed)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
 
-  // Only one header dropdown can be open at a time — 'notifications',
-  // 'profile', or null. One variable instead of two booleans makes that
-  // "only one at a time" rule impossible to violate by accident.
-  const [openMenu, setOpenMenu] = useState(null)
-  const isNotificationsOpen = openMenu === 'notifications'
-  const isProfileMenuOpen = openMenu === 'profile'
-  const toggleNotifications = () => setOpenMenu((m) => (m === 'notifications' ? null : 'notifications'))
-  const toggleProfileMenu = () => setOpenMenu((m) => (m === 'profile' ? null : 'profile'))
+  // The mobile drawer closes whenever the route changes, however it changed (a link, the search palette, the back
+  // button). Adjusting state while rendering is React's own pattern for this; an effect would flash it open first.
+  const [isNavOpen, setIsNavOpen] = useState(false)
+  const [lastPath, setLastPath] = useState(location.pathname)
+  if (lastPath !== location.pathname) {
+    setLastPath(location.pathname)
+    setIsNavOpen(false)
+  }
 
-  const notificationsRef = useRef(null)
-  const profileMenuRef = useRef(null)
-  useClickOutside(notificationsRef, () => setOpenMenu((m) => (m === 'notifications' ? null : m)))
-  useClickOutside(profileMenuRef, () => setOpenMenu((m) => (m === 'profile' ? null : m)))
+  // If an overlay's trigger is tapped before its chunk has arrived, the real one mounts already open.
+  const [tappedEarly, setTappedEarly] = useState(null)
+
+  useEffect(() => preloadOnIdle(), [])
 
   // Global Ctrl+K / Cmd+K shortcut to open the command palette from anywhere.
   useEffect(() => {
@@ -100,83 +198,41 @@ export default function AppLayout() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
+  const toggleSidebar = () => {
+    const next = !isSidebarCollapsed
+    setIsSidebarCollapsed(next)
+    writeCollapsed(next)
+  }
+
   const currentPage = BREADCRUMB_ITEMS.find((item) =>
     item.end ? location.pathname === item.to : location.pathname.startsWith(item.to),
   )
+
+  const profileTrigger = <ProfileTrigger user={user} {...warmUp} />
+  const bell = <NotificationsBell {...warmUp} />
 
   return (
     <div className="flex min-h-screen">
       <aside
         className={cn(
-          'flex flex-col border-r border-border bg-surface transition-[width] duration-200 dark:border-border-dark dark:bg-surface-dark',
-          isSidebarCollapsed ? 'w-16' : 'w-64',
+          'sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-surface transition-[width] duration-slow md:flex',
+          isSidebarCollapsed ? 'w-16' : 'w-16 lg:w-64',
         )}
       >
-        <div className={cn('flex items-center gap-2 px-4 py-4', isSidebarCollapsed && 'justify-center px-0')}>
-          {!isSidebarCollapsed && (
-            <span className="font-serif text-lg font-semibold text-primary dark:text-primary-dark">Nimbus CRM</span>
-          )}
+        <div className="flex items-center justify-center px-4 py-4 lg:justify-start">
+          <span
+            className={cn('hidden font-serif text-lg font-semibold text-primary', !isSidebarCollapsed && 'lg:block')}
+          >
+            Nimbus CRM
+          </span>
         </div>
 
-        {/* Organization display. There's one org per account today, so this is
-            an honest label, not a fake multi-workspace switcher — it links
-            straight to org settings. */}
-        {!isSidebarCollapsed && user?.org && (
-          <NavLink
-            to="/settings"
-            className="mx-3 mb-2 flex items-center justify-between rounded-md border border-border px-3 py-2 text-sm hover:bg-black/[0.03] dark:border-border-dark dark:hover:bg-white/[0.04]"
-          >
-            <span className="truncate font-medium">{user.org.name}</span>
-            <ChevronsUpDown size={14} strokeWidth={1.75} className="text-muted dark:text-muted-dark" />
-          </NavLink>
-        )}
-
-        <nav className="flex flex-1 flex-col gap-1 px-3">
-          {NAV_ITEMS.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              title={isSidebarCollapsed ? item.label : undefined}
-              className={({ isActive }) =>
-                cn(
-                  'flex items-center gap-3 rounded-md px-3 py-2 text-sm',
-                  isSidebarCollapsed && 'justify-center px-0',
-                  isActive
-                    ? 'bg-primary-50 font-medium text-primary dark:bg-primary/10 dark:text-primary-dark'
-                    : 'text-secondary hover:bg-black/[0.04] dark:text-secondary-dark dark:hover:bg-white/[0.06]',
-                )
-              }
-            >
-              <item.icon size={18} strokeWidth={1.75} />
-              {!isSidebarCollapsed && item.label}
-            </NavLink>
-          ))}
-
-          {/* Visible to every member — Settings itself has a Profile tab
-              everyone needs; the tabs gate management actions by role. */}
-          <NavLink
-            to="/settings"
-            title={isSidebarCollapsed ? 'Settings' : undefined}
-            className={({ isActive }) =>
-              cn(
-                'flex items-center gap-3 rounded-md px-3 py-2 text-sm',
-                isSidebarCollapsed && 'justify-center px-0',
-                isActive
-                  ? 'bg-primary-50 font-medium text-primary dark:bg-primary/10 dark:text-primary-dark'
-                  : 'text-secondary hover:bg-black/[0.04] dark:text-secondary-dark dark:hover:bg-white/[0.06]',
-              )
-            }
-          >
-            <Settings size={18} strokeWidth={1.75} />
-            {!isSidebarCollapsed && 'Settings'}
-          </NavLink>
-        </nav>
+        <NavLinks mode="sidebar" collapsed={isSidebarCollapsed} user={user} />
 
         <button
           type="button"
-          onClick={() => setIsSidebarCollapsed((v) => !v)}
-          className="m-3 flex items-center justify-center rounded-md p-2 text-muted hover:bg-black/[0.04] dark:text-muted-dark dark:hover:bg-white/[0.06]"
+          onClick={toggleSidebar}
+          className="m-3 hidden items-center justify-center rounded-md p-2 text-muted hover:bg-black/[0.04] dark:hover:bg-white/[0.06] lg:flex"
           aria-label={isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
           {isSidebarCollapsed ? (
@@ -187,22 +243,38 @@ export default function AppLayout() {
         </button>
       </aside>
 
-      <div className="flex min-h-screen flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-surface/80 px-6 py-3 backdrop-blur dark:border-border-dark dark:bg-surface-dark/80">
-          <p className="text-sm text-muted dark:text-muted-dark">
-            Nimbus CRM <span className="mx-1.5">/</span>
-            <span className="font-medium text-text dark:text-text-dark">{currentPage?.label ?? 'Dashboard'}</span>
-          </p>
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-header flex items-center justify-between gap-2 border-b border-border bg-surface/90 px-4 py-2 backdrop-blur sm:px-6 sm:py-3">
+          <div className="flex min-w-0 items-center gap-2">
+            <Button
+              variant="ghost"
+              iconOnly
+              className="md:hidden"
+              aria-label="Open menu"
+              aria-expanded={isNavOpen}
+              onClick={() => setIsNavOpen(true)}
+              {...warmUp}
+            >
+              <Menu size={20} strokeWidth={1.75} />
+            </Button>
+            <p className="min-w-0 truncate text-sm text-muted">
+              <span className="hidden sm:inline">
+                Nimbus CRM <span className="mx-1.5">/</span>
+              </span>
+              <span className="font-medium text-text">{currentPage?.label ?? 'Dashboard'}</span>
+            </p>
+          </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <button
               type="button"
               onClick={() => setIsSearchOpen(true)}
-              className="flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm text-muted hover:bg-black/[0.03] dark:border-border-dark dark:text-muted-dark dark:hover:bg-white/[0.04]"
+              aria-label="Search"
+              className="flex h-10 w-10 items-center justify-center gap-2 rounded-md border border-border-strong text-sm text-muted hover:bg-black/[0.03] dark:hover:bg-white/[0.04] sm:h-9 sm:w-auto sm:px-3"
             >
               <Search size={16} strokeWidth={1.75} />
-              Search
-              <kbd className="ml-2 flex items-center gap-0.5 rounded border border-border px-1 text-xs dark:border-border-dark">
+              <span className="hidden sm:inline">Search</span>
+              <kbd className="ml-2 hidden items-center gap-0.5 rounded border border-border-strong px-1 text-xs md:flex">
                 <Command size={11} strokeWidth={1.75} />K
               </kbd>
             </button>
@@ -211,43 +283,26 @@ export default function AppLayout() {
 
             {isAuthenticated ? (
               <>
-                <div className="relative" ref={notificationsRef}>
-                  <NotificationsBell onClick={toggleNotifications} />
-                  {isNotificationsOpen && <NotificationsPanel onClose={() => setOpenMenu(null)} />}
-                </div>
+                <Suspense fallback={<NotificationsBell onClick={() => setTappedEarly('notifications')} {...warmUp} />}>
+                  <NotificationsMenu trigger={bell} defaultOpen={tappedEarly === 'notifications'} />
+                </Suspense>
 
-                <div className="relative" ref={profileMenuRef}>
-                  <button
-                    type="button"
-                    onClick={toggleProfileMenu}
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-fg"
-                  >
-                    {initials(user?.name)}
-                  </button>
-                  {isProfileMenuOpen && (
-                    <div className="motion-safe:animate-drop-in absolute right-0 top-full z-40 mt-2 w-56 rounded-lg border border-border bg-surface p-1 shadow-soft dark:border-border-dark dark:bg-surface-dark">
-                      <div className="px-3 py-2">
-                        <p className="truncate text-sm font-medium">{user?.name}</p>
-                        <p className="truncate text-xs text-muted dark:text-muted-dark">{user?.email}</p>
-                      </div>
-                      <div className="my-1 border-t border-border dark:border-border-dark" />
-                      <button
-                        type="button"
-                        onClick={logout}
-                        className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-danger hover:bg-danger/10"
-                      >
-                        <LogOut size={16} strokeWidth={1.75} />
-                        Log out
-                      </button>
-                    </div>
-                  )}
-                </div>
+                <Suspense
+                  fallback={<ProfileTrigger user={user} onClick={() => setTappedEarly('profile')} {...warmUp} />}
+                >
+                  <ProfileMenu
+                    user={user}
+                    onLogout={logout}
+                    trigger={profileTrigger}
+                    defaultOpen={tappedEarly === 'profile'}
+                  />
+                </Suspense>
               </>
             ) : (
               <>
                 <Link
                   to="/login"
-                  className="rounded-md px-3 py-1.5 text-sm text-secondary hover:bg-black/[0.04] dark:text-secondary-dark dark:hover:bg-white/[0.06]"
+                  className="hidden rounded-md px-3 py-1.5 text-sm text-secondary hover:bg-black/[0.04] dark:hover:bg-white/[0.06] sm:block"
                 >
                   Log in
                 </Link>
@@ -265,7 +320,7 @@ export default function AppLayout() {
         {/* Pages are viewable without a session, but every real read/write
             needs one — this is the one honest place that says so. */}
         {!isAuthenticated && (
-          <div className="flex items-center justify-center gap-3 border-b border-border bg-accent-50 px-4 py-2 text-sm text-accent dark:border-border-dark dark:bg-accent/10 dark:text-accent-dark">
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-border bg-accent-50 px-4 py-2 text-center text-sm text-accent">
             <span>You're browsing Nimbus CRM without an account — data won't load or save until you log in.</span>
             <Link to="/login" className="font-medium underline underline-offset-2">
               Log in
@@ -276,13 +331,21 @@ export default function AppLayout() {
           </div>
         )}
 
-        <main className="flex-1 overflow-y-auto p-6">
+        <main className="min-w-0 flex-1 p-4 sm:p-6">
           {/* Pages are lazy chunks (App.jsx): the shell stays put while one loads. */}
           <Suspense fallback={<PageSkeleton />}>
             <Outlet />
           </Suspense>
         </main>
       </div>
+
+      {isNavOpen && (
+        <Suspense fallback={null}>
+          <MobileNav open={isNavOpen} onOpenChange={setIsNavOpen}>
+            <NavLinks mode="drawer" user={user} onNavigate={() => setIsNavOpen(false)} />
+          </MobileNav>
+        </Suspense>
+      )}
 
       <GlobalSearch isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
     </div>

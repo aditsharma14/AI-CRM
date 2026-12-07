@@ -7,9 +7,9 @@ import { cn } from '../../lib/utils.js'
  * `trigger` is one element (a Button). `items`: { label, onSelect, icon?, danger?, disabled? },
  * { type: 'label', label } for a heading (not selectable) or { type: 'separator' }.
  */
-export function DropdownMenu({ trigger, items, align = 'end', className }) {
+export function DropdownMenu({ trigger, items, align = 'end', defaultOpen, className }) {
   return (
-    <Menu.Root>
+    <Menu.Root defaultOpen={defaultOpen}>
       <Menu.Trigger asChild>{trigger}</Menu.Trigger>
       <Menu.Portal>
         <Menu.Content
