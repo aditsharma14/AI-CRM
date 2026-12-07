@@ -3,7 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { z } from 'zod'
 
 import { convertLead } from '../../api/mutations.js'
@@ -11,7 +11,9 @@ import { DataTable } from '../../components/DataTable.jsx'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
 import { FormField, inputClasses } from '../../components/FormField.jsx'
 import { ConfirmDialog, Modal } from '../../components/Modal.jsx'
-import { Badge, Button } from '../../components/ui.jsx'
+import { Badge } from '../../components/ui/Badge.jsx'
+import { Button } from '../../components/ui/Button.jsx'
+import { PageHeader } from '../../components/ui/PageHeader.jsx'
 import { useSession } from '../../context/SessionContext.jsx'
 import { useCrudQuery, useCursorPagination, useDebounce, useDisclosure, useMutationError } from '../../hooks.js'
 import { canModifyRecord, LEAD_STATUSES } from '../../lib/constants.js'
@@ -46,6 +48,7 @@ function useConvertLead() {
 }
 
 export default function LeadsPage() {
+  const navigate = useNavigate()
   const [search, setSearch] = useState('')
   const q = useDebounce(search)
   const [statusFilter, setStatusFilter] = useState('')
@@ -109,6 +112,7 @@ export default function LeadsPage() {
     {
       key: 'name',
       header: 'Name',
+      primary: true,
       // The name opens the lead's page; the rest of the row still opens the edit dialog.
       render: (row) => (
         <Link to={`/leads/${row._id}`} onClick={(e) => e.stopPropagation()} className="font-medium hover:underline">
@@ -128,23 +132,20 @@ export default function LeadsPage() {
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h1 className="font-serif text-xl font-semibold">Leads</h1>
-        <Button onClick={openCreate}>New lead</Button>
-      </div>
+      <PageHeader title="Leads" actions={<Button onClick={openCreate}>New lead</Button>} />
 
-      <div className="mb-4 flex gap-2">
+      <div className="mb-4 flex flex-col gap-2 sm:flex-row">
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search leads…"
-          className={`${inputClasses(false)} max-w-xs`}
+          className={`${inputClasses(false)} sm:max-w-xs`}
         />
         <select
           aria-label="Filter by status"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className={`${inputClasses(false)} max-w-[160px]`}
+          className={`${inputClasses(false)} sm:max-w-[160px]`}
         >
           <option value="">All statuses</option>
           {LEAD_STATUSES.map((s) => (
@@ -164,7 +165,12 @@ export default function LeadsPage() {
         isError={isError}
         emptyTitle="No leads yet"
         emptyDescription="Create your first lead to start filling the pipeline."
+        emptyAction={<Button onClick={openCreate}>Create your first lead</Button>}
         onRowClick={openEdit}
+        rowActions={(row) => [
+          { label: 'Open lead page', onSelect: () => navigate(`/leads/${row._id}`) },
+          { label: 'Edit', onSelect: () => openEdit(row) },
+        ]}
         cursorPager={
           data?.meta && {
             ...pager,
@@ -237,7 +243,7 @@ export default function LeadsPage() {
         </form>
 
         {editing?._id && (
-          <div className="mt-6 border-t border-border pt-4 dark:border-border-dark">
+          <div className="mt-6 border-t border-border pt-4">
             <h3 className="mb-2 text-sm font-semibold">Notes</h3>
             <NotesPanel entityType="lead" entityId={editing._id} />
           </div>

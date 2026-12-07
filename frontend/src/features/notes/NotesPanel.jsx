@@ -2,6 +2,7 @@
 import { useState } from 'react'
 
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
+import { inputClasses } from '../../components/FormField.jsx'
 import { Button, Loader } from '../../components/ui.jsx'
 import { useCrudQuery, useMutationError } from '../../hooks.js'
 import { formatDateTime } from '../../lib/utils.js'
@@ -28,7 +29,7 @@ export default function NotesPanel({ entityType, entityId }) {
           onChange={(e) => setDraft(e.target.value)}
           placeholder="Add a note…"
           aria-label="New note"
-          className="flex-1 rounded-md border border-border bg-surface px-3 py-2 text-sm dark:border-border-dark dark:bg-surface-dark"
+          className={`${inputClasses(false)} min-w-0 flex-1`}
         />
         <Button type="submit" disabled={createNote.isPending || !draft.trim()}>
           Add
@@ -43,16 +44,16 @@ export default function NotesPanel({ entityType, entityId }) {
       ) : data?.data.length ? (
         <ul className="flex flex-col gap-3">
           {data.data.map((note) => (
-            <li key={note._id} className="rounded-md border border-border p-3 text-sm dark:border-border-dark">
+            <li key={note._id} className="rounded-md border border-border p-3 text-sm">
               <p>{note.body}</p>
-              <p className="mt-1 text-xs text-muted dark:text-muted-dark">
+              <p className="mt-1 text-xs text-muted">
                 {note.authorId?.name ?? 'Someone'} · {formatDateTime(note.createdAt)}
               </p>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-muted dark:text-muted-dark">No notes yet.</p>
+        <p className="text-sm text-muted">No notes yet.</p>
       )}
     </div>
   )

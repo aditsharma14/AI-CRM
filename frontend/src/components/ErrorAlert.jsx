@@ -11,7 +11,7 @@ export function ErrorAlert({ error, message, onRetry, className = '' }) {
   return (
     <div
       role="alert"
-      className={`mb-4 flex items-center justify-between gap-3 rounded bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-300 ${className}`}
+      className={`mb-4 flex items-center justify-between gap-3 rounded-md bg-danger/10 px-3 py-2 text-sm text-danger ${className}`}
     >
       <p>{text}</p>
       {onRetry && (

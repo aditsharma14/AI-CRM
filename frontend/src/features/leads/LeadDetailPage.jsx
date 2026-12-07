@@ -57,10 +57,10 @@ export default function LeadDetailPage() {
       <BackLink />
       <header className="mb-6">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="font-serif text-xl font-semibold">{l.name}</h1>
+          <h1 className="min-w-0 break-words font-serif text-lg font-semibold">{l.name}</h1>
           <Badge variant={STATUS_VARIANT[l.status]}>{l.status}</Badge>
         </div>
-        <p className="mt-1 text-sm text-muted dark:text-muted-dark">
+        <p className="mt-1 break-words text-sm text-muted">
           {[l.companyId?.name, l.email, l.phone, l.source && `from ${l.source}`, `score ${l.score ?? 0}`]
             .filter(Boolean)
             .join(' · ')}
@@ -90,13 +90,13 @@ export default function LeadDetailPage() {
                     key={item.id}
                     id={`history-${item.id}`}
                     tabIndex={-1}
-                    className="scroll-mt-24 rounded-md border border-border p-3 transition-colors duration-700 dark:border-border-dark"
+                    className="scroll-mt-24 rounded-md border border-border p-3 transition-colors duration-700"
                   >
-                    <div className="flex items-center gap-2 text-sm">
+                    <div className="flex flex-wrap items-center gap-2 text-sm">
                       <Icon size={15} strokeWidth={1.75} aria-hidden="true" className="text-muted" />
                       <span className="font-medium">{item.title}</span>
                       {item.status === 'open' && <Badge variant="warning">open</Badge>}
-                      <span className="ml-auto text-xs text-muted dark:text-muted-dark">{formatDate(item.date)}</span>
+                      <span className="ml-auto text-xs text-muted">{formatDate(item.date)}</span>
                     </div>
                     {item.text && <p className="mt-1 whitespace-pre-line text-sm">{item.text}</p>}
                   </li>
@@ -112,10 +112,7 @@ export default function LeadDetailPage() {
 
 function BackLink() {
   return (
-    <Link
-      to="/leads"
-      className="mb-3 inline-flex items-center gap-1 text-sm text-muted hover:underline dark:text-muted-dark"
-    >
+    <Link to="/leads" className="mb-3 inline-flex items-center gap-1 text-sm text-muted hover:underline">
       <ArrowLeft size={14} aria-hidden="true" /> Leads
     </Link>
   )
