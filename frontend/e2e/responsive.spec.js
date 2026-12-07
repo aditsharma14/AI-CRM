@@ -144,3 +144,20 @@ test.describe('md and lg', () => {
     await expect(page.getByRole('button', { name: 'Expand sidebar' })).toBeVisible()
   })
 })
+
+test.describe('lists', () => {
+  test('a phone gets cards with an actions menu; md and up get the table', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 })
+    await signIn(page)
+    await page.goto('/contacts')
+    await expect(page.getByRole('listitem').filter({ hasText: 'Jordan Rivera' })).toBeVisible()
+    await expect(page.getByRole('table')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Actions for Jordan Rivera' }).click()
+    await expect(page.getByRole('menuitem', { name: 'Open' })).toBeVisible()
+    await page.keyboard.press('Escape')
+
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await expect(page.getByRole('table')).toBeVisible()
+    await expect(page.getByRole('cell', { name: 'Jordan Rivera' })).toBeVisible()
+  })
+})
