@@ -8,7 +8,8 @@ import { DataTable } from '../../components/DataTable.jsx'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
 import { FormField, inputClasses } from '../../components/FormField.jsx'
 import { ConfirmDialog, Modal } from '../../components/Modal.jsx'
-import { Button } from '../../components/ui.jsx'
+import { Button } from '../../components/ui/Button.jsx'
+import { PageHeader } from '../../components/ui/PageHeader.jsx'
 import { useSession } from '../../context/SessionContext.jsx'
 import { useCrudQuery, useDebounce, useDisclosure, useMutationError, usePaginationState } from '../../hooks.js'
 import { canModifyRecord } from '../../lib/constants.js'
@@ -76,7 +77,7 @@ export default function CompaniesPage() {
   }
 
   const columns = [
-    { key: 'name', header: 'Name' },
+    { key: 'name', header: 'Name', primary: true },
     { key: 'domain', header: 'Domain' },
     { key: 'industry', header: 'Industry' },
     { key: 'size', header: 'Size' },
@@ -84,16 +85,13 @@ export default function CompaniesPage() {
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h1 className="font-serif text-xl font-semibold">Companies</h1>
-        <Button onClick={openCreate}>New company</Button>
-      </div>
+      <PageHeader title="Companies" actions={<Button onClick={openCreate}>New company</Button>} />
 
       <input
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         placeholder="Search companies…"
-        className={`${inputClasses(false)} mb-4 max-w-xs`}
+        className={`${inputClasses(false)} mb-4 sm:max-w-xs`}
       />
 
       {!editing && <ErrorAlert message={deleteError.message} />}
@@ -105,7 +103,9 @@ export default function CompaniesPage() {
         isError={isError}
         emptyTitle="No companies yet"
         emptyDescription="Add a company to link contacts, leads, and deals to it."
+        emptyAction={<Button onClick={openCreate}>Create your first company</Button>}
         onRowClick={openEdit}
+        rowActionLabel="Edit"
         meta={data?.meta}
         onPageChange={setPage}
       />
@@ -159,7 +159,7 @@ export default function CompaniesPage() {
         </form>
 
         {editing?._id && (
-          <div className="mt-6 border-t border-border pt-4 dark:border-border-dark">
+          <div className="mt-6 border-t border-border pt-4">
             <h3 className="mb-2 text-sm font-semibold">Notes</h3>
             <NotesPanel entityType="company" entityId={editing._id} />
           </div>

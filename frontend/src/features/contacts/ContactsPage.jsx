@@ -8,7 +8,8 @@ import { DataTable } from '../../components/DataTable.jsx'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
 import { FormField, inputClasses } from '../../components/FormField.jsx'
 import { ConfirmDialog, Modal } from '../../components/Modal.jsx'
-import { Button } from '../../components/ui.jsx'
+import { Button } from '../../components/ui/Button.jsx'
+import { PageHeader } from '../../components/ui/PageHeader.jsx'
 import { useSession } from '../../context/SessionContext.jsx'
 import { useCrudQuery, useDebounce, useDisclosure, useMutationError, usePaginationState } from '../../hooks.js'
 import { canModifyRecord } from '../../lib/constants.js'
@@ -78,7 +79,7 @@ export default function ContactsPage() {
   }
 
   const columns = [
-    { key: 'name', header: 'Name' },
+    { key: 'name', header: 'Name', primary: true },
     { key: 'email', header: 'Email' },
     { key: 'title', header: 'Title' },
     { key: 'company', header: 'Company', render: (row) => row.companyId?.name ?? '—' },
@@ -86,16 +87,13 @@ export default function ContactsPage() {
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h1 className="font-serif text-xl font-semibold">Contacts</h1>
-        <Button onClick={openCreate}>New contact</Button>
-      </div>
+      <PageHeader title="Contacts" actions={<Button onClick={openCreate}>New contact</Button>} />
 
       <input
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         placeholder="Search contacts…"
-        className={`${inputClasses(false)} mb-4 max-w-xs`}
+        className={`${inputClasses(false)} mb-4 sm:max-w-xs`}
       />
 
       {!editing && <ErrorAlert message={deleteError.message} />}
@@ -107,7 +105,9 @@ export default function ContactsPage() {
         isError={isError}
         emptyTitle="No contacts yet"
         emptyDescription="Add a contact to start tracking relationships."
+        emptyAction={<Button onClick={openCreate}>Create your first contact</Button>}
         onRowClick={openEdit}
+        rowActionLabel="Edit"
         meta={data?.meta}
         onPageChange={setPage}
       />
@@ -164,7 +164,7 @@ export default function ContactsPage() {
         </form>
 
         {editing?._id && (
-          <div className="mt-6 border-t border-border pt-4 dark:border-border-dark">
+          <div className="mt-6 border-t border-border pt-4">
             <h3 className="mb-2 text-sm font-semibold">Notes</h3>
             <NotesPanel entityType="contact" entityId={editing._id} />
           </div>

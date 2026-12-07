@@ -153,7 +153,7 @@ test.describe('lists', () => {
     await expect(page.getByRole('listitem').filter({ hasText: 'Jordan Rivera' })).toBeVisible()
     await expect(page.getByRole('table')).toHaveCount(0)
     await page.getByRole('button', { name: 'Actions for Jordan Rivera' }).click()
-    await expect(page.getByRole('menuitem', { name: 'Open' })).toBeVisible()
+    await expect(page.getByRole('menuitem', { name: 'Edit' })).toBeVisible()
     await page.keyboard.press('Escape')
 
     await page.setViewportSize({ width: 1280, height: 800 })
