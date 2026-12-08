@@ -57,11 +57,34 @@ export default function GlobalSearch({ isOpen, onClose }) {
     onClose()
   }, [onClose])
 
-  // Refocusing the input IS a legitimate effect (imperatively touching a
-  // DOM node rather than updating state), so it stays a useEffect.
+  // Focus moves into the palette when it opens and back to what opened it (the header button, or wherever Ctrl+K was
+  // pressed) when it closes. Touching DOM focus IS a legitimate effect (not state), so it stays a useEffect.
   useEffect(() => {
-    if (isOpen) setTimeout(() => inputRef.current?.focus(), 0)
+    if (!isOpen) return
+    const opener = document.activeElement
+    const focusInput = setTimeout(() => inputRef.current?.focus(), 0)
+    return () => {
+      clearTimeout(focusInput)
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus()
+    }
   }, [isOpen])
+
+  // Tab stays inside the palette (aria-modal says the page behind is out of play). Radix would do this, but this
+  // component is in the entry chunk, which must not import Radix (docs/frontend.md#two-chunks-one-rule).
+  const keepTabInside = (e) => {
+    if (e.key !== 'Tab') return
+    const items = [...e.currentTarget.querySelectorAll('input, button:not(:disabled), [href]')]
+    if (items.length === 0) return
+    const first = items[0]
+    const last = items[items.length - 1]
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault()
+      last.focus()
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault()
+      first.focus()
+    }
+  }
 
   useEffect(() => {
     if (!isOpen) return
@@ -95,7 +118,11 @@ export default function GlobalSearch({ isOpen, onClose }) {
           onClick={handleClose}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Search"
             onClick={(e) => e.stopPropagation()}
+            onKeyDown={keepTabInside}
             className="motion-safe:animate-drop-in w-full max-w-lg overflow-hidden rounded-lg border border-border bg-surface shadow-soft"
           >
             <div className="flex items-center gap-2 border-b border-border px-4 py-1 md:py-3">

@@ -767,8 +767,8 @@ dialogs and menus were included), 32 kinds in the owner's Settings (the Delete b
 e2e 37 of 37 (was 36), demo e2e 6 of 6 (was 5), frontend 742 tests (was 740). Desktop measured at 768 and 1280 and
 unchanged (header icons 36, search 134 x 36, tabs 42, "New lead" 36, inputs 39, row delete 32). The first spec version
 passed once and failed once: overlays scale in, so a 44 px box read 43 mid-animation; it now measures under reduced
-motion. A guard fails the check if a root selector matches nothing, which caught the search palette (it has no dialog
-role: [known-issues](docs/known-issues.md)). Bundle: initial JS 387.0 kB raw / 125.8 kB gzip (budget 407.8 / 130.5).
+motion. A guard fails the check if a root selector matches nothing, which caught the search palette (it had no dialog
+role; fixed in the next commit, `fix(a11y): search palette as a modal dialog`). Bundle: initial JS 387.0 kB raw / 125.8 kB gzip (budget 407.8 / 130.5).
 `playwright.config.js` starts e2e's Vite with `--bypass-lock`: Vite 8 refused to start next to a developer's own
 `npm run dev`. Not measured: the Members tab's remove button (needs a second member).
 

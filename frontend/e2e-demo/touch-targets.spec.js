@@ -39,7 +39,7 @@ test('every control is at least 44 x 44 px on a phone, except the listed ones', 
   await check('drawer', '[role=dialog]')
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Search' }).click()
-  await check('search palette', '.z-overlay')
+  await check('search palette', '[role=dialog][aria-label=Search]')
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Account menu' }).click()
   await check('account menu', '[role=menu]')
