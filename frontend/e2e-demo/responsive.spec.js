@@ -8,8 +8,7 @@ test('no horizontal overflow on the main pages at 360px, and the drawer opens an
   await page.goto('login')
   await page.getByRole('button', { name: 'Try as Sales Manager' }).click()
   await expect(page).toHaveURL(/\/AI-CRM\/?$/)
-  // The calendar joins when its page is made responsive (commit 5).
-  for (const route of ['', 'leads', 'contacts', 'companies', 'deals', 'tasks', 'settings']) {
+  for (const route of ['', 'leads', 'contacts', 'companies', 'deals', 'tasks', 'calendar', 'settings']) {
     await page.goto(route)
     await page.waitForLoadState('networkidle')
     await expect(page.getByRole('status', { name: 'Loading page' })).toHaveCount(0)

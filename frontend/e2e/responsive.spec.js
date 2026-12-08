@@ -66,8 +66,6 @@ for (const width of WIDTHS) {
 
     for (const [name, path] of PAGES) {
       test(`${name} has no horizontal overflow`, async ({ page }) => {
-        // The calendar's month grid is made responsive with the pages (commit 5); until then it is 399px wide at 360.
-        test.fixme(width === 360 && name === 'Calendar', 'month grid overflows until the Calendar page is migrated')
         await signIn(page)
         await page.goto(path)
         await page.waitForLoadState('networkidle')

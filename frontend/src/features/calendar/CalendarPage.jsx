@@ -8,7 +8,8 @@ import { z } from 'zod'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
 import { FormField, inputClasses } from '../../components/FormField.jsx'
 import { ConfirmDialog, Modal } from '../../components/Modal.jsx'
-import { Button } from '../../components/ui.jsx'
+import { Button } from '../../components/ui/Button.jsx'
+import { PageHeader } from '../../components/ui/PageHeader.jsx'
 import { useSession } from '../../context/SessionContext.jsx'
 import { useCrudQuery, useDisclosure, useMutationError } from '../../hooks.js'
 import { canModifyRecord } from '../../lib/constants.js'
@@ -130,45 +131,49 @@ export default function CalendarPage() {
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h1 className="font-serif text-xl font-semibold">Calendar</h1>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="secondary"
-            onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}
-            aria-label="Previous month"
-          >
-            <ChevronLeft size={16} strokeWidth={1.75} />
-          </Button>
-          <span className="min-w-[140px] text-center text-sm font-medium">
-            {month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}
-          </span>
-          <Button
-            variant="secondary"
-            onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}
-            aria-label="Next month"
-          >
-            <ChevronRight size={16} strokeWidth={1.75} />
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        title="Calendar"
+        actions={
+          <>
+            <Button
+              variant="secondary"
+              iconOnly
+              onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}
+              aria-label="Previous month"
+            >
+              <ChevronLeft size={16} strokeWidth={1.75} />
+            </Button>
+            <span className="min-w-[8.75rem] text-center text-sm font-medium">
+              {month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}
+            </span>
+            <Button
+              variant="secondary"
+              iconOnly
+              onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}
+              aria-label="Next month"
+            >
+              <ChevronRight size={16} strokeWidth={1.75} />
+            </Button>
+          </>
+        }
+      />
 
       {/* An empty grid would read as "nothing scheduled". */}
       {isError && <ErrorAlert error={error} onRetry={refetch} />}
       {!editing && <ErrorAlert message={deleteError.message} />}
 
-      <div className={cn('rounded-lg border border-border dark:border-border-dark', isLoading && 'opacity-50')}>
-        <div className="grid grid-cols-7 border-b border-border dark:border-border-dark">
+      <div className={cn('rounded-lg border border-border', isLoading && 'opacity-50')}>
+        <div className="grid grid-cols-[repeat(7,minmax(0,1fr))] border-b border-border">
           {WEEKDAY_LABELS.map((label) => (
             <div
               key={label}
-              className="p-2 text-center text-xs font-medium uppercase tracking-wide text-muted dark:text-muted-dark"
+              className="p-1 text-center text-[10px] font-medium uppercase tracking-wide text-muted sm:p-2 sm:text-xs"
             >
               {label}
             </div>
           ))}
         </div>
-        <div className="grid grid-cols-7">
+        <div className="grid grid-cols-[repeat(7,minmax(0,1fr))]">
           {days.map((day, i) => {
             const key = dateKey(day)
             const dayEvents = eventsByDay.get(key) ?? []
@@ -179,7 +184,7 @@ export default function CalendarPage() {
                 type="button"
                 onClick={() => openCreate(day)}
                 className={cn(
-                  'flex min-h-24 flex-col items-start gap-1 border-b border-r border-border p-2 text-left align-top dark:border-border-dark',
+                  'flex min-h-16 min-w-0 flex-col items-start gap-1 border-b border-r border-border p-1 text-left align-top sm:min-h-24 sm:p-2',
                   i % 7 === 6 && 'border-r-0',
                   !isCurrentMonth && 'bg-black/[0.015] dark:bg-white/[0.02]',
                   'hover:bg-black/[0.02] dark:hover:bg-white/[0.03]',
@@ -191,13 +196,13 @@ export default function CalendarPage() {
                     key === today
                       ? 'bg-primary font-semibold text-primary-fg'
                       : isCurrentMonth
-                        ? 'text-text dark:text-text-dark'
-                        : 'text-muted dark:text-muted-dark',
+                        ? 'text-text'
+                        : 'text-muted',
                   )}
                 >
                   {day.getDate()}
                 </span>
-                <div className="flex w-full flex-col gap-0.5">
+                <div className="flex w-full min-w-0 flex-col gap-0.5">
                   {dayEvents.slice(0, 3).map((event) => (
                     <span
                       key={event._id}
@@ -205,14 +210,12 @@ export default function CalendarPage() {
                         e.stopPropagation()
                         openEdit(event)
                       }}
-                      className="truncate rounded bg-primary-50 px-1.5 py-0.5 text-xs text-primary dark:bg-primary/10 dark:text-primary-dark"
+                      className="truncate rounded bg-primary-50 px-1 py-0.5 text-[10px] text-primary sm:px-1.5 sm:text-xs"
                     >
                       {event.title}
                     </span>
                   ))}
-                  {dayEvents.length > 3 && (
-                    <span className="text-xs text-muted dark:text-muted-dark">+{dayEvents.length - 3} more</span>
-                  )}
+                  {dayEvents.length > 3 && <span className="text-xs text-muted">+{dayEvents.length - 3} more</span>}
                 </div>
               </button>
             )

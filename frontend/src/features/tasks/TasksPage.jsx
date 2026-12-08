@@ -11,7 +11,9 @@ import { DataTable } from '../../components/DataTable.jsx'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
 import { FormField, inputClasses } from '../../components/FormField.jsx'
 import { ConfirmDialog, Modal } from '../../components/Modal.jsx'
-import { Badge, Button } from '../../components/ui.jsx'
+import { Badge } from '../../components/ui/Badge.jsx'
+import { Button } from '../../components/ui/Button.jsx'
+import { PageHeader } from '../../components/ui/PageHeader.jsx'
 import { useSession } from '../../context/SessionContext.jsx'
 import { useCrudQuery, useDisclosure, useMutationError, usePaginationState } from '../../hooks.js'
 import { canModifyRecord } from '../../lib/constants.js'
@@ -100,7 +102,7 @@ export default function TasksPage() {
             toggleStatus.mutate(row._id)
           }}
           aria-label={row.status === 'done' ? 'Mark as open' : 'Mark as done'}
-          className="text-muted hover:text-primary disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-muted dark:text-muted-dark"
+          className="text-muted hover:text-primary disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-muted"
         >
           {row.status === 'done' ? (
             <CheckCircle2 size={18} strokeWidth={1.75} className="text-success" />
@@ -113,9 +115,7 @@ export default function TasksPage() {
     {
       key: 'title',
       header: 'Task',
-      render: (row) => (
-        <span className={cn(row.status === 'done' && 'text-muted line-through dark:text-muted-dark')}>{row.title}</span>
-      ),
+      render: (row) => <span className={cn(row.status === 'done' && 'text-muted line-through')}>{row.title}</span>,
     },
     {
       key: 'priority',
@@ -128,10 +128,7 @@ export default function TasksPage() {
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h1 className="font-serif text-xl font-semibold">Tasks</h1>
-        <Button onClick={openCreate}>New task</Button>
-      </div>
+      <PageHeader title="Tasks" actions={<Button onClick={openCreate}>New task</Button>} />
 
       {!editing && <ErrorAlert message={pageError.message} />}
 
@@ -142,7 +139,9 @@ export default function TasksPage() {
         isError={isError}
         emptyTitle="No tasks yet"
         emptyDescription="Create a task to keep track of follow-ups."
+        emptyAction={<Button onClick={openCreate}>Create your first task</Button>}
         onRowClick={openEdit}
+        rowActionLabel="Edit"
         meta={data?.meta}
         onPageChange={setPage}
       />

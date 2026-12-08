@@ -59,6 +59,12 @@ export default defineConfig({
               name: 'ui-radix',
               test: /node_modules[\\/](@radix-ui|react-remove-scroll|react-remove-scroll-bar|react-style-singleton|use-callback-ref|use-sidecar|aria-hidden|get-nonce|@floating-ui)[\\/]/,
             },
+            // The kit's Radix-free primitives in one chunk: left to the splitter, each one the lazy pages share gets a
+            // chunk of its own, and every chunk is a line in the entry's preload map (the entry is near its budget).
+            {
+              name: 'ui-base',
+              test: /src[\\/]components[\\/]ui[\\/](Avatar|Badge|Button|Card|Checkbox|EmptyState|Input|Loader|PageHeader|Select|Skeleton|Switch|Textarea|a11y|field-classes|useReturnFocus)\.jsx?$/,
+            },
             { name: 'query', test: /node_modules[\\/]@tanstack[\\/]/ },
             { name: 'forms', test: /node_modules[\\/](zod|react-hook-form|@hookform)[\\/]/ },
             { name: 'vendor', test: /node_modules[\\/]/ },

@@ -11,7 +11,9 @@ import { ErrorAlert } from '../../components/ErrorAlert.jsx'
 import { FormField, inputClasses } from '../../components/FormField.jsx'
 import { ConfirmDialog, Modal } from '../../components/Modal.jsx'
 import { Toast } from '../../components/Toast.jsx'
-import { Badge, Button } from '../../components/ui.jsx'
+import { Badge } from '../../components/ui/Badge.jsx'
+import { Button } from '../../components/ui/Button.jsx'
+import { PageHeader } from '../../components/ui/PageHeader.jsx'
 import { useSession } from '../../context/SessionContext.jsx'
 import { useCrudQuery, useCursorPagination, useDisclosure, useMutationError, usePipelineStages } from '../../hooks.js'
 import { canModifyRecord } from '../../lib/constants.js'
@@ -136,10 +138,7 @@ export default function PipelinePage() {
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h1 className="font-serif text-xl font-semibold">Pipeline</h1>
-        <Button onClick={openCreate}>New deal</Button>
-      </div>
+      <PageHeader title="Pipeline" actions={<Button onClick={openCreate}>New deal</Button>} />
 
       <Toast message={notice} onDismiss={dismissNotice} />
       {!editing && <ErrorAlert message={deleteError.message} />}
@@ -151,7 +150,9 @@ export default function PipelinePage() {
         isError={isError}
         emptyTitle="No deals yet"
         emptyDescription="Convert a lead or create a deal directly to start the pipeline."
+        emptyAction={<Button onClick={openCreate}>Create your first deal</Button>}
         onRowClick={openEdit}
+        rowActionLabel="Edit"
         cursorPager={
           data?.meta && {
             ...pager,
@@ -220,7 +221,7 @@ export default function PipelinePage() {
         </form>
 
         {editing?._id && (
-          <div className="mt-6 border-t border-border pt-4 dark:border-border-dark">
+          <div className="mt-6 border-t border-border pt-4">
             <h3 className="mb-2 text-sm font-semibold">Notes</h3>
             <NotesPanel entityType="deal" entityId={editing._id} />
           </div>
