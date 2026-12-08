@@ -62,7 +62,10 @@ await import('../src/server.js')
 // via tests/factories.js), so no test ever reads the dev-only reset-link log. It exists only in this script, is not
 // part of the app, and listens on loopback only.
 //   POST /reset-token { "email": "…" } → 200 { "token": "<raw>" } | 404
-const { issueResetToken } = await import('../tests/factories.js')
+//   POST /seed-member { "ownerEmail": "…", "name"?: "…" } → 200 { "email", "name" } | 404
+//     adds a member to that user's org straight in the database (a second member needs an invite link otherwise, and
+//     with email on the API doesn't return one). The member can log in with the password `password123`.
+const { createUserWithPassword, issueResetToken } = await import('../tests/factories.js')
 const { default: User } = await import('../src/models/User.js')
 
 const CONTROL_PORT = Number(process.env.E2E_CONTROL_PORT ?? 5056)
@@ -73,11 +76,20 @@ const control = http.createServer(async (req, res) => {
     res.end(JSON.stringify(body))
   }
   try {
-    if (req.method !== 'POST' || req.url !== '/reset-token') return reply(404, { error: 'not found' })
+    if (req.method !== 'POST' || !['/reset-token', '/seed-member'].includes(req.url ?? '')) {
+      return reply(404, { error: 'not found' })
+    }
     let raw = ''
     for await (const chunk of req) raw += chunk
-    const { email } = JSON.parse(raw || '{}')
-    const user = await User.findOne({ email })
+    const body = JSON.parse(raw || '{}')
+    if (req.url === '/seed-member') {
+      const owner = await User.findOne({ email: body.ownerEmail })
+      if (!owner) return reply(404, { error: 'no such user' })
+      const { user } = await createUserWithPassword({ _id: owner.orgId }, { role: 'member' })
+      if (body.name) await User.updateOne({ _id: user._id }, { name: body.name })
+      return reply(200, { email: user.email, name: body.name ?? user.name })
+    }
+    const user = await User.findOne({ email: body.email })
     if (!user) return reply(404, { error: 'no such user' })
     reply(200, { token: await issueResetToken(user._id) })
   } catch (err) {

@@ -135,9 +135,10 @@ Below `md` every button, link and form control is at least 44 x 44 px. Two Playw
 - [e2e-demo/touch-targets.spec.js](../frontend/e2e-demo/touch-targets.spec.js): the demo as a manager (it has data on every
   page): signed out, login, the seven pages, the drawer, the search palette, the account menu, the notifications, a row's
   actions menu, each "New ..." dialog, a lead's page and the four Settings tabs.
-- [e2e/touch-targets.spec.js](../frontend/e2e/touch-targets.spec.js): the Settings rows only an owner gets (delete team,
-  delete template) on the real stack. The member's remove button is the same `RowIconButton`, but no spec measures it:
-  a second member needs an invite link, which the e2e API (email on) doesn't return.
+- [e2e/touch-targets.spec.js](../frontend/e2e/touch-targets.spec.js): the Settings rows only an owner gets (remove a
+  member, delete team, delete template) on the real stack. The second member is planted through the e2e server's control
+  port (`POST /seed-member`, [e2e-server.js](../backend/scripts/e2e-server.js)): with email on, the API returns no
+  invite link to accept.
 
 A control below 44 px fails the run, listed by page and size. The only exception is `EXCEPTIONS` in the support file:
 **a link inside a sentence** (WCAG 2.5.8 exempts it; raising it would break the line), for example "Don't have an

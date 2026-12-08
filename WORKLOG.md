@@ -770,7 +770,8 @@ passed once and failed once: overlays scale in, so a 44 px box read 43 mid-anima
 motion. A guard fails the check if a root selector matches nothing, which caught the search palette (it had no dialog
 role; fixed in the next commit, `fix(a11y): search palette as a modal dialog`). Bundle: initial JS 387.0 kB raw / 125.8 kB gzip (budget 407.8 / 130.5).
 `playwright.config.js` starts e2e's Vite with `--bypass-lock`: Vite 8 refused to start next to a developer's own
-`npm run dev`. Not measured: the Members tab's remove button (needs a second member).
+`npm run dev`. The Members tab's remove button is measured too, with a second member planted through the e2e server's control port
+(`POST /seed-member`); shrinking `RowIconButton` to 32 px turns the check red on all three row buttons.
 
 **Found on the way:** Vitest "failed to find the runner" came back for a whole afternoon when its output was redirected
 to a file; the same files passed at once when piped. Seen, not explained; added to the known-issues entry, not chased.
