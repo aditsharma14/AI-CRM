@@ -1,0 +1,138 @@
+# Frontend design system
+
+How the UI is built: tokens, the component kit, the responsive shell, and the rules a new page follows. Conventions for
+tests and forms are in [conventions.md](conventions.md#frontend-tests); the bundle numbers are in
+[bench/frontend.md](../bench/frontend.md#design-system-and-responsive-shell).
+
+## Tokens
+
+Every color, space, radius, size, shadow, layer and duration is a CSS variable in
+[tokens.css](../frontend/src/styles/tokens.css). `:root` is the light theme and `.dark` the dark one (the inline script
+in `index.html` toggles the class). [tailwind.config.js](../frontend/tailwind.config.js) maps them to class names, so a
+class names a *role* and the theme decides the value:
+
+```jsx
+<p className="text-muted">          {/* not text-slate-500, not dark:text-... */}
+<div className="bg-card border border-border rounded-lg p-4 shadow-soft z-popover">
+```
+
+- **Colors** are RGB channels (`--c-muted: 71 85 105`) so Tailwind alpha works (`bg-text/5`, `bg-danger/10`).
+  `primary`, `accent`, `success`, `warning` and `danger` each have a `-fg` (the text color *on* a solid fill of that
+  color). `text` flips with the theme, so `hover:bg-text/5` is a light overlay on dark and a dark one on light.
+- **No `dark:` variant and no `*-dark` color anywhere.** Both are gone from the config; a test
+  ([no-legacy-dark.test.js](../frontend/src/lib/no-legacy-dark.test.js)) fails if one comes back.
+- **Z-index** is a scale (`z-sticky`, `z-header`, `z-overlay`, `z-popover`, `z-toast`), never a number.
+- **Reduced motion:** `prefers-reduced-motion` zeroes the `--duration-*` variables, and entrance animations use
+  `motion-safe:`.
+- **Contrast** ([tokens.test.js](../frontend/src/lib/tokens.test.js), 84 checks, both themes): body and muted text,
+  every status color as text on card and background, white (or dark) text on each solid fill, each status color on its
+  own 10% tint (the chips), a non-text border at 3:1 on the surface and the focus ring at 3:1. Change a token and this
+  test says which pair fell below AA.
+
+### AA values that differ from the old palette
+
+| Token | Old | Now | Contrast on white (old → now) |
+|---|---|---|---|
+| muted | `#64748B` | `71 85 105` | 4.76 → 7.58 |
+| primary | `#0D9488` | `15 118 110` | 3.74 → 5.47 |
+| success | `#16A34A` | `20 115 55` | 3.30 → 5.94 |
+| warning | `#D97706` | `161 72 8` | 3.19 → 6.09 |
+| danger | `#DC2626` | `197 30 30` | 4.83 → 5.87 |
+| accent | `#8B5CF6` | `124 58 237` | 4.23 → 5.70 |
+
+Success and warning are darker than the first proposal (`#15803D`, `#B45309`: 5.02 on white): those passed on white
+but the 10% tint behind a status chip dropped them under 4.5, so the final values clear 4.99 or more on every tint.
+Teal stays the brand.
+
+## Breakpoints and the shell
+
+Tailwind's defaults: `sm` 640, `md` 768, `lg` 1024. [AppLayout.jsx](../frontend/src/layouts/AppLayout.jsx):
+
+| Width | Navigation |
+|---|---|
+| below `md` | a menu button opens a left **drawer** (focus trapped, Escape and a link both close it, focus returns to the button) |
+| `md` | an **icon rail** |
+| `lg` and up | the full sidebar, collapsible; the choice is remembered across reloads |
+
+The header is sticky. Below `sm` the search is an icon that opens the palette full width. `useMediaQuery(query,
+fallback)` ([lib/useMediaQuery.js](../frontend/src/lib/useMediaQuery.js)) is for the few cases CSS can't do (a table or
+cards); everything else is `sm:`/`md:` classes.
+
+## The kit: `components/ui/`
+
+Button, Input, Textarea, Select, Checkbox, Switch, Badge, Avatar, Skeleton, EmptyState, Card/StatCard, PageHeader,
+Loader, Dialog/ConfirmDialog, Drawer, DropdownMenu, Popover, Combobox, Tabs, Tooltip, Toast. Each has a `*.test.jsx`.
+[ui.jsx](../frontend/src/components/ui.jsx) still re-exports them, and `Modal` and `Toast` are thin wrappers.
+
+- **Radix** (free, MIT) underneath Dialog, Drawer, DropdownMenu, Popover, Tabs, Tooltip and Toast, for focus handling and
+  ARIA. Select, Checkbox, Switch (`role="switch"`, `aria-checked`) and Avatar are plain markup: a native `<select>` is
+  the best control on a phone. Combobox is a Radix Popover with its own listbox (arrows, Home/End, Enter, Escape,
+  `aria-activedescendant`, all tested).
+- **An icon-only `Button` needs an `aria-label`.** Without one it logs `console.error("[a11y] …")`: in a test that fails
+  the test ([tests/setup.js](../frontend/tests/setup.js)), in development it is visible, in production it never throws.
+- **Dialogs are full screen below `sm`** (a sheet), centered from `sm`. Radix only returns focus to its own trigger, so
+  `useReturnFocus` restores it for dialogs opened from a menu or a row.
+
+### Two chunks, one rule
+
+[vite.config.js](../frontend/vite.config.js) puts the kit in two chunks:
+
+- **`ui-base`**: the Radix-free primitives (Button, Badge, Card, PageHeader, Select, …). Pages share it, so it loads
+  with the first render.
+- **`ui-radix`**: Radix and its helpers (about 107 kB, 34 kB gzip). **Lazy**: it loads on idle after the first paint
+  (`requestIdleCallback`, with a `setTimeout` fallback) and early on `pointerenter`/`touchstart`/`focus` of the menu
+  button and the profile and notification triggers ([preloadOverlays.js](../frontend/src/layouts/preloadOverlays.js)),
+  so an overlay is normally ready by the first click, and a test pins that.
+
+**The rule:** code the entry chunk reaches (the shell, `hooks.js`, `api/`) imports a specific file
+(`components/ui/Button.jsx`), never the `ui.jsx` barrel and never Radix directly. The barrel pulls every Radix package
+into the first load. Pages (lazy) may import any file; they use specific ones too, so the chunking stays predictable.
+
+## Lists: `DataTable`
+
+[DataTable.jsx](../frontend/src/components/DataTable.jsx) is a table from `md` up and a list of cards below it.
+
+```jsx
+<DataTable
+  columns={[
+    { key: 'name', header: 'Name', primary: true },   // the card's title
+    { key: 'email', header: 'Email' },                // key fields: the next three, or flag with mobile: true/false
+    { key: 'status', header: '', render: ... },       // no header: the card's leading control (a checkbox)
+  ]}
+  onRowClick={openEdit}
+  rowActionLabel="Edit"                               // the card's menu item (default "Open")
+  rowActions={(row) => [{ label, onSelect, danger }]} // or a custom menu
+  emptyTitle="No contacts yet"
+  emptyAction={<Button onClick={openCreate}>Create your first contact</Button>}
+/>
+```
+
+The table has a sticky header and first column; loading shows skeleton rows, not a spinner. A card's menu is a real
+button (`Actions for <title>`), so a row is reachable from the keyboard on a phone too. Cursor and page pagers are
+unchanged.
+
+## Pages: the checklist
+
+1. **`<PageHeader title actions />`** is the one h1; the primary action sits beside it and wraps under it on a phone.
+2. **Forms stack** below `sm` (`flex-col sm:flex-row`); inputs are full width on a phone, capped with `sm:max-w-*`.
+3. **Anything that can be wider than 360 px scrolls inside its own card** (`overflow-x-auto`, focusable with
+   `tabIndex={0}` and a labelled region), never the page. A grid of columns uses `minmax(0,1fr)`, so a long title
+   can't widen it.
+4. **Tap targets:** an icon button gets padding, not a bigger icon. The shell's are 40 px on a phone; a row's trash
+   icon in Settings is 32 px (`-m-2 p-2`), below the 44 px guideline, and not yet raised.
+5. **Permission hiding is unchanged:** `can()` and `canModifyRecord` hide controls; the backend still decides.
+6. **An empty list offers the first record** (`emptyAction`), and an error shows `ErrorAlert` with Retry, never an
+   empty state.
+
+## Tests
+
+- Overflow at 360, 768 and 1280, the drawer (open, focus trap, close), the rail and the collapse:
+  [e2e/responsive.spec.js](../frontend/e2e/responsive.spec.js); the demo at 360:
+  [e2e-demo/responsive.spec.js](../frontend/e2e-demo/responsive.spec.js).
+- Per page group, a `*-responsive.test.jsx` (cards below `md`, the first-record action, the h1). jsdom has no layout, so
+  a phone is `window.matchMedia` answering "no match" (see `narrow()` in
+  [crm-responsive.test.jsx](../frontend/src/features/crm-responsive.test.jsx)).
+- Radix changes what a query sees: a modal hides the page behind it (`{ hidden: true }`), a menu's trigger is hidden
+  while it is open, tabs are `role="tab"`, and a toast announces through a transient status region (use
+  [tests/toast.js](../frontend/tests/toast.js), which reads the "Notifications" region).
+- Radix needs a few jsdom stand-ins (`ResizeObserver`, pointer capture, `scrollIntoView`), in `tests/setup.js`.

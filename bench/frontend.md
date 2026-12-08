@@ -186,3 +186,43 @@ bytes from `dist/assets` and `zlib.gzipSync` (what `check-bundle-budget.mjs` use
 **Budget raised by the measured growth:** entry chunk 9.2 -> 9.5 kB gzip (9.2 + 0.24, rounded up to 0.1). The raw entry
 budget (31.8 kB) and the initial-JS budgets are unchanged and still pass.
 
+
+## Design system and responsive shell
+
+The design-system work (tokens, a Radix-based kit, a responsive shell and DataTable, every page migrated) added
+`@radix-ui/*` packages. Measured with `npm run build && node scripts/bundle-report.mjs` on `main` before it (`b7bd399`,
+built in a throwaway worktree) and after it (`fd6f6c3`); the budget is unchanged
+([bundle-budget.json](../frontend/bundle-budget.json): entry 31.8 kB / 9.5 gzip, initial JS 407.8 kB / 130.5 gzip).
+
+| | Before (`b7bd399`) | After (`fd6f6c3`) | Change |
+|---|---|---|---|
+| Initial JS | 386.6 kB (124.0 gzip) | 386.5 kB (125.7 gzip) | −0.1 kB (+1.7 gzip) |
+| Entry chunk (`index`) | 31.2 kB (9.4 gzip) | 24.5 kB (8.3 gzip) | **−6.7 kB (−1.1 gzip)** |
+| `vendor` (initial) | 68.2 kB (25.0 gzip) | 65.4 kB (23.9 gzip) | −2.8 kB |
+| `ui-base` (initial) | — | 9.4 kB (3.8 gzip) | new |
+| `ui-radix` (**lazy**) | — | 106.8 kB (34.3 gzip) | new, not initial |
+| Total JS | 580.8 kB (188.3 gzip) in 24 chunks | 695.6 kB (228.2 gzip) in 29 chunks | +114.8 kB (+39.9 gzip), all lazy |
+
+**What a visitor downloads before the first render is unchanged** (386 kB raw, +1.7 kB gzip). The Radix code (107 kB,
+34 kB gzip) is a lazy chunk that loads on idle after the first paint and early on pointer, touch or focus of the menu
+button and the profile and notification triggers.
+
+### How it got there
+
+| Step | Initial JS | Entry | Note |
+|---|---|---|---|
+| first build with Radix, no chunk group | 454.9 kB | — | **over budget**: Radix landed in `vendor`, which loads first |
+| a `ui-radix` group; shell and `hooks.js` import specific ui files | 384.0 kB (124.2 gzip) | 28.2 kB (9.4 gzip) | `useMediaQuery` moved out of `hooks.js`: the entry had hit 9.5 gzip |
+| tasks, pipeline, calendar migrated (`834364b`), no `ui-base` | 384.2 kB (124.3 gzip) | 28.4 kB (**9.52** gzip) | **over the entry budget by 0.02 kB**: four more kit modules were shared by lazy pages, each got its own chunk, and each is a line in the entry's preload map |
+| the `ui-base` group (`834364b`) | 387.3 kB (125.8 gzip) | 25.3 kB (8.4 gzip) | one chunk for the Radix-free primitives; the preload map shrank. Budget untouched |
+| dashboard (`fcc0ddc`) | 387.4 kB (125.9 gzip) | 25.4 kB (8.5 gzip) | |
+| settings, auth, shell; legacy dark aliases removed (`fd6f6c3`) | 386.5 kB (125.7 gzip) | 24.5 kB (8.3 gzip) | |
+
+Per-commit numbers for the tokens, kit, shell and DataTable commits were not recorded; the budget check passed on each.
+
+**Why the entry got smaller** was not isolated. What changed in the shell is that its menu, profile and notification
+overlays now live in `ShellOverlays` (lazy, preloaded) behind static triggers, and the kit's primitives moved to
+`ui-base`; I did not measure each part separately.
+
+**A bundle trap to avoid:** import `components/ui/<File>.jsx`, not the `ui.jsx` barrel, from anything the entry reaches
+(see [frontend.md](../docs/frontend.md#two-chunks-one-rule)). The barrel pulls every Radix package into the first load.

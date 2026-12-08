@@ -676,3 +676,59 @@ code, not red first.
 
 **Next:** a UI to choose which stage closes; a rule for deals in a removed stage; exchange rates if a converted total is
 ever wanted; the stage-removal and Vitest-flake findings in known-issues.
+
+---
+
+## 2026-12-08 · 17a: Design system and responsive shell (frontend)
+
+**Goal:** a real design system and a shell that works from 360 px up: tokens with AA contrast in both themes, a kit on
+Radix, a drawer / rail / sidebar shell, a DataTable that becomes cards on a phone, and every page migrated, without
+leaving the bundle budget. Reference: [docs/frontend.md](docs/frontend.md); numbers: [bench/frontend.md](bench/frontend.md#design-system-and-responsive-shell).
+
+**Commits** (each pushed on its own to `main`, each waited on for green CI)
+
+| Commit | Change |
+|---|---|
+| "design tokens as CSS variables, AA colors in both themes, contrast test" | `tokens.css`, Tailwind wired to it, `tokens.test.js` (84 checks) |
+| "UI kit in components/ui on Radix … with tests" | 20 components, `Modal`/`Toast` as wrappers, a11y report, jsdom stand-ins |
+| "responsive app shell … with preloaded overlays" | drawer / rail / sidebar, sticky header, lazy `ui-radix` chunk preloaded on idle and on pointer/touch/focus |
+| "responsive DataTable (cards below md, …)" | cards, sticky header and first column, skeleton rows, `emptyAction` |
+| "leads, lead detail and AI brief card on the design system" | PageHeader, stacked filters, card rows |
+| "contacts and companies on the design system" | same, first-record actions |
+| "tasks, pipeline and calendar on the design system" | calendar grid fits 360 px; `ui-base` chunk group (see below) |
+| "fix(test): query plan tests capture commands from the driver, not the server profiler" | see below |
+| "dashboard on the design system" | PageHeader, Card, month chart scrolls inside its card |
+| "settings, auth and shell on the tokens; remove the legacy dark colour aliases" | the `dark:` variants and `*-dark` keys are gone, with a test that keeps them gone |
+| this one | docs/frontend.md, bench numbers, known-issues, CLAUDE.md |
+
+**Colors.** Success and warning are darker than the first proposal, because the proposed values passed on white (5.02)
+but not on their 10% tints; the table with old, proposed and final ratios is in [docs/frontend.md](docs/frontend.md#aa-values-that-differ-from-the-old-palette).
+
+**Bundle.** Initial JS is unchanged (386.6 → 386.5 kB; 124.0 → 125.7 gzip), the entry is smaller (31.2 → 24.5 kB), and
+107 kB of Radix is a lazy chunk. Two near misses, neither fixed by raising the budget: the first Radix build was 454.9 kB
+(Radix landed in `vendor`: a `ui-radix` group fixed it), and the tasks/pipeline/calendar commit put the entry's gzip at
+9.52 against 9.5 (four more kit modules got a chunk each, each a line in the preload map: a `ui-base` group fixed it).
+
+**query-plans flake.** One CI failure (`expected … length of 2 but got 1`), not reproduced in 54 local runs. The test
+now reads commands from the driver's events instead of the profiler. A capped-collection eviction was checked and does
+not fit (one request is 9.5 kB of a 1 MB cap); the cause is unproven ([known-issues](docs/known-issues.md)).
+
+**Verified** (Windows 11, Node 24): root `npm run lint`, `typecheck` and `format:check` clean; frontend 57 files, 569
+passed (was 34 files, 368); `backend/` `npm run test:coverage` 50 files, 877 passed, 1 skipped, `src/services` above the
+gate; e2e 36 of 36 (was 3 of 3); demo e2e 5 of 5 (was 4 of 4); pytest 152; budget check passes (entry 8.3 of 9.5 gzip,
+initial JS 125.7 of 130.5 gzip). Screenshots of nine pages at 360, 768 and 1280 in light and dark, before and after
+(outside the repo): at 360 every page overflowed before and none does now.
+
+**Red first.** New behaviour tests were watched failing on the old code, except: the "has an h1 with its primary action"
+tests for Tasks, Pipeline, Dashboard and Settings (those pages already had both), tests of brand-new components (red
+because the module did not exist, which is accepted), and the query-plans change, which cannot be made to fail.
+
+**Found on the way**
+- Vitest "failed to find the runner" streaks again (known-issues, updated); a pause and a retry clears it.
+- Radix changes what tests see: a modal hides the page behind it, a menu's trigger is hidden while open, tabs are
+  `role="tab"`, a toast is announced through a transient status region ([docs/frontend.md](docs/frontend.md#tests)).
+- Editing a page while e2e runs fails the run (a 29-minute one): don't.
+- The demo e2e needs `VITE_DEMO=true npm run build` first; a plain build in `dist/` fails all five.
+
+**Next:** raise the 32 px icon buttons in Settings rows to 44 px; a Kanban board; the Vitest streaks (find the cause);
+Lighthouse on the new shell (not rerun: the numbers in bench/frontend.md are from before).

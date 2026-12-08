@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 Project memory for **Nimbus CRM**: a multi-tenant sales CRM with an AI assistant layer.
-Read this before changing anything. Overview: [readme.md](readme.md). History: [WORKLOG.md](WORKLOG.md) (recent sessions; older ones in [docs/history.md](docs/history.md)). Detail: [docs/conventions.md](docs/conventions.md), [docs/known-issues.md](docs/known-issues.md).
+Read this before changing anything. Overview: [readme.md](readme.md). History: [WORKLOG.md](WORKLOG.md) (recent sessions; older ones in [docs/history.md](docs/history.md)). Detail: [docs/conventions.md](docs/conventions.md), [docs/frontend.md](docs/frontend.md) (design system), [docs/known-issues.md](docs/known-issues.md).
 
 ## 1. Architecture
 
@@ -42,7 +42,9 @@ Read this before changing anything. Overview: [readme.md](readme.md). History: [
 | [frontend/src/api/](frontend/src/api/) | Axios instance, in-memory access token, refresh-on-401 |
 | [frontend/src/context/](frontend/src/context/) | `SessionContext`: bootstrap, login/logout, `can()` |
 | [frontend/src/features/](frontend/src/features/) | One folder per page/domain (leads, deals, settings, …) |
-| [frontend/src/components/](frontend/src/components/) | Shared UI: `DataTable`, `Modal`, `FormField`, `GlobalSearch` (also Ctrl+K palette) |
+| [frontend/src/components/](frontend/src/components/) | Shared UI: `DataTable` (cards below md), `Modal`, `FormField`, `GlobalSearch` (also Ctrl+K palette) |
+| [frontend/src/components/ui/](frontend/src/components/ui/) | The kit on Radix (Button, Dialog, Drawer, Menu, Tabs, Combobox, Toast, PageHeader, …), each with a test. Entry-reachable code imports a specific file, never the `ui.jsx` barrel ([docs/frontend.md](docs/frontend.md#two-chunks-one-rule)) |
+| [frontend/src/styles/](frontend/src/styles/) | `tokens.css`: every color, size, layer and duration as a CSS variable; no `dark:` classes anywhere ([docs/frontend.md](docs/frontend.md#tokens)) |
 | [frontend/src/lib/](frontend/src/lib/) | `constants.js` (enums + permission mirror), `queryClient.js`, `utils.js` |
 | [frontend/src/layouts/](frontend/src/layouts/) | `AppLayout` (shell, nav, guest banner), `AuthLayout` |
 | [frontend/src/demo/](frontend/src/demo/) | Pages demo only (MSW handlers + seed); never in a normal build ([check-no-demo.mjs](frontend/scripts/check-no-demo.mjs)) |
