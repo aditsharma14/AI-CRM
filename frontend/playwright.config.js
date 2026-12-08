@@ -16,6 +16,9 @@ export default defineConfig({
   workers: 1,
   fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),
+  // A hang must end a run, not hold it for half an hour: one test gets 60 s, the whole run 10 minutes (it takes ~2).
+  timeout: 60_000,
+  globalTimeout: 600_000,
   retries: 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {

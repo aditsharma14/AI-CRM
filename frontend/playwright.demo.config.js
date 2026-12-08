@@ -10,6 +10,9 @@ export default defineConfig({
   workers: 1,
   fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),
+  // Same hard limits as playwright.config.js: a hang ends the run.
+  timeout: 60_000,
+  globalTimeout: 300_000,
   retries: 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {

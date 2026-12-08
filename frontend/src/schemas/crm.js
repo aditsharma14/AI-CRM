@@ -4,6 +4,12 @@ import { z } from 'zod'
 
 import { optionalEmail, optionalEnum, optionalObjectId, optionalText, phone, requiredText } from './fragments.js'
 
+export const NOTE_MAX = 5000
+
+export const noteSchema = z.object({
+  body: requiredText('Write a note first').max(NOTE_MAX, `A note can be at most ${NOTE_MAX} characters`),
+})
+
 export const COMPANY_SIZES = /** @type {const} */ (['1-10', '11-50', '51-200', '201-1000', '1000+'])
 
 export const contactSchema = z.object({

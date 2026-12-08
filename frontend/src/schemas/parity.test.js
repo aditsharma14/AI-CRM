@@ -44,6 +44,11 @@ describe('the two packages use one zod', () => {
 
 const ID = '64b7f0c2a1b2c3d4e5f60718'
 const chars = (n, c = 'a') => c.repeat(n)
+const STAGES = [
+  { key: 'new', label: 'New', order: 0 },
+  { key: 'won', label: 'Closed Won', order: 1, closes: 'won' },
+  { key: 'lost', label: 'Closed Lost', order: 2, closes: 'lost' },
+]
 
 /** [schema label, frontend schema, backend schema, apiInput mapper for the backend, rows] */
 const SUITES = [
@@ -190,6 +195,57 @@ const SUITES = [
       ['end not a date', { title: 'Demo', startAt: '2026-06-15T09:00', endAt: 'garbage' }, false],
       ['start missing', { title: 'Demo' }, false, true],
       ['start blank', { title: 'Demo', startAt: '' }, false, true],
+    ],
+  },
+  {
+    name: 'note (create)',
+    fe: crm.noteSchema,
+    be: backendCrm.noteCreate,
+    api: (v) => ({ entityType: 'lead', entityId: ID, ...v }),
+    rows: [
+      ['valid', { body: 'Called, no answer' }, true],
+      ['empty', { body: '' }, false],
+      ['only whitespace', { body: '   \n ' }, false],
+      ['5000 characters', { body: chars(5000) }, true],
+      ['5001 characters', { body: chars(5001) }, false],
+    ],
+  },
+  {
+    name: 'team (create)',
+    fe: org.teamSchema,
+    be: backendOrg.teamCreate,
+    rows: [
+      ['valid', { name: 'Closers' }, true],
+      ['empty', { name: '' }, false],
+      ['only whitespace', { name: '  ' }, false],
+    ],
+  },
+  {
+    name: 'pipeline stage names',
+    fe: org.stagesSchema,
+    be: backendOrg.pipelineStagesUpdate,
+    // The editor holds { stages: [...] }; the API takes the array.
+    api: (v) => v.stages,
+    rows: [
+      ['valid', { stages: STAGES }, true],
+      ['a label empty', { stages: STAGES.map((s, i) => (i === 0 ? { ...s, label: '' } : s)) }, false],
+      ['a label only whitespace', { stages: STAGES.map((s, i) => (i === 0 ? { ...s, label: '  ' } : s)) }, false],
+      [
+        'an order that is not a number',
+        { stages: STAGES.map((s, i) => (i === 0 ? { ...s, order: 'first' } : s)) },
+        false,
+      ],
+      [
+        'closes that is neither won nor lost',
+        { stages: STAGES.map((s, i) => (i === 0 ? { ...s, closes: 'maybe' } : s)) },
+        false,
+      ],
+      [
+        'closes: null is kept (closes nothing)',
+        { stages: STAGES.map((s) => (s.key === 'new' ? { ...s, closes: null } : s)) },
+        true,
+      ],
+      ['no stage closes as won', { stages: STAGES.filter((s) => s.key !== 'won') }, true, false],
     ],
   },
   {
@@ -345,6 +401,8 @@ const DIFFERENCES = {
     'the form requires a start; the API schema leaves startAt optional for every type',
   'calendar event (create)|start blank': 'same: a blank start is a missing one',
   'reset password|confirmation differs': 'confirmPassword exists only in the form; the API never receives it',
+  'pipeline stage names|no stage closes as won':
+    'the editor only renames labels; which stage closes a deal is config the API checks across the whole list',
   'org profile|currency missing': 'the form always sends both fields; the API accepts either one alone',
   'change password|confirmation differs': 'confirmPassword exists only in the form; the API never receives it',
 }

@@ -3,7 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useFieldArray, useForm } from 'react-hook-form'
 
 import { api } from '../../api/client.js'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
@@ -14,7 +14,7 @@ import { EmptyState } from '../../components/ui/EmptyState.jsx'
 import { Loader } from '../../components/ui/Loader.jsx'
 import { useSession } from '../../context/SessionContext.jsx'
 import { useDisclosure, useMutationError } from '../../hooks.js'
-import { templateSchema } from '../../schemas/org.js'
+import { stagesSchema, templateSchema } from '../../schemas/org.js'
 
 export default function PipelineTab() {
   const { can } = useSession()
@@ -31,14 +31,21 @@ export default function PipelineTab() {
     queryKey: ['org', 'pipeline-stages'],
     queryFn: async () => (await api.get('/org/pipeline-stages')).data.data,
   })
-  const [draftStages, setDraftStages] = useState(null)
-  const activeStages = draftStages ?? stages ?? []
+  // The form is seeded from the server's stages and keeps unsaved edits when they refetch (keepDirtyValues), so a
+  // failed save keeps what was typed; a successful one resets the form to what was saved.
+  const stageForm = useForm({
+    resolver: zodResolver(stagesSchema),
+    values: { stages: (stages ?? []).slice().sort((a, b) => a.order - b.order) },
+    resetOptions: { keepDirtyValues: true },
+  })
+  const stageFields = useFieldArray({ control: stageForm.control, name: 'stages' })
+  const stageErrors = stageForm.formState.errors.stages
 
   const saveStages = useMutation({
     mutationFn: (payload) => api.patch('/org/pipeline-stages', payload),
-    onSuccess: () => {
+    onSuccess: (_data, payload) => {
+      stageForm.reset({ stages: payload })
       queryClient.invalidateQueries({ queryKey: ['org', 'pipeline-stages'] })
-      setDraftStages(null)
     },
   })
 
@@ -68,10 +75,6 @@ export default function PipelineTab() {
   // An empty stage list would read as "this org has no stages", and saving from it would be wrong.
   if (isError) return <ErrorAlert error={error} onRetry={refetch} />
 
-  const renameStage = (key, label) => {
-    setDraftStages(activeStages.map((s) => (s.key === key ? { ...s, label } : s)))
-  }
-
   return (
     <div className="flex flex-col gap-8">
       <div>
@@ -81,25 +84,29 @@ export default function PipelineTab() {
           set when the pipeline is configured (the <code>closes</code> flag) — only their labels can be changed here.
         </p>
         <div className="flex flex-col gap-2">
-          {activeStages
-            .slice()
-            .sort((a, b) => a.order - b.order)
-            .map((stage) => (
-              <div key={stage.key} className="flex items-center gap-2">
+          {stageFields.fields.map((stage, i) => (
+            <div key={stage.id}>
+              <div className="flex items-center gap-2">
                 <input
                   disabled={!canConfigure}
-                  value={stage.label}
-                  onChange={(e) => renameStage(stage.key, e.target.value)}
                   aria-label={`Label for stage ${stage.key}`}
-                  className={`${inputClasses(false)} min-w-0 sm:max-w-xs`}
+                  aria-invalid={stageErrors?.[i]?.label ? true : undefined}
+                  className={`${inputClasses(stageErrors?.[i]?.label)} min-w-0 sm:max-w-xs`}
+                  {...stageForm.register(`stages.${i}.label`)}
                 />
                 <span className="font-mono text-xs text-muted">{stage.key}</span>
               </div>
-            ))}
+              {stageErrors?.[i]?.label && <p className="mt-1 text-xs text-danger">{stageErrors[i].label.message}</p>}
+            </div>
+          ))}
         </div>
         <ErrorAlert message={stagesError.message} className="mt-3" />
-        {canConfigure && draftStages && (
-          <Button className="mt-3" disabled={saveStages.isPending} onClick={() => saveStages.mutate(draftStages)}>
+        {canConfigure && stageForm.formState.isDirty && (
+          <Button
+            className="mt-3"
+            disabled={saveStages.isPending}
+            onClick={stageForm.handleSubmit(({ stages: next }) => saveStages.mutate(next))}
+          >
             Save stage names
           </Button>
         )}

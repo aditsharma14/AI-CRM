@@ -15,7 +15,7 @@ import { Loader } from '../../components/ui/Loader.jsx'
 import { useSession } from '../../context/SessionContext.jsx'
 import { useDisclosure, useMutationError } from '../../hooks.js'
 import { canManageMember, manageableRoles } from '../../lib/constants.js'
-import { inviteSchema } from '../../schemas/org.js'
+import { inviteSchema, teamSchema } from '../../schemas/org.js'
 
 const ROLE_VARIANT = { owner: 'success', admin: 'warning', manager: 'default', member: 'default' }
 // Least privilege first, so the invite form's default ('member') is the first option.
@@ -72,11 +72,11 @@ export default function MembersTab() {
     onSuccess: invalidateMembers,
   })
 
-  const [teamName, setTeamName] = useState('')
+  const teamForm = useForm({ resolver: zodResolver(teamSchema), defaultValues: { name: '' } })
   const createTeam = useMutation({
-    mutationFn: (name) => api.post('/org/teams', { name }),
+    mutationFn: (values) => api.post('/org/teams', values),
     onSuccess: () => {
-      setTeamName('')
+      teamForm.reset({ name: '' })
       queryClient.invalidateQueries({ queryKey: ['org', 'teams'] })
     },
   })
@@ -174,21 +174,18 @@ export default function MembersTab() {
       <div>
         <h2 className="mb-3 font-serif text-lg font-semibold">Teams</h2>
         {canManage && (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              if (teamName.trim()) createTeam.mutate(teamName.trim())
-            }}
-            className="mb-3 flex gap-2"
-          >
-            <input
-              value={teamName}
-              onChange={(e) => setTeamName(e.target.value)}
-              placeholder="New team name…"
-              aria-label="New team name"
-              className={`${inputClasses(false)} max-w-xs`}
-            />
-            <Button type="submit" disabled={createTeam.isPending || !teamName.trim()}>
+          <form onSubmit={teamForm.handleSubmit((v) => createTeam.mutate(v))} className="mb-3 flex items-start gap-2">
+            <div className="min-w-0 max-w-xs flex-1 [&>div]:mb-0">
+              <FormField error={teamForm.formState.errors.name}>
+                <input
+                  placeholder="New team name…"
+                  aria-label="New team name"
+                  className={`${inputClasses(teamForm.formState.errors.name)} w-full`}
+                  {...teamForm.register('name')}
+                />
+              </FormField>
+            </div>
+            <Button type="submit" disabled={createTeam.isPending}>
               Add team
             </Button>
           </form>

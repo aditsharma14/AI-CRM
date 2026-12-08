@@ -1,38 +1,42 @@
 // Embeddable note thread mounted inside any detail modal.
-import { useState } from 'react'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useForm } from 'react-hook-form'
 
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
-import { inputClasses } from '../../components/FormField.jsx'
+import { FormField, inputClasses } from '../../components/FormField.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { Loader } from '../../components/ui/Loader.jsx'
 import { useCrudQuery, useMutationError } from '../../hooks.js'
 import { formatDateTime } from '../../lib/utils.js'
+import { noteSchema } from '../../schemas/crm.js'
 
 export default function NotesPanel({ entityType, entityId }) {
-  const [draft, setDraft] = useState('')
+  const form = useForm({ resolver: zodResolver(noteSchema), defaultValues: { body: '' } })
+  const { errors } = form.formState
   const notes = useCrudQuery('notes')
   const { data, isLoading, isError, error, refetch } = notes.useList({ entityType, entityId, sort: '-createdAt' })
   const createNote = notes.useCreate()
   const createError = useMutationError(createNote)
 
-  const submit = (e) => {
-    e.preventDefault()
-    if (!draft.trim()) return
-    // The draft is cleared only once the note is saved, so a failed add keeps what was typed.
-    createNote.mutate({ entityType, entityId, body: draft.trim() }, { onSuccess: () => setDraft('') })
-  }
+  // The field is cleared only once the note is saved, so a failed add keeps what was typed.
+  const submit = form.handleSubmit(({ body }) =>
+    createNote.mutate({ entityType, entityId, body }, { onSuccess: () => form.reset({ body: '' }) }),
+  )
 
   return (
     <div>
-      <form onSubmit={submit} className="mb-4 flex gap-2">
-        <input
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          placeholder="Add a note…"
-          aria-label="New note"
-          className={`${inputClasses(false)} min-w-0 flex-1`}
-        />
-        <Button type="submit" disabled={createNote.isPending || !draft.trim()}>
+      <form onSubmit={submit} className="mb-4 flex items-start gap-2">
+        <div className="min-w-0 flex-1 [&>div]:mb-0">
+          <FormField error={errors.body}>
+            <input
+              placeholder="Add a note…"
+              aria-label="New note"
+              className={`${inputClasses(errors.body)} w-full`}
+              {...form.register('body')}
+            />
+          </FormField>
+        </div>
+        <Button type="submit" disabled={createNote.isPending}>
           Add
         </Button>
       </form>

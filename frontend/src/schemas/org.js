@@ -18,6 +18,20 @@ export const templateSchema = z.object({
   body: requiredText('Body is required'),
 })
 
+export const teamSchema = z.object({ name: requiredText('Team name is required') })
+
+// The stage editor only renames: key, order and closes travel unchanged, so the API still sees the whole stage list.
+export const stagesSchema = z.object({
+  stages: z.array(
+    z.object({
+      key: z.string(),
+      label: requiredText('Stage name is required'),
+      order: z.number(),
+      closes: z.enum(['won', 'lost']).nullable().optional(),
+    }),
+  ),
+})
+
 export const profileSchema = z.object({ name: personName('Name is required') })
 
 export const passwordSchema = z

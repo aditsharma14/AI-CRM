@@ -732,3 +732,24 @@ because the module did not exist, which is accepted), and the query-plans change
 
 **Next:** raise the 32 px icon buttons in Settings rows to 44 px; a Kanban board; the Vitest streaks (find the cause);
 Lighthouse on the new shell (not rerun: the numbers in bench/frontend.md are from before).
+
+---
+
+## 2026-12-09 · 17b: Shared form schemas, editors on React Hook Form (in progress)
+
+**Goal:** shared frontend form schemas with a parity test, the NotesPanel and Settings editors on RHF, 44 px touch
+targets, Ladle, visual regression. This entry grows with each commit; only what is done so far is listed.
+
+**Done:** shared schemas in `frontend/src/schemas/` with `parity.test.js` against the backend schemas; NotesPanel, the
+team form and the stage-name editor on `useForm` + `zodResolver` (the §7.1 exceptions are gone from the code).
+
+**Why one e2e run hung for 35 minutes.** All 36 tests passed in about 2 minutes; the run then sat in Playwright's
+web-server teardown ("Timed out waiting 600s for the teardown for plugin setup to run"). On Windows Playwright stops the
+servers it started with `taskkill`, and the shell that ran it had no `C:\Windows\System32` on its `PATH`, so the call
+failed silently and the API, worker, mongod and Vite were never stopped. It was not a spec: no e2e spec clicks Save in the
+editors, so making Save appear only after an edit did not cause it. With `PATH="/c/Windows/System32:$PATH"` the same run
+finished in 104 s. `playwright.config.js` and `playwright.demo.config.js` now set `timeout: 60_000` and a
+`globalTimeout` (600 s, 300 s), so a hang ends a run instead of holding it.
+
+**Found on the way:** Vitest "failed to find the runner" came back for a whole afternoon when its output was redirected
+to a file; the same files passed at once when piped. Seen, not explained.
