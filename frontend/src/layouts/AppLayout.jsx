@@ -265,11 +265,12 @@ export default function AppLayout() {
           </div>
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            {/* An icon button like the theme toggle and the bell below sm; the outlined field with its label from sm. */}
             <button
               type="button"
               onClick={() => setIsSearchOpen(true)}
               aria-label="Search"
-              className="flex h-touch w-touch items-center justify-center gap-2 rounded-md border border-border-strong text-sm text-muted hover:bg-text/[0.03] sm:w-auto sm:px-3 md:h-9"
+              className="flex h-touch w-touch items-center justify-center gap-2 rounded-md border border-transparent text-sm text-text hover:bg-text/5 sm:w-auto sm:border-border-strong sm:px-3 sm:text-muted sm:hover:bg-text/[0.03] md:h-9"
             >
               <Search size={16} strokeWidth={1.75} />
               <span className="hidden sm:inline">Search</span>
