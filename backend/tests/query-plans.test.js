@@ -1,5 +1,5 @@
 // Query plans of the five most-used reads, and of the AI job queue's claim and stats (bench/sde1-baseline.md): every MongoDB command each endpoint sends is captured
-// with the profiler, explained, and checked on its winning plan's stages, never on timing. A few hundred documents per
+// from the driver's command events, explained, and checked on its winning plan's stages, never on timing. A few hundred documents per
 // collection, in two orgs, so the planner's choice is the one it makes on real data.
 import mongoose from 'mongoose'
 import request from 'supertest'
@@ -90,26 +90,36 @@ function stages(plan) {
 
 const KEYS = ['find', 'filter', 'sort', 'skip', 'limit', 'projection', 'aggregate', 'pipeline']
 
+/**
+ * Every command `run` sends, as the driver sent it. Not the server's profiler: that writes its entries on a best-effort
+ * basis, and one lost entry made "both deal sums" see one query in CI. A command event is raised in this process for
+ * each command, so none can be missing when the request has returned.
+ */
+async function captureCommands(run) {
+  const client = mongoose.connection.getClient()
+  const commands = []
+  const onStarted = (event) => commands.push(event.command)
+  client.on('commandStarted', onStarted)
+  try {
+    await run()
+  } finally {
+    client.off('commandStarted', onStarted)
+  }
+  return commands
+}
+
 /** Every find and aggregate one GET sends, explained: [{ collection, kind, plan, docsExamined, returned }]. */
 async function plansFor(path) {
   const db = mongoose.connection.db
-  await db.command({ profile: 0 })
-  await db
-    .collection('system.profile')
-    .drop()
-    .catch(() => {})
-  await db.command({ profile: 2 })
-  const res = await request(app).get(`${api}${path}`).set(bearer(ctx.tokens.owner))
-  await db.command({ profile: 0 })
+  let res
+  const entries = await captureCommands(async () => {
+    res = await request(app).get(`${api}${path}`).set(bearer(ctx.tokens.owner))
+  })
   expect(res.status, JSON.stringify(res.body.error)).toBe(200)
 
-  const entries = await db
-    .collection('system.profile')
-    .find({ op: { $in: ['query', 'command'] }, ns: { $not: /\.system\./ } })
-    .toArray()
   const plans = []
-  for (const { command } of entries) {
-    if (!command.find && !command.aggregate) continue
+  for (const command of entries) {
+    if ((!command.find && !command.aggregate) || /^system\./.test(command.find ?? command.aggregate)) continue
     const plain = Object.fromEntries(KEYS.filter((k) => k in command).map((k) => [k, command[k]]))
     if (plain.aggregate) plain.cursor = {}
     const explain = await db.command({ explain: plain, verbosity: 'executionStats' })
@@ -249,20 +259,10 @@ describe('query plans of the AI job queue', () => {
   /** Every command `run` sends to aijobs, explained: [{ op, plan, docsExamined }]. */
   async function queuePlans(run) {
     const db = mongoose.connection.db
-    await db.command({ profile: 0 })
-    await db
-      .collection('system.profile')
-      .drop()
-      .catch(() => {})
-    await db.command({ profile: 2 })
-    await run()
-    await db.command({ profile: 0 })
-    const entries = await db
-      .collection('system.profile')
-      .find({ ns: /\.aijobs$/ })
-      .toArray()
+    const commands = await captureCommands(run)
+    const entries = commands.filter((c) => (c.find ?? c.aggregate ?? c.findAndModify) === 'aijobs')
     const out = []
-    for (const { command } of entries) {
+    for (const command of entries) {
       let explain
       if (command.findAndModify) {
         const { findAndModify, query, sort, update, new: returnNew } = command

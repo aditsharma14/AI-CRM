@@ -9,7 +9,9 @@ let replSet
 // transaction, and MongoDB only supports transactions on replica sets.
 beforeAll(async () => {
   replSet = await MongoMemoryReplSet.create({ replSet: { count: 1, storageEngine: 'wiredTiger' } })
-  await mongoose.connect(replSet.getUri())
+  // monitorCommands: the driver emits an event for every command it sends; query-plans.test.js reads them to see which
+  // queries an endpoint ran (the server's profiler can drop an entry, so a plan test can't rely on it).
+  await mongoose.connect(replSet.getUri(), { monitorCommands: true })
 })
 
 afterAll(async () => {
