@@ -10,7 +10,9 @@ import { api } from '../../api/client.js'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
 import { FormField, inputClasses } from '../../components/FormField.jsx'
 import { ConfirmDialog } from '../../components/Modal.jsx'
-import { Badge, Button, Loader } from '../../components/ui.jsx'
+import { Badge } from '../../components/ui/Badge.jsx'
+import { Button } from '../../components/ui/Button.jsx'
+import { Loader } from '../../components/ui/Loader.jsx'
 import { useSession } from '../../context/SessionContext.jsx'
 import { useDisclosure, useMutationError } from '../../hooks.js'
 import { canManageMember, manageableRoles } from '../../lib/constants.js'
@@ -92,7 +94,7 @@ export default function MembersTab() {
       {canManage && (
         <form
           onSubmit={inviteForm.handleSubmit((v) => invite.mutate(v))}
-          className="flex items-end gap-3 rounded-lg border border-border bg-card p-4 dark:border-border-dark dark:bg-card-dark"
+          className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 sm:flex-row sm:items-end"
         >
           <FormField label="Invite by email" error={inviteForm.formState.errors.email} hint={null}>
             <input
@@ -106,7 +108,7 @@ export default function MembersTab() {
               {roleOptions}
             </select>
           </FormField>
-          <Button type="submit" disabled={invite.isPending} className="mb-4">
+          <Button type="submit" disabled={invite.isPending} className="sm:mb-4">
             <Send size={14} strokeWidth={1.75} />
             Invite
           </Button>
@@ -128,15 +130,15 @@ export default function MembersTab() {
         ) : members.isError ? (
           <ErrorAlert error={members.error} onRetry={members.refetch} />
         ) : (
-          <div className="overflow-hidden rounded-lg border border-border dark:border-border-dark">
+          <div className="overflow-hidden rounded-lg border border-border">
             {members.data.map((member) => (
               <div
                 key={member._id}
-                className="flex items-center justify-between border-b border-border px-4 py-3 last:border-0 dark:border-border-dark"
+                className="flex flex-col gap-2 border-b border-border px-4 py-3 last:border-0 sm:flex-row sm:items-center sm:justify-between"
               >
-                <div>
+                <div className="min-w-0">
                   <p className="text-sm font-medium">{member.name}</p>
-                  <p className="text-xs text-muted dark:text-muted-dark">{member.email}</p>
+                  <p className="break-all text-xs text-muted">{member.email}</p>
                 </div>
                 <div className="flex items-center gap-3">
                   {canManageMember(user, member) ? (
@@ -158,7 +160,7 @@ export default function MembersTab() {
                         setMemberToRemove(member)
                         confirmRemoveMember.open()
                       }}
-                      className="text-muted hover:text-danger dark:text-muted-dark"
+                      className="-m-2 p-2 text-muted hover:text-danger"
                       aria-label={`Remove ${member.name}`}
                     >
                       <Trash2 size={16} strokeWidth={1.75} />
@@ -203,11 +205,10 @@ export default function MembersTab() {
             {teams.data.map((team) => (
               <li
                 key={team._id}
-                className="flex items-center justify-between rounded-md border border-border px-3 py-2 text-sm dark:border-border-dark"
+                className="flex items-center justify-between gap-2 rounded-md border border-border px-3 py-2 text-sm"
               >
-                <span>
-                  {team.name}{' '}
-                  <span className="text-muted dark:text-muted-dark">· {team.memberIds?.length ?? 0} members</span>
+                <span className="min-w-0 break-words">
+                  {team.name} <span className="text-muted">· {team.memberIds?.length ?? 0} members</span>
                 </span>
                 {canManage && (
                   <button
@@ -216,7 +217,7 @@ export default function MembersTab() {
                       setTeamToDelete(team)
                       confirmDeleteTeam.open()
                     }}
-                    className="text-muted hover:text-danger dark:text-muted-dark"
+                    className="-m-2 p-2 text-muted hover:text-danger"
                     aria-label={`Delete team ${team.name}`}
                   >
                     <Trash2 size={16} strokeWidth={1.75} />
@@ -226,7 +227,7 @@ export default function MembersTab() {
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted dark:text-muted-dark">No teams yet.</p>
+          <p className="text-sm text-muted">No teams yet.</p>
         )}
       </div>
 
@@ -261,7 +262,7 @@ function InviteLink({ email, link }) {
     setCopied(true)
   }
   return (
-    <div className="rounded-lg border border-border bg-card p-4 text-sm dark:border-border-dark dark:bg-card-dark">
+    <div className="rounded-lg border border-border bg-card p-4 text-sm">
       <p className="mb-2">
         Invite created. Email isn&apos;t set up yet, so send {email} this link yourself. It works once, within 7 days.
       </p>

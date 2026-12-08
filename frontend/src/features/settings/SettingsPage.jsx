@@ -1,7 +1,8 @@
 // Settings shell: Profile, Organization, Members & Teams, and Pipeline & Templates tabs, one file each.
 import { useState } from 'react'
 
-import { Tabs } from '../../components/ui.jsx'
+import { PageHeader } from '../../components/ui/PageHeader.jsx'
+import { Tabs } from '../../components/ui/Tabs.jsx'
 import MembersTab from './MembersTab.jsx'
 import OrganizationTab from './OrganizationTab.jsx'
 import PipelineTab from './PipelineTab.jsx'
@@ -18,10 +19,10 @@ export default function SettingsPage() {
   ]
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="font-serif text-xl font-semibold">Settings</h1>
+    <div>
+      <PageHeader title="Settings" />
       <Tabs tabs={tabs} active={tab} onChange={setTab} />
-      <div className="pt-2">
+      <div className="pt-6">
         {tab === 'profile' && <ProfileTab />}
         {tab === 'organization' && <OrganizationTab />}
         {tab === 'members' && <MembersTab />}

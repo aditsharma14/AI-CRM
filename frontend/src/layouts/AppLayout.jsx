@@ -121,9 +121,7 @@ function NavLinks({ mode, collapsed, user, onNavigate }) {
     cn(
       'flex min-h-10 items-center gap-3 rounded-md py-2 text-sm',
       inDrawer ? 'px-3' : collapsed ? 'justify-center px-0' : 'justify-center px-0 lg:justify-start lg:px-3',
-      isActive
-        ? 'bg-primary-50 font-medium text-primary'
-        : 'text-secondary hover:bg-black/[0.04] dark:hover:bg-white/[0.06]',
+      isActive ? 'bg-primary-50 font-medium text-primary' : 'text-secondary hover:bg-text/5',
     )
   const labelClass = inDrawer ? '' : cn('hidden', !collapsed && 'lg:inline')
 
@@ -136,7 +134,7 @@ function NavLinks({ mode, collapsed, user, onNavigate }) {
           to="/settings"
           onClick={onNavigate}
           className={cn(
-            'mx-3 mb-2 items-center justify-between rounded-md border border-border-strong px-3 py-2 text-sm hover:bg-black/[0.03] dark:hover:bg-white/[0.04]',
+            'mx-3 mb-2 items-center justify-between rounded-md border border-border-strong px-3 py-2 text-sm hover:bg-text/[0.03]',
             inDrawer ? 'flex' : cn('hidden', !collapsed && 'lg:flex'),
           )}
         >
@@ -232,7 +230,7 @@ export default function AppLayout() {
         <button
           type="button"
           onClick={toggleSidebar}
-          className="m-3 hidden items-center justify-center rounded-md p-2 text-muted hover:bg-black/[0.04] dark:hover:bg-white/[0.06] lg:flex"
+          className="m-3 hidden items-center justify-center rounded-md p-2 text-muted hover:bg-text/5 lg:flex"
           aria-label={isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
           {isSidebarCollapsed ? (
@@ -270,7 +268,7 @@ export default function AppLayout() {
               type="button"
               onClick={() => setIsSearchOpen(true)}
               aria-label="Search"
-              className="flex h-10 w-10 items-center justify-center gap-2 rounded-md border border-border-strong text-sm text-muted hover:bg-black/[0.03] dark:hover:bg-white/[0.04] sm:h-9 sm:w-auto sm:px-3"
+              className="flex h-10 w-10 items-center justify-center gap-2 rounded-md border border-border-strong text-sm text-muted hover:bg-text/[0.03] sm:h-9 sm:w-auto sm:px-3"
             >
               <Search size={16} strokeWidth={1.75} />
               <span className="hidden sm:inline">Search</span>
@@ -302,7 +300,7 @@ export default function AppLayout() {
               <>
                 <Link
                   to="/login"
-                  className="hidden rounded-md px-3 py-1.5 text-sm text-secondary hover:bg-black/[0.04] dark:hover:bg-white/[0.06] sm:block"
+                  className="hidden rounded-md px-3 py-1.5 text-sm text-secondary hover:bg-text/5 sm:block"
                 >
                   Log in
                 </Link>

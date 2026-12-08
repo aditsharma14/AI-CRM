@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 
 import { ErrorAlert } from '../components/ErrorAlert.jsx'
-import { Button } from '../components/ui.jsx'
+import { Button } from '../components/ui/Button.jsx'
 import { useSession } from '../context/SessionContext.jsx'
 import { apiErrorMessage } from '../lib/utils.js'
 import { DEMO_ACCOUNTS } from './seed.js'
@@ -15,7 +15,7 @@ export function DemoBanner() {
     <div
       role="note"
       aria-label="Demo mode"
-      className="sticky top-0 z-50 border-b border-border bg-accent-50 px-4 py-2 text-center text-sm text-accent dark:border-border-dark dark:bg-accent/10 dark:text-accent-dark"
+      className="sticky top-0 z-50 border-b border-border bg-accent-50 px-4 py-2 text-center text-sm text-accent"
     >
       Demo mode: data stays in your browser and resets on reload. The real backend runs in Docker; see{' '}
       <a href={README} className="font-medium underline underline-offset-2">
@@ -47,14 +47,14 @@ export function DemoSignIn() {
   }
 
   return (
-    <div className="mb-6 flex flex-col gap-2 border-b border-border pb-6 dark:border-border-dark">
+    <div className="mb-6 flex flex-col gap-2 border-b border-border pb-6">
       <ErrorAlert message={error} />
       {Object.values(DEMO_ACCOUNTS).map((account) => (
         <Button key={account.email} onClick={() => signInAs(account)} disabled={pending !== null} className="w-full">
           {account.label}
         </Button>
       ))}
-      <p className="text-center text-xs text-muted dark:text-muted-dark">
+      <p className="text-center text-xs text-muted">
         Sales Manager sees and changes everything; Member changes only their own records and can't delete.
       </p>
     </div>

@@ -7,7 +7,8 @@ import { z } from 'zod'
 import { api } from '../../api/client.js'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
 import { FormField, inputClasses } from '../../components/FormField.jsx'
-import { Button, Loader } from '../../components/ui.jsx'
+import { Button } from '../../components/ui/Button.jsx'
+import { Loader } from '../../components/ui/Loader.jsx'
 import { useSession } from '../../context/SessionContext.jsx'
 import { useMutationError } from '../../hooks.js'
 import { CURRENCIES } from '../../lib/constants.js'
@@ -62,7 +63,7 @@ export default function OrganizationTab() {
             ))}
           </select>
         </FormField>
-        <p className="mb-4 text-xs text-muted dark:text-muted-dark">
+        <p className="mb-4 text-xs text-muted">
           Dashboard totals are shown in this currency, and new deals use it unless they name another.
         </p>
         <ErrorAlert message={saveError.message} />
@@ -71,7 +72,7 @@ export default function OrganizationTab() {
             Save
           </Button>
         ) : (
-          <p className="text-sm text-muted dark:text-muted-dark">Only the org owner can change these settings.</p>
+          <p className="text-sm text-muted">Only the org owner can change these settings.</p>
         )}
       </form>
     </div>

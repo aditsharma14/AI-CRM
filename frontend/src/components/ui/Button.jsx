@@ -5,8 +5,8 @@ import { Loader } from './Loader.jsx'
 
 const VARIANTS = {
   primary: 'bg-primary text-primary-fg hover:opacity-90',
-  secondary: 'border border-border-strong text-text hover:bg-black/[0.04] dark:hover:bg-white/[0.06]',
-  ghost: 'text-text hover:bg-black/[0.04] dark:hover:bg-white/[0.06]',
+  secondary: 'border border-border-strong text-text hover:bg-text/5',
+  ghost: 'text-text hover:bg-text/5',
   danger: 'bg-danger text-danger-fg hover:opacity-90',
 }
 

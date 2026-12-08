@@ -186,8 +186,8 @@ export default function CalendarPage() {
                 className={cn(
                   'flex min-h-16 min-w-0 flex-col items-start gap-1 border-b border-r border-border p-1 text-left align-top sm:min-h-24 sm:p-2',
                   i % 7 === 6 && 'border-r-0',
-                  !isCurrentMonth && 'bg-black/[0.015] dark:bg-white/[0.02]',
-                  'hover:bg-black/[0.02] dark:hover:bg-white/[0.03]',
+                  !isCurrentMonth && 'bg-text/[0.02]',
+                  'hover:bg-text/[0.02]',
                 )}
               >
                 <span

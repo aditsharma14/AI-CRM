@@ -96,20 +96,18 @@ export default function GlobalSearch({ isOpen, onClose }) {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="motion-safe:animate-drop-in w-full max-w-lg overflow-hidden rounded-lg border border-border bg-surface shadow-soft dark:border-border-dark dark:bg-surface-dark"
+            className="motion-safe:animate-drop-in w-full max-w-lg overflow-hidden rounded-lg border border-border bg-surface shadow-soft"
           >
-            <div className="flex items-center gap-2 border-b border-border px-4 py-3 dark:border-border-dark">
-              <Search size={18} strokeWidth={1.75} className="text-muted dark:text-muted-dark" />
+            <div className="flex items-center gap-2 border-b border-border px-4 py-3">
+              <Search size={18} strokeWidth={1.75} className="text-muted" />
               <input
                 ref={inputRef}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search leads, contacts, companies, deals…"
-                className="min-w-0 flex-1 bg-transparent text-md outline-none placeholder:text-muted dark:placeholder:text-muted-dark"
+                className="min-w-0 flex-1 bg-transparent text-md outline-none placeholder:text-muted"
               />
-              <kbd className="hidden rounded border border-border px-1.5 py-0.5 text-xs text-muted dark:border-border-dark dark:text-muted-dark sm:block">
-                Esc
-              </kbd>
+              <kbd className="hidden rounded border border-border px-1.5 py-0.5 text-xs text-muted sm:block">Esc</kbd>
             </div>
 
             <div className="max-h-[60vh] overflow-y-auto p-2">
@@ -118,21 +116,17 @@ export default function GlobalSearch({ isOpen, onClose }) {
                   <button
                     key={link.to}
                     onClick={() => goTo(link.to)}
-                    className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
+                    className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm hover:bg-text/5"
                   >
-                    <link.icon size={18} strokeWidth={1.75} className="text-muted dark:text-muted-dark" />
+                    <link.icon size={18} strokeWidth={1.75} className="text-muted" />
                     {link.label}
                   </button>
                 ))}
 
-              {hasQuery && isFetching && (
-                <p className="px-3 py-6 text-center text-sm text-muted dark:text-muted-dark">Searching…</p>
-              )}
+              {hasQuery && isFetching && <p className="px-3 py-6 text-center text-sm text-muted">Searching…</p>}
 
               {hasQuery && !isFetching && !hasResults && (
-                <p className="px-3 py-6 text-center text-sm text-muted dark:text-muted-dark">
-                  No results for &quot;{query}&quot;
-                </p>
+                <p className="px-3 py-6 text-center text-sm text-muted">No results for &quot;{query}&quot;</p>
               )}
 
               {hasQuery &&
@@ -142,18 +136,16 @@ export default function GlobalSearch({ isOpen, onClose }) {
                   if (items.length === 0) return null
                   return (
                     <div key={group.key} className="mb-2">
-                      <p className="px-3 py-1 text-xs font-medium uppercase tracking-wide text-muted dark:text-muted-dark">
-                        {group.label}
-                      </p>
+                      <p className="px-3 py-1 text-xs font-medium uppercase tracking-wide text-muted">{group.label}</p>
                       {items.map((item) => (
                         <button
                           key={item._id}
                           onClick={() => goTo(group.to)}
-                          className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
+                          className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm hover:bg-text/5"
                         >
-                          <group.icon size={18} strokeWidth={1.75} className="text-muted dark:text-muted-dark" />
+                          <group.icon size={18} strokeWidth={1.75} className="text-muted" />
                           <span className="flex-1 truncate">{item.name ?? item.title}</span>
-                          <ArrowRight size={14} strokeWidth={1.75} className="text-muted dark:text-muted-dark" />
+                          <ArrowRight size={14} strokeWidth={1.75} className="text-muted" />
                         </button>
                       ))}
                     </div>

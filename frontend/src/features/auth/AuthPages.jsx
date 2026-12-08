@@ -10,14 +10,14 @@ import { api } from '../../api/client.js'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
 import { FormField, inputClasses } from '../../components/FormField.jsx'
 import { Toast } from '../../components/Toast.jsx'
-import { Button } from '../../components/ui.jsx'
+import { Button } from '../../components/ui/Button.jsx'
 import { useSession } from '../../context/SessionContext.jsx'
 import { useAppConfig, useMutationError } from '../../hooks.js'
 import { demoUi } from '../../lib/demo.js'
 import { PASSWORD_HINT, passwordRule } from '../../lib/password.js'
 import { apiErrorMessage } from '../../lib/utils.js'
 
-const linkClasses = 'text-primary dark:text-primary-dark'
+const linkClasses = 'text-primary'
 
 const loginSchema = z.object({
   email: z.string().trim().email(),
@@ -77,9 +77,9 @@ export function LoginPage() {
         {isSubmitting ? 'Signing in…' : 'Sign in'}
       </Button>
       <Toast message={notice} onDismiss={dismissNotice} />
-      <p className="mt-4 text-center text-sm text-muted dark:text-muted-dark">
+      <p className="mt-4 text-center text-sm text-muted">
         New organization?{' '}
-        <Link to="/register" className="text-primary dark:text-primary-dark">
+        <Link to="/register" className="text-primary">
           Create one
         </Link>
       </p>
@@ -132,9 +132,9 @@ export function RegisterOrgPage() {
       <Button type="submit" disabled={isSubmitting} className="w-full">
         {isSubmitting ? 'Creating…' : 'Create organization'}
       </Button>
-      <p className="mt-4 text-center text-sm text-muted dark:text-muted-dark">
+      <p className="mt-4 text-center text-sm text-muted">
         Already have an account?{' '}
-        <Link to="/login" className="text-primary dark:text-primary-dark">
+        <Link to="/login" className="text-primary">
           Sign in
         </Link>
       </p>
@@ -200,7 +200,7 @@ export function ForgotPasswordPage() {
     return (
       <div className="text-center text-sm">
         <h1 className="mb-2 font-serif text-lg font-semibold">Password reset isn’t available yet</h1>
-        <p className="mb-4 text-muted dark:text-muted-dark">
+        <p className="mb-4 text-muted">
           This deployment can&apos;t send email, so there&apos;s no way to get you a reset link. Ask your
           organization&apos;s owner for help.
         </p>
@@ -254,7 +254,7 @@ function ResetLinkProblem({ title, children }) {
   return (
     <div className="text-center">
       <h1 className="mb-2 font-serif text-lg font-semibold">{title}</h1>
-      <p className="mb-4 text-sm text-muted dark:text-muted-dark">{children}</p>
+      <p className="mb-4 text-sm text-muted">{children}</p>
       <Link to="/forgot-password" className={linkClasses}>
         Request a new link
       </Link>
@@ -338,7 +338,7 @@ export function ResetPasswordPage() {
         type="button"
         aria-pressed={showPasswords}
         onClick={() => setShowPasswords((shown) => !shown)}
-        className="-mt-2 mb-4 text-sm text-primary dark:text-primary-dark"
+        className="-mt-2 mb-4 text-sm text-primary"
       >
         Show passwords
       </button>

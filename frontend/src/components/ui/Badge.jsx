@@ -2,7 +2,7 @@
 import { cn } from '../../lib/utils.js'
 
 const VARIANTS = {
-  default: 'bg-black/5 text-text dark:bg-white/10',
+  default: 'bg-text/10 text-text',
   success: 'bg-success/10 text-success',
   warning: 'bg-warning/10 text-warning',
   danger: 'bg-danger/10 text-danger',

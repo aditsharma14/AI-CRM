@@ -3,7 +3,8 @@ import { useState } from 'react'
 
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
 import { inputClasses } from '../../components/FormField.jsx'
-import { Button, Loader } from '../../components/ui.jsx'
+import { Button } from '../../components/ui/Button.jsx'
+import { Loader } from '../../components/ui/Loader.jsx'
 import { useCrudQuery, useMutationError } from '../../hooks.js'
 import { formatDateTime } from '../../lib/utils.js'
 

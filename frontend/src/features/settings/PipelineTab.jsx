@@ -10,7 +10,9 @@ import { api } from '../../api/client.js'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
 import { FormField, inputClasses } from '../../components/FormField.jsx'
 import { ConfirmDialog } from '../../components/Modal.jsx'
-import { Button, EmptyState, Loader } from '../../components/ui.jsx'
+import { Button } from '../../components/ui/Button.jsx'
+import { EmptyState } from '../../components/ui/EmptyState.jsx'
+import { Loader } from '../../components/ui/Loader.jsx'
 import { useSession } from '../../context/SessionContext.jsx'
 import { useDisclosure, useMutationError } from '../../hooks.js'
 
@@ -80,7 +82,7 @@ export default function PipelineTab() {
     <div className="flex flex-col gap-8">
       <div>
         <h2 className="mb-3 font-serif text-lg font-semibold">Pipeline stages</h2>
-        <p className="mb-3 text-sm text-muted dark:text-muted-dark">
+        <p className="mb-3 text-sm text-muted">
           These labels show up everywhere a deal's stage is displayed. The stages that close a deal as won or lost are
           set when the pipeline is configured (the <code>closes</code> flag) — only their labels can be changed here.
         </p>
@@ -95,9 +97,9 @@ export default function PipelineTab() {
                   value={stage.label}
                   onChange={(e) => renameStage(stage.key, e.target.value)}
                   aria-label={`Label for stage ${stage.key}`}
-                  className={`${inputClasses(false)} max-w-xs`}
+                  className={`${inputClasses(false)} min-w-0 sm:max-w-xs`}
                 />
-                <span className="font-mono text-xs text-muted dark:text-muted-dark">{stage.key}</span>
+                <span className="font-mono text-xs text-muted">{stage.key}</span>
               </div>
             ))}
         </div>
@@ -115,7 +117,7 @@ export default function PipelineTab() {
         {canConfigure && (
           <form
             onSubmit={templateForm.handleSubmit((v) => createTemplate.mutate(v))}
-            className="mb-4 flex flex-col gap-3 rounded-lg border border-border bg-card p-4 dark:border-border-dark dark:bg-card-dark"
+            className="mb-4 flex flex-col gap-3 rounded-lg border border-border bg-card p-4"
           >
             <FormField label="Name" error={templateForm.formState.errors.name}>
               <input className={inputClasses(templateForm.formState.errors.name)} {...templateForm.register('name')} />
@@ -143,11 +145,11 @@ export default function PipelineTab() {
             {templates.map((t) => (
               <li
                 key={t._id}
-                className="flex items-center justify-between rounded-md border border-border px-3 py-2 text-sm dark:border-border-dark"
+                className="flex items-center justify-between gap-2 rounded-md border border-border px-3 py-2 text-sm"
               >
-                <div>
+                <div className="min-w-0">
                   <p className="font-medium">{t.name}</p>
-                  <p className="text-xs text-muted dark:text-muted-dark">{t.subject}</p>
+                  <p className="break-words text-xs text-muted">{t.subject}</p>
                 </div>
                 {canConfigure && (
                   <button
@@ -156,7 +158,7 @@ export default function PipelineTab() {
                       setTemplateToDelete(t)
                       confirmDeleteTemplate.open()
                     }}
-                    className="text-muted hover:text-danger dark:text-muted-dark"
+                    className="-m-2 p-2 text-muted hover:text-danger"
                     aria-label={`Delete template ${t.name}`}
                   >
                     <Trash2 size={16} strokeWidth={1.75} />

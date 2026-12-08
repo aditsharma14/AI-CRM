@@ -57,7 +57,7 @@ export default function NotificationsList({ onClose }) {
                 onClose()
               }}
               className={cn(
-                'flex w-full flex-col gap-1 border-b border-border px-4 py-3 text-left last:border-0 hover:bg-black/[0.03] dark:hover:bg-white/[0.04]',
+                'flex w-full flex-col gap-1 border-b border-border px-4 py-3 text-left last:border-0 hover:bg-text/[0.03]',
                 !note.read && 'bg-primary-50',
               )}
             >

@@ -173,7 +173,7 @@ function WideTable({ columns, rows, onRowClick, sort, onSortChange }) {
                     'px-4 py-2.5',
                     // An opaque background, or the cells scrolling under it would show through.
                     i === 0 && 'sticky left-0 bg-surface group-hover:bg-background',
-                    i !== 0 && onRowClick && 'group-hover:bg-black/[0.03] dark:group-hover:bg-white/[0.04]',
+                    i !== 0 && onRowClick && 'group-hover:bg-text/[0.03]',
                   )}
                 >
                   {col.render ? col.render(row) : (row[col.key] ?? '—')}

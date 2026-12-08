@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { api } from '../../api/client.js'
 import { requestBrief } from '../../api/mutations.js'
-import { Button } from '../../components/ui.jsx'
+import { Button } from '../../components/ui/Button.jsx'
 import { useAppConfig } from '../../hooks.js'
 import { apiErrorMessage, cn, formatDate } from '../../lib/utils.js'
 
@@ -192,7 +192,7 @@ function Citations({ citations, labelOf }) {
           key={id}
           type="button"
           onClick={() => showSource(id)}
-          className="rounded-full border border-border px-2 py-0.5 hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
+          className="rounded-full border border-border px-2 py-0.5 hover:bg-text/5"
         >
           {labelOf(id)}
         </button>

@@ -21,7 +21,7 @@ export default function ProtectedRoute({ roles }) {
 
   if (roles && isAuthenticated && !roles.includes(role)) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-sm text-muted dark:text-muted-dark">
+      <div className="flex min-h-screen items-center justify-center text-sm text-muted">
         You don&apos;t have permission to view this page.
       </div>
     )

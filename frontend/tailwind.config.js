@@ -9,21 +9,20 @@ export default {
   theme: {
     extend: {
       // Teal is the brand, violet means "AI touched this", and background/surface/card are three depth levels.
-      // `fg` is the text color on a solid fill of that color. The `*-dark` keys are the dark theme's values for the
-      // `dark:` variant that pages not yet moved onto the tokens still write; they go when the last page moves.
+      // `fg` is the text color on a solid fill of that color.
       colors: {
-        background: { DEFAULT: color('background'), dark: '#0B0F14' },
-        surface: { DEFAULT: color('surface'), dark: '#111827' },
-        card: { DEFAULT: color('card'), dark: '#161E2A' },
-        border: { DEFAULT: color('border'), strong: color('border-strong'), dark: '#1F2937' },
-        text: { DEFAULT: color('text'), dark: '#F1F5F9' },
-        muted: { DEFAULT: color('muted'), dark: '#94A3B8' },
-        primary: { DEFAULT: color('primary'), fg: color('primary-fg'), 50: color('primary-50'), dark: '#14B8A6' },
-        secondary: { DEFAULT: color('secondary'), dark: '#94A3B8' },
-        accent: { DEFAULT: color('accent'), fg: color('accent-fg'), 50: color('accent-50'), dark: '#A78BFA' },
-        success: { DEFAULT: color('success'), fg: color('success-fg'), dark: '#4ADE80' },
-        warning: { DEFAULT: color('warning'), fg: color('warning-fg'), dark: '#FBBF24' },
-        danger: { DEFAULT: color('danger'), fg: color('danger-fg'), dark: '#F87171' },
+        background: { DEFAULT: color('background') },
+        surface: { DEFAULT: color('surface') },
+        card: { DEFAULT: color('card') },
+        border: { DEFAULT: color('border'), strong: color('border-strong') },
+        text: { DEFAULT: color('text') },
+        muted: { DEFAULT: color('muted') },
+        primary: { DEFAULT: color('primary'), fg: color('primary-fg'), 50: color('primary-50') },
+        secondary: { DEFAULT: color('secondary') },
+        accent: { DEFAULT: color('accent'), fg: color('accent-fg'), 50: color('accent-50') },
+        success: { DEFAULT: color('success'), fg: color('success-fg') },
+        warning: { DEFAULT: color('warning'), fg: color('warning-fg') },
+        danger: { DEFAULT: color('danger'), fg: color('danger-fg') },
         ring: color('ring'),
       },
       fontFamily: {

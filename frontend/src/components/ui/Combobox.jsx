@@ -128,7 +128,7 @@ export function Combobox({
                 }}
                 className={cn(
                   'cursor-pointer rounded-md px-3 py-2 text-sm',
-                  i === activeIndex && 'bg-black/[0.05] dark:bg-white/[0.08]',
+                  i === activeIndex && 'bg-text/5',
                   option.value === value && 'font-medium',
                 )}
               >
