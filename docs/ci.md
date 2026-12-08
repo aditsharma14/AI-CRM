@@ -34,7 +34,11 @@ with `VITE_DEMO=true`, run [demo.spec.js](../frontend/e2e-demo/demo.spec.js) aga
 Pages serves it ([pages-server.mjs](../frontend/e2e-demo/pages-server.mjs)), and deploy to
 https://aditsharma14.github.io/AI-CRM/ only from `main` and only if the smoke passed. Locally:
 `VITE_DEMO=true npm run build && npm run e2e:demo` in `frontend/`. On Windows, `taskkill` must be on `PATH` or the
-run never exits after the tests pass ([the teardown hang](conventions.md#end-to-end-playwright)).
+run never exits after the tests pass ([the teardown hang](conventions.md#end-to-end-playwright)). Both Playwright configs
+now check this while they load ([windows-path-guard.mjs](../frontend/e2e-support/windows-path-guard.mjs)) and stop with a
+clear error, and a global teardown frees the run's ports if anything still listens
+([free-ports-teardown.mjs](../frontend/e2e-support/free-ports-teardown.mjs)), logging each pid it killed. Every run
+ends with such a log line: the servers are still up when it fires, and it stops them.
 
 **What the docker job proves** ([docker-smoke.sh](../scripts/ci/docker-smoke.sh)):
 - the API answers `/health`;

@@ -3,6 +3,10 @@
 // (e2e-demo/pages-server.mjs). No backend. Run: VITE_DEMO=true npm run build && npm run e2e:demo
 import { defineConfig, devices } from '@playwright/test'
 
+import { assertTaskkillOnPath } from './e2e-support/windows-path-guard.mjs'
+
+assertTaskkillOnPath()
+
 const PORT = 4176
 
 export default defineConfig({
@@ -13,6 +17,7 @@ export default defineConfig({
   // Same hard limits as playwright.config.js: a hang ends the run.
   timeout: 60_000,
   globalTimeout: 300_000,
+  globalTeardown: './e2e-support/demo-teardown.mjs',
   retries: 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {

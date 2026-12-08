@@ -138,6 +138,13 @@ The backend stays JavaScript and has no build step. [backend/tsconfig.json](../b
   Pages server) keep running. The next run then fails: their ports are taken (:5055–:5057, :5175, :4176), and Vite's
   lock on rolldown's native binding makes `npm ci` in `frontend/` fail with EPERM. Normal terminals have System32 on
   `PATH`; some agent and Git Bash shells don't. Check with `which taskkill` (Git Bash) or `where.exe taskkill`.
+  - **It now fails fast.** Both configs import
+    [windows-path-guard.mjs](../frontend/e2e-support/windows-path-guard.mjs), which runs `where.exe taskkill` while the
+    config loads and throws "C:\Windows\System32 is not on PATH; Playwright cannot stop its servers" before any server
+    starts. A global teardown ([free-ports-teardown.mjs](../frontend/e2e-support/free-ports-teardown.mjs), using absolute
+    System32 paths) kills whatever still listens on :5055, :5056, :5057, :5175 (:4176 for the demo) and logs
+    `[e2e teardown] port N was still in use: killed pid P`. Each config also has `timeout: 60_000` and a `globalTimeout`
+    (600 s, demo 300 s); a hang in *teardown* still waits that long, which is why the guard exists.
   - **Prevent it:** *append* System32, `export PATH="$PATH:/c/Windows/System32"`. Prepending it shadows Git Bash's
     `timeout`, `find` and `sort` with the Windows tools of the same name.
   - **Clean up after a hang** (PowerShell). It finds the e2e servers by **port and command line**, node or Python

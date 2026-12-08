@@ -3,6 +3,10 @@
 // own Vite dev server, on ports dev servers don't use.
 import { defineConfig, devices } from '@playwright/test'
 
+import { assertTaskkillOnPath } from './e2e-support/windows-path-guard.mjs'
+
+assertTaskkillOnPath()
+
 const API_PORT = 5055
 const WEB_PORT = 5175
 const AI_PORT = 5057
@@ -19,6 +23,7 @@ export default defineConfig({
   // A hang must end a run, not hold it for half an hour: one test gets 60 s, the whole run 10 minutes (it takes ~2).
   timeout: 60_000,
   globalTimeout: 600_000,
+  globalTeardown: './e2e-support/e2e-teardown.mjs',
   retries: 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {

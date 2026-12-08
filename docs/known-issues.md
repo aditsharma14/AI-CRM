@@ -30,7 +30,9 @@ plus a record of what has been resolved. Newest resolutions first.
   2026-12-07 and 2026-12-08 during the design-system work: streaks of 3 to 6 starts after files changed, in
   `backend/` and `frontend/`, each time ending without a code change (another file, or a pause, or an unchanged retry);
   not tied to a test file (a file that failed passed on the next try), to the Vite cache (moving `node_modules/.vite`
-  aside changed nothing), nor to a stray process.
+  aside changed nothing), nor to a stray process. Seen on 2026-12-08 with the output redirected to a file
+  (`vitest run … > out.txt`): about ten starts in a row failed, then the same files passed at once when the output went to
+  a pipe. One observation, not a confirmed cause; not investigated.
 - **[#19] Pipeline save is two calls (move-stage, then update), not atomic;** revisit with a single endpoint or transaction in
   S2.7. (S1.3b made the UI resync after a partial failure, and a retry doesn't repeat the move.)
 - **A hard load of a demo route with a parameter answers HTTP 404** (`/AI-CRM/leads/<id>`, `/AI-CRM/invite/<token>`).

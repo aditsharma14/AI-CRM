@@ -749,7 +749,12 @@ servers it started with `taskkill`, and the shell that ran it had no `C:\Windows
 failed silently and the API, worker, mongod and Vite were never stopped. It was not a spec: no e2e spec clicks Save in the
 editors, so making Save appear only after an edit did not cause it. With `PATH="/c/Windows/System32:$PATH"` the same run
 finished in 104 s. `playwright.config.js` and `playwright.demo.config.js` now set `timeout: 60_000` and a
-`globalTimeout` (600 s, 300 s), so a hang ends a run instead of holding it.
+`globalTimeout` (600 s, 300 s), so a hang ends a run instead of holding it. A teardown hang itself still waits out that
+limit, so both configs now also fail fast (`e2e-support/windows-path-guard.mjs`: `where.exe taskkill` while the config
+loads, a clear error before any server starts) and a global teardown frees :5055, :5056, :5057, :5175 (:4176 for the
+demo) and logs each pid it killed ([docs/ci.md](docs/ci.md), [conventions](docs/conventions.md#end-to-end-playwright)).
+The guard was checked against a PATH without System32 (fails in about 130 ms) and the teardown against a real stray
+listener (killed, port free); e2e 36 of 36 and demo e2e 5 of 5 pass with both in place.
 
 **Found on the way:** Vitest "failed to find the runner" came back for a whole afternoon when its output was redirected
-to a file; the same files passed at once when piped. Seen, not explained.
+to a file; the same files passed at once when piped. Seen, not explained; added to the known-issues entry, not chased.
