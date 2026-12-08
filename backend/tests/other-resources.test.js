@@ -31,3 +31,28 @@ describe('ownership on contacts, companies, activities, notes', () => {
     if (status === 403) expect(res.body.error.code).toBe('FORBIDDEN')
   })
 })
+
+// §7.1: an optional field left blank is omitted, for an enum too (the company form sends size: '').
+describe('company size', () => {
+  const create = (body) =>
+    request(app)
+      .post('/api/v1/companies')
+      .set(bearer(ctx.tokens.owner))
+      .send({ name: 'Sized', ...body })
+
+  it("treats '' as omitted", async () => {
+    const res = await create({ size: '' })
+    expect(res.status, JSON.stringify(res.body.error)).toBe(201)
+    expect(res.body.data.size).toBeUndefined()
+  })
+
+  it('still refuses a size that is not on the scale', async () => {
+    const res = await create({ size: 'huge' })
+    expect(res.status).toBe(400)
+    expect(res.body.error.code).toBe('VALIDATION_ERROR')
+  })
+
+  it('keeps a valid size', async () => {
+    expect((await create({ size: '51-200' })).body.data.size).toBe('51-200')
+  })
+})

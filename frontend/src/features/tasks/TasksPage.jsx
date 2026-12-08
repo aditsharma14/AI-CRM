@@ -4,7 +4,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { CheckCircle2, Circle } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { z } from 'zod'
 
 import { api } from '../../api/client.js'
 import { DataTable } from '../../components/DataTable.jsx'
@@ -18,13 +17,7 @@ import { useSession } from '../../context/SessionContext.jsx'
 import { useCrudQuery, useDisclosure, useMutationError, usePaginationState } from '../../hooks.js'
 import { canModifyRecord } from '../../lib/constants.js'
 import { cn, formatDate } from '../../lib/utils.js'
-
-const taskSchema = z.object({
-  title: z.string().trim().min(1, 'Title is required'),
-  description: z.string().trim().optional(),
-  dueDate: z.string().optional(),
-  priority: z.enum(['low', 'medium', 'high']).optional(),
-})
+import { taskSchema } from '../../schemas/activities.js'
 
 const PRIORITY_VARIANT = { low: 'default', medium: 'warning', high: 'danger' }
 

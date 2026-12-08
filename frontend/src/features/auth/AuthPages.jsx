@@ -4,7 +4,6 @@ import { useMutation } from '@tanstack/react-query'
 import { useCallback, useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { z } from 'zod'
 
 import { api } from '../../api/client.js'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
@@ -14,15 +13,11 @@ import { Button } from '../../components/ui/Button.jsx'
 import { useSession } from '../../context/SessionContext.jsx'
 import { useAppConfig, useMutationError } from '../../hooks.js'
 import { demoUi } from '../../lib/demo.js'
-import { PASSWORD_HINT, passwordRule } from '../../lib/password.js'
+import { PASSWORD_HINT } from '../../lib/password.js'
 import { apiErrorMessage } from '../../lib/utils.js'
+import { acceptInviteSchema, forgotSchema, loginSchema, registerSchema, resetSchema } from '../../schemas/auth.js'
 
 const linkClasses = 'text-primary'
-
-const loginSchema = z.object({
-  email: z.string().trim().email(),
-  password: z.string().min(1, 'Password is required'),
-})
 
 export function LoginPage() {
   const { login } = useSession()
@@ -87,13 +82,6 @@ export function LoginPage() {
   )
 }
 
-const registerSchema = z.object({
-  orgName: z.string().trim().min(2, 'Organization name is required'),
-  name: z.string().trim().min(1, 'Your name is required'),
-  email: z.string().trim().email(),
-  password: passwordRule,
-})
-
 export function RegisterOrgPage() {
   const { registerOrg } = useSession()
   const navigate = useNavigate()
@@ -142,11 +130,6 @@ export function RegisterOrgPage() {
   )
 }
 
-const acceptInviteSchema = z.object({
-  name: z.string().trim().min(1, 'Your name is required'),
-  password: passwordRule,
-})
-
 export function AcceptInvitePage() {
   const { acceptInvite } = useSession()
   const navigate = useNavigate()
@@ -183,8 +166,6 @@ export function AcceptInvitePage() {
     </form>
   )
 }
-
-const forgotSchema = z.object({ email: z.string().trim().email() })
 
 export function ForgotPasswordPage() {
   const { emailEnabled, isLoading } = useAppConfig()
@@ -244,10 +225,6 @@ export function ForgotPasswordPage() {
     </form>
   )
 }
-
-const resetSchema = z
-  .object({ password: passwordRule, confirmPassword: z.string() })
-  .refine((v) => v.password === v.confirmPassword, { message: 'Passwords do not match', path: ['confirmPassword'] })
 
 /** The missing-token and expired-token states: both end at a fresh email. */
 function ResetLinkProblem({ title, children }) {

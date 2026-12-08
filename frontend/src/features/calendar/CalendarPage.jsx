@@ -3,7 +3,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { z } from 'zod'
 
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
 import { FormField, inputClasses } from '../../components/FormField.jsx'
@@ -14,6 +13,7 @@ import { useSession } from '../../context/SessionContext.jsx'
 import { useCrudQuery, useDisclosure, useMutationError } from '../../hooks.js'
 import { canModifyRecord } from '../../lib/constants.js'
 import { cn } from '../../lib/utils.js'
+import { eventSchema } from '../../schemas/activities.js'
 
 const WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
@@ -33,13 +33,6 @@ function buildMonthGrid(monthDate) {
     return d
   })
 }
-
-const eventSchema = z.object({
-  title: z.string().trim().min(1, 'Title is required'),
-  description: z.string().trim().optional(),
-  startAt: z.string().min(1, 'Start time is required'),
-  endAt: z.string().optional(),
-})
 
 // <input type="datetime-local"> needs "YYYY-MM-DDTHH:mm" in local time.
 const toDateTimeLocal = (iso) => {

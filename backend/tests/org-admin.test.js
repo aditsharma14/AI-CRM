@@ -350,6 +350,16 @@ describe('me', () => {
     })
   })
 
+  it('rejects a name over 120 characters, by field', async () => {
+    const res = await request(app)
+      .patch(`${api}/me`)
+      .set(as('member'))
+      .send({ name: 'n'.repeat(121) })
+    expect(res.status).toBe(400)
+    expect(res.body.error.code).toBe('VALIDATION_ERROR')
+    expect(res.body.error.message).toMatch(/^name:/)
+  })
+
   it('rejects a wrong current password and keeps every session', async () => {
     const { email, password, user } = await createUserWithPassword(ctx.org, { email: uniqueEmail('pw-wrong') })
     const { accessToken } = await login(email, password)

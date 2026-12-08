@@ -62,6 +62,18 @@ describe('POST /auth/register-org', () => {
     expect(res.body.error.code).toBe('EMAIL_TAKEN')
   })
 
+  it('rejects a name over 120 characters (the User model refuses it; now zod says so by field)', async () => {
+    const send = (name) =>
+      request(app)
+        .post(`${api}/register-org`)
+        .send({ orgName: 'Long', name, email: uniqueEmail('long'), password: 'password123' })
+    const tooLong = await send('n'.repeat(121))
+    expect(tooLong.status).toBe(400)
+    expect(tooLong.body.error.code).toBe('VALIDATION_ERROR')
+    expect(tooLong.body.error.message).toMatch(/^name:/)
+    expect((await send('n'.repeat(120))).status).toBe(200)
+  })
+
   it('rejects a password shorter than 8 characters', async () => {
     const res = await request(app)
       .post(`${api}/register-org`)

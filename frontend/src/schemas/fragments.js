@@ -1,0 +1,69 @@
+// @ts-check
+// Shared pieces of the form schemas. The backend has the same set in backend/src/utils/validators.js and is the
+// authority: parity.test.js runs both on the same inputs, so a rule changed on one side and not the other fails there.
+import { z } from 'zod'
+
+export { PASSWORD_HINT, passwordRule } from '../lib/password.js'
+
+/**
+ * React Hook Form holds '' for an input the user left empty, never undefined, so a plain `.optional()` would run its
+ * format check on ''. This reads '' as "left blank", for fields that have a format (email, phone, date, id, enum).
+ * @template {z.ZodType} S
+ * @param {S} schema
+ * @returns The schema, accepting '' as omitted (z.ZodPreprocess<z.ZodOptional<S>>).
+ */
+export const optional = (schema) => z.preprocess((v) => (v === '' ? undefined : v), schema.optional())
+
+/**
+ * @param {string} message What the field says when it is empty.
+ * @returns A required, trimmed string.
+ */
+export const requiredText = (message) => z.string().trim().min(1, message)
+
+/** Free text that may be blank. A blank stays '' (not omitted), so clearing the field in an edit really clears it. */
+export const optionalText = z.string().trim().optional()
+
+/** A person's name; 120 is the User model's limit (the backend's NAME_MAX). */
+export const NAME_MAX = 120
+/**
+ * @param {string} message What the field says when it is empty.
+ * @returns A required, trimmed name of at most NAME_MAX characters.
+ */
+export const personName = (message) => requiredText(message).max(NAME_MAX, `Must be at most ${NAME_MAX} characters`)
+
+// Lower case, like the backend's `email`: the address that is sent is the address that is stored.
+export const email = z.string().trim().toLowerCase().email()
+export const optionalEmail = optional(email)
+
+export const phone = optional(
+  z.string().trim().min(6, 'Phone must be 6 to 20 characters').max(20, 'Phone must be 6 to 20 characters'),
+)
+
+/** A 24-hex ObjectId, which is what the backend's `objectId` accepts. */
+export const objectId = z.string().regex(/^[a-f0-9]{24}$/i, 'Invalid id')
+export const optionalObjectId = optional(objectId)
+
+/**
+ * @template {readonly [string, ...string[]]} T
+ * @param {T} values
+ * @returns The enum, accepting '' as omitted.
+ */
+export const optionalEnum = (values) => optional(z.enum(values))
+
+/**
+ * A number typed into a field, which the form holds as a string. Negative is refused; there is no upper bound (the
+ * API has none). A blank field reads as 0, as it always has.
+ * @param {string} message
+ * @returns A non-negative number.
+ */
+export const money = (message) => z.coerce.number().min(0, message)
+
+/** The same test as the backend's `z.coerce.date()`: whatever `new Date(value)` can read. */
+const isDate = (/** @type {string} */ value) => !Number.isNaN(Date.parse(value))
+export const dateInput = z.string().refine(isDate, 'Enter a valid date')
+export const optionalDate = optional(dateInput)
+/**
+ * @param {string} message What the field says when it is empty.
+ * @returns A required date or date-time string.
+ */
+export const requiredDate = (message) => z.string().min(1, message).refine(isDate, 'Enter a valid date')

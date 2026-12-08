@@ -2,7 +2,7 @@
 // Contact, company and note request schemas — validators plus z.infer input types.
 import { z } from 'zod'
 
-import { listQuery, objectId, optionalEmail, optionalObjectId, phone } from '../utils/validators.js'
+import { listQuery, objectId, optionalEmail, optionalEnum, optionalObjectId, phone } from '../utils/validators.js'
 
 export const contactCreate = z.object({
   name: z.string().trim().min(1),
@@ -21,7 +21,7 @@ export const companyCreate = z.object({
   name: z.string().trim().min(1),
   domain: z.string().trim().toLowerCase().optional(),
   industry: z.string().trim().optional(),
-  size: z.enum(['1-10', '11-50', '51-200', '201-1000', '1000+']).optional(),
+  size: optionalEnum(['1-10', '11-50', '51-200', '201-1000', '1000+']),
   ownerId: optionalObjectId,
 })
 

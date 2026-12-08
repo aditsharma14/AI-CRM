@@ -4,7 +4,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
-import { z } from 'zod'
 
 import { convertLead } from '../../api/mutations.js'
 import { DataTable } from '../../components/DataTable.jsx'
@@ -18,15 +17,8 @@ import { useSession } from '../../context/SessionContext.jsx'
 import { useCrudQuery, useCursorPagination, useDebounce, useDisclosure, useMutationError } from '../../hooks.js'
 import { canModifyRecord, LEAD_STATUSES } from '../../lib/constants.js'
 import { formatDate } from '../../lib/utils.js'
+import { leadSchema } from '../../schemas/leads.js'
 import NotesPanel from '../notes/NotesPanel.jsx'
-
-const leadSchema = z.object({
-  name: z.string().trim().min(1, 'Name is required'),
-  email: z.union([z.literal(''), z.string().trim().email()]).optional(),
-  phone: z.string().trim().optional(),
-  source: z.string().trim().optional(),
-  status: z.enum(LEAD_STATUSES).optional(),
-})
 
 const STATUS_VARIANT = {
   new: 'default',
@@ -98,7 +90,7 @@ export default function LeadsPage() {
   const close = () => setEditing(null)
 
   const onSubmit = async (values) => {
-    const payload = { ...values, email: values.email || undefined }
+    const payload = values
     try {
       if (editing?._id) await updateLead.mutateAsync({ id: editing._id, ...payload })
       else await createLead.mutateAsync(payload)

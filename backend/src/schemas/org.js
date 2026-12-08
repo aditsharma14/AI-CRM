@@ -3,7 +3,7 @@
 import { z } from 'zod'
 
 import { closesOf } from '../utils/pipeline.js'
-import { currency, email, objectId, password } from '../utils/validators.js'
+import { currency, email, objectId, password, personName } from '../utils/validators.js'
 
 export const orgProfileUpdate = z
   .object({ name: z.string().trim().min(2).optional(), currency: currency.optional() })
@@ -52,7 +52,7 @@ export const emailTemplateCreate = z.object({
 export const emailTemplateUpdate = emailTemplateCreate.partial()
 
 export const profileUpdate = z.object({
-  name: z.string().trim().min(1).optional(),
+  name: personName.optional(),
   avatarUrl: z.string().trim().optional(),
 })
 

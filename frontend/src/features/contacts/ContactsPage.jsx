@@ -2,7 +2,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { z } from 'zod'
 
 import { DataTable } from '../../components/DataTable.jsx'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
@@ -13,15 +12,8 @@ import { PageHeader } from '../../components/ui/PageHeader.jsx'
 import { useSession } from '../../context/SessionContext.jsx'
 import { useCrudQuery, useDebounce, useDisclosure, useMutationError, usePaginationState } from '../../hooks.js'
 import { canModifyRecord } from '../../lib/constants.js'
+import { contactSchema } from '../../schemas/crm.js'
 import NotesPanel from '../notes/NotesPanel.jsx'
-
-const contactSchema = z.object({
-  name: z.string().trim().min(1, 'Name is required'),
-  email: z.union([z.literal(''), z.string().trim().email()]).optional(),
-  phone: z.string().trim().optional(),
-  title: z.string().trim().optional(),
-  companyId: z.string().optional(),
-})
 
 export default function ContactsPage() {
   const [search, setSearch] = useState('')
@@ -68,7 +60,7 @@ export default function ContactsPage() {
   const close = () => setEditing(null)
 
   const onSubmit = async (values) => {
-    const payload = { ...values, email: values.email || undefined, companyId: values.companyId || undefined }
+    const payload = values
     try {
       if (editing?._id) await updateContact.mutateAsync({ id: editing._id, ...payload })
       else await createContact.mutateAsync(payload)

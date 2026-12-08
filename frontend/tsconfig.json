@@ -15,5 +15,7 @@
     "skipLibCheck": true,
     "types": ["node", "@testing-library/jest-dom/vitest"]
   },
-  "include": ["src", "tests", "e2e", "playwright.config.js", "vitest.config.js"]
+  "include": ["src", "tests", "e2e", "playwright.config.js", "vitest.config.js"],
+  // Imports the backend's schemas by relative path; those are checked by the backend's own tsc (see the test's header).
+  "exclude": ["src/schemas/parity.test.js"]
 }

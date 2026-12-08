@@ -1,0 +1,29 @@
+// @ts-check
+// Settings form schemas: the org, invites, email templates, the profile and the password change.
+import { z } from 'zod'
+
+import { CURRENCIES } from '../lib/constants.js'
+import { email, passwordRule, personName, requiredText } from './fragments.js'
+
+export const orgSchema = z.object({
+  name: requiredText('Organization name is required').min(2, 'Organization name is required'),
+  currency: z.enum(CURRENCIES),
+})
+
+export const inviteSchema = z.object({ email, role: z.enum(['admin', 'manager', 'member']) })
+
+export const templateSchema = z.object({
+  name: requiredText('Name is required'),
+  subject: requiredText('Subject is required'),
+  body: requiredText('Body is required'),
+})
+
+export const profileSchema = z.object({ name: personName('Name is required') })
+
+export const passwordSchema = z
+  .object({
+    currentPassword: z.string().min(1, 'Current password is required'),
+    newPassword: passwordRule,
+    confirmPassword: z.string().min(1, 'Please confirm your new password'),
+  })
+  .refine((v) => v.newPassword === v.confirmPassword, { message: 'Passwords do not match', path: ['confirmPassword'] })

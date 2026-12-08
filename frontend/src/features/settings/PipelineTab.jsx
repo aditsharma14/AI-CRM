@@ -4,7 +4,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { z } from 'zod'
 
 import { api } from '../../api/client.js'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
@@ -15,12 +14,7 @@ import { EmptyState } from '../../components/ui/EmptyState.jsx'
 import { Loader } from '../../components/ui/Loader.jsx'
 import { useSession } from '../../context/SessionContext.jsx'
 import { useDisclosure, useMutationError } from '../../hooks.js'
-
-const templateSchema = z.object({
-  name: z.string().trim().min(1, 'Name is required'),
-  subject: z.string().trim().min(1, 'Subject is required'),
-  body: z.string().trim().min(1, 'Body is required'),
-})
+import { templateSchema } from '../../schemas/org.js'
 
 export default function PipelineTab() {
   const { can } = useSession()

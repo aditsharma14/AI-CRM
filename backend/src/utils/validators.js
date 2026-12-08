@@ -21,6 +21,15 @@ const emptyToUndefined = (v) => (v === '' ? undefined : v)
  */
 const optional = (schema) => z.preprocess(emptyToUndefined, schema.optional())
 
+/**
+ * An optional enum where '' means "left blank", like every optional* helper here (§7.1): the company form sends
+ * size: '' for an untouched select.
+ * @template {readonly [string, ...string[]]} T
+ * @param {T} values
+ * @returns The enum, accepting '' as omitted (z.ZodPreprocess<z.ZodOptional<z.ZodEnum>>).
+ */
+export const optionalEnum = (values) => optional(z.enum(values))
+
 export const objectId = z.string().refine((v) => mongoose.isValidObjectId(v), 'Invalid id')
 export const optionalObjectId = optional(objectId)
 
@@ -93,6 +102,10 @@ export const email = z.string().trim().toLowerCase().email()
 export const optionalEmail = optional(email)
 
 export const phone = optional(z.string().trim().min(6).max(20))
+
+/** A person's name. 120 is the User model's maxlength: say it here, by field, before anything is written. */
+export const NAME_MAX = 120
+export const personName = z.string().trim().min(1).max(NAME_MAX)
 
 // z.coerce.date() turns '' into an *invalid* Date (rather than failing type
 // checking outright), so the empty-string-to-undefined preprocess still

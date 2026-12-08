@@ -3,7 +3,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { z } from 'zod'
 
 import { api } from '../../api/client.js'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
@@ -11,16 +10,8 @@ import { FormField, inputClasses } from '../../components/FormField.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { useSession } from '../../context/SessionContext.jsx'
 import { useMutationError } from '../../hooks.js'
-import { PASSWORD_HINT, passwordRule } from '../../lib/password.js'
-
-const profileSchema = z.object({ name: z.string().trim().min(1, 'Name is required') })
-const passwordSchema = z
-  .object({
-    currentPassword: z.string().min(1, 'Current password is required'),
-    newPassword: passwordRule,
-    confirmPassword: z.string().min(1, 'Please confirm your new password'),
-  })
-  .refine((v) => v.newPassword === v.confirmPassword, { message: 'Passwords do not match', path: ['confirmPassword'] })
+import { PASSWORD_HINT } from '../../lib/password.js'
+import { passwordSchema, profileSchema } from '../../schemas/org.js'
 
 export default function ProfileTab() {
   const { user, updateLocalUser } = useSession()

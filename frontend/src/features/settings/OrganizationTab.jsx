@@ -2,7 +2,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
-import { z } from 'zod'
 
 import { api } from '../../api/client.js'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
@@ -12,11 +11,7 @@ import { Loader } from '../../components/ui/Loader.jsx'
 import { useSession } from '../../context/SessionContext.jsx'
 import { useMutationError } from '../../hooks.js'
 import { CURRENCIES } from '../../lib/constants.js'
-
-const orgSchema = z.object({
-  name: z.string().trim().min(2, 'Organization name is required'),
-  currency: z.enum(CURRENCIES),
-})
+import { orgSchema } from '../../schemas/org.js'
 
 export default function OrganizationTab() {
   const { can, org: sessionOrg, updateLocalUser } = useSession()

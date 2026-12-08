@@ -4,7 +4,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Copy, Send, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { z } from 'zod'
 
 import { api } from '../../api/client.js'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
@@ -16,12 +15,11 @@ import { Loader } from '../../components/ui/Loader.jsx'
 import { useSession } from '../../context/SessionContext.jsx'
 import { useDisclosure, useMutationError } from '../../hooks.js'
 import { canManageMember, manageableRoles } from '../../lib/constants.js'
+import { inviteSchema } from '../../schemas/org.js'
 
 const ROLE_VARIANT = { owner: 'success', admin: 'warning', manager: 'default', member: 'default' }
 // Least privilege first, so the invite form's default ('member') is the first option.
 const ROLE_LABEL = { member: 'Member', manager: 'Manager', admin: 'Admin' }
-
-const inviteSchema = z.object({ email: z.string().trim().email(), role: z.enum(['admin', 'manager', 'member']) })
 
 export default function MembersTab() {
   const { user, can } = useSession()

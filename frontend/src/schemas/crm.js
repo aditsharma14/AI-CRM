@@ -1,0 +1,22 @@
+// @ts-check
+// The contact and company form schemas.
+import { z } from 'zod'
+
+import { optionalEmail, optionalEnum, optionalObjectId, optionalText, phone, requiredText } from './fragments.js'
+
+export const COMPANY_SIZES = /** @type {const} */ (['1-10', '11-50', '51-200', '201-1000', '1000+'])
+
+export const contactSchema = z.object({
+  name: requiredText('Name is required'),
+  email: optionalEmail,
+  phone,
+  title: optionalText,
+  companyId: optionalObjectId,
+})
+
+export const companySchema = z.object({
+  name: requiredText('Name is required'),
+  domain: optionalText,
+  industry: optionalText,
+  size: optionalEnum(COMPANY_SIZES),
+})

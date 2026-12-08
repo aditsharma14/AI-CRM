@@ -3,7 +3,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { z } from 'zod'
 
 import { moveStage } from '../../api/mutations.js'
 import { DataTable } from '../../components/DataTable.jsx'
@@ -18,13 +17,8 @@ import { useSession } from '../../context/SessionContext.jsx'
 import { useCrudQuery, useCursorPagination, useDisclosure, useMutationError, usePipelineStages } from '../../hooks.js'
 import { canModifyRecord } from '../../lib/constants.js'
 import { formatCurrency } from '../../lib/utils.js'
+import { dealSchema } from '../../schemas/deals.js'
 import NotesPanel from '../notes/NotesPanel.jsx'
-
-const dealSchema = z.object({
-  title: z.string().trim().min(1, 'Title is required'),
-  value: z.coerce.number().min(0, 'Value must be positive'),
-  stageKey: z.string().min(1),
-})
 
 const STAGE_VARIANT = { won: 'success', lost: 'danger' }
 

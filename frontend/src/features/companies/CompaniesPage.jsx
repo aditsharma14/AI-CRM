@@ -2,7 +2,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { z } from 'zod'
 
 import { DataTable } from '../../components/DataTable.jsx'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
@@ -13,16 +12,8 @@ import { PageHeader } from '../../components/ui/PageHeader.jsx'
 import { useSession } from '../../context/SessionContext.jsx'
 import { useCrudQuery, useDebounce, useDisclosure, useMutationError, usePaginationState } from '../../hooks.js'
 import { canModifyRecord } from '../../lib/constants.js'
+import { COMPANY_SIZES, companySchema } from '../../schemas/crm.js'
 import NotesPanel from '../notes/NotesPanel.jsx'
-
-const SIZES = ['1-10', '11-50', '51-200', '201-1000', '1000+']
-
-const companySchema = z.object({
-  name: z.string().trim().min(1, 'Name is required'),
-  domain: z.string().trim().optional(),
-  industry: z.string().trim().optional(),
-  size: z.enum(SIZES).optional().or(z.literal('')),
-})
 
 export default function CompaniesPage() {
   const [search, setSearch] = useState('')
@@ -66,7 +57,7 @@ export default function CompaniesPage() {
   const close = () => setEditing(null)
 
   const onSubmit = async (values) => {
-    const payload = { ...values, size: values.size || undefined }
+    const payload = values
     try {
       if (editing?._id) await updateCompany.mutateAsync({ id: editing._id, ...payload })
       else await createCompany.mutateAsync(payload)
@@ -149,7 +140,7 @@ export default function CompaniesPage() {
           <FormField label="Size">
             <select className={inputClasses(false)} {...register('size')}>
               <option value="">Unspecified</option>
-              {SIZES.map((s) => (
+              {COMPANY_SIZES.map((s) => (
                 <option key={s} value={s}>
                   {s} employees
                 </option>
