@@ -5,7 +5,11 @@ import { useState } from 'react'
 
 import { api } from '../../api/client.js'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
-import { EmptyState, Loader, StatCard, Tabs } from '../../components/ui.jsx'
+import { Card, StatCard } from '../../components/ui/Card.jsx'
+import { EmptyState } from '../../components/ui/EmptyState.jsx'
+import { Loader } from '../../components/ui/Loader.jsx'
+import { PageHeader } from '../../components/ui/PageHeader.jsx'
+import { Tabs } from '../../components/ui/Tabs.jsx'
 import { useSession } from '../../context/SessionContext.jsx'
 import { usePipelineStages } from '../../hooks.js'
 import { cn, formatCurrency, formatDateTime } from '../../lib/utils.js'
@@ -73,7 +77,7 @@ function MoneyLines({ totals, prefix, orgCurrency, className }) {
 function BreakdownBars({ rows, emptyLabel }) {
   const max = Math.max(1, ...rows.map((r) => r.value))
   if (rows.length === 0) {
-    return <p className="py-6 text-center text-sm text-muted dark:text-muted-dark">{emptyLabel}</p>
+    return <p className="py-6 text-center text-sm text-muted">{emptyLabel}</p>
   }
   return (
     <div className="flex flex-col gap-3">
@@ -83,7 +87,7 @@ function BreakdownBars({ rows, emptyLabel }) {
             <span className="capitalize">{row.label}</span>
             <span className="font-medium">{row.formattedValue ?? row.value}</span>
           </div>
-          <div className="h-2 rounded-full bg-black/[0.04] dark:bg-white/[0.06]">
+          <div className="h-2 rounded-full bg-border">
             <div className="h-2 rounded-full bg-primary" style={{ width: `${(row.value / max) * 100}%` }} />
           </div>
         </div>
@@ -128,15 +132,15 @@ function OverviewTab() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="rounded-lg border border-border bg-card p-5 dark:border-border-dark dark:bg-card-dark">
+        <Card className="p-4 sm:p-5">
           <h2 className="mb-4 font-serif text-lg font-semibold">Leads by status</h2>
           <BreakdownBars
             rows={Object.entries(leadsByStatus).map(([label, value]) => ({ label, value }))}
             emptyLabel="No leads yet — create one to see this fill in."
           />
-        </div>
+        </Card>
 
-        <div className="rounded-lg border border-border bg-card p-5 dark:border-border-dark dark:bg-card-dark">
+        <Card className="p-4 sm:p-5">
           <h2 className="mb-4 font-serif text-lg font-semibold">Deals by stage</h2>
           <BreakdownBars
             rows={dealsByStage.map((s) => ({
@@ -146,10 +150,10 @@ function OverviewTab() {
             }))}
             emptyLabel="No deals yet — convert a lead to start the pipeline."
           />
-        </div>
+        </Card>
       </div>
 
-      <div className="rounded-lg border border-border bg-card p-5 dark:border-border-dark dark:bg-card-dark">
+      <Card className="p-4 sm:p-5">
         <h2 className="mb-4 font-serif text-lg font-semibold">Recent activity</h2>
         {recentActivity.length === 0 ? (
           <EmptyState title="Nothing has happened yet" description="Activity across your org will show up here." />
@@ -157,10 +161,10 @@ function OverviewTab() {
           <ul className="flex flex-col gap-3">
             {recentActivity.map((entry) => (
               <li key={entry._id} className="flex items-start gap-3 text-sm">
-                <History size={16} strokeWidth={1.75} className="mt-0.5 shrink-0 text-muted dark:text-muted-dark" />
+                <History size={16} strokeWidth={1.75} className="mt-0.5 shrink-0 text-muted" />
                 <div>
                   <p>{entry.message}</p>
-                  <p className="text-xs text-muted dark:text-muted-dark">
+                  <p className="text-xs text-muted">
                     {entry.userId?.name ?? 'Someone'} · {formatDateTime(entry.createdAt)}
                   </p>
                 </div>
@@ -168,7 +172,7 @@ function OverviewTab() {
             ))}
           </ul>
         )}
-      </div>
+      </Card>
     </div>
   )
 }
@@ -225,49 +229,48 @@ function ReportsTab() {
       </div>
 
       {charts.length === 0 ? (
-        <div className="rounded-lg border border-border bg-card p-5 dark:border-border-dark dark:bg-card-dark">
+        <Card className="p-4 sm:p-5">
           <h2 className="mb-4 font-serif text-lg font-semibold">Won vs. lost, by month</h2>
           <EmptyState title="No closed deals yet" description="Win or lose a deal and this chart fills in." />
-        </div>
+        </Card>
       ) : (
         charts.map(({ currency, months }) => {
           const maxValue = Math.max(1, ...months.flatMap((m) => [m.won, m.lost]))
           const money = (value) => formatCurrency(value, currency)
           return (
-            <div
-              key={currency}
-              data-currency={currency}
-              className="rounded-lg border border-border bg-card p-5 dark:border-border-dark dark:bg-card-dark"
-            >
+            <Card key={currency} data-currency={currency} className="p-4 sm:p-5">
               <h2 className="mb-4 font-serif text-lg font-semibold">
                 Won vs. lost, by month{charts.length > 1 ? ` (${currency})` : ''}
               </h2>
-              <div className="flex items-end gap-4" style={{ height: 160 }}>
-                {months.map((m) => (
-                  <div key={m.label} className="flex flex-1 flex-col items-center gap-2">
-                    <div className="flex h-32 items-end gap-1">
-                      <div
-                        className={cn(
-                          'w-3 rounded-t',
-                          m.won === 0 ? 'bg-black/[0.06] dark:bg-white/[0.08]' : 'bg-success',
-                        )}
-                        style={{ height: `${Math.max(4, (m.won / maxValue) * 100)}%` }}
-                        title={`Won: ${money(m.won)}`}
-                      />
-                      <div
-                        className={cn(
-                          'w-3 rounded-t',
-                          m.lost === 0 ? 'bg-black/[0.06] dark:bg-white/[0.08]' : 'bg-danger',
-                        )}
-                        style={{ height: `${Math.max(4, (m.lost / maxValue) * 100)}%` }}
-                        title={`Lost: ${money(m.lost)}`}
-                      />
+              {/* Twelve months don't fit in 360px: the chart scrolls inside its card, never the page. tabIndex: a
+                  scrollable area must be reachable by keyboard. */}
+              <div
+                role="region"
+                aria-label={`Won vs. lost by month${charts.length > 1 ? ` (${currency})` : ''}`}
+                tabIndex={0}
+                className="overflow-x-auto"
+              >
+                <div className="flex min-w-max items-end gap-4" style={{ height: 160 }}>
+                  {months.map((m) => (
+                    <div key={m.label} className="flex flex-1 flex-col items-center gap-2">
+                      <div className="flex h-32 items-end gap-1">
+                        <div
+                          className={cn('w-3 rounded-t', m.won === 0 ? 'bg-border' : 'bg-success')}
+                          style={{ height: `${Math.max(4, (m.won / maxValue) * 100)}%` }}
+                          title={`Won: ${money(m.won)}`}
+                        />
+                        <div
+                          className={cn('w-3 rounded-t', m.lost === 0 ? 'bg-border' : 'bg-danger')}
+                          style={{ height: `${Math.max(4, (m.lost / maxValue) * 100)}%` }}
+                          title={`Lost: ${money(m.lost)}`}
+                        />
+                      </div>
+                      <span className="text-xs text-muted">{m.label}</span>
                     </div>
-                    <span className="text-xs text-muted dark:text-muted-dark">{m.label}</span>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
+            </Card>
           )
         })
       )}
@@ -279,8 +282,8 @@ export default function DashboardPage() {
   const [tab, setTab] = useState('overview')
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="font-serif text-xl font-semibold">Dashboard</h1>
+    <div>
+      <PageHeader title="Dashboard" />
       <Tabs
         tabs={[
           { key: 'overview', label: 'Overview' },
@@ -289,7 +292,7 @@ export default function DashboardPage() {
         active={tab}
         onChange={setTab}
       />
-      {tab === 'overview' ? <OverviewTab /> : <ReportsTab />}
+      <div className="mt-4">{tab === 'overview' ? <OverviewTab /> : <ReportsTab />}</div>
     </div>
   )
 }
