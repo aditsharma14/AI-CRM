@@ -9,6 +9,7 @@ import { api } from '../../api/client.js'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
 import { FormField, inputClasses } from '../../components/FormField.jsx'
 import { ConfirmDialog } from '../../components/Modal.jsx'
+import { RowIconButton } from '../../components/RowIconButton.jsx'
 import { Badge } from '../../components/ui/Badge.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { Loader } from '../../components/ui/Loader.jsx'
@@ -152,17 +153,15 @@ export default function MembersTab() {
                     <Badge variant={ROLE_VARIANT[member.role]}>{member.role}</Badge>
                   )}
                   {canManageMember(user, member) && (
-                    <button
-                      type="button"
+                    <RowIconButton
                       onClick={() => {
                         setMemberToRemove(member)
                         confirmRemoveMember.open()
                       }}
-                      className="-m-2 p-2 text-muted hover:text-danger"
-                      aria-label={`Remove ${member.name}`}
+                      label={`Remove ${member.name}`}
                     >
                       <Trash2 size={16} strokeWidth={1.75} />
-                    </button>
+                    </RowIconButton>
                   )}
                 </div>
               </div>
@@ -206,17 +205,15 @@ export default function MembersTab() {
                   {team.name} <span className="text-muted">· {team.memberIds?.length ?? 0} members</span>
                 </span>
                 {canManage && (
-                  <button
-                    type="button"
+                  <RowIconButton
                     onClick={() => {
                       setTeamToDelete(team)
                       confirmDeleteTeam.open()
                     }}
-                    className="-m-2 p-2 text-muted hover:text-danger"
-                    aria-label={`Delete team ${team.name}`}
+                    label={`Delete team ${team.name}`}
                   >
                     <Trash2 size={16} strokeWidth={1.75} />
-                  </button>
+                  </RowIconButton>
                 )}
               </li>
             ))}

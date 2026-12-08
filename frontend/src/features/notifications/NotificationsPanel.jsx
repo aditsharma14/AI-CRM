@@ -23,7 +23,7 @@ export function NotificationsBell(props) {
   return (
     <button
       type="button"
-      className="relative flex h-10 w-10 items-center justify-center rounded-md hover:bg-text/5 sm:h-9 sm:w-9"
+      className="relative flex h-touch w-touch items-center justify-center rounded-md hover:bg-text/5 md:h-9 md:w-9"
       aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'}
       {...props}
     >

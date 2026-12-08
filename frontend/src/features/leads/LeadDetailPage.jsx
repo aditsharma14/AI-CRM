@@ -114,7 +114,10 @@ export default function LeadDetailPage() {
 
 function BackLink() {
   return (
-    <Link to="/leads" className="mb-3 inline-flex items-center gap-1 text-sm text-muted hover:underline">
+    <Link
+      to="/leads"
+      className="mb-3 inline-flex min-h-touch min-w-touch items-center gap-1 text-sm text-muted hover:underline md:min-h-0 md:min-w-0"
+    >
       <ArrowLeft size={14} aria-hidden="true" /> Leads
     </Link>
   )

@@ -756,5 +756,21 @@ demo) and logs each pid it killed ([docs/ci.md](docs/ci.md), [conventions](docs/
 The guard was checked against a PATH without System32 (fails in about 130 ms) and the teardown against a real stray
 listener (killed, port free); e2e 36 of 36 and demo e2e 5 of 5 pass with both in place.
 
+**Touch targets (commit 3).** 44 px below `md`, the old size from `md` up. A token (`--touch-target`, Tailwind
+`h-touch`), then the kit (Button, field classes, Tabs, menu items, combobox options, Toast close), the shell (header
+icon buttons, drawer links, the notification and account triggers, guest links and banner), the search palette, the
+Tasks status toggle (an 18 px circle, now a 44 px hit area), the lead page's back link, and a `RowIconButton` for the
+Settings rows (32 px before). Checked by [e2e-demo/touch-targets.spec.js](frontend/e2e-demo/touch-targets.spec.js) and
+[e2e/touch-targets.spec.js](frontend/e2e/touch-targets.spec.js) ([docs/frontend.md](docs/frontend.md#touch-targets)).
+Red first on the old code: 216 of 311 controls under 44 px in the demo (170 of 212 by the earlier scratch count, before
+dialogs and menus were included), 32 kinds in the owner's Settings (the Delete buttons 32 x 32). Green after: demo 1/1,
+e2e 37 of 37 (was 36), demo e2e 6 of 6 (was 5), frontend 742 tests (was 740). Desktop measured at 768 and 1280 and
+unchanged (header icons 36, search 134 x 36, tabs 42, "New lead" 36, inputs 39, row delete 32). The first spec version
+passed once and failed once: overlays scale in, so a 44 px box read 43 mid-animation; it now measures under reduced
+motion. A guard fails the check if a root selector matches nothing, which caught the search palette (it has no dialog
+role: [known-issues](docs/known-issues.md)). Bundle: initial JS 387.0 kB raw / 125.8 kB gzip (budget 407.8 / 130.5).
+`playwright.config.js` starts e2e's Vite with `--bypass-lock`: Vite 8 refused to start next to a developer's own
+`npm run dev`. Not measured: the Members tab's remove button (needs a second member).
+
 **Found on the way:** Vitest "failed to find the runner" came back for a whole afternoon when its output was redirected
 to a file; the same files passed at once when piped. Seen, not explained; added to the known-issues entry, not chased.

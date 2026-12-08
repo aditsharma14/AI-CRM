@@ -4,6 +4,9 @@ Everything known to be wrong, missing or unverified that isn't a top-level gap i
 plus a record of what has been resolved. Newest resolutions first.
 
 ## Open findings (verified 2026-10-29, updated 2026-11-03; GitHub issue numbers in brackets)
+- **The search palette (`GlobalSearch`) has no dialog semantics.** It is a plain overlay: no `role="dialog"`, no
+  `aria-modal`, no focus trap, and the page behind it stays reachable by a screen reader. Found while writing the touch
+  target check (2026-12-09), which has to find it by its class. Fix: build it on the kit's Dialog.
 - **After a password reset, a tab that is already open keeps working for up to 15 minutes.** The reset revokes every
   refresh token, but an access token already in a tab's memory stays valid until it expires (same as role changes, §5).
   The next refresh or reload signs the tab out (the e2e checks this).

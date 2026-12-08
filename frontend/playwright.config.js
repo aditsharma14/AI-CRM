@@ -55,7 +55,9 @@ export default defineConfig({
       timeout: 180_000,
     },
     {
-      command: `npx vite --port ${WEB_PORT} --strictPort`,
+      // --bypass-lock: Vite 8 refuses a second dev server for the project, and a developer's own `npm run dev` (:5173)
+      // must not stop e2e, which has its own port and proxy target.
+      command: `npx vite --port ${WEB_PORT} --strictPort --bypass-lock`,
       url: WEB_ORIGIN,
       env: { VITE_PROXY_TARGET: `http://localhost:${API_PORT}` },
       reuseExistingServer: false,

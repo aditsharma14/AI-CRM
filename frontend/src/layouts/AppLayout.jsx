@@ -103,7 +103,7 @@ function ProfileTrigger({ user, ...props }) {
     <button
       type="button"
       aria-label="Account menu"
-      className="flex h-10 w-10 items-center justify-center rounded-full sm:h-9 sm:w-9"
+      className="flex h-touch w-touch items-center justify-center rounded-full md:h-9 md:w-9"
       {...props}
     >
       <Avatar name={user?.name} />
@@ -119,8 +119,9 @@ function NavLinks({ mode, collapsed, user, onNavigate }) {
   const inDrawer = mode === 'drawer'
   const linkClass = ({ isActive }) =>
     cn(
-      'flex min-h-10 items-center gap-3 rounded-md py-2 text-sm',
-      inDrawer ? 'px-3' : collapsed ? 'justify-center px-0' : 'justify-center px-0 lg:justify-start lg:px-3',
+      'flex items-center gap-3 rounded-md py-2 text-sm',
+      inDrawer ? 'min-h-touch px-3' : 'min-h-10',
+      inDrawer ? '' : collapsed ? 'justify-center px-0' : 'justify-center px-0 lg:justify-start lg:px-3',
       isActive ? 'bg-primary-50 font-medium text-primary' : 'text-secondary hover:bg-text/5',
     )
   const labelClass = inDrawer ? '' : cn('hidden', !collapsed && 'lg:inline')
@@ -134,7 +135,7 @@ function NavLinks({ mode, collapsed, user, onNavigate }) {
           to="/settings"
           onClick={onNavigate}
           className={cn(
-            'mx-3 mb-2 items-center justify-between rounded-md border border-border-strong px-3 py-2 text-sm hover:bg-text/[0.03]',
+            'mx-3 mb-2 min-h-touch items-center justify-between rounded-md border border-border-strong px-3 py-2 text-sm md:min-h-0 hover:bg-text/[0.03]',
             inDrawer ? 'flex' : cn('hidden', !collapsed && 'lg:flex'),
           )}
         >
@@ -268,7 +269,7 @@ export default function AppLayout() {
               type="button"
               onClick={() => setIsSearchOpen(true)}
               aria-label="Search"
-              className="flex h-10 w-10 items-center justify-center gap-2 rounded-md border border-border-strong text-sm text-muted hover:bg-text/[0.03] sm:h-9 sm:w-auto sm:px-3"
+              className="flex h-touch w-touch items-center justify-center gap-2 rounded-md border border-border-strong text-sm text-muted hover:bg-text/[0.03] sm:w-auto sm:px-3 md:h-9"
             >
               <Search size={16} strokeWidth={1.75} />
               <span className="hidden sm:inline">Search</span>
@@ -300,13 +301,13 @@ export default function AppLayout() {
               <>
                 <Link
                   to="/login"
-                  className="hidden rounded-md px-3 py-1.5 text-sm text-secondary hover:bg-text/5 sm:block"
+                  className="hidden min-h-touch items-center rounded-md px-3 py-1.5 text-sm text-secondary hover:bg-text/5 sm:inline-flex md:min-h-0"
                 >
                   Log in
                 </Link>
                 <Link
                   to="/register"
-                  className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-fg hover:opacity-90"
+                  className="inline-flex min-h-touch items-center rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-fg hover:opacity-90 md:min-h-0"
                 >
                   Sign up
                 </Link>
@@ -320,10 +321,16 @@ export default function AppLayout() {
         {!isAuthenticated && (
           <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-border bg-accent-50 px-4 py-2 text-center text-sm text-accent">
             <span>You're browsing Nimbus CRM without an account — data won't load or save until you log in.</span>
-            <Link to="/login" className="font-medium underline underline-offset-2">
+            <Link
+              to="/login"
+              className="inline-flex min-h-touch min-w-touch items-center justify-center font-medium underline underline-offset-2 md:min-h-0 md:min-w-0"
+            >
               Log in
             </Link>
-            <Link to="/register" className="font-medium underline underline-offset-2">
+            <Link
+              to="/register"
+              className="inline-flex min-h-touch min-w-touch items-center justify-center font-medium underline underline-offset-2 md:min-h-0 md:min-w-0"
+            >
               Sign up
             </Link>
           </div>

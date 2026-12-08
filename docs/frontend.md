@@ -118,17 +118,37 @@ unchanged.
 3. **Anything that can be wider than 360 px scrolls inside its own card** (`overflow-x-auto`, focusable with
    `tabIndex={0}` and a labelled region), never the page. A grid of columns uses `minmax(0,1fr)`, so a long title
    can't widen it.
-4. **Tap targets:** an icon button gets padding, not a bigger icon. The shell's are 40 px on a phone; a row's trash
-   icon in Settings is 32 px (`-m-2 p-2`), below the 44 px guideline, and not yet raised.
+4. **Tap targets are 44 px below `md`** (the `--touch-target` token, Tailwind `h-touch w-touch min-h-touch`), and the
+   old, tighter size from `md` up: `min-h-touch md:min-h-9`, never a bare `h-10`. The kit does it (Button, Input,
+   Select, Textarea, Tabs, menu items, combobox options, the shell's icon buttons), so a page that uses the kit gets it.
+   A plain `<button>` needs the same two classes; a row's icon button is a `RowIconButton` (44 px on a phone, 32 px from
+   `md`). An icon button gets padding, not a bigger icon. See [Touch targets](#touch-targets).
 5. **Permission hiding is unchanged:** `can()` and `canModifyRecord` hide controls; the backend still decides.
 6. **An empty list offers the first record** (`emptyAction`), and an error shows `ErrorAlert` with Retry, never an
    empty state.
+
+## Touch targets
+
+Below `md` every button, link and form control is at least 44 x 44 px. Two Playwright specs measure it in the browser at
+360 px, through [e2e-support/touch-targets.mjs](../frontend/e2e-support/touch-targets.mjs):
+
+- [e2e-demo/touch-targets.spec.js](../frontend/e2e-demo/touch-targets.spec.js): the demo as a manager (it has data on every
+  page): signed out, login, the seven pages, the drawer, the search palette, the account menu, the notifications, a row's
+  actions menu, each "New ..." dialog, a lead's page and the four Settings tabs.
+- [e2e/touch-targets.spec.js](../frontend/e2e/touch-targets.spec.js): the Settings rows only an owner gets (delete team,
+  delete template) on the real stack. The member's remove button is the same `RowIconButton`, but no spec measures it:
+  a second member needs an invite link, which the e2e API (email on) doesn't return.
+
+A control below 44 px fails the run, listed by page and size. The only exception is `EXCEPTIONS` in the support file:
+**a link inside a sentence** (WCAG 2.5.8 exempts it; raising it would break the line), for example "Don't have an
+account? Sign up" on the login page. An exception no run used fails too, so the list can't go stale. The spec measures
+under reduced motion, because overlays scale in and a 44 px box reads 43 mid-animation. Desktop is not checked on purpose.
 
 ## Tests
 
 - Overflow at 360, 768 and 1280, the drawer (open, focus trap, close), the rail and the collapse:
   [e2e/responsive.spec.js](../frontend/e2e/responsive.spec.js); the demo at 360:
-  [e2e-demo/responsive.spec.js](../frontend/e2e-demo/responsive.spec.js).
+  [e2e-demo/responsive.spec.js](../frontend/e2e-demo/responsive.spec.js); touch targets: [above](#touch-targets).
 - Per page group, a `*-responsive.test.jsx` (cards below `md`, the first-record action, the h1). jsdom has no layout, so
   a phone is `window.matchMedia` answering "no match" (see `narrow()` in
   [crm-responsive.test.jsx](../frontend/src/features/crm-responsive.test.jsx)).

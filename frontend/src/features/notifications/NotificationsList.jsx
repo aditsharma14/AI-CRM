@@ -31,7 +31,7 @@ export default function NotificationsList({ onClose }) {
         <button
           type="button"
           onClick={() => markAllRead.mutate()}
-          className="flex min-h-8 items-center gap-1 text-xs text-muted hover:text-text"
+          className="flex min-h-touch items-center gap-1 text-xs md:min-h-8 text-muted hover:text-text"
         >
           <CheckCheck size={14} strokeWidth={1.75} />
           Mark all read

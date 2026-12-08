@@ -67,6 +67,8 @@
   --space-12: 3rem;
   --space-16: 4rem;
 
+  /* The least a finger target is, below md: 44 px (the size iOS and Android both give). Desktop keeps its tighter sizes. */
+  --touch-target: 2.75rem;
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
   --radius-xl: 1rem;

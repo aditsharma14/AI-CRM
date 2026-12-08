@@ -95,7 +95,7 @@ export default function TasksPage() {
             toggleStatus.mutate(row._id)
           }}
           aria-label={row.status === 'done' ? 'Mark as open' : 'Mark as done'}
-          className="text-muted hover:text-primary disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-muted"
+          className="-m-3 inline-flex h-touch w-touch items-center justify-center text-muted hover:text-primary md:m-0 md:h-auto md:w-auto disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-muted"
         >
           {row.status === 'done' ? (
             <CheckCircle2 size={18} strokeWidth={1.75} className="text-success" />

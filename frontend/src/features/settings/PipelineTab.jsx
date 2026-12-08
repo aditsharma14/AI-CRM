@@ -9,6 +9,7 @@ import { api } from '../../api/client.js'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
 import { FormField, inputClasses } from '../../components/FormField.jsx'
 import { ConfirmDialog } from '../../components/Modal.jsx'
+import { RowIconButton } from '../../components/RowIconButton.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { EmptyState } from '../../components/ui/EmptyState.jsx'
 import { Loader } from '../../components/ui/Loader.jsx'
@@ -153,17 +154,15 @@ export default function PipelineTab() {
                   <p className="break-words text-xs text-muted">{t.subject}</p>
                 </div>
                 {canConfigure && (
-                  <button
-                    type="button"
+                  <RowIconButton
                     onClick={() => {
                       setTemplateToDelete(t)
                       confirmDeleteTemplate.open()
                     }}
-                    className="-m-2 p-2 text-muted hover:text-danger"
-                    aria-label={`Delete template ${t.name}`}
+                    label={`Delete template ${t.name}`}
                   >
                     <Trash2 size={16} strokeWidth={1.75} />
-                  </button>
+                  </RowIconButton>
                 )}
               </li>
             ))}

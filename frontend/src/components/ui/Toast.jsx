@@ -13,7 +13,10 @@ export function Toast({ message, onDismiss, duration = 8000 }) {
         className="flex items-center gap-3 rounded-md bg-text px-4 py-3 text-sm text-background shadow-overlay motion-safe:animate-rise-in"
       >
         <RadixToast.Description>{message}</RadixToast.Description>
-        <RadixToast.Close aria-label="Dismiss" className="rounded p-1 opacity-80 hover:opacity-100">
+        <RadixToast.Close
+          aria-label="Dismiss"
+          className="flex h-touch w-touch items-center justify-center rounded opacity-80 hover:opacity-100 md:h-auto md:w-auto md:p-1"
+        >
           <X size={14} strokeWidth={1.75} />
         </RadixToast.Close>
       </RadixToast.Root>

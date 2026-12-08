@@ -10,13 +10,13 @@ const VARIANTS = {
   danger: 'bg-danger text-danger-fg hover:opacity-90',
 }
 
-// Touch targets: 40px tall on phones (44 with the icon-only square), tighter from sm up.
+// Touch targets: 44px below md (--touch-target), the tighter desktop size from md up.
 const SIZES = {
-  sm: 'min-h-8 gap-1.5 px-2.5 py-1 text-sm',
-  md: 'min-h-10 gap-2 px-3 py-2 text-sm sm:min-h-9',
+  sm: 'min-h-touch gap-1.5 px-2.5 py-1 text-sm md:min-h-8',
+  md: 'min-h-touch gap-2 px-3 py-2 text-sm md:min-h-9',
   lg: 'min-h-11 gap-2 px-4 py-2.5 text-base',
 }
-const ICON_SIZES = { sm: 'h-8 w-8', md: 'h-10 w-10 sm:h-9 sm:w-9', lg: 'h-11 w-11' }
+const ICON_SIZES = { sm: 'h-touch w-touch md:h-8 md:w-8', md: 'h-touch w-touch md:h-9 md:w-9', lg: 'h-11 w-11' }
 
 /**
  * `loading` disables the button, shows a spinner and sets aria-busy; the label stays so the width doesn't jump.

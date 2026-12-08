@@ -15,7 +15,7 @@ export function Tabs({ tabs, active, onChange, className }) {
             key={tab.key}
             value={tab.key}
             className={cn(
-              '-mb-px shrink-0 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors duration-fast',
+              '-mb-px min-h-touch shrink-0 border-b-2 px-4 py-2.5 text-sm md:min-h-0 font-medium transition-colors duration-fast',
               active === tab.key ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-text',
             )}
           >

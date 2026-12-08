@@ -36,7 +36,7 @@ export function DropdownMenu({ trigger, items, align = 'end', defaultOpen, class
                 disabled={item.disabled}
                 onSelect={item.onSelect}
                 className={cn(
-                  'flex cursor-pointer select-none items-center gap-2 rounded-md px-3 py-2 text-sm outline-none',
+                  'flex min-h-touch cursor-pointer select-none items-center gap-2 rounded-md px-3 py-2 text-sm md:min-h-0 outline-none',
                   'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[highlighted]:bg-text/5',
                   item.danger && 'text-danger',
                 )}

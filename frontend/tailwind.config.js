@@ -50,6 +50,8 @@ export default {
         10: 'var(--space-10)',
         12: 'var(--space-12)',
         16: 'var(--space-16)',
+        // h-touch, w-touch, min-h-touch: used below md, with md: putting the desktop size back.
+        touch: 'var(--touch-target)',
       },
       boxShadow: {
         // Soft, low-spread shadows only: no harsh drop-shadows anywhere.
