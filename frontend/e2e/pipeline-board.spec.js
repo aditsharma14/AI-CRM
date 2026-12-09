@@ -140,7 +140,8 @@ test('409: the move is refused because someone else moved the deal first: the ca
 
   await drag(page, page.getByLabel(/^Epsilon, /), column('Qualified'))
 
-  await expect(page.getByText(/This deal was moved by someone else/)).toBeVisible()
+  // First: Radix's toast viewport repeats the text in a live region a moment after the toast itself shows.
+  await expect(page.getByText(/This deal was moved by someone else/).first()).toBeVisible()
   await expect(column('Qualified')).not.toContainText('Epsilon') // rolled back, not left where we dropped it
   await expect(column('Closed Lost')).toContainText('Epsilon') // the refetch: where the other person put it
   await expect(column('New')).toContainText('$200') // and the totals follow
