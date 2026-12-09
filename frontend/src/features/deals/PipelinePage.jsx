@@ -305,7 +305,7 @@ export default function PipelinePage() {
 function BoardView({ board, ownerId, onOpen, onNotice, onCreate }) {
   if (board.isLoading)
     return (
-      <p role="status" className="py-10 text-center text-sm text-muted">
+      <p role="status" aria-label="Loading the board" className="py-10 text-center text-sm text-muted">
         Loading the board…
       </p>
     )
@@ -325,7 +325,7 @@ function BoardView({ board, ownerId, onOpen, onNotice, onCreate }) {
   return (
     <Suspense
       fallback={
-        <p role="status" className="py-10 text-center text-sm text-muted">
+        <p role="status" aria-label="Loading the board" className="py-10 text-center text-sm text-muted">
           Loading the board…
         </p>
       }

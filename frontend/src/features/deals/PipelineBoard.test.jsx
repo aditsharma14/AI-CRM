@@ -105,6 +105,21 @@ describe('Pipeline board', () => {
     expect(within(columns[3]).getByText('Deal 9')).toBeInTheDocument()
   })
 
+  it('while the board loads it is a named status, "Loading the board" (the visual suite waits on names like it)', async () => {
+    wide()
+    serve()
+    server.use(
+      http.get(`${API}/deals/board`, async () => {
+        await new Promise((resolve) => setTimeout(resolve, 100))
+        return ok(BOARD)
+      }),
+    )
+    renderWithProviders(<PipelinePage />, { session: makeUser('owner') })
+    expect(await screen.findByRole('status', { name: 'Loading the board' })).toBeInTheDocument()
+    await columnsOf()
+    expect(screen.queryByRole('status', { name: 'Loading the board' })).toBeNull()
+  })
+
   it('a card’s Open button opens the deal dialog', async () => {
     wide()
     serve()
