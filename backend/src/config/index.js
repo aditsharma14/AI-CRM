@@ -60,11 +60,16 @@ function parseBoolean(name, raw) {
   return raw === 'true'
 }
 
+const DEV_LOGIN_THROTTLE_KEY = 'dev-only-login-throttle-key'
+
 export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   port: Number(process.env.PORT) || 5000,
   mongoUri: process.env.MONGO_URI,
   jwtAccessSecret: process.env.JWT_ACCESS_SECRET,
+  // Keys the login throttle's account hash (loginThrottleService.js). Its own secret, so the key that signs tokens is
+  // used for nothing else; rotating it only resets the 15-minute counters.
+  loginThrottleKey: process.env.LOGIN_THROTTLE_KEY || DEV_LOGIN_THROTTLE_KEY,
   accessTokenTtl: process.env.ACCESS_TOKEN_TTL || '15m',
   refreshTokenTtl: process.env.REFRESH_TOKEN_TTL || '7d',
   clientOrigin: process.env.CLIENT_ORIGIN,
@@ -97,6 +102,18 @@ if (env.nodeEnv === 'production') {
   if (secret.length < 32 || PLACEHOLDER_SECRETS.includes(secret)) {
     throw new Error(
       'JWT_ACCESS_SECRET must be at least 32 characters, and not a placeholder, when NODE_ENV=production.',
+    )
+  }
+}
+
+// The throttle key follows the same rule, and must differ from the JWT secret (one secret, one purpose). Production
+// has no default: an unset or placeholder key is refused. (The error never includes the key.)
+const PLACEHOLDER_THROTTLE_KEYS = ['change-me-throttle-key', 'dev-only-compose-throttle-key-change-me']
+if (env.nodeEnv === 'production') {
+  const key = process.env.LOGIN_THROTTLE_KEY ?? ''
+  if (key.length < 32 || PLACEHOLDER_THROTTLE_KEYS.includes(key) || key === env.jwtAccessSecret) {
+    throw new Error(
+      'LOGIN_THROTTLE_KEY must be at least 32 characters, not a placeholder, and not the JWT_ACCESS_SECRET, when NODE_ENV=production.',
     )
   }
 }

@@ -22,13 +22,13 @@ export const LOGIN_WINDOW_MS = 15 * 60 * 1000
 
 /**
  * The three counters one login attempt touches. The account part is a keyed hash, so the collection never holds an
- * email address (and a dump of it can't be matched against a list of emails without the server's secret).
+ * email address (and a dump of it can't be matched against a list of emails without the server's LOGIN_THROTTLE_KEY).
  * @param {Subject} subject
  * @returns {{ accountIp: Counter, account: Counter, ip: Counter }}
  */
 function countersFor({ email, ip }) {
   const hash = crypto
-    .createHmac('sha256', env.jwtAccessSecret ?? '')
+    .createHmac('sha256', env.loginThrottleKey)
     .update(email.trim().toLowerCase())
     .digest('hex')
     .slice(0, 32)

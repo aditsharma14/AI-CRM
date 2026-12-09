@@ -30,6 +30,8 @@ services:
       GIT_COMMIT: ${GIT_COMMIT:-dev}
       # Dev-only default; the backend refuses it when NODE_ENV=production. Override with a real one.
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-dev-only-compose-secret-change-me}
+      # Keys the login throttle's account hash, apart from the token secret. Dev-only; a production boot refuses it.
+      LOGIN_THROTTLE_KEY: ${LOGIN_THROTTLE_KEY:-dev-only-compose-throttle-key-change-me}
       # The AI lead brief, through the ai service below. The token is dev-only; a production boot refuses it.
       AI_ENABLED: 'true'
       AI_SERVICE_URL: http://ai:8000

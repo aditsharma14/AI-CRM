@@ -4,6 +4,7 @@ import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import app from '../src/app.js'
+import { env } from '../src/config/index.js'
 import LoginAttempt from '../src/models/LoginAttempt.js'
 import { login as loginService } from '../src/services/authService.js'
 import { LOGIN_LIMITS, LOGIN_WINDOW_MS } from '../src/services/loginThrottleService.js'
@@ -164,6 +165,41 @@ describe('successes are not failures', () => {
 
     expect(await statusFrom('10.8.8.8', uniqueEmail('guess'), 'wrong-password')).toBe(401)
     expect(await statusFrom('10.8.8.8', uniqueEmail('guess'), 'wrong-password')).toBe(429)
+  })
+})
+
+describe('the keyed hash', () => {
+  const storedKeys = async (email) => {
+    await LoginAttempt.deleteMany({})
+    await post(email, 'wrong-password')
+    return (await LoginAttempt.find().lean()).map((d) => d.key).sort()
+  }
+
+  it('is keyed by LOGIN_THROTTLE_KEY: another key gives other counters, the same key the same ones', async () => {
+    const email = uniqueEmail('keyed')
+    const saved = env.loginThrottleKey
+    try {
+      env.loginThrottleKey = 'throttle-key-one-0123456789abcdef'
+      const one = await storedKeys(email)
+      expect(await storedKeys(email)).toEqual(one)
+      env.loginThrottleKey = 'throttle-key-two-0123456789abcdef'
+      const two = await storedKeys(email)
+      expect(two.find((k) => k.startsWith('account:'))).not.toBe(one.find((k) => k.startsWith('account:')))
+    } finally {
+      env.loginThrottleKey = saved
+    }
+  })
+
+  it('does not depend on the JWT signing secret', async () => {
+    const email = uniqueEmail('separate')
+    const before = await storedKeys(email)
+    const saved = env.jwtAccessSecret
+    try {
+      env.jwtAccessSecret = 'a-completely-different-signing-secret'
+      expect(await storedKeys(email)).toEqual(before)
+    } finally {
+      env.jwtAccessSecret = saved
+    }
   })
 })
 

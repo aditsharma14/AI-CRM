@@ -191,6 +191,7 @@ docker compose up --build                     # client, api, worker, ai, mongo; 
 |---|---|---|---|
 | `MONGO_URI` | backend | yes | yes |
 | `JWT_ACCESS_SECRET` | backend | yes | yes |
+| `LOGIN_THROTTLE_KEY` | backend | production: yes (32+ characters, not a placeholder, not the JWT secret); else a dev default | yes (keys the login throttle's account hash) |
 | `CLIENT_ORIGIN` | backend | yes | yes (CORS) |
 | `AI_ENABLED`, `AI_SERVICE_URL`, `AI_INTERNAL_TOKEN`, `AI_TIMEOUT_MS`, `AI_JOB_LEASE_MS`, `AI_WORKER_POLL_MS` | backend | token: when AI is on | yes (kill switch, default off; compose on; the worker's lease and poll: [docs/ai.md](docs/ai.md#configuration)) |
 | `ACCESS_TOKEN_TTL` | backend | no (`15m`) | yes |
