@@ -70,6 +70,10 @@ const organizationSchema = new Schema(
     // (dealsService). Two such writes on one org conflict, so a stage can't be removed while a deal moves into it.
     // Internal: never in an API response (select: false), so the contracts/ shapes don't change.
     pipelineRev: { type: Number, default: 0, select: false },
+    // True once the org's DealStageTotal rows are known to match its deals: set at registration (no deals yet) and by
+    // scripts/reconcile-stage-totals.js --apply. Until then the board and dashboard group the deals themselves, whatever
+    // rows the first writes after a deploy made. Internal (select: false), so no API shape changes.
+    stageTotalsReady: { type: Boolean, default: false, select: false },
     emailTemplates: { type: [emailTemplateSchema], default: [] },
     inviteTokens: { type: [inviteTokenSchema], default: [], select: false },
   },

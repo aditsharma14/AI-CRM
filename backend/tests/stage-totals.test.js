@@ -1,9 +1,12 @@
 // The per-stage counters (DealStageTotal) must equal what grouping the deals gives, after any sequence of writes. The
 // board and the dashboard read the counters; this is the proof they cannot drift through the API.
+import mongoose from 'mongoose'
 import request from 'supertest'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
+import { reconcileStageTotals } from '../scripts/reconcile-stage-totals.js'
 import app from '../src/app.js'
+import { logger } from '../src/config/logger.js'
 import Deal from '../src/models/Deal.js'
 import DealStageTotal from '../src/models/DealStageTotal.js'
 import Organization from '../src/models/Organization.js'
@@ -123,5 +126,95 @@ describe('stage counters', () => {
       .send({ title: 'B', value: 7, currency: 'USD', stageKey: 'demo' })
     expect(await counters(a.org._id)).toEqual([])
     expect(await counters(b.org._id)).toEqual(['demo|USD|1|7'])
+  })
+})
+
+describe('an existing database after deploy, before reconcile', () => {
+  const asOwner = (ctx) => bearer(ctx.tokens.owner)
+  const aggregated = async (ctx) => {
+    const board = await request(app).get('/api/v1/deals/board').set(asOwner(ctx))
+    const dash = await request(app).get('/api/v1/dashboard/overview').set(asOwner(ctx))
+    const fold = (rows) =>
+      rows.map((r) => `${r.stageKey}|${r.totals.map((t) => `${t.currency}:${t.value}`).join(',')}|${r.count}`).sort()
+    return {
+      board: fold(
+        board.body.data.stages
+          .filter((s) => s.count)
+          .map((s) => ({ stageKey: s.key, count: s.count, totals: s.totals })),
+      ),
+      dash: fold(dash.body.data.dealsByStage),
+    }
+  }
+
+  async function legacyOrg() {
+    const ctx = await orgWithStages()
+    // Deals as an older version stored them: no counter rows, and the org is not marked ready.
+    await Deal.collection.insertMany(
+      ['new', 'new', 'demo'].map((stageKey, i) => ({
+        orgId: ctx.org._id,
+        ownerId: ctx.users.owner._id,
+        title: `Old ${i}`,
+        value: 10 * (i + 1),
+        currency: 'USD',
+        stageKey,
+        status: 'open',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })),
+    )
+    return ctx
+  }
+
+  it('a write before reconcile does not make the board show the few rows it made', async () => {
+    const ctx = await legacyOrg()
+    const [first] = await Deal.find({ orgId: ctx.org._id, stageKey: 'new' })
+    await request(app).patch(`/api/v1/deals/${first._id}/move-stage`).set(asOwner(ctx)).send({ stageKey: 'demo' })
+    const { board, dash } = await aggregated(ctx)
+    expect(board).toEqual(
+      ['demo|USD:40|2'.replace('40', String(first.value + 30)), 'new|USD:' + (30 - first.value) + '|1'].sort(),
+    )
+    expect(dash).toEqual(board)
+  })
+
+  it('after reconcile the counters are what is read, not the deals', async () => {
+    const ctx = await legacyOrg()
+    await reconcileStageTotals({ apply: true })
+    expect((await Organization.findById(ctx.org._id).select('+stageTotalsReady')).stageTotalsReady).toBe(true)
+    const sent = []
+    const client = mongoose.connection.getClient()
+    const onStarted = (e) => sent.push(e.command)
+    client.on('commandStarted', onStarted)
+    try {
+      await request(app).get('/api/v1/deals/board').set(asOwner(ctx))
+    } finally {
+      client.off('commandStarted', onStarted)
+    }
+    expect(sent.some((c) => c.find === 'dealstagetotals')).toBe(true)
+    expect(sent.some((c) => c.aggregate === 'deals')).toBe(false)
+  })
+
+  it('a negative counter is drift: it is logged with its org, stage and currency', async () => {
+    const ctx = await legacyOrg()
+    await reconcileStageTotals({ apply: true })
+    await DealStageTotal.updateOne(
+      { orgId: ctx.org._id, stageKey: 'new', currency: 'USD' },
+      { $set: { count: -1, value: -5 } },
+    )
+    const warn = vi.spyOn(logger, 'warn')
+    await request(app).get('/api/v1/deals/board').set(asOwner(ctx))
+    expect(warn).toHaveBeenCalledWith(
+      expect.objectContaining({ orgId: String(ctx.org._id), stageKey: 'new', currency: 'USD' }),
+      expect.any(String),
+    )
+    warn.mockRestore()
+  })
+
+  it('a new org (register) starts ready', async () => {
+    const res = await request(app)
+      .post('/api/v1/auth/register-org')
+      .send({ orgName: 'Fresh', name: 'Fay', email: 'fay.ready@test.dev', password: 'password123' })
+    expect(res.status).toBe(200)
+    const org = await Organization.findOne({ name: 'Fresh' }).select('+stageTotalsReady')
+    expect(org.stageTotalsReady).toBe(true)
   })
 })

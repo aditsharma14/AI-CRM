@@ -1,7 +1,8 @@
 // Rebuilds the per-stage deal counters (DealStageTotal) from the deals themselves, per org, in one transaction each. It is
 // the drift guard, and the step that creates the counters on a database from before they existed: run it after the
 // backfills and `sync-indexes --apply` (CLAUDE.md §6). Rows that differ from the deals are replaced, rows with no deals
-// behind them are deleted, and an org that already matches is not written to.
+// behind them are deleted, and an org that already matches keeps its rows. --apply also marks every org `stageTotalsReady`, in the transaction that
+// rebuilds its rows: only then do the board and dashboard read the counters (stageTotalsService.stageGroups).
 // Usage (from backend/): node scripts/reconcile-stage-totals.js           reports the orgs that differ (reads MONGO_URI from .env)
 //                        node scripts/reconcile-stage-totals.js --apply   rewrites them; running it again changes nothing
 import 'dotenv/config'
@@ -12,6 +13,7 @@ import mongoose from 'mongoose'
 
 import Deal from '../src/models/Deal.js'
 import DealStageTotal from '../src/models/DealStageTotal.js'
+import Organization from '../src/models/Organization.js'
 import { groupDeals } from '../src/services/stageTotalsService.js'
 
 /** @param {{ stageKey: string, currency: string | null, count: number, value: number }[]} rows */
@@ -41,9 +43,8 @@ function same(truth, stored) {
  *   (dry run) or differed (apply).
  */
 export async function reconcileStageTotals({ apply = false } = {}) {
-  const withDeals = await Deal.collection.distinct('orgId')
-  const withRows = await DealStageTotal.collection.distinct('orgId')
-  const orgIds = [...new Map([...withDeals, ...withRows].map((id) => [String(id), id])).values()]
+  // Every org: each one is marked ready by --apply, whether or not it has deals or rows.
+  const orgIds = await Organization.collection.distinct('_id')
   let drifted = 0
   for (const orgId of orgIds) {
     const check = async (/** @type {import('mongoose').ClientSession | undefined} */ session) => {
@@ -56,6 +57,7 @@ export async function reconcileStageTotals({ apply = false } = {}) {
       const stored = await DealStageTotal.find({ orgId })
         .session(session ?? null)
         .lean()
+      if (session) await Organization.updateOne({ _id: orgId }, { $set: { stageTotalsReady: true } }, { session })
       if (
         same(
           truth,

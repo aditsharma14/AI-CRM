@@ -3,8 +3,10 @@
 // deal's stage, value, currency or existence, and read by the board and the dashboard instead of grouping every deal.
 import mongoose from 'mongoose'
 
+import { logger } from '../config/logger.js'
 import Deal from '../models/Deal.js'
 import DealStageTotal from '../models/DealStageTotal.js'
+import Organization from '../models/Organization.js'
 
 /**
  * @typedef {{ stageKey: string, currency?: string | null, value?: number }} DealState What a counter needs to know of
@@ -89,16 +91,26 @@ export async function groupDeals(orgId, session) {
 }
 
 /**
- * Per (stage, currency): the org's counters, one read of a few rows. An org with no rows at all (deals from before the
- * counters, until scripts/reconcile-stage-totals.js has run, or no deals) is answered by grouping its deals, so an old
- * database shows the right numbers before it is reconciled.
+ * Per (stage, currency): the org's counters, one read of a few rows, once the org is marked `stageTotalsReady` (at
+ * registration, or by scripts/reconcile-stage-totals.js --apply). Before that the counters may hold only what the first
+ * writes after a deploy made, so the org's deals are grouped instead. A negative counter is drift: it is logged with its
+ * org, stage and currency, and the row is left out (reconcile repairs it).
  * @param {unknown} orgId
  * @returns {Promise<StageGroup[]>}
  */
 export async function stageGroups(orgId) {
   const oid = new mongoose.Types.ObjectId(String(orgId))
+  const org = await Organization.findById(oid).select('+stageTotalsReady').lean()
+  if (!org?.stageTotalsReady) return groupDeals(orgId)
   const rows = await DealStageTotal.find({ orgId: oid }).select('stageKey currency count value').lean()
-  if (!rows.length) return groupDeals(orgId)
+  for (const r of rows) {
+    if (r.count < 0 || r.value < 0) {
+      logger.warn(
+        { orgId: String(orgId), stageKey: r.stageKey, currency: r.currency, count: r.count, value: r.value },
+        'negative deal stage counter: drift, run scripts/reconcile-stage-totals.js --apply',
+      )
+    }
+  }
   return rows
     .filter((r) => r.count > 0)
     .map((r) => ({

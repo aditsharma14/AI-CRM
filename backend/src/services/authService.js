@@ -117,7 +117,9 @@ export async function registerOrg({ orgName, name, email, password }) {
     // Array form: it's the only way Model.create takes a session.
     // Boundary casts: create([one doc]) resolves to exactly that one document, but tsc only sees the
     // array overload's loosely typed, possibly-undefined element (as in crudService.create).
-    const org = /** @type {OrgDoc} */ ((await Organization.create([{ name: orgName }], { session }))[0])
+    const org = /** @type {OrgDoc} */ (
+      (await Organization.create([{ name: orgName, stageTotalsReady: true }], { session }))[0]
+    )
     const user = /** @type {UserDoc} */ (
       (
         await User.create([{ orgId: org._id, name, email, password, role: 'owner', isEmailVerified: true }], {

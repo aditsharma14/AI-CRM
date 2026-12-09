@@ -272,8 +272,7 @@ keeps them: every write that changes a deal's stage, value, currency or existenc
 `onChange` hook of the crud factory; move-stage; lead convert, which creates through `dealsService.create`; both
 backfill scripts) applies a `$inc` **in the same transaction**, so a rolled-back write leaves the counters alone and a
 write-conflict rerun re-applies only its own. A new deal write path must call `trackDeal`. Stage removal deletes the
-(empty) stage's rows. An org with no counter rows is answered by grouping its deals, so an old database reads right
-before it is reconciled; `node scripts/reconcile-stage-totals.js` (a dry run, then `--apply`) rebuilds them from the
+(empty) stage's rows. An org is answered by grouping its deals until `Organization.stageTotalsReady` is true (register and reconcile `--apply` set it), so an old database reads right before it is reconciled, and a negative counter is logged as drift; `node scripts/reconcile-stage-totals.js` (a dry run, then `--apply`) rebuilds them from the
 deals and is the drift guard. A one-owner board still groups that owner's deals. `stage-totals.test.js` runs random
 sequences of every write and asserts the counters equal the grouping.
 
