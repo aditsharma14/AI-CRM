@@ -14,13 +14,13 @@ const WIDTHS = [
   { width: 1280, height: 800 },
 ]
 
-/** The pages, in the order they are visited. `full`: a full-page screenshot rather than the viewport. */
+/** The pages, in the order they are visited. `full`: a full-page screenshot rather than the viewport. `ready`: the name of a region that must show first (from md up). */
 const PAGES = [
   { slug: 'dashboard', link: 'Dashboard', full: true },
   { slug: 'leads', link: 'Leads' },
   { slug: 'contacts', link: 'Contacts' },
   { slug: 'companies', link: 'Companies' },
-  { slug: 'pipeline', link: 'Pipeline' },
+  { slug: 'pipeline', link: 'Pipeline', ready: /^New, \d+ deals?$/ },
   { slug: 'tasks', link: 'Tasks' },
   { slug: 'calendar', link: 'Calendar' },
   { slug: 'settings', link: 'Settings' },
@@ -71,8 +71,10 @@ for (const { width, height } of WIDTHS) {
       await page.getByRole('button', { name: 'Try as Sales Manager' }).click()
       await expect(page).toHaveURL(/\/AI-CRM\/?$/)
 
-      for (const { slug, link, full } of PAGES) {
+      for (const { slug, link, full, ready } of PAGES) {
         await go(link)
+        // The board is lazy: the "no spinner" check alone can pass before it has mounted its loading state.
+        if (ready && width >= 768) await expect(page.getByRole('region', { name: ready })).toBeVisible()
         await shot(slug, { fullPage: Boolean(full) })
       }
 
