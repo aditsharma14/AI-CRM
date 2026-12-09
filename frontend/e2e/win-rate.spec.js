@@ -53,6 +53,8 @@ test('register → create lead → convert → move deal to Won → dashboard wi
     // Pages are lazy chunks and the router navigates in a transition, so the Leads page (with a cell of the same name)
     // stays up until the Pipeline chunk arrives: wait for the new page before clicking.
     await expect(page.getByRole('heading', { name: 'Pipeline' })).toBeVisible()
+    // From md up the page opens on the board; this flow is the dialog's, so it asks for the list.
+    await page.getByRole('button', { name: 'List' }).click()
     await page.getByRole('cell', { name: leadName }).click()
     const dialog = page.getByRole('dialog', { name: 'Edit deal' })
     await dialog.getByLabel('Stage').selectOption({ label: 'Closed Won' })
