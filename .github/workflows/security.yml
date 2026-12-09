@@ -65,13 +65,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: [backend, AI, frontend]
+        # dir is the build context; the image name must be lowercase.
+        include:
+          - { dir: backend, name: backend }
+          - { dir: AI, name: ai }
+          - { dir: frontend, name: frontend }
     steps:
       - uses: actions/checkout@v7
-      - run: docker build -t nimbus-${{ matrix.image }}:scan ./${{ matrix.image }}
+      - run: docker build -t nimbus-${{ matrix.name }}:scan ./${{ matrix.dir }}
       - uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: nimbus-${{ matrix.image }}:scan
+          image-ref: nimbus-${{ matrix.name }}:scan
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           trivyignores: .trivyignore

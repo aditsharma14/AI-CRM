@@ -1,0 +1,9 @@
+# gitleaks: the default rules, plus the findings reviewed and judged not to be secrets. Each entry says why.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Made-up throttle keys the test assigns to env to prove the HMAC key is the one in use; they key nothing real"
+paths = ['''backend/tests/login-throttle\.test\.js''']
+regexTarget = "line"
+regexes = ['''loginThrottleKey = ''']
