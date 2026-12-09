@@ -10,7 +10,8 @@
     "prepare": "husky",
     "eval": "node scripts/eval.mjs",
     "docs:check": "node scripts/ci/check-doc-links.mjs",
-    "docs:test": "node --test scripts/ci/check-doc-links.test.mjs"
+    "docs:test": "node --test scripts/ci/check-doc-links.test.mjs",
+    "isolation:test": "node --test scripts/ci/ai-isolation.test.mjs"
   },
   "devDependencies": {
     "autocannon": "8.0.0",

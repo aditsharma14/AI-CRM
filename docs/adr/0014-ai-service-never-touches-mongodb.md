@@ -11,7 +11,7 @@ and a compromised service would hold database credentials.
 ## Decision
 
 - **No database access.** The FastAPI service ([AI/app/](../../AI/app/)) has no Mongo driver in
-  [AI/requirements.txt](../../AI/requirements.txt) and the `ai` service in [docker-compose.yml](../../docker-compose.yml) has
+  [AI/requirements.txt](../../AI/requirements.txt), and a test fails if one appears and the `ai` service in [docker-compose.yml](../../docker-compose.yml) has
   no `MONGO_URI` and no host port.
 - **Express loads and minimizes the data.** The org-scoped read happens in the backend and `backend/src/services/aiBriefService.js::requestLeadBrief`
   sends a bundle with no emails, phones, user names or ids beyond history ids, capped at
@@ -43,4 +43,6 @@ and a compromised service would hold database credentials.
 - `backend/tests/ai-brief.test.js::"drops citations that point outside the bundle"`
 - `backend/tests/ai-brief.test.js::"an answer that fails our own schema is AI_BAD_OUTPUT"`
 - `AI/tests/test_lead_brief.py::"test_lead_brief_and_metrics_need_the_internal_token"`
-- No direct test that the service has no database access: it is structural (no driver, no connection string), which a reviewer can check in the two files above.
+- `AI/tests/test_no_database.py::"test_no_mongo_driver_is_in_any_requirements_file"` (pymongo, motor, mongoengine, beanie and kin)
+- `AI/tests/test_no_database.py::"test_no_mongo_driver_is_imported_under_app"`
+- `scripts/ci/ai-isolation.test.mjs::"the ai service has no MONGO env and no depends_on mongo"` (every docker-compose file; CI job `repo`)

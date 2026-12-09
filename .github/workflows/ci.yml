@@ -28,6 +28,7 @@ jobs:
       - run: npx prettier --check .
       - run: npm run docs:test
       - run: npm run docs:check
+      - run: npm run isolation:test
 
   # The FastAPI service: ruff lint and format, and pytest (a placeholder until S2.1 builds the app).
   # Dev tools only; the runtime requirements join when there are real tests to run.
