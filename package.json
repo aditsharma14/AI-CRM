@@ -8,7 +8,9 @@
     "lint": "npm --prefix backend run lint && npm --prefix frontend run lint && node scripts/ruff.mjs check AI",
     "typecheck": "npm --prefix backend run typecheck && npm --prefix frontend run typecheck",
     "prepare": "husky",
-    "eval": "node scripts/eval.mjs"
+    "eval": "node scripts/eval.mjs",
+    "docs:check": "node scripts/ci/check-doc-links.mjs",
+    "docs:test": "node --test scripts/ci/check-doc-links.test.mjs"
   },
   "devDependencies": {
     "autocannon": "8.0.0",

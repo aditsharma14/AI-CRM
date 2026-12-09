@@ -15,5 +15,7 @@ export default {
     `node scripts/ruff.mjs check --fix ${quote(files)}`,
     `node scripts/ruff.mjs format ${quote(files)}`,
   ],
+  // A function returns one command, so the docs check runs once per commit, and only when a .md file is staged.
+  '**/*.md': () => 'node scripts/ci/check-doc-links.mjs',
   '*': 'node_modules/.bin/prettier --write --ignore-unknown',
 }
