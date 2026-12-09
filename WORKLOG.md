@@ -823,3 +823,33 @@ visual 56 screenshots, green in CI against the committed baselines; initial JS 1
   then read a red one like any other failure. If CI shows noise the Windows dry run could not, raise `threshold` first.
 - The visual suite covers pages; the kit is in Ladle but not in the visual suite (a Ladle build could be screenshotted).
 - A Kanban board (CLAUDE.md §9) and the Vitest "failed to find the runner" streaks are still open.
+
+---
+
+## 2026-12-09 · Phase 1: Hardening and security
+
+**Goal:** non-root containers with healthchecks, no database port outside dev, a throttle key of its own, security scans
+in CI, and a STRIDE model tied to tests ([docs/security.md](docs/security.md)).
+
+**Commits:** non-root containers, HEALTHCHECKs, worker heartbeat, Mongo port only in a dev override; a CI fix for the
+Mongo-port check (`docker compose port` prints a bogus address when unpublished: read `docker inspect` instead);
+`LOGIN_THROTTLE_KEY` replaces `JWT_ACCESS_SECRET` as the throttle's HMAC key; the Security workflow; its fixes (image
+names, npm removed from the Node runtime image, `apk upgrade` on nginx, `apt-get upgrade` and no pip on the AI image,
+a gitleaks allowlist for two test keys); this docs commit.
+
+**Decisions:** the worker beats on every tick and every poll while a job runs, healthy under 3 polls old (floor 3 s);
+the throttle key has a dev default and is required (32+, not a placeholder, not the JWT secret) in production; rotating
+it only resets 15-minute counters; the client image is `nginx-unprivileged` on 8080 (the Pages demo is a static build
+and is unaffected). No ADR: phase 3 starts `docs/adr/` and covers these.
+
+**Verified:** red first: the heartbeat test (1), the key tests (11: 9 config, 2 throttle). Backend 894 passed, lint,
+typecheck, format clean; CI green on every push. Security workflow green on the last push. Docker is not installed on
+this machine, so the image and compose changes were proven by the CI `docker` job only (it failed once, on my check's
+own bug, and was fixed forward).
+**Trivy/audit findings:** fixed, none suppressed ([.trivyignore](.trivyignore) is empty): backend 22 HIGH (npm's bundled
+`tar`) by removing npm; frontend 78 (3 CRITICAL, OS packages) by `apk upgrade`; AI 14 (OS packages, pip's vendored
+urllib3/msgpack, setuptools) by `apt-get upgrade` and removing pip. `npm audit` and `pip-audit` found nothing.
+**Local test run:** the full backend suite stalled or hit "failed to find the runner" on this machine several times; it
+passed with `--maxWorkers=3` (about 4 minutes).
+**Next:** make the Security jobs required after a few clean weeks.
+

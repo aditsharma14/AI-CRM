@@ -1,0 +1,60 @@
+# Security model
+
+Threats to Nimbus CRM by STRIDE category, the mitigation in the code, and the test or CI job that proves it. A row
+without a test or job says so under [Gaps](#gaps); nothing here is claimed on trust. Architecture:
+[CLAUDE.md](../CLAUDE.md#1-architecture). Authorization rules: [§4 tenancy](../CLAUDE.md#4-tenancy) and [§5 permissions](../CLAUDE.md#5-permissions).
+
+## Trust boundaries
+
+| Boundary | Crossing | Control |
+|---|---|---|
+| Internet → nginx (`client`, uid 101, :8080) | Browser requests | Same-origin only; nginx proxies `/api` and nothing else |
+| nginx → API (`api`, uid 1000, :5000) | `/api/v1/*` | JWT, permission, validation, org scope ([auth.js](../backend/src/middleware/auth.js), [guards.js](../backend/src/middleware/guards.js)) |
+| API / worker → AI service (`ai`, uid 10001, no host port) | `X-Internal-Token` | Shared token, minimal bundle, answer re-validated by Express |
+| API / worker → MongoDB (no host port in the base compose file) | Driver | Every query scoped by `orgId` |
+| Dev host → MongoDB | `docker-compose.override.yml`, 127.0.0.1 only | Dev only: a deployment uses the base file |
+
+## STRIDE
+
+| | Threat | Mitigation | Proof |
+|---|---|---|---|
+| **S**poofing | Guessing or stuffing passwords | Three-counter login throttle in MongoDB (5 per account+IP, 20 per account, 50 per IP, 15 min), keyed by `LOGIN_THROTTLE_KEY` | [login-throttle.test.js](../backend/tests/login-throttle.test.js), [config-secrets.test.js](../backend/tests/config-secrets.test.js) (production refuses a missing, short, placeholder or JWT-equal key) |
+| | Finding which emails exist | Same 401 for unknown and wrong; one dummy bcrypt compare for unknown emails | [login-timing.test.js](../backend/tests/login-timing.test.js), [login-hashing.test.js](../backend/tests/login-hashing.test.js) |
+| | Forged or weak access tokens | Verified JWT; production refuses a short or placeholder `JWT_ACCESS_SECRET` | [config-secrets.test.js](../backend/tests/config-secrets.test.js), [auth.test.js](../backend/tests/auth.test.js) |
+| | Stolen refresh token replayed | Hashed, rotated, family revoked on reuse past a 10 s grace; httpOnly, Secure, SameSite=strict, path-scoped cookie | [refresh-reuse.test.js](../backend/tests/refresh-reuse.test.js), [production-settings.test.js](../backend/tests/production-settings.test.js) |
+| | A caller posing as the API to the AI service | `X-Internal-Token`, 401 without it; the service refuses to start without a real token | `test_lead_brief.py`, `test_app.py` in [AI/tests/](../AI/tests/) |
+| | Test control port (plants tokens) reachable in production | `e2e-server.js` refuses to start in production | [e2e-server-guard.test.js](../backend/tests/e2e-server-guard.test.js) |
+| **T**ampering | Writing another tenant's or user's records; mass assignment (`orgId`, owner fields) | `orgId` from the token only; ownership and membership policies; body `orgId` stripped | [ownership.matrix.test.js](../backend/tests/ownership.matrix.test.js), [mass-assignment.test.js](../backend/tests/mass-assignment.test.js), [membership.unit.test.js](../backend/tests/membership.unit.test.js), [cross-org.test.js](../backend/tests/cross-org.test.js) |
+| | References pointing into another org | `assertReferencesInOrg`, `scopedPopulate` | [cross-org-refs.test.js](../backend/tests/cross-org-refs.test.js), [cross-org-populate.test.js](../backend/tests/cross-org-populate.test.js), [references.unit.test.js](../backend/tests/references.unit.test.js) |
+| | Lost updates, double submits | Atomic single-document writes; `Idempotency-Key` | [deal-move-race.test.js](../backend/tests/deal-move-race.test.js), [idempotency.test.js](../backend/tests/idempotency.test.js) |
+| | Poisoned prompt data | AI input is data, output re-validated; injection defences | `test_lead_brief.py`, [ai-brief.test.js](../backend/tests/ai-brief.test.js) |
+| | Vulnerable or tampered dependencies and images | Weekly and per-push audits, image scans, CodeQL | CI job `Security` ([security.yml](../.github/workflows/security.yml)): `audit`, `trivy`, `codeql` |
+| **R**epudiation | A write with no record of who did it | Every CRM mutation is logged in the same transaction as its write | [audit-atomic.test.js](../backend/tests/audit-atomic.test.js), [activity-log.unit.test.js](../backend/tests/activity-log.unit.test.js) |
+| **I**nformation disclosure | Cross-tenant reads; a 403 that reveals another org's record | Scoped queries; 404 for another org, 403 only inside the org | [cross-org.test.js](../backend/tests/cross-org.test.js), [ownership.matrix.test.js](../backend/tests/ownership.matrix.test.js) |
+| | Secrets in the repo or history | gitleaks over the full history, redacted output | CI job `Security`: `gitleaks` ([.gitleaks.toml](../.gitleaks.toml) lists the reviewed false positives) |
+| | Secrets in logs | pino redaction of credentials | [logger.js](../backend/src/config/logger.js) (no dedicated test: see Gaps) |
+| | PII sent to the AI service | Minimal bundle: no emails, phones or users | [ai-brief.test.js](../backend/tests/ai-brief.test.js) |
+| | Database reachable from outside the compose network | No Mongo host port in the base file; the CI `docker` job runs that file and fails if one is published | CI job `docker`: [docker-smoke.sh](../scripts/ci/docker-smoke.sh) |
+| | Cached API responses | `Cache-Control: no-store` on every API response | [production-settings.test.js](../backend/tests/production-settings.test.js) |
+| **D**enial of service | Request floods | Per-visitor `/api` limiter on the trusted-proxy address; forged `X-Forwarded-For` gets no new bucket | [rate-limit.test.js](../backend/tests/rate-limit.test.js), [trust-proxy.test.js](../backend/tests/trust-proxy.test.js) |
+| | Oversized bodies | 100 kB JSON limit, 413 in the envelope | [error-contract.test.js](../backend/tests/error-contract.test.js) |
+| | AI cost and queue abuse | Per-org hourly AI limits and single-flight in MongoDB, shared by replicas | [shared-state.test.js](../backend/tests/shared-state.test.js), [ai-jobs.test.js](../backend/tests/ai-jobs.test.js) |
+| | A hung worker unnoticed | Worker heartbeat file; the container is unhealthy when it stops beating | [ai-jobs.test.js](../backend/tests/ai-jobs.test.js) (heartbeat), CI job `docker` (every service healthy) |
+| **E**levation of privilege | A member acting as admin; admins granting admin; self-promotion | `requirePermission`, membership policy (owner-managed admins, nobody acts on themselves) | [org-admin.test.js](../backend/tests/org-admin.test.js), [membership.unit.test.js](../backend/tests/membership.unit.test.js) |
+| | A process escaping its container as root | Every image runs a non-root user; npm and pip removed from runtime images | CI job `docker`: the smoke test checks the real uid of PID 1 in each container |
+
+## Supply chain and CI scans
+
+[security.yml](../.github/workflows/security.yml) runs on every push to `main`, on pull requests (Dependabot's
+included) and weekly. Details and the suppression rules: [docs/ci.md](ci.md#security-scans).
+
+## Gaps
+
+Open, deliberately not hidden (also in [known-issues](known-issues.md)):
+
+1. **No email verification, no email sending** ([CLAUDE.md §9](../CLAUDE.md#9-known-gaps)): anyone can register an org with any address.
+2. **No per-IP limit on registration** beyond the `/api` limiter.
+3. **A token without `orgId`** has no explicit guard ([§4](../CLAUDE.md#4-tenancy)); [missing-org.test.js](../backend/tests/missing-org.test.js) covers an org that was deleted, not a malformed token.
+4. **Log redaction has no dedicated test.** The redact paths are in code only.
+5. **Access tokens live 15 minutes after a role change** (documented, tested only as far as expiry).
+6. **The security jobs are not required checks yet**, like `visual`: they become required after a run of clean weeks.

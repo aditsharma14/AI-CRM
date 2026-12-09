@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 Project memory for **Nimbus CRM**: a multi-tenant sales CRM with an AI assistant layer.
-Read this before changing anything. Overview: [readme.md](readme.md). History: [WORKLOG.md](WORKLOG.md) (recent sessions; older ones in [docs/history.md](docs/history.md)). Detail: [docs/conventions.md](docs/conventions.md), [docs/frontend.md](docs/frontend.md) (design system), [docs/known-issues.md](docs/known-issues.md).
+Read this before changing anything. Overview: [readme.md](readme.md). History: [WORKLOG.md](WORKLOG.md) (recent sessions; older ones in [docs/history.md](docs/history.md)). Detail: [docs/conventions.md](docs/conventions.md), [docs/frontend.md](docs/frontend.md) (design system), [docs/known-issues.md](docs/known-issues.md), [docs/security.md](docs/security.md) (STRIDE model).
 
 ## 1. Architecture
 
@@ -216,8 +216,8 @@ Read in [backend/src/config/index.js](backend/src/config/index.js) (`GIT_COMMIT`
 - **Checks (repo root):** `npm run lint` (ESLint, zero warnings, plus ruff), `npm run typecheck`, `npm run format:check`. The husky
   pre-commit hook runs them on staged files and blocks the commit; see [CONTRIBUTING.md](CONTRIBUTING.md). Logs are pino JSON.
 - **CI** ([docs/ci.md](docs/ci.md)): `repo`, `ai`, `backend` (fails below 98.65% `src/services` line coverage), `frontend`, `e2e`,
-  `docker` (compose stack, PRIMARY replica set, [smoke.mjs](scripts/smoke.mjs) through nginx). They run on every push to `main` (never cancelled there). A seventh job, `visual`, is not required yet ([docs/ci.md](docs/ci.md#visual-regression)). The ruleset requires the 6 checks on PRs; the repository admin bypasses it for direct pushes, so the local checks come first and a red `main` is fixed forward immediately ([CONTRIBUTING.md](CONTRIBUTING.md)).
-- **Docker:** compose sets the api's own env (replica-set `MONGO_URI`, `CLIENT_ORIGIN`, a dev-only JWT secret); `backend/.env` is optional;
+  `docker` (compose stack, PRIMARY replica set, [smoke.mjs](scripts/smoke.mjs) through nginx). They run on every push to `main` (never cancelled there). A seventh job, `visual`, is not required yet ([docs/ci.md](docs/ci.md#visual-regression)), nor is the separate `Security` workflow ([docs/ci.md](docs/ci.md#security-scans)). The ruleset requires the 6 checks on PRs; the repository admin bypasses it for direct pushes, so the local checks come first and a red `main` is fixed forward immediately ([CONTRIBUTING.md](CONTRIBUTING.md)).
+- **Docker:** every image runs as a non-root user (the CI `docker` job checks the real uid of each container) and has a HEALTHCHECK (the worker's is a heartbeat file, [worker-health.js](backend/scripts/worker-health.js)). The base compose file publishes no Mongo port; [docker-compose.override.yml](docker-compose.override.yml) (dev, loaded automatically) publishes it on 127.0.0.1. Threats and proofs: [docs/security.md](docs/security.md). Compose sets the api's own env (replica-set `MONGO_URI`, `CLIENT_ORIGIN`, a dev-only JWT secret); `backend/.env` is optional;
   `.dockerignore` keeps `.env` and `node_modules` out. An existing DB after an index change: `node scripts/sync-indexes.js --apply` (backend/).
   An existing DB whose deals predate the required `currency` (per-currency totals): in `backend/`, `node scripts/backfill-deal-currency.js` (a dry run) then `--apply` (idempotent, sets the org's currency on deals without one), **then** `node scripts/sync-indexes.js --apply` (builds the two new dashboard indexes and drops the two old ones). Backfill first: until every deal has a currency a currency-less deal is grouped under `null`.
   An existing DB whose orgs predate `closes` on pipeline stages: `node scripts/backfill-closing-stages.js` (a dry run) then `--apply` (backend/; idempotent, flags only unflagged won/lost stages; until it runs, closing falls back to the keys `won`/`lost` and logs a warning once per org).

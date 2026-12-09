@@ -57,6 +57,28 @@ The stack is all four services: `client`, `api`, `mongo` and `ai` (on the fake p
 **Caching:** npm in every Node job (keyed on the lockfiles) and pip in the `ai` job (keyed on
 `AI/requirements-dev.txt`). Docker layers aren't cached; the whole docker job, builds included, takes about 50 s.
 
+## Security scans
+
+[security.yml](../.github/workflows/security.yml) is a workflow of its own (CI stays the six required jobs plus `visual`).
+It runs on every push to `main`, on pull requests, so Dependabot's are scanned, and weekly (Mondays 04:17 UTC), because
+advisories appear without a push. It is **not a required check yet**; it becomes one after a few clean weeks.
+
+| Job | What it runs |
+|---|---|
+| `codeql` | CodeQL for JavaScript/TypeScript and Python; results in the Security tab |
+| `audit` | `npm audit --omit=dev --audit-level=high` in `backend/` and `frontend/`, `pip-audit -r AI/requirements.txt --strict` |
+| `trivy` | Builds the three images and scans them (HIGH and CRITICAL, only findings with a fixed version) |
+| `gitleaks` | The whole git history, output redacted; reviewed false positives in [.gitleaks.toml](../.gitleaks.toml) |
+
+**Fix first, suppress last.** A finding with a fixed version gets the fix (the images run `apk upgrade` or
+`apt-get upgrade` at build time; the runtime images carry no npm or pip). One with no fix goes in
+[.trivyignore](../.trivyignore) as `CVE-… exp:YYYY-MM-DD` with a reason above it; Trivy stops honoring it on that date,
+so the job fails again and someone looks. Nothing is suppressed today. `npm audit` and `pip-audit` have no expiry
+syntax: if one is ever needed it goes in the workflow with a dated comment.
+
+The `docker` job runs with `COMPOSE_FILE=docker-compose.yml` (no dev override), waits for every service to be healthy,
+checks the real uid of PID 1 in each container is not 0, and that Mongo publishes no host port.
+
 ## Visual regression
 
 The `visual` job ([ci.yml](../.github/workflows/ci.yml)) screenshots the **demo build** with Playwright
