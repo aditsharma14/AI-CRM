@@ -5,7 +5,7 @@ import { auth } from '../middleware/auth.js'
 import { requirePermission, validate } from '../middleware/guards.js'
 import { idempotent } from '../middleware/idempotency.js'
 import { idParam } from '../schemas/common.js'
-import { dealCreate, dealListQuery, dealMoveStage, dealUpdate } from '../schemas/deals.js'
+import { dealBoardQuery, dealCreate, dealListQuery, dealMoveStage, dealUpdate } from '../schemas/deals.js'
 import * as dealsService from '../services/dealsService.js'
 import { apiResponse, asyncHandler } from '../utils/http.js'
 
@@ -20,6 +20,14 @@ router.get(
     const { items, meta } = await dealsService.list(req.user, req.query)
     apiResponse(res, items, meta)
   }),
+)
+
+// Before '/:id', or "board" would be read as an id.
+router.get(
+  '/board',
+  requirePermission('crm', 'read'),
+  validate({ query: dealBoardQuery }),
+  asyncHandler(async (req, res) => apiResponse(res, await dealsService.board(req.user, req.query))),
 )
 
 router.get(

@@ -163,3 +163,24 @@ guards the plans; this benchmark is the number.
   pages sorted results), which would also give prefix and fuzzy matching.
 - **Writes:** each lead write now updates 7 indexes (was 6). The single-field `orgId_1` (from `index: true`) is now a
   prefix of every list index and could go; worth measuring under a bulk import before adding more.
+
+## Kanban board (`GET /deals/board`, phase 2)
+
+One call for every stage: a single covered aggregation for the per-stage, per-currency totals over **all** deals, plus the
+20 newest cards per stage (an index scan in card order, no sort; 20 keys and 20 documents each). Same method as above
+(10 connections, 3 runs of 10 s, median). Results: `bench/results/board10k.json` and `board100k.json`; re-run with
+`BENCH_DEALS=100000 node scripts/bench/seed.mjs` then `node scripts/bench/run.mjs <label>`.
+
+| Deals in the big org | Request | p50 ms | p95 ms | req/s |
+|---|---|---|---|---|
+| 10,000 (the S1.9 size) | whole org | 76 | **106** | 122 |
+| 10,000 | one owner | 78 | **114** | 120 |
+| 100,000 | whole org | 251 | **458** | 32 |
+| 100,000 | one owner (about 5% of the deals) | 108 | **198** | 82 |
+
+**Against the 200 ms budget:** met at 10,000 deals; **missed at 100,000 for the whole-org board (458 ms)**, met by 2 ms
+for one owner. The cost is the totals aggregation, which reads one index key per deal (100,000 keys, 62 ms alone, and
+the machine's cores are the limit at 10 connections); the 12 card queries add about 5 ms. The dashboard overview has
+the same shape (214 ms at 100,000 deals, 81 ms at 10,000). The fix is not to read every deal per request: keep per-stage
+totals (a cache in MongoDB with single-flight, or counters written with each deal write). Not done: it is a design
+decision (known-issues.md).

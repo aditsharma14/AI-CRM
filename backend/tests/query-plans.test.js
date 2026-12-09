@@ -223,6 +223,45 @@ describe('query plans of the five most-used reads', () => {
     }
   })
 
+  describe('GET /deals/board', () => {
+    const CARDS = '{orgId_1_stageKey_1_createdAt_-1__id_-1}'
+    const OWNER_CARDS = '{orgId_1_ownerId_1_stageKey_1_createdAt_-1__id_-1}'
+
+    it('whole org: the totals are one aggregation answered from the stage index alone', async () => {
+      const plans = await plansFor('/deals/board')
+      for (const { plan } of plans) expect(plan).not.toContain('COLLSCAN')
+      const [totals, ...more] = onlyOn(plans, 'deals').filter((p) => p.kind === 'aggregate')
+      expect(more, 'one aggregation for every stage').toEqual([])
+      expect(totals.plan).toContain('{orgId_1_stageKey_1_currency_1_value_1}')
+      expect(totals.plan).not.toContain('FETCH')
+      expect(totals.docsExamined, totals.plan).toBe(0)
+    })
+
+    it('whole org: each stage’s 20 cards are an index scan in card order on {orgId, stageKey, createdAt, _id}: no sort, only the cards read', async () => {
+      const cards = onlyOn(await plansFor('/deals/board'), 'deals').filter((p) => p.kind === 'find')
+      expect(cards).toHaveLength(6) // one per stage of the default pipeline
+      for (const { plan, docsExamined } of cards) {
+        expect(plan).toContain(`IXSCAN ${CARDS}`)
+        expect(sortsInMemory(plan), plan).toBe(false)
+        expect(docsExamined, plan).toBeLessThanOrEqual(20)
+      }
+    })
+
+    it('one owner: the cards use {orgId, ownerId, stageKey, createdAt, _id} the same way, and nothing scans the collection', async () => {
+      const plans = await plansFor(`/deals/board?ownerId=${ctx.users.owner._id}`)
+      for (const { plan } of plans) expect(plan).not.toContain('COLLSCAN')
+      const cards = onlyOn(plans, 'deals').filter((p) => p.kind === 'find')
+      expect(cards).toHaveLength(6)
+      for (const { plan, docsExamined } of cards) {
+        expect(plan).toContain(`IXSCAN ${OWNER_CARDS}`)
+        expect(sortsInMemory(plan), plan).toBe(false)
+        expect(docsExamined, plan).toBeLessThanOrEqual(20)
+      }
+      const [totals] = onlyOn(plans, 'deals').filter((p) => p.kind === 'aggregate')
+      expect(totals.plan).toMatch(/{orgId_1_ownerId_1[_}]/) // an owner-prefixed index; the deals are fetched for their value
+    })
+  })
+
   it('dashboard overview: lead counts are one bounded COUNT_SCAN per status, not a walk over every lead', async () => {
     const plans = onlyOn(await plansFor('/dashboard/overview'), 'leads')
     expect(plans.length).toBeGreaterThan(0)

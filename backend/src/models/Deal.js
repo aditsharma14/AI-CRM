@@ -37,6 +37,12 @@ dealSchema.index({ orgId: 1, createdAt: -1, _id: -1 })
 dealSchema.index({ orgId: 1, stageKey: 1, currency: 1, value: 1 })
 dealSchema.index({ orgId: 1, status: 1, currency: 1, value: 1 })
 dealSchema.index({ orgId: 1, ownerId: 1 })
+// The Kanban board's cards: the 20 newest deals of one stage (A), and of one owner's in one stage (B). Both are the
+// Pipeline order with the stage (and owner) equalities in front, so the first 20 index entries are the 20 cards and no
+// sort runs. B also starts with { orgId, ownerId }, so it serves everything the index above does; that one stays for
+// databases not yet synced, and `node scripts/sync-indexes.js --apply` builds both (CLAUDE.md §6).
+dealSchema.index({ orgId: 1, stageKey: 1, createdAt: -1, _id: -1 })
+dealSchema.index({ orgId: 1, ownerId: 1, stageKey: 1, createdAt: -1, _id: -1 })
 dealSchema.index({ orgId: 1, closedAt: 1 })
 
 /** Plain field shape inferred from the schema — what services read and write. */

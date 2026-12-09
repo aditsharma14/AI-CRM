@@ -40,6 +40,8 @@ const ENDPOINTS = [
   ['lead list, search', '/leads?limit=20&q=sharma'],
   ['deal list', '/deals?limit=20&sort=-createdAt'],
   ['dashboard overview', '/dashboard/overview'],
+  // The Kanban board (S2.7): one call for every stage. The owner variant is added below, once the owner's id is known.
+  ['deal board', '/deals/board'],
 ]
 
 // The database's indexes are made to match the models first: a run measures the code as it is.
@@ -55,6 +57,7 @@ const api = spawn(process.execPath, ['src/server.js'], {
     PORT: String(PORT),
     MONGO_URI: BENCH_URI,
     JWT_ACCESS_SECRET: randomBytes(32).toString('hex'), // per run; never written anywhere
+    LOGIN_THROTTLE_KEY: randomBytes(32).toString('hex'), // production boots refuse a missing one
     ACCESS_TOKEN_TTL: '2h',
     CLIENT_ORIGIN: 'http://localhost:5173',
     RATE_LIMIT_MAX: '1000000000',
@@ -83,9 +86,11 @@ const login = await fetch(`${API}/auth/login`, {
   headers: { 'content-type': 'application/json' },
   body: JSON.stringify({ email: BENCH_EMAIL, password: BENCH_PASSWORD }),
 })
-const token = (await login.json()).data?.accessToken
+const session = (await login.json()).data
+const token = session?.accessToken
 if (!token) throw new Error(`bench: sign-in failed (${login.status}); run scripts/bench/seed.mjs first`)
 const headers = { authorization: `Bearer ${token}` }
+ENDPOINTS.push(['deal board, one owner', `/deals/board?ownerId=${session.user.id}`])
 
 /** A plan tree as one line, outermost stage first: "LIMIT > FETCH > IXSCAN {orgId_1_status_1}". */
 function stages(plan) {

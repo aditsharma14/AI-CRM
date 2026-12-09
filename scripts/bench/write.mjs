@@ -53,6 +53,7 @@ const api = spawn(process.execPath, ['src/server.js'], {
     PORT: String(PORT),
     MONGO_URI: BENCH_URI,
     JWT_ACCESS_SECRET: randomBytes(32).toString('hex'), // per run; never written anywhere
+    LOGIN_THROTTLE_KEY: randomBytes(32).toString('hex'), // production boots refuse a missing one
     ACCESS_TOKEN_TTL: '2h',
     CLIENT_ORIGIN: 'http://localhost:5173',
     RATE_LIMIT_MAX: '1000000000',

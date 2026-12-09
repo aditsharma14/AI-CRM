@@ -739,6 +739,42 @@ export function createDemoApi({ now = () => new Date() } = {}) {
       )
       return [activity]
     }),
+    // The Kanban board (dealsService.board): per stage in order the count, per-currency totals over every deal and the 20
+    // newest cards; deals in a stage the pipeline lacks under `orphans`. Before the crud routes, or "board" is an :id.
+    route('get', '/deals/board', ({ url }) => {
+      const params = url.searchParams
+      for (const key of new Set(params.keys())) if (key !== 'ownerId') throw badRequest(`Unrecognized key: "${key}"`)
+      const ownerId = params.get('ownerId') || undefined
+      if (ownerId !== undefined && id(ownerId) !== true) throw badRequest('ownerId: Invalid id')
+      const deals = db.deals.filter((d) => ownerId === undefined || d.ownerId === ownerId)
+      const column = (inColumn) => {
+        const mine = deals.filter((d) => inColumn(d.stageKey))
+        const totals = new Map()
+        for (const d of mine) totals.set(d.currency, (totals.get(d.currency) ?? 0) + d.value)
+        const cards = mine
+          .toSorted((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : b._id < a._id ? -1 : 1))
+          .slice(0, 20)
+          .map((d) => ({
+            ...clone(d),
+            contactIds: d.contactIds ?? [],
+            companyId: populateRef(d.companyId) ?? undefined,
+          }))
+        return {
+          count: mine.length,
+          totals: [...totals].sort(([a], [b]) => a.localeCompare(b)).map(([currency, value]) => ({ currency, value })),
+          deals: cards,
+        }
+      }
+      const known = new Set(db.org.pipelineStages.map((s) => s.key))
+      return [
+        {
+          stages: db.org.pipelineStages
+            .toSorted((a, b) => a.order - b.order)
+            .map((stage) => ({ ...clone(stage), closes: stage.closes ?? null, ...column((key) => key === stage.key) })),
+          orphans: column((key) => !known.has(key)),
+        },
+      ]
+    }),
     ...Object.keys(RESOURCES).flatMap(crudRoutes),
 
     // The AI lead brief, answered like the API with the AI service on the fake provider (leadBrief.js): a cached brief

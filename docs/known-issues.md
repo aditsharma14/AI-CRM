@@ -9,6 +9,10 @@ plus a record of what has been resolved. Newest resolutions first.
   The next refresh or reload signs the tab out (the e2e checks this).
 - **Marking a notification read from the bell panel fails silently.** The panel closes on click, so there's nowhere to
   show the error; the dot just stays. The only mutation without error UI (S1.7 audit).
+- **The whole-org Kanban board misses the 200 ms budget at 100,000 deals** (phase 2): p95 458 ms (106 ms at 10,000;
+  one owner 198 ms). Every request sums every deal's value with a covered scan of one index key per deal. Fix by not
+  reading them all: per-stage totals kept as a cache in MongoDB with single-flight, or as counters written with each deal
+  write. Not built: either is a design decision. Numbers: [bench/sde1-baseline.md](../bench/sde1-baseline.md#kanban-board-get-dealsboard-phase-2).
 - **Search sorts every text match in memory** (S1.9): the org-prefixed text index finds the matches, then they are
   sorted by date (4,258 for "sharma" at 100k leads, 15 ms). Fine now; at 10x data see "At 10x" in
   [bench/sde1-baseline.md](../bench/sde1-baseline.md) (relevance order or Atlas Search).

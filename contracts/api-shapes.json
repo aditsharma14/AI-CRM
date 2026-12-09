@@ -376,6 +376,57 @@
     "error": "null",
     "meta": "null"
   },
+  "GET /deals/board": {
+    "success": "boolean",
+    "data": {
+      "stages": [
+        {
+          "key": "string",
+          "label": "string",
+          "order": "number",
+          "closes": "null|string",
+          "count": "number",
+          "totals": [
+            {
+              "currency": "string",
+              "value": "number"
+            }
+          ],
+          "deals": [
+            {
+              "_id": "id",
+              "orgId": "id",
+              "title": "string",
+              "value": "number",
+              "currency": "string",
+              "stageKey": "string",
+              "probability": "number",
+              "contactIds": ["id"],
+              "ownerId": "id",
+              "status": "string",
+              "createdAt": "date",
+              "updatedAt": "date",
+              "__v": "number",
+              "companyId?": {
+                "_id": "id",
+                "name": "string"
+              },
+              "convertedFromLeadId?": "id",
+              "closedAt?": "date",
+              "wonLostReason?": "string"
+            }
+          ]
+        }
+      ],
+      "orphans": {
+        "count": "number",
+        "totals": [],
+        "deals": []
+      }
+    },
+    "error": "null",
+    "meta": "null"
+  },
   "GET /leads": {
     "success": "boolean",
     "data": [

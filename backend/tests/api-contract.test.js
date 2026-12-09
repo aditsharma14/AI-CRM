@@ -175,6 +175,8 @@ beforeAll(async () => {
   await hit('GET /deals/:id', 200, { path: `/deals/${converted._id}` })
   await hit('GET /deals', 200)
   await hit('GET /deals', 200, { query: { limit: 1 } })
+  await hit('GET /deals/board', 200)
+  await hit('GET /deals/board', 200, { query: { ownerId: deal.ownerId } })
   await hit('GET /deals/:id', 200, { path: `/deals/${deal._id}` })
   await hit('PATCH /deals/:id', 200, { path: `/deals/${deal._id}`, body: { probability: 100 } })
   await hit('GET /deals/:id', 200, { path: `/deals/${bareDeal._id}` })

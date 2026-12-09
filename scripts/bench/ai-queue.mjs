@@ -39,6 +39,7 @@ const env = {
   NODE_ENV: 'production',
   MONGO_URI: uri,
   JWT_ACCESS_SECRET: randomBytes(32).toString('hex'),
+  LOGIN_THROTTLE_KEY: randomBytes(32).toString('hex'), // production boots refuse a missing one
   CLIENT_ORIGIN: 'http://localhost:5173',
   RATE_LIMIT_MAX: '1000000000',
   LOG_LEVEL: 'silent',

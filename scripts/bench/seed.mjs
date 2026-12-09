@@ -270,7 +270,15 @@ async function main(uri = BENCH_URI) {
   const m = await models()
   await mongoose.connection.dropDatabase()
 
-  const big = { users: 20, companies: 2000, leads: 100_000, deals: 10_000, activities: 50_000, logs: 20_000 }
+  // BENCH_DEALS=100000 for the Kanban board's 100k-deal run (bench/sde1-baseline.md); the default is the S1.9 size.
+  const big = {
+    users: 20,
+    companies: 2000,
+    leads: 100_000,
+    deals: Number(process.env.BENCH_DEALS) || 10_000,
+    activities: 50_000,
+    logs: 20_000,
+  }
   const small = { users: 2, companies: 20, leads: 200, deals: 20, activities: 100, logs: 50 }
   const orgs = [
     org('Bench Big Org', 0, big),
