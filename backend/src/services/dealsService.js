@@ -72,6 +72,28 @@ function stageIn(stages, stageKey) {
 }
 
 /**
+ * Records that a deal has just entered `stageKey`, inside the caller's transaction, after the deal's own write. The
+ * stage must still exist, and the write touches the org's pipeline revision, which removing a stage also touches: of a
+ * move into a stage and that stage's removal at the same time, one hits a write conflict. The transaction reruns it,
+ * and the rerun sees the other's result: the stage is gone (this 409), or holds a deal (the removal's 409).
+ * Every move or create of a deal therefore writes the org document, so moves within one org serialize on it; at CRM
+ * volumes that is a retry now and then, not a queue.
+ * @param {unknown} orgId
+ * @param {string} stageKey
+ * @param {import('mongoose').ClientSession} session
+ * @returns {Promise<void>}
+ * @throws {import('../utils/http.js').AppError} 409 CONFLICT
+ */
+async function claimStage(orgId, stageKey, session) {
+  const { matchedCount } = await Organization.updateOne(
+    { _id: orgId, 'pipelineStages.key': stageKey },
+    { $inc: { pipelineRev: 1 } },
+    { session },
+  )
+  if (!matchedCount) throw conflict('The pipeline changed while this deal was being saved. Reload and try again.')
+}
+
+/**
  * A new deal goes in the requested stage, which must be one of the org's,
  * or else the org's first stage (lowest `order`), never a hardcoded key; in
  * the requested currency, or else the org's.
@@ -98,6 +120,7 @@ export async function create(actor, body, { session } = {}) {
   if (closing) Object.assign(deal, { status: closing, closedAt: new Date() })
   // A deal created in an open stage is already in that state: no second write.
   if (deal.isModified()) await deal.save({ session })
+  await claimStage(actor.orgId, toStage.key, session)
   await recordStage(deal, toStage, actor, { isCreate: true, session })
   return deal
 }
@@ -157,6 +180,7 @@ export async function moveStage(actor, dealId, stageKey, wonLostReason) {
       }
       throw await missOrForbidden(Deal, actor, dealId)
     }
+    await claimStage(orgId, toStage.key, session)
     await recordStage(moved, toStage, actor, { isCreate: false, session })
     return moved
   })

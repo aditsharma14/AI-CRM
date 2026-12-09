@@ -66,6 +66,10 @@ const organizationSchema = new Schema(
 
     teams: { type: [teamSchema], default: [] },
     pipelineStages: { type: [pipelineStageSchema], default: () => DEFAULT_PIPELINE_STAGES },
+    // Bumped by every write that decides which deals sit in which stage: removing a stage, and a deal entering one
+    // (dealsService). Two such writes on one org conflict, so a stage can't be removed while a deal moves into it.
+    // Internal: never in an API response (select: false), so the contracts/ shapes don't change.
+    pipelineRev: { type: Number, default: 0, select: false },
     emailTemplates: { type: [emailTemplateSchema], default: [] },
     inviteTokens: { type: [inviteTokenSchema], default: [], select: false },
   },

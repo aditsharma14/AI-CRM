@@ -2,12 +2,15 @@
 // Invite-token lifecycle, team/member/role mutations, org config.
 import crypto from 'node:crypto'
 
+import mongoose from 'mongoose'
+
 import { env } from '../config/index.js'
+import Deal from '../models/Deal.js'
 import Organization from '../models/Organization.js'
 import User from '../models/User.js'
 import { assertCanAssign, assertNotSelf, manageableRoles, memberMissOrForbidden } from '../policies/membership.js'
 import { assertReferencesInOrg, scopedPopulate } from '../policies/references.js'
-import { badRequest, notFound } from '../utils/http.js'
+import { badRequest, conflict, notFound } from '../utils/http.js'
 import { closesOf } from '../utils/pipeline.js'
 import { hashToken } from '../utils/tokens.js'
 
@@ -220,13 +223,33 @@ export async function updatePipelineStages(orgId, stages) {
     const closes = closesOf(stage)
     return closes === null && stage.closes === undefined ? stage : { ...stage, closes }
   })
-  const org = await Organization.findByIdAndUpdate(
-    orgId,
-    { pipelineStages: flagged },
-    { new: true, runValidators: true },
-  )
-  if (!org) throw notFound('Organization not found.')
-  return org.pipelineStages
+  // One transaction: read the stages, refuse to drop one that holds deals, write the new list and bump the revision.
+  // A deal entering a stage at the same time writes the revision too (dealsService.claimStage), so of the two one
+  // conflicts and the transaction reruns it against the other's result.
+  return Organization.db.transaction(async (session) => {
+    const current = await Organization.findById(orgId).select('pipelineStages').session(session)
+    if (!current) throw notFound('Organization not found.')
+    const kept = new Set(flagged.map((s) => s.key))
+    const removed = current.pipelineStages.map((s) => s.key).filter((key) => !kept.has(key))
+    if (removed.length) {
+      const held = await Deal.aggregate([
+        { $match: { orgId: new mongoose.Types.ObjectId(String(orgId)), stageKey: { $in: removed } } },
+        { $group: { _id: '$stageKey', deals: { $sum: 1 } } },
+        { $sort: { _id: 1 } },
+      ]).session(session)
+      if (held.length) {
+        const list = held.map((h) => `"${h._id}" has ${h.deals} deal${h.deals === 1 ? '' : 's'}`).join(', ')
+        throw conflict(`Move the deals out before removing the stage: ${list}.`, 'STAGE_IN_USE')
+      }
+    }
+    const org = await Organization.findByIdAndUpdate(
+      orgId,
+      { pipelineStages: flagged, $inc: { pipelineRev: 1 } },
+      { returnDocument: 'after', runValidators: true, session },
+    )
+    if (!org) throw notFound('Organization not found.')
+    return org.pipelineStages
+  })
 }
 
 // ---- Email templates ----

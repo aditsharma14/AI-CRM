@@ -156,7 +156,7 @@ describe('the pipeline update keeps the closing config valid', () => {
 
   // The rule for removing a stage has always been: there is none. The list is replaced as sent, and a deal keeps the
   // stage key it holds (the UI shows the raw key). Only the closing rules above can refuse a removal.
-  it('removing a stage that holds deals is allowed and leaves the deals as they are', async () => {
+  it('removing a stage that holds deals is refused (STAGE_IN_USE) and leaves the deals as they are', async () => {
     const ctx = await seedOrg('Remove')
     const deal = await makeRecord('deals', ctx.org, ctx.users.owner)
     await Deal.updateOne({ _id: deal._id }, { stageKey: 'proposal' })
@@ -166,18 +166,19 @@ describe('the pipeline update keeps the closing config valid', () => {
       { key: 'won', label: 'Won', order: 1 },
       { key: 'lost', label: 'Lost', order: 2 },
     ])
-    expect(res.status).toBe(200)
+    expect(res.status).toBe(409)
+    expect(res.body.error.code).toBe('STAGE_IN_USE')
     expect(await Deal.findById(deal._id)).toMatchObject({ stageKey: 'proposal', status: 'open' })
   })
 
-  it('removing one of two lost stages that still holds closed deals is allowed; those deals stay lost', async () => {
+  it('removing one of two lost stages that still holds closed deals is refused; those deals stay lost', async () => {
     const ctx = await orgWith(CUSTOM)
     const deal = await createDeal(ctx, 'churned')
     const res = await putStages(
       ctx,
       CUSTOM.filter((s) => s.key !== 'churned'),
     )
-    expect(res.status).toBe(200)
+    expect(res.status).toBe(409)
     expect(await Deal.findById(deal.body.data._id)).toMatchObject({ stageKey: 'churned', status: 'lost' })
   })
 
