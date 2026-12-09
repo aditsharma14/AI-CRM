@@ -853,3 +853,22 @@ urllib3/msgpack, setuptools) by `apt-get upgrade` and removing pip. `npm audit` 
 passed with `--maxWorkers=3` (about 4 minutes).
 **Next:** make the Security jobs required after a few clean weeks.
 
+---
+
+## 2026-12-09 · Phase 2: Kanban board
+
+**Goal:** a dnd-kit board on the atomic move endpoint, optimistic with rollback, keyboard drag, per-currency totals, owner filter, list below md; no deals orphaned by stage removal.
+
+**Commits:** `GET /deals/board` (+ indexes, contract, demo handler, bench), the board, e2e for drag/keyboard/Escape/409, the
+board's loading status, a visual-suite wait for the columns, Linux baselines, this docs commit.
+
+**Decisions:** a dedicated board endpoint (totals from covered indexes, top 20 per stage); stage removal is refused with 409 `STAGE_IN_USE` while deals sit in it,
+made atomic by a `pipelineRev` bump on the org doc that deal create/move also write (the loser gets a write conflict → 409); `backfill-orphan-deals.js` for old data;
+no in-row stage select below md (the list stays the small-screen view).
+
+**Numbers:** whole-org board p95 106 ms at 10k deals, 458 ms at 100k (budget 200 ms: MISSED, in known-issues); one owner 198 ms at 100k. Entry JS 387.5 kB
+(dnd-kit kept out by a `dnd` group; it had pushed it to 428.4 kB).
+
+**Not red first:** the demo handler and contract entries, the Playwright specs (written with the feature), the visual wait.
+
+**Next:** decide how to meet 200 ms at 100k whole-org (a Mongo-backed cache with single-flight, or per-stage counters). Vitest runner flake persists (`--maxWorkers=3`).

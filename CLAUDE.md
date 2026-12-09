@@ -41,7 +41,7 @@ Read this before changing anything. Overview: [readme.md](readme.md). History: [
 | [backend/src/utils/](backend/src/utils/) | `http.js` envelope + errors, `validators.js` Zod fragments, `queryBuilder.js`, `permissions.js` |
 | [frontend/src/api/](frontend/src/api/) | Axios instance, in-memory access token, refresh-on-401 |
 | [frontend/src/context/](frontend/src/context/) | `SessionContext`: bootstrap, login/logout, `can()` |
-| [frontend/src/features/](frontend/src/features/) | One folder per page/domain (leads, deals, settings, …) |
+| [frontend/src/features/](frontend/src/features/) | One folder per page/domain (leads, deals, settings, …). The pipeline board (dnd-kit, lazy chunk) is in `deals/` |
 | [frontend/src/components/](frontend/src/components/) | Shared UI: `DataTable` (cards below md), `Modal`, `FormField`, `GlobalSearch` (also Ctrl+K palette) |
 | [frontend/src/components/ui/](frontend/src/components/ui/) | The kit on Radix (Button, Dialog, Drawer, Menu, Tabs, Combobox, Toast, PageHeader, …), each with a test. Entry-reachable code imports a specific file, never the `ui.jsx` barrel ([docs/frontend.md](docs/frontend.md#two-chunks-one-rule)) |
 | [frontend/src/styles/](frontend/src/styles/) | `tokens.css`: every color, size, layer and duration as a CSS variable; no `dark:` classes anywhere ([docs/frontend.md](docs/frontend.md#tokens)) |
@@ -220,6 +220,7 @@ Read in [backend/src/config/index.js](backend/src/config/index.js) (`GIT_COMMIT`
 - **Docker:** every image runs as a non-root user (the CI `docker` job checks the real uid of each container) and has a HEALTHCHECK (the worker's is a heartbeat file, [worker-health.js](backend/scripts/worker-health.js)). The base compose file publishes no Mongo port; [docker-compose.override.yml](docker-compose.override.yml) (dev, loaded automatically) publishes it on 127.0.0.1. Threats and proofs: [docs/security.md](docs/security.md). Compose sets the api's own env (replica-set `MONGO_URI`, `CLIENT_ORIGIN`, a dev-only JWT secret); `backend/.env` is optional;
   `.dockerignore` keeps `.env` and `node_modules` out. An existing DB after an index change: `node scripts/sync-indexes.js --apply` (backend/).
   An existing DB whose deals predate the required `currency` (per-currency totals): in `backend/`, `node scripts/backfill-deal-currency.js` (a dry run) then `--apply` (idempotent, sets the org's currency on deals without one), **then** `node scripts/sync-indexes.js --apply` (builds the two new dashboard indexes and drops the two old ones). Backfill first: until every deal has a currency a currency-less deal is grouped under `null`.
+  An existing DB with deals sitting in a stage the pipeline no longer has (stage removal now refuses with 409 `STAGE_IN_USE`; the board shows only configured stages): in `backend/`, `node scripts/backfill-orphan-deals.js` (a dry run) then `--apply`. The board adds two Deal indexes (`GET /deals/board`: per-stage totals and top-20 cards): `node scripts/sync-indexes.js --apply`.
   An existing DB whose orgs predate `closes` on pipeline stages: `node scripts/backfill-closing-stages.js` (a dry run) then `--apply` (backend/; idempotent, flags only unflagged won/lost stages; until it runs, closing falls back to the keys `won`/`lost` and logs a warning once per org).
 - **Replica set:** a standalone mongod makes lead convert fail ("Transaction numbers are only allowed on a replica set").
   To convert a local service: add `replication:` / `  replSetName: rs0` to `mongod.cfg`, restart the service, then run
@@ -280,4 +281,3 @@ Open gaps only. Smaller findings, open questions and everything resolved (with d
 1. **No email verification.** All users are created with `isEmailVerified: true`. (Reset works end to end since S1.7.)
 2. **No email sending** (`EMAIL_ENABLED=false`): no reset offered; the inviting admin copies the invite link. Dev logs the links.
 3. **One AI feature** (the lead brief). The rescore promised in [leadsService.js](backend/src/services/leadsService.js) doesn't exist.
-4. **No Kanban board.** [PipelinePage.jsx](frontend/src/features/deals/PipelinePage.jsx) renders a table.

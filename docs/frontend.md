@@ -127,6 +127,15 @@ unchanged.
 6. **An empty list offers the first record** (`emptyAction`), and an error shows `ErrorAlert` with Retry, never an
    empty state.
 
+## The pipeline board
+
+`PipelinePage` shows a Kanban board from md up (a table below, and behind the List toggle). Data: `GET /deals/board` (per-stage
+totals per currency and the top 20 cards; owner filter). Dragging uses `@dnd-kit/core` (own `dnd` chunk, lazy with the board; the entry
+bundle is unchanged). A move calls the atomic move-stage endpoint with an Idempotency-Key; `useBoard` updates the cache first (card and
+both column totals) and restores the snapshot on error, with a toast on 409/403. Won/lost columns accept drops like any other.
+Keyboard: Space lifts, arrows move between columns, Space drops, Escape cancels; each step is announced. Tests: `boardModel.test.js`,
+`useBoard.test.jsx`, `PipelineBoard.test.jsx`, `e2e/pipeline-board.spec.js`.
+
 ## Component workshop (Ladle)
 
 `npm run ladle` in `frontend/` serves the workshop on :61000; `npm run ladle:build` writes the static site to
