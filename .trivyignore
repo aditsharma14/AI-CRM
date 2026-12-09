@@ -1,0 +1,2 @@
+# Image-scan suppressions (Trivy). One per line: the id, then `exp:YYYY-MM-DD`; Trivy stops honoring it on that date,
+# so the job fails again and someone looks. Always a reason in the comment above. Nothing is suppressed yet.
