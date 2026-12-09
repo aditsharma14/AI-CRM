@@ -11,3 +11,18 @@ table below ([checker](../../scripts/ci/check-doc-links.mjs)).
 
 | # | Decision | Area |
 |---|---|---|
+| [0001](0001-tenancy-by-orgid.md) | Tenancy by `orgId` on every query | Security |
+| [0002](0002-ownership-404-vs-403.md) | Ownership policy: 404 across orgs, 403 inside one | Security |
+| [0003](0003-response-envelope-and-error-codes.md) | One response envelope and typed error codes | API |
+| [0004](0004-idempotency-keys.md) | `Idempotency-Key` on the writes whose repeat does harm | API |
+| [0005](0005-write-and-audit-in-one-transaction.md) | A CRM write and its audit entry commit in one transaction | Data |
+| [0006](0006-ai-job-queue-with-lease.md) | The AI brief is a MongoDB job with a lease | AI |
+| [0007](0007-login-throttle-in-mongodb.md) | Login throttle with three counters in MongoDB | Security |
+| [0008](0008-refresh-token-families.md) | Refresh tokens are rotated in families, with a short grace window | Security |
+| [0009](0009-per-currency-totals-without-conversion.md) | Money is grouped by currency and never converted | Data |
+| [0010](0010-hardening-and-security-scans.md) | Container hardening, a throttle key of its own, and security scans in CI (phase 1) | Security |
+| [0011](0011-deals-board-endpoint.md) | A dedicated board endpoint, and an optimistic board on the atomic move (phase 2) | API, UI |
+| [0012](0012-refuse-stage-removal-with-pipelinerev.md) | A stage that still has deals cannot be removed, enforced with `pipelineRev` (phase 2) | Data |
+| [0013](0013-per-stage-counters-with-stagetotalsready.md) | Per-stage deal counters kept in each write's transaction, read once `stageTotalsReady` (phase 2) | Data |
+| [0014](0014-ai-service-never-touches-mongodb.md) | The AI service never touches MongoDB; the worker is its only caller | AI, Security |
+| [0015](0015-pages-demo-via-msw-and-contracts.md) | A public demo that answers the API in the browser, pinned by contracts | Frontend |
