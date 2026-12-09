@@ -217,7 +217,9 @@ export async function drain({ workerId = newWorkerId(), leaseMs = env.aiJobLease
 /**
  * The worker loop: claim and run until the queue is empty, then wait `pollMs`. stop() lets the job in hand finish,
  * claims nothing more, and resolves once the loop has ended.
- * @param {{ workerId?: string, leaseMs?: number, pollMs?: number, log: Log }} options
+ * `onBeat` is the liveness signal (the container healthcheck reads a file it touches): called at the start of every
+ * tick, idle ones too, and every `pollMs` while a long job runs, so a busy worker never looks dead.
+ * @param {{ workerId?: string, leaseMs?: number, pollMs?: number, log: Log, onBeat?: () => void }} options
  * @returns {{ workerId: string, stop: () => Promise<void> }}
  */
 export function startWorker({
@@ -225,6 +227,7 @@ export function startWorker({
   leaseMs = env.aiJobLeaseMs,
   pollMs = env.aiWorkerPollMs,
   log,
+  onBeat,
 }) {
   let stopping = false
   /** @type {ReturnType<typeof setTimeout> | undefined} */
@@ -233,6 +236,8 @@ export function startWorker({
   let wake
   const loop = (async () => {
     while (!stopping) {
+      onBeat?.()
+      const beat = onBeat && setInterval(onBeat, pollMs)
       try {
         await reapExpired()
         const job = await claimNext(workerId, { leaseMs })
@@ -242,6 +247,8 @@ export function startWorker({
         }
       } catch (err) {
         log.error({ err, workerId }, 'ai worker: tick failed')
+      } finally {
+        clearInterval(beat)
       }
       if (stopping) break
       await new Promise((resolve) => {

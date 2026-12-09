@@ -1,0 +1,7 @@
+# Dev only, loaded automatically by `docker compose up`: the base file publishes no database port, so a deployment
+# (`docker compose -f docker-compose.yml up`) never exposes Mongo. Bound to loopback, not every interface.
+# A host client may need `?directConnection=true` (the set advertises mongo:27017).
+services:
+  mongo:
+    ports:
+      - '127.0.0.1:27017:27017'

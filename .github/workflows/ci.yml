@@ -165,6 +165,8 @@ jobs:
       # compose passes it to the api, whose /api/v1/health reports it; smoke.mjs checks it is this commit.
       GIT_COMMIT: ${{ github.sha }}
       SMOKE_EXPECT_COMMIT: ${{ github.sha }}
+      # The deployment shape: without docker-compose.override.yml (dev only), so mongo has no host port.
+      COMPOSE_FILE: docker-compose.yml
     steps:
       - uses: actions/checkout@v7
       # docker-smoke.sh ends with scripts/smoke.mjs (Node, no dependencies).

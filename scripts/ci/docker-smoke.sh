@@ -7,6 +7,35 @@ set -euo pipefail
 API=${API:-http://localhost:5000}
 CLIENT=${CLIENT:-http://localhost:8080}
 
+echo "== every service reports healthy (each image or compose service has a HEALTHCHECK)"
+for _ in $(seq 1 60); do
+  unhealthy=0
+  for id in $(docker compose ps -q); do
+    [ "$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "$id")" = "healthy" ] || unhealthy=1
+  done
+  [ "$unhealthy" -eq 0 ] && break
+  sleep 3
+done
+docker compose ps
+for id in $(docker compose ps -q); do
+  name=$(docker inspect -f '{{.Name}}' "$id")
+  status=$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "$id")
+  [ "$status" = "healthy" ] || { echo "$name is $status, expected healthy"; exit 1; }
+done
+
+echo "== no container's main process runs as root (the real uid of PID 1, not the image's USER line)"
+for svc in client api worker ai mongo; do
+  for id in $(docker compose ps -q "$svc"); do
+    uid=$(docker exec "$id" sh -c "grep '^Uid:' /proc/1/status | cut -f2")
+    echo "$svc: uid $uid"
+    [ -n "$uid" ] && [ "$uid" != "0" ] || { echo "$svc runs as root (uid '$uid')"; exit 1; }
+  done
+done
+
+echo "== mongo publishes no host port (docker-compose.override.yml is dev-only)"
+published=$(docker compose port mongo 27017 2>/dev/null || true)
+[ -z "$published" ] || { echo "mongo is published on $published"; exit 1; }
+
 echo "== waiting for $API/health"
 for _ in $(seq 1 60); do
   if curl -fsS "$API/health" >/dev/null 2>&1; then break; fi

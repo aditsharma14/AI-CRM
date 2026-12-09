@@ -178,6 +178,23 @@ describe('the worker loop', () => {
     expect(done.startedAt.getTime() - done.createdAt.getTime()).toBeLessThan(1000)
   })
 
+  it('beats on every tick, idle ones included, and keeps beating while a long job runs (the container healthcheck)', async () => {
+    const beats = []
+    const worker = startWorker({ workerId: 'worker-a', pollMs: 20, log: quiet, onBeat: () => beats.push(Date.now()) })
+    await new Promise((resolve) => setTimeout(resolve, 200))
+    await worker.stop()
+    expect(beats.length).toBeGreaterThan(4) // idle: one per poll
+
+    stub.state.delayMs = 400
+    await queued()
+    beats.length = 0
+    const busy = startWorker({ workerId: 'worker-b', pollMs: 20, log: quiet, onBeat: () => beats.push(Date.now()) })
+    await waitFor(() => AiJob.findOne({ state: 'done' }).lean(), 5000)
+    await busy.stop()
+    const gaps = beats.slice(1).map((t, i) => t - beats[i])
+    expect(Math.max(...gaps)).toBeLessThan(150) // never silent for 3+ polls, even during the 400 ms call
+  })
+
   it('an unexpected error is logged and retried once like AI_UNAVAILABLE, then fails with the generic typed error', async () => {
     const job = await queued()
     // Not an AI error: the brief's write itself throws.

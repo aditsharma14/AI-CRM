@@ -54,7 +54,7 @@ Four services, wired together in [docker-compose.yml](docker-compose.yml):
 | `api`      | `backend/`  | Node/Express + Mongoose         | 5000  |
 | `worker`   | `backend/`  | Node (runs queued AI briefs; scale to N) | none |
 | `ai`       | `AI/`       | Python FastAPI (lead brief)     | internal only |
-| `mongo`    | —           | MongoDB 7 (local dev only)      | 27017 |
+| `mongo`    | —           | MongoDB 7 (dev override only)   | 27017 (127.0.0.1, `docker-compose.override.yml`) |
 
 The client always calls same-origin `/api/v1` — in dev, Vite proxies it to the `api`
 container ([vite.config.js](frontend/vite.config.js)); in production, nginx reverse-proxies

@@ -1,12 +1,13 @@
 # Local convenience only: everything here is free and runs on this machine.
-# `docker compose up` starts client (:8080), api, worker, ai and mongo (more workers: `--scale worker=N`). The AI
+# `docker compose up` starts client (:8080), api, worker, ai and mongo (more workers: `--scale worker=N`). Mongo has
+# no host port here; docker-compose.override.yml (loaded automatically in dev) publishes :27017 on 127.0.0.1. The AI
 # service answers with the deterministic fake provider; for a real local model, install Ollama,
 # `ollama pull llama3.2:3b`, and set AI_PROVIDER=ollama (readme).
 services:
   client:
     build: ./frontend
     ports:
-      - '8080:80'
+      - '8080:8080'
     depends_on:
       - api
 
@@ -54,6 +55,13 @@ services:
     # On stop, a worker finishes the job in hand: AI_TIMEOUT_MS (90 s) plus a margin, or Docker's SIGKILL would cut
     # the call off and the job would wait out its lease before another worker retried it.
     stop_grace_period: 100s
+    # No port to probe: healthy while the loop's heartbeat file is fresh (scripts/worker-health.js, ~3 polls).
+    healthcheck:
+      test: ['CMD', 'node', 'scripts/worker-health.js']
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 15s
     depends_on:
       mongo:
         condition: service_healthy
@@ -87,8 +95,6 @@ services:
   mongo:
     image: mongo:7
     command: ['--replSet', 'rs0', '--bind_ip_all']
-    ports:
-      - '27017:27017'
     volumes:
       - mongo-data:/data/db
     # Initiates the set on first start (idempotent), then reports healthy only once this node is PRIMARY,

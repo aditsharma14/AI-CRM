@@ -1,6 +1,9 @@
 // Validates required env vars at boot; exports env and connectDB().
 import 'dotenv/config'
 
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
 import mongoose from 'mongoose'
 
 import { ttlToMs } from '../utils/duration.js'
@@ -77,6 +80,8 @@ export const env = {
   aiTimeoutMs: parseTimeoutMs(process.env.AI_TIMEOUT_MS),
   aiJobLeaseMs: parseMs('AI_JOB_LEASE_MS', process.env.AI_JOB_LEASE_MS, 30_000, 1000, 600_000),
   aiWorkerPollMs: parseMs('AI_WORKER_POLL_MS', process.env.AI_WORKER_POLL_MS, 500, 20, 60_000),
+  // Touched by the worker on every tick; scripts/worker-health.js (the compose healthcheck) judges it by age.
+  workerHeartbeatFile: process.env.WORKER_HEARTBEAT_FILE || join(tmpdir(), 'nimbus-worker-heartbeat'),
   // Silent under the test runner: the role matrix makes hundreds of requests per file.
   logLevel: process.env.LOG_LEVEL || (process.env.NODE_ENV === 'test' ? 'silent' : 'info'),
 }
