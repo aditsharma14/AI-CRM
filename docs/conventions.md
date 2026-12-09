@@ -118,7 +118,11 @@ The backend stays JavaScript and has no build step. [backend/tsconfig.json](../b
 - **Query by role and accessible name**, not CSS or test ids. If a control can't be found that way, give it a label;
   that's an a11y fix, not a test hack.
 - **Mirrors get mirrored tests.** [constants.test.js](../frontend/src/lib/constants.test.js) follows the backend's
-  `membership.unit.test.js` case by case.
+  `membership.unit.test.js` case by case. The frontend's form schemas mirror the backend's request schemas: rows of
+  inputs in [parity.test.js](../frontend/src/schemas/parity.test.js) run through both, and the two must agree unless the
+  row is in its `DIFFERENCES` map with the reason (a stale or unlisted difference fails). It needs `backend/node_modules`
+  (CI runs `npm ci` there) and fails if the two zod versions differ. The backend is the authority: change a form rule
+  there first.
 - **Typecheck.** [frontend/tsconfig.json](../frontend/tsconfig.json) uses the same opt-in model as the backend. Checked
   today: `tests/`, `e2e/`, `playwright.config.js` and `src/lib/constants.js`.
 

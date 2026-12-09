@@ -735,13 +735,25 @@ Lighthouse on the new shell (not rerun: the numbers in bench/frontend.md are fro
 
 ---
 
-## 2026-12-09 · 17b: Shared form schemas, editors on React Hook Form (in progress)
+## 2026-12-09 · 17b: Shared form schemas, RHF editors, touch targets, Ladle, visual regression
 
-**Goal:** shared frontend form schemas with a parity test, the NotesPanel and Settings editors on RHF, 44 px touch
-targets, Ladle, visual regression. This entry grows with each commit; only what is done so far is listed.
+**Goal:** shared frontend form schemas with a parity test; the NotesPanel and the Settings team and stage editors on
+React Hook Form (the CLAUDE.md §7.1 exceptions removed); 44 px touch targets with a 360 px Playwright check; a Ladle
+component workshop; visual regression on the demo with Linux baselines.
 
-**Done:** shared schemas in `frontend/src/schemas/` with `parity.test.js` against the backend schemas; NotesPanel, the
-team form and the stage-name editor on `useForm` + `zodResolver` (the §7.1 exceptions are gone from the code).
+**Commits** (all on `main`, each pushed alone with its CI watched): shared form schemas with the frontend/backend parity
+test; NotesPanel, team and stage editors on React Hook Form; fail-fast Playwright without `taskkill`; 44 px touch targets
+with a 360 px check; search palette as a modal dialog; header search button as a plain icon button; the Members remove
+button measured; Ladle with stories for every ui component; the visual regression suite and baseline workflow; the Linux
+baselines; this docs commit. Details per step below.
+
+**Parity decisions** (approved before the first commit): the backend is the authority where they differ; backend `name`
+fields get `.max(120)`; the company `size` field treats `''` as omitted (a backend bug, fixed with `optionalEnum` and a
+backend test); phone is 6 to 20 characters and a date is anything `z.coerce.date()` accepts. The differences that stay
+are listed with reasons in `DIFFERENCES` in `parity.test.js` (calendar start required by the form, the client-only
+password confirmation, the org currency, "no stage closes as won"). Both packages use zod 4.6.7; the test fails if they
+ever differ, and the CI `frontend` job runs `npm ci` in `backend/` for it. Not red first: two backend name-length tests
+(Mongoose's `maxlength` already answered 400), and three editor tests that describe behaviour the old code already had.
 
 **Why one e2e run hung for 35 minutes.** All 36 tests passed in about 2 minutes; the run then sat in Playwright's
 web-server teardown ("Timed out waiting 600s for the teardown for plugin setup to run"). On Windows Playwright stops the
@@ -796,3 +808,18 @@ are committed (56 PNGs, 4.5 MB, no Git LFS) from the `visual-baselines` run, and
 
 **Found on the way:** Vitest "failed to find the runner" came back for a whole afternoon when its output was redirected
 to a file; the same files passed at once when piped. Seen, not explained; added to the known-issues entry, not chased.
+
+**Verified (tip of the last commit):** root `npm run lint`, `typecheck` and `format:check` clean; frontend 62 files, 861
+tests (was 740 at the start of 17b); backend tests unaffected by the one-field `optionalEnum` change beyond its three new
+cases (CI `backend` green); e2e 37 of 37 (was 36); demo e2e 6 of 6 (was 5); `npm run ladle:build` 47 stories, 0.71 MiB;
+visual 56 screenshots, green in CI against the committed baselines; initial JS 126.0 kB gzip of the 130.5 budget (before 17b:
+125.7). Every push had its CI run watched: all green.
+
+**Numbers for the visual suite:** 56 PNGs, 4.5 MB in `frontend/e2e-visual/__screenshots__/` (no Git LFS); threshold 0.02 and
+`maxDiffPixelRatio` 0.001 (the asked ceiling was 0.01).
+
+**Next**
+- Make `visual` a required check after 10 consecutive green runs on `main` ([docs/ci.md](docs/ci.md#visual-regression)); until
+  then read a red one like any other failure. If CI shows noise the Windows dry run could not, raise `threshold` first.
+- The visual suite covers pages; the kit is in Ladle but not in the visual suite (a Ladle build could be screenshotted).
+- A Kanban board (CLAUDE.md §9) and the Vitest "failed to find the runner" streaks are still open.

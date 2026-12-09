@@ -1,6 +1,6 @@
 # CI
 
-[.github/workflows/ci.yml](../.github/workflows/ci.yml) runs six jobs in parallel on every push and pull request, and
+[.github/workflows/ci.yml](../.github/workflows/ci.yml) runs six required jobs (and a seventh, `visual`, which is not required: see below) in parallel on every push and pull request, and
 by hand with `gh workflow run ci.yml --ref <branch>`. Every push to `main` gets a full run; runs on other refs
 (Dependabot PR branches) still cancel superseded runs.
 
@@ -25,7 +25,8 @@ owner merges its PR with **Rebase and merge** only after all six jobs are green;
 | `repo` | `npx prettier --check .` over JS, JSON, YAML and CSS | `npx prettier --check .` (repo root) |
 | `ai` | `pip install -r requirements-dev.txt`, then `ruff check .`, `ruff format --check .`, `pytest` (one placeholder test until S2.1) | `node scripts/ruff.mjs check AI`, `node scripts/ruff.mjs format --check AI`, then in `AI/`: `.venv/Scripts/python -m pytest` |
 | `backend` | `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test:coverage` (fails below the coverage gate) | in `backend/`: the same four commands |
-| `frontend` | `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, then [check-no-demo.mjs](../frontend/scripts/check-no-demo.mjs) (no MSW, worker, `404.html` or demo data in a normal build) and [check-bundle-budget.mjs](../frontend/scripts/check-bundle-budget.mjs) (entry chunk and initial JS within [bundle-budget.json](../frontend/bundle-budget.json); see [bench/frontend.md](../bench/frontend.md)) | in `frontend/`: the same commands |
+| `frontend` | `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, then [check-no-demo.mjs](../frontend/scripts/check-no-demo.mjs) (no MSW, worker, `404.html` or demo data in a normal build) and [check-bundle-budget.mjs](../frontend/scripts/check-bundle-budget.mjs) (entry chunk and initial JS within [bundle-budget.json](../frontend/bundle-budget.json); see [bench/frontend.md](../bench/frontend.md)), then `npm run ladle:build` (the component workshop must keep building: [frontend.md](frontend.md#component-workshop-ladle)). `npm ci` also runs in `backend/`: the parity test imports the backend's schemas | in `frontend/`: the same commands |
+| `visual` (**not required**) | In the Playwright container: `npm ci`, `VITE_DEMO=true npm run build`, `npm run e2e:visual` (56 screenshots of the demo against Linux baselines); a failure uploads the diffs. [Details](#visual-regression) | `npm run e2e:visual` in `frontend/` on Linux or in Docker; elsewhere it skips |
 | `e2e` | `npm ci` in both packages, Python 3.13 with `AI/requirements.txt`, `npx playwright install --with-deps chromium`, `npm run e2e` (starts its own API on in-memory Mongo, the AI service on the fake provider and a Vite server). Traces are uploaded on failure | in `frontend/`: `npm run e2e` (first time: `npx playwright install chromium`; on Windows, `C:\Windows\System32` must be on `PATH`) |
 | `docker` | `docker compose build`, `docker compose up -d`, [docker-smoke.sh](../scripts/ci/docker-smoke.sh), logs on failure, `docker compose down -v` | `docker compose up -d --build`, then `bash scripts/ci/docker-smoke.sh` (needs curl and jq), then `docker compose down -v` |
 
@@ -90,7 +91,8 @@ write the number here. Two flakes found and fixed while measuring: a helper that
 visible a moment after sign-in (now by width), and not waiting for a page's own spinners.
 
 **Making it required.** It was `continue-on-error: true` only until the Linux baselines were committed (56 PNGs, from the
-`visual-baselines` run on `4189378`; the commit that added them removed that line), so a visual failure is red on `main`
+`visual-baselines` workflow run after "visual regression suite on the demo build"; the commit that added them removed
+that line), so a visual failure is red on `main`
 and is fixed forward like any other. It is still not a required check. Add it to the ruleset's required checks only after **10 consecutive green runs on `main`**
 (`gh run list --workflow CI --branch main --limit 10`, every `visual` job green) with no baseline refresh that was not
 intended; until then a red `visual` is read, and fixed forward, like any other.

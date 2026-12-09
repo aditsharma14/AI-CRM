@@ -138,6 +138,16 @@ unchanged.
 every story in both themes. Ladle runs its own Vite and React plugin ([.ladle/vite.config.mjs](../frontend/.ladle/vite.config.mjs)):
 adding the app's `@vitejs/plugin-react` there breaks JSX ("React is not defined").
 
+## Forms
+
+Every form schema is in [src/schemas/](../frontend/src/schemas/) (`auth`, `leads`, `crm`, `deals`, `activities`, `org`),
+built from [fragments.js](../frontend/src/schemas/fragments.js), and a page imports it: no `z.object` in a page. Forms use
+React Hook Form with `zodResolver`, including the note box, the team form and the stage-name editor (its Save shows
+only once a label has changed; a failed save keeps what was typed). Two rules from the backend: free text keeps `''` (so
+clearing a field in an edit really clears it), a field with a format (email, phone, date, id, enum) treats `''` as
+omitted. [parity.test.js](../frontend/src/schemas/parity.test.js) runs the same inputs through these and the backend's
+schemas ([conventions](conventions.md#frontend-tests)).
+
 ## Touch targets
 
 Below `md` every button, link and form control is at least 44 x 44 px. Two Playwright specs measure it in the browser at
@@ -160,7 +170,8 @@ under reduced motion, because overlays scale in and a 44 px box reads 43 mid-ani
 
 - Overflow at 360, 768 and 1280, the drawer (open, focus trap, close), the rail and the collapse:
   [e2e/responsive.spec.js](../frontend/e2e/responsive.spec.js); the demo at 360:
-  [e2e-demo/responsive.spec.js](../frontend/e2e-demo/responsive.spec.js); touch targets: [above](#touch-targets).
+  [e2e-demo/responsive.spec.js](../frontend/e2e-demo/responsive.spec.js); touch targets: [above](#touch-targets); visual regression of the demo
+  (56 screenshots, Linux baselines): [ci.md](ci.md#visual-regression).
 - Per page group, a `*-responsive.test.jsx` (cards below `md`, the first-record action, the h1). jsdom has no layout, so
   a phone is `window.matchMedia` answering "no match" (see `narrow()` in
   [crm-responsive.test.jsx](../frontend/src/features/crm-responsive.test.jsx)).

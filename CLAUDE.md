@@ -45,6 +45,10 @@ Read this before changing anything. Overview: [readme.md](readme.md). History: [
 | [frontend/src/components/](frontend/src/components/) | Shared UI: `DataTable` (cards below md), `Modal`, `FormField`, `GlobalSearch` (also Ctrl+K palette) |
 | [frontend/src/components/ui/](frontend/src/components/ui/) | The kit on Radix (Button, Dialog, Drawer, Menu, Tabs, Combobox, Toast, PageHeader, …), each with a test. Entry-reachable code imports a specific file, never the `ui.jsx` barrel ([docs/frontend.md](docs/frontend.md#two-chunks-one-rule)) |
 | [frontend/src/styles/](frontend/src/styles/) | `tokens.css`: every color, size, layer and duration as a CSS variable; no `dark:` classes anywhere ([docs/frontend.md](docs/frontend.md#tokens)) |
+| [frontend/src/schemas/](frontend/src/schemas/) | Every frontend form schema (Zod, shared by pages) and `parity.test.js`, which runs them against the backend's. Fragments in `fragments.js` |
+| [frontend/.ladle/](frontend/.ladle/) | Ladle component workshop: config, provider (light/dark, 360/768/1280). Stories sit beside each `components/ui/` file; `npm run ladle` ([docs/frontend.md](docs/frontend.md#component-workshop-ladle)) |
+| [frontend/e2e-visual/](frontend/e2e-visual/) | Visual regression on the demo build: the spec and the Linux baselines in `__screenshots__/` ([docs/ci.md](docs/ci.md#visual-regression)) |
+| [frontend/e2e-support/](frontend/e2e-support/) | Shared Playwright helpers: the Windows `taskkill` guard, the port-freeing teardown, the 360 px touch-target check ([docs/frontend.md](docs/frontend.md#touch-targets)) |
 | [frontend/src/lib/](frontend/src/lib/) | `constants.js` (enums + permission mirror), `queryClient.js`, `utils.js` |
 | [frontend/src/layouts/](frontend/src/layouts/) | `AppLayout` (shell, nav, guest banner), `AuthLayout` |
 | [frontend/src/demo/](frontend/src/demo/) | Pages demo only (MSW handlers + seed); never in a normal build ([check-no-demo.mjs](frontend/scripts/check-no-demo.mjs)) |
@@ -203,7 +207,7 @@ Read in [backend/src/config/index.js](backend/src/config/index.js) (`GIT_COMMIT`
 - **Invite and reset links** are printed to the backend console (no email provider).
 - **Tests:** `npm test` in `backend/` (Vitest + supertest + mongodb-memory-server; first run downloads a ~70 MB mongod) and in
   `frontend/` (Vitest + Testing Library + MSW). No `.env` needed. **e2e:** `npm run e2e` in `frontend/` (Playwright; starts its
-  own API on in-memory Mongo, the AI service + Vite on :5055/:5057/:5175; first time: `npx playwright install chromium`). AI: `pytest` in `AI/`.
+  own API on in-memory Mongo, the AI service + Vite on :5055/:5057/:5175; first time: `npx playwright install chromium`). AI: `pytest` in `AI/`. Also in `frontend/`: `npm run e2e:visual` (Linux only; compares 56 screenshots), `npm run ladle` (the component workshop) and `npm run ladle:build`.
 - **Coverage and budgets:** `npm run test:coverage` in both (backend `src/services`, aiProxyService included: the README's
   coverage badges are the one source, taken from the CI run named in [docs/ci.md](docs/ci.md#coverage); don't repeat the numbers here;
   the frontend number covers only `src/api` and `src/context`, not the pages, and isn't gated). Budgets ([bench/](bench/)): lead
@@ -211,7 +215,7 @@ Read in [backend/src/config/index.js](backend/src/config/index.js) (`GIT_COMMIT`
 - **Checks (repo root):** `npm run lint` (ESLint, zero warnings, plus ruff), `npm run typecheck`, `npm run format:check`. The husky
   pre-commit hook runs them on staged files and blocks the commit; see [CONTRIBUTING.md](CONTRIBUTING.md). Logs are pino JSON.
 - **CI** ([docs/ci.md](docs/ci.md)): `repo`, `ai`, `backend` (fails below 98.65% `src/services` line coverage), `frontend`, `e2e`,
-  `docker` (compose stack, PRIMARY replica set, [smoke.mjs](scripts/smoke.mjs) through nginx). They run on every push to `main` (never cancelled there). The ruleset requires the 6 checks on PRs; the repository admin bypasses it for direct pushes, so the local checks come first and a red `main` is fixed forward immediately ([CONTRIBUTING.md](CONTRIBUTING.md)).
+  `docker` (compose stack, PRIMARY replica set, [smoke.mjs](scripts/smoke.mjs) through nginx). They run on every push to `main` (never cancelled there). A seventh job, `visual`, is not required yet ([docs/ci.md](docs/ci.md#visual-regression)). The ruleset requires the 6 checks on PRs; the repository admin bypasses it for direct pushes, so the local checks come first and a red `main` is fixed forward immediately ([CONTRIBUTING.md](CONTRIBUTING.md)).
 - **Docker:** compose sets the api's own env (replica-set `MONGO_URI`, `CLIENT_ORIGIN`, a dev-only JWT secret); `backend/.env` is optional;
   `.dockerignore` keeps `.env` and `node_modules` out. An existing DB after an index change: `node scripts/sync-indexes.js --apply` (backend/).
   An existing DB whose deals predate the required `currency` (per-currency totals): in `backend/`, `node scripts/backfill-deal-currency.js` (a dry run) then `--apply` (idempotent, sets the org's currency on deals without one), **then** `node scripts/sync-indexes.js --apply` (builds the two new dashboard indexes and drops the two old ones). Backfill first: until every deal has a currency a currency-less deal is grouped under `null`.
@@ -224,8 +228,9 @@ Read in [backend/src/config/index.js](backend/src/config/index.js) (`GIT_COMMIT`
 
 1. **Zod at every boundary.** Every route validates `body`/`query`/`params` with `validate({...})` using schemas from
    [backend/src/schemas/](backend/src/schemas/) (never defined inline in routes) built from fragments in
-   [validators.js](backend/src/utils/validators.js). Forms use React Hook Form + `zodResolver` (exceptions: `NotesPanel`,
-   the Settings team and stage editors). AI I/O uses Pydantic in `AI/app/lead_brief/models.py`, and Express re-validates AI responses.
+   [validators.js](backend/src/utils/validators.js). Forms use React Hook Form + `zodResolver` with the shared schemas in
+   [frontend/src/schemas/](frontend/src/schemas/), no exceptions (a form schema is never defined inline in a page); the backend's rules
+   win where they differ, and [parity.test.js](frontend/src/schemas/parity.test.js) fails on any unlisted difference. AI I/O uses Pydantic in `AI/app/lead_brief/models.py`, and Express re-validates AI responses.
    **List queries are strict:** build them with `listQuery(spec)` from one per-resource spec (e.g. `leadList` in
    [schemas/leads.js](backend/src/schemas/leads.js)) that the service also uses. Unknown or invalid params are 400, never
    ignored. Optional text fields must treat `''` as omitted (use the `optional*` helpers).
