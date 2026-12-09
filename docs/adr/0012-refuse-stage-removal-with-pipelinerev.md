@@ -30,7 +30,7 @@ it is a check-then-act race: a deal can move into the stage between the two.
 ## Consequences
 
 - Every deal create or move writes the org document, so moves within one org serialise on it. At CRM volumes that is an
-  occasional retry, not a queue; it is the first thing to measure for hot-row contention (DESIGN.md, "What breaks at 10x").
+  occasional retry, not a queue; it is the first thing to measure for hot-row contention ([DESIGN.md](../DESIGN.md#what-breaks-at-10)).
 - A new write that places a deal in a stage must call `claimStage`.
 
 ## Proof
