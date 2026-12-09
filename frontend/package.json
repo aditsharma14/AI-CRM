@@ -14,7 +14,9 @@
     "preview": "vite preview",
     "e2e:demo": "playwright test -c playwright.demo.config.js",
     "ladle": "ladle serve",
-    "ladle:build": "ladle build"
+    "ladle:build": "ladle build",
+    "e2e:visual": "playwright test -c playwright.visual.config.js",
+    "e2e:visual:update": "playwright test -c playwright.visual.config.js --update-snapshots"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.2",

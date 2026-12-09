@@ -781,5 +781,16 @@ tests) and a `ladle:build` step in the CI `frontend` job. Frontend 861 tests (wa
 check was shown red by hiding one story file. First Ladle build rendered "React is not defined": the app's
 `@vitejs/plugin-react` (for Vite 8) breaks Ladle's own Vite 6, so `.ladle/vite.config.mjs` adds no plugin.
 
+**Visual regression (commit 5).** `playwright.visual.config.js`, `e2e-visual/visual.spec.js` (nine pages x 360/768/1280 x
+light/dark, plus the drawer: 56 screenshots; frozen clock, UTC, reduced motion; full-page only for the dashboard and the
+lead page), `npm run e2e:visual[:update]`, a `visual` job in ci.yml (Playwright container, `continue-on-error` until the
+baselines are committed, not required) and a `visual-baselines.yml` workflow (`workflow_dispatch`, uploads the PNGs as an
+artifact, never commits). No Docker here, so the Linux baselines come from that workflow. Measured on a Windows dry run:
+0 differing pixels in 14 repeats; a 44 to 40 px touch target fails; a +12 brand-colour shift is missed at `threshold` 0.1
+and caught at 0.02, so 0.02 with `maxDiffPixelRatio` 0.001 (asked ceiling 0.01). Red first: no baselines, so all 6 tests
+failed ("snapshot doesn't exist"). Two flakes fixed on the way: a helper that picked drawer or rail by what was visible
+just after sign-in (a 120 s timeout in 2 of 6 runs; now by width) and not waiting for a page's own spinners. Rules and
+the "10 consecutive green runs" requirement: [docs/ci.md](docs/ci.md#visual-regression).
+
 **Found on the way:** Vitest "failed to find the runner" came back for a whole afternoon when its output was redirected
 to a file; the same files passed at once when piped. Seen, not explained; added to the known-issues entry, not chased.

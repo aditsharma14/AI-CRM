@@ -1,0 +1,36 @@
+# Makes the visual-regression baselines: the same container and the same steps as the `visual` job in ci.yml, but with
+# --update-snapshots, and the PNGs uploaded as an artifact. Run it by hand (Actions > visual-baselines > Run workflow, or
+# `gh workflow run visual-baselines.yml`), download the artifact, copy the PNGs into frontend/e2e-visual/__screenshots__
+# and commit them (docs/ci.md#visual-regression). The workflow never commits anything itself.
+name: visual-baselines
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  baselines:
+    runs-on: ubuntu-latest
+    # Must match @playwright/test in frontend/package.json, and the `visual` job in ci.yml.
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    env:
+      HOME: /root
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: VITE_DEMO=true npm run build
+      - run: npm run e2e:visual:update
+      - uses: actions/upload-artifact@v7
+        with:
+          name: visual-baselines
+          path: frontend/e2e-visual/__screenshots__
+          if-no-files-found: error

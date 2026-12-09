@@ -132,6 +132,36 @@ jobs:
 
   # The compose stack as a user runs it: build, start, prove the replica set and a transactional lead
   # conversion through the API (scripts/ci/docker-smoke.sh), then tear down.
+  # Visual regression on the demo build (frontend/e2e-visual, docs/ci.md#visual-regression). Not a required check yet.
+  # The image tag must match @playwright/test in frontend/package.json: baselines are Linux PNGs made in this same image.
+  visual:
+    runs-on: ubuntu-latest
+    # TEMPORARY: there are no baselines until the visual-baselines workflow has run and they are committed; the commit
+    # that adds them removes this line, so a visual change then shows red on main like any other failure.
+    continue-on-error: true
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    env:
+      HOME: /root
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: VITE_DEMO=true npm run build
+      - run: npm run e2e:visual
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: visual-diffs
+          path: frontend/test-results
+          retention-days: 7
+
   docker:
     runs-on: ubuntu-latest
     env:

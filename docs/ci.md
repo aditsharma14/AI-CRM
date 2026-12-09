@@ -56,6 +56,44 @@ The stack is all four services: `client`, `api`, `mongo` and `ai` (on the fake p
 **Caching:** npm in every Node job (keyed on the lockfiles) and pip in the `ai` job (keyed on
 `AI/requirements-dev.txt`). Docker layers aren't cached; the whole docker job, builds included, takes about 50 s.
 
+## Visual regression
+
+The `visual` job ([ci.yml](../.github/workflows/ci.yml)) screenshots the **demo build** with Playwright
+([e2e-visual/visual.spec.js](../frontend/e2e-visual/visual.spec.js), config
+[playwright.visual.config.js](../frontend/playwright.visual.config.js)) and compares the PNGs with
+`frontend/e2e-visual/__screenshots__`: nine pages (dashboard, leads, contacts, companies, pipeline, tasks, calendar,
+settings, a lead's page) at 360, 768 and 1280 px, light and dark, plus the phone's drawer. The clock is frozen
+(`page.clock.setFixedTime`: the demo's seed dates are relative to now), the zone is UTC, the locale `en-US`, motion
+reduced. Shots are viewport-sized; the dashboard and the lead page are full-page. **It is not a required check.**
+
+- **Linux only.** Fonts and text rendering differ per OS, so the baselines are made in the Playwright container
+  (`mcr.microsoft.com/playwright:v1.65.1-noble`; the tag must match `@playwright/test`). On Windows and macOS the spec
+  skips itself.
+- **Make or refresh baselines:** run the `visual-baselines` workflow by hand (`gh workflow run visual-baselines.yml`),
+  download its artifact (`gh run download <run id> -n visual-baselines`), put the PNGs in `frontend/e2e-visual/__screenshots__/`,
+  review them (they are images: look), and commit them. The workflow never commits.
+- **Locally, with Docker** (from the repo root; the same image as CI):
+  `docker run --rm -v "$PWD":/work -w /work/frontend --ipc=host mcr.microsoft.com/playwright:v1.65.1-noble bash -c "npm ci && VITE_DEMO=true npm run build && npm run e2e:visual:update"`.
+  Plain `npm run e2e:visual` compares. Without Docker use the workflow.
+- **A failure** uploads `frontend/test-results` (expected, actual and diff PNGs) as the `visual-diffs` artifact. If the
+  change is intended, refresh the baselines as above in the same commit as the UI change.
+- **Dry run on another OS** (checks the spec, proves nothing about CI): `VISUAL_ANY_PLATFORM=1 VISUAL_SNAPSHOT_DIR=<a folder
+  outside the repo> npm run e2e:visual`.
+
+**The threshold, and why it is tight.** `threshold: 0.02` (how different one pixel must be to count) and
+`maxDiffPixelRatio: 0.001` (the share of pixels allowed to differ: about 900 of a 1280 x 720 page). The ceiling asked for
+was 0.01. Measured on the Windows dry run: 14 repeats of all 56 screenshots on one machine gave 0 differing pixels, so
+there is no noise to absorb; a `--touch-target` change from 44 to 40 px failed both 360 px tests; a +12 shift of a brand
+colour channel failed at `threshold` 0.02 and passed at 0.05 and 0.1 (Playwright's default is 0.2); a +3 shift (invisible,
+and `tokens.test.js` guards contrast) passes. If CI shows noise the Windows runs could not, raise `threshold` first, and
+write the number here. Two flakes found and fixed while measuring: a helper that chose the drawer or the rail by what was
+visible a moment after sign-in (now by width), and not waiting for a page's own spinners.
+
+**Making it required.** It runs with `continue-on-error: true` until the Linux baselines are committed (the commit that
+adds them removes that line). Add it to the ruleset's required checks only after **10 consecutive green runs on `main`**
+(`gh run list --workflow CI --branch main --limit 10`, every `visual` job green) with no baseline refresh that was not
+intended; until then a red `visual` is read, and fixed forward, like any other.
+
 ## Coverage
 
 The backend job fails if **`src/services` line coverage drops below 98.65%** (`coverage.thresholds` in
