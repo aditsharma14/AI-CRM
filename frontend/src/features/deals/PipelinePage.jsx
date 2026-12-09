@@ -1,9 +1,11 @@
-// Deal table, deal form and stage moves. The Kanban board is planned for S2.7.
+// The pipeline: a Kanban board from md up (Board.jsx, dragged moves), the deal table and cards below md or on request,
+// and the deal form either way. Every stage change goes through PATCH /deals/:id/move-stage.
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useCallback, useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { lazy, Suspense, useCallback, useState } from 'react'
 import { useForm } from 'react-hook-form'
 
+import { api } from '../../api/client.js'
 import { moveStage } from '../../api/mutations.js'
 import { DataTable } from '../../components/DataTable.jsx'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
@@ -13,12 +15,18 @@ import { Toast } from '../../components/Toast.jsx'
 import { Badge } from '../../components/ui/Badge.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { PageHeader } from '../../components/ui/PageHeader.jsx'
+import { Select } from '../../components/ui/Select.jsx'
 import { useSession } from '../../context/SessionContext.jsx'
 import { useCrudQuery, useCursorPagination, useDisclosure, useMutationError, usePipelineStages } from '../../hooks.js'
 import { canModifyRecord } from '../../lib/constants.js'
+import { useMediaQuery } from '../../lib/useMediaQuery.js'
 import { formatCurrency } from '../../lib/utils.js'
 import { dealSchema } from '../../schemas/deals.js'
 import NotesPanel from '../notes/NotesPanel.jsx'
+import { useBoard } from './useBoard.js'
+
+// dnd-kit lives in this chunk only, and a phone (which gets the list) never downloads it.
+const Board = lazy(() => import('./Board.jsx'))
 
 const STAGE_VARIANT = { won: 'success', lost: 'danger' }
 
@@ -51,6 +59,11 @@ export default function PipelinePage() {
   const pager = useCursorPagination({ sort: '-createdAt' })
   const [editing, setEditing] = useState(null)
   const [notice, setNotice] = useState(null)
+  // md and up gets the board unless the user picks the list; without matchMedia (jsdom) the list, as before the board.
+  const isWide = useMediaQuery('(min-width: 768px)', false)
+  const [view, setView] = useState('board')
+  const showBoard = isWide && view === 'board'
+  const [ownerId, setOwnerId] = useState('')
   const dismissNotice = useCallback(() => setNotice(null), [])
   const confirmDelete = useDisclosure()
   const { user, can } = useSession()
@@ -59,6 +72,12 @@ export default function PipelinePage() {
 
   const deals = useCrudQuery('deals')
   const { data, isLoading, isError } = deals.useList({ cursor: pager.cursor, limit: pager.limit, sort: '-createdAt' })
+  const board = useBoard(ownerId || undefined, { enabled: showBoard })
+  const members = useQuery({
+    queryKey: ['org', 'members'],
+    queryFn: async () => (await api.get('/org/members')).data.data,
+    enabled: showBoard,
+  })
   const createDeal = deals.useCreate()
   const updateDeal = deals.useUpdate()
   const removeDeal = deals.useRemove()
@@ -132,30 +151,75 @@ export default function PipelinePage() {
 
   return (
     <div>
-      <PageHeader title="Pipeline" actions={<Button onClick={openCreate}>New deal</Button>} />
+      <PageHeader
+        title="Pipeline"
+        actions={
+          <>
+            {isWide && (
+              <div role="group" aria-label="View" className="flex rounded-md border border-border-strong p-0.5">
+                {[
+                  ['board', 'Board'],
+                  ['list', 'List'],
+                ].map(([key, label]) => (
+                  <Button
+                    key={key}
+                    size="sm"
+                    variant={view === key ? 'primary' : 'ghost'}
+                    aria-pressed={view === key}
+                    onClick={() => setView(key)}
+                  >
+                    {label}
+                  </Button>
+                ))}
+              </div>
+            )}
+            {showBoard && (
+              <Select aria-label="Owner" value={ownerId} onChange={(e) => setOwnerId(e.target.value)}>
+                <option value="">All owners</option>
+                {(members.data ?? []).map((m) => (
+                  <option key={m._id} value={m._id}>
+                    {m.name}
+                  </option>
+                ))}
+              </Select>
+            )}
+            <Button onClick={openCreate}>New deal</Button>
+          </>
+        }
+      />
 
       <Toast message={notice} onDismiss={dismissNotice} />
       {!editing && <ErrorAlert message={deleteError.message} />}
 
-      <DataTable
-        columns={columns}
-        rows={data?.data ?? []}
-        isLoading={isLoading}
-        isError={isError}
-        emptyTitle="No deals yet"
-        emptyDescription="Convert a lead or create a deal directly to start the pipeline."
-        emptyAction={<Button onClick={openCreate}>Create your first deal</Button>}
-        onRowClick={openEdit}
-        rowActionLabel="Edit"
-        cursorPager={
-          data?.meta && {
-            ...pager,
-            hasMore: data.meta.hasMore,
-            onNext: () => pager.next(data.meta.nextCursor),
-            onPrev: pager.prev,
+      {showBoard ? (
+        <BoardView
+          board={board}
+          onOpen={openEdit}
+          onNotice={setNotice}
+          ownerId={ownerId || undefined}
+          onCreate={openCreate}
+        />
+      ) : (
+        <DataTable
+          columns={columns}
+          rows={data?.data ?? []}
+          isLoading={isLoading}
+          isError={isError}
+          emptyTitle="No deals yet"
+          emptyDescription="Convert a lead or create a deal directly to start the pipeline."
+          emptyAction={<Button onClick={openCreate}>Create your first deal</Button>}
+          onRowClick={openEdit}
+          rowActionLabel="Edit"
+          cursorPager={
+            data?.meta && {
+              ...pager,
+              hasMore: data.meta.hasMore,
+              onNext: () => pager.next(data.meta.nextCursor),
+              onPrev: pager.prev,
+            }
           }
-        }
-      />
+        />
+      )}
 
       <Modal
         isOpen={Boolean(editing)}
@@ -234,5 +298,39 @@ export default function PipelinePage() {
         confirmLabel="Delete"
       />
     </div>
+  )
+}
+
+/** The board's loading, error and empty states around Board itself. */
+function BoardView({ board, ownerId, onOpen, onNotice, onCreate }) {
+  if (board.isLoading)
+    return (
+      <p role="status" className="py-10 text-center text-sm text-muted">
+        Loading the board…
+      </p>
+    )
+  if (board.isError) return <ErrorAlert message="Couldn't load the board. Please try again." />
+  const { stages, orphans } = board.data
+  const total = stages.reduce((n, s) => n + s.count, orphans.count)
+  if (total === 0 && !ownerId) {
+    return (
+      <div className="py-10 text-center text-sm text-muted">
+        <p>No deals yet. Convert a lead or create a deal directly to start the pipeline.</p>
+        <Button className="mt-3" onClick={onCreate}>
+          Create your first deal
+        </Button>
+      </div>
+    )
+  }
+  return (
+    <Suspense
+      fallback={
+        <p role="status" className="py-10 text-center text-sm text-muted">
+          Loading the board…
+        </p>
+      }
+    >
+      <Board board={board.data} ownerId={ownerId} onOpen={onOpen} onNotice={onNotice} />
+    </Suspense>
   )
 }
