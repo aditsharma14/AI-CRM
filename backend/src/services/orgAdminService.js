@@ -6,6 +6,7 @@ import mongoose from 'mongoose'
 
 import { env } from '../config/index.js'
 import Deal from '../models/Deal.js'
+import DealStageTotal from '../models/DealStageTotal.js'
 import Organization from '../models/Organization.js'
 import User from '../models/User.js'
 import { assertCanAssign, assertNotSelf, manageableRoles, memberMissOrForbidden } from '../policies/membership.js'
@@ -241,6 +242,8 @@ export async function updatePipelineStages(orgId, stages) {
         const list = held.map((h) => `"${h._id}" has ${h.deals} deal${h.deals === 1 ? '' : 's'}`).join(', ')
         throw conflict(`Move the deals out before removing the stage: ${list}.`, 'STAGE_IN_USE')
       }
+      // Only empty stages get here, so their counter rows are all zero: leave nothing behind.
+      await DealStageTotal.deleteMany({ orgId, stageKey: { $in: removed } }, { session })
     }
     const org = await Organization.findByIdAndUpdate(
       orgId,

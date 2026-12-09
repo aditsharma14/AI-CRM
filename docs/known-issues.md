@@ -9,15 +9,12 @@ plus a record of what has been resolved. Newest resolutions first.
   The next refresh or reload signs the tab out (the e2e checks this).
 - **Marking a notification read from the bell panel fails silently.** The panel closes on click, so there's nowhere to
   show the error; the dot just stays. The only mutation without error UI (S1.7 audit).
-- **The whole-org Kanban board misses the 200 ms budget at 100,000 deals** (phase 2): p95 458 ms (106 ms at 10,000;
-  one owner 198 ms). Every request sums every deal's value with a covered scan of one index key per deal. Fix by not
-  reading them all: per-stage totals kept as a cache in MongoDB with single-flight, or as counters written with each deal
-  write. Not built: either is a design decision. Numbers: [bench/sde1-baseline.md](../bench/sde1-baseline.md#kanban-board-get-dealsboard-phase-2).
 - **Search sorts every text match in memory** (S1.9): the org-prefixed text index finds the matches, then they are
   sorted by date (4,258 for "sharma" at 100k leads, 15 ms). Fine now; at 10x data see "At 10x" in
   [bench/sde1-baseline.md](../bench/sde1-baseline.md) (relevance order or Atlas Search).
-- **The Dashboard's counts and sums walk every index key of the org** (S1.9: covered, no documents read, 46 ms p95 at
-  100k leads). They grow linearly; running totals per org would make them constant.
+- **The Dashboard's lead counts and open-pipeline sum walk every index key of the org** (S1.9: covered, no documents read,
+  93 ms p95 at 100k leads and 100k deals). They grow linearly; running totals per org would make them constant, as the
+  per-stage deal counters already do.
 - **Removing a pipeline stage that still holds deals leaves them on an unknown `stageKey`.** The pipeline update
   replaces the list as sent; a deal in a removed stage keeps its `stageKey` (the UI shows the raw key) and can still be
   moved out of it. Only the closing
@@ -139,6 +136,7 @@ plus a record of what has been resolved. Newest resolutions first.
 ## Resolved
 | Date | Issue | Fix |
 |---|---|---|
+| 2026-12-10 | **The whole-org Kanban board and the Dashboard's deals per stage missed the 200 ms budget at 100,000 deals** (458 ms and 214 ms p95: one index key read per deal on every request) | per-stage counters (`DealStageTotal`, one row per org, stage and currency) kept by `$inc` in the same transaction as every deal write; both read the few rows instead (118 ms and 93 ms p95); `reconcile-stage-totals.js` is the drift guard; a random-sequence test proves counters equal the grouping ("per-stage counters for the board and the dashboard") |
 | 2026-12-08 | **`query-plans.test.js` failed once in CI** ("dashboard overview: both deal sums", `expected [ { collection: 'deals', …(4) } ] to have a length of 2 but got 1`, CI run 47879569883, attempt 1, the backend job of the responsive DataTable commit; attempt 2 passed) | the test read the queries an endpoint sent from the server's profiler (`system.profile`), and one of the two concurrent `deals` aggregates was not in it. It now takes the commands from the driver's own command events (`monitorCommands` in `tests/setup.js`, `captureCommands()` in the test), which are raised in-process for every command sent, so none can be missing; the plan assertions are unchanged ("fix(test): query plan tests capture commands from the driver, not the server profiler"). **The cause was not reproduced and is not proven:** 0 failures in 54 local runs of the file (30 in a row, then 3 rounds of 8 at once), and in a full `npm run test:coverage` (877 passed, 1 skipped). The idea that `system.profile`, a capped collection (1 MB), evicted the older entry under CI's load does not fit what was measured: one `/dashboard/overview` request writes 8 entries, 9,544 bytes, 0.9% of the cap, the test drops and recreates the collection before each request, and each test file has its own `mongod` (files run one at a time). What is left is that the profiler is a best-effort side channel: that is why the test stopped depending on it, not a finding about why it lost the entry. After the change: 30 of 30 runs pass, 13 of 13 tests, CI green |
 | 2026-12-05 | **[#27] The Dashboard summed deals in mixed currencies at face value** | totals are per currency, never converted (no exchange rates): `dealsByStage[].totals`, `openPipelineTotals` and `wonLostByMonth[].totals`, one line (and, in Reports, one chart) per currency with the org's first; `currency` is required on a deal and the dashboard sums group on it directly, reading only the index (`{orgId, stageKey, currency, value}`, `{orgId, status, currency, value}`, `totalDocsExamined` 0). An existing database: `backfill-deal-currency.js --apply`, then `sync-indexes.js --apply` ("fix: per-currency insights") |
 | 2026-12-05 | **Not every CRM write was logged, and none shared a transaction with its log entry** (update and remove of leads, contacts, companies and deals; activity create, update, delete and toggle; note create, update and delete): a failed log write left the change in place, or left no entry | every CRM mutation is logged through `logActivity` in the same transaction as its write, so a failed log write rolls the write back; the toggle and the activity and note writes are now logged too ("fix: audit entries in the same transaction as their write") |

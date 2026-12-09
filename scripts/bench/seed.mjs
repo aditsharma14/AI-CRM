@@ -29,17 +29,28 @@ export function assertBenchUri(uri) {
 const models = async () => {
   const { Company, Contact, Lead } = await import('../../backend/src/models/CRM.js')
   const { default: Deal } = await import('../../backend/src/models/Deal.js')
+  const { default: DealStageTotal } = await import('../../backend/src/models/DealStageTotal.js')
   const { default: Activity } = await import('../../backend/src/models/Activity.js')
   const { ActivityLog, Log } = await import('../../backend/src/models/Logs.js')
   const { default: Organization } = await import('../../backend/src/models/Organization.js')
   const { default: User } = await import('../../backend/src/models/User.js')
-  return { Activity, ActivityLog, Company, Contact, Deal, Lead, Log, Organization, User }
+  return { Activity, ActivityLog, Company, Contact, Deal, DealStageTotal, Lead, Log, Organization, User }
 }
 
 /** Every collection's indexes made to match the models exactly (extra ones dropped), so a run measures the code. */
 export async function syncIndexes() {
   const m = await models()
-  for (const model of [m.Organization, m.User, m.Company, m.Contact, m.Lead, m.Deal, m.Activity, m.Log]) {
+  for (const model of [
+    m.Organization,
+    m.User,
+    m.Company,
+    m.Contact,
+    m.Lead,
+    m.Deal,
+    m.DealStageTotal,
+    m.Activity,
+    m.Log,
+  ]) {
     await model.syncIndexes()
   }
 }
@@ -313,6 +324,30 @@ async function main(uri = BENCH_URI) {
   await step('deals', m.Deal, all('deals'))
   await step('activities', m.Activity, all('activities'))
   await step('audit logs', m.Log, all('logs'))
+
+  // The per-stage counters the board and the dashboard read, built from the deals as scripts/reconcile-stage-totals.js would.
+  await m.Deal.collection
+    .aggregate([
+      {
+        $group: {
+          _id: { orgId: '$orgId', stageKey: '$stageKey', currency: '$currency' },
+          count: { $sum: 1 },
+          value: { $sum: '$value' },
+        },
+      },
+      {
+        $project: {
+          _id: 0,
+          orgId: '$_id.orgId',
+          stageKey: '$_id.stageKey',
+          currency: '$_id.currency',
+          count: 1,
+          value: 1,
+        },
+      },
+      { $out: 'dealstagetotals' },
+    ])
+    .toArray()
 
   const t = performance.now()
   await syncIndexes()

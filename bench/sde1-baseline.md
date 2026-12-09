@@ -177,10 +177,12 @@ One call for every stage: a single covered aggregation for the per-stage, per-cu
 | 10,000 | one owner | 78 | **114** | 120 |
 | 100,000 | whole org | 251 | **458** | 32 |
 | 100,000 | one owner (about 5% of the deals) | 108 | **198** | 82 |
+| 100,000, with the per-stage counters (`counters100k.json`) | whole org | 101 | **118** | 97 |
+| 100,000, with the per-stage counters | one owner | 115 | **154** | 84 |
+| 100,000, with the per-stage counters | dashboard overview | 72 | **93** | 136 |
 
-**Against the 200 ms budget:** met at 10,000 deals; **missed at 100,000 for the whole-org board (458 ms)**, met by 2 ms
-for one owner. The cost is the totals aggregation, which reads one index key per deal (100,000 keys, 62 ms alone, and
-the machine's cores are the limit at 10 connections); the 12 card queries add about 5 ms. The dashboard overview has
-the same shape (214 ms at 100,000 deals, 81 ms at 10,000). The fix is not to read every deal per request: keep per-stage
-totals (a cache in MongoDB with single-flight, or counters written with each deal write). Not done: it is a design
-decision (known-issues.md).
+**Against the 200 ms budget:** the first build (one covered aggregation over every deal) met it at 10,000 deals and missed
+at 100,000 for the whole-org board (458 ms; the dashboard overview 214 ms): it read one index key per deal. Both now read
+the per-stage counters (`DealStageTotal`, a few rows per org, `$inc` in each deal write's transaction), so the whole-org
+board is **118 ms** and the dashboard **93 ms** at 100,000 deals: met. One owner's board still groups that owner's deals
+(154 ms). The seed builds the counters from the deals, as `scripts/reconcile-stage-totals.js` does on an upgrade.

@@ -3,6 +3,7 @@
 // null currency is touched; one that has a currency is never changed.
 // Usage (from backend/): node scripts/backfill-deal-currency.js           reports what would change (reads MONGO_URI from .env)
 //                        node scripts/backfill-deal-currency.js --apply   writes it; running it again changes nothing
+// Per org, one transaction: the write and the per-stage counters (stageTotalsService) that count those deals.
 // On an existing database run this first, then node scripts/sync-indexes.js --apply (CLAUDE.md §6).
 import 'dotenv/config'
 
@@ -12,6 +13,7 @@ import mongoose from 'mongoose'
 
 import Deal from '../src/models/Deal.js'
 import Organization from '../src/models/Organization.js'
+import { applyDeltas } from '../src/services/stageTotalsService.js'
 
 /**
  * @param {{ apply?: boolean }} [options] Without `apply` nothing is written.
@@ -29,7 +31,27 @@ export async function backfillDealCurrency({ apply = false } = {}) {
     if (!apply) continue
     // Read raw: Mongoose would fill in a default the stored document doesn't have.
     const org = await Organization.collection.findOne({ _id: orgId }, { projection: { currency: 1 } })
-    await Deal.collection.updateMany({ orgId, currency: null }, { $set: { currency: org?.currency ?? 'USD' } })
+    const currency = org?.currency ?? 'USD'
+    await Deal.db.transaction(async (session) => {
+      const stages = await Deal.collection
+        .aggregate(
+          [
+            { $match: { orgId, currency: null } },
+            { $group: { _id: '$stageKey', count: { $sum: 1 }, value: { $sum: '$value' } } },
+          ],
+          { session },
+        )
+        .toArray()
+      await Deal.collection.updateMany({ orgId, currency: null }, { $set: { currency } }, { session })
+      await applyDeltas(
+        orgId,
+        stages.flatMap((g) => [
+          { stageKey: g._id, currency: null, count: -g.count, value: -g.value },
+          { stageKey: g._id, currency, count: g.count, value: g.value },
+        ]),
+        session,
+      )
+    })
   }
   return { apply, orgs: missing.length, deals }
 }

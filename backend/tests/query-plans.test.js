@@ -5,11 +5,13 @@ import mongoose from 'mongoose'
 import request from 'supertest'
 import { beforeAll, describe, expect, it } from 'vitest'
 
+import { reconcileStageTotals } from '../scripts/reconcile-stage-totals.js'
 import app from '../src/app.js'
 import Activity from '../src/models/Activity.js'
 import AiJob from '../src/models/AiJob.js'
 import { Company, Contact, Lead } from '../src/models/CRM.js'
 import Deal from '../src/models/Deal.js'
+import DealStageTotal from '../src/models/DealStageTotal.js'
 import { ActivityLog, Log } from '../src/models/Logs.js'
 import Organization from '../src/models/Organization.js'
 import User from '../src/models/User.js'
@@ -75,7 +77,10 @@ beforeAll(async () => {
   await seedRecords(ctx, 600, 300)
   await seedRecords(await seedOrg('Neighbour'), 300, 150)
   // The planner can only choose indexes that exist: build every model's now, not in the background.
-  for (const model of [Organization, User, Company, Contact, Lead, Deal, Activity, Log]) await model.syncIndexes()
+  for (const model of [Organization, User, Company, Contact, Lead, Deal, Activity, Log, DealStageTotal])
+    await model.syncIndexes()
+  // The deals above were inserted straight, so the counters the board reads are built from them, as an upgrade would.
+  await reconcileStageTotals({ apply: true })
 })
 
 /** A plan tree as one line, outermost stage first: "LIMIT > FETCH > IXSCAN {orgId_1_status_1}". */
@@ -208,33 +213,30 @@ describe('query plans of the five most-used reads', () => {
     }
   })
 
-  it('dashboard overview: both deal sums, per currency, read only the {stage|status, currency, value} indexes', async () => {
-    const deals = onlyOn(await plansFor('/dashboard/overview'), 'deals')
-    expect(deals).toHaveLength(2)
-    const [byStage, open] = [
-      deals.find((p) => p.plan.includes('{orgId_1_stageKey_1_currency_1_value_1}')),
-      deals.find((p) => p.plan.includes('{orgId_1_status_1_currency_1_value_1}')),
-    ]
-    expect(byStage, JSON.stringify(deals)).toBeDefined()
-    expect(open, JSON.stringify(deals)).toBeDefined()
-    for (const { plan, docsExamined } of [byStage, open]) {
-      expect(plan).not.toContain('FETCH')
-      expect(docsExamined, plan).toBe(0) // totalDocsExamined 0: no deal document is read
-    }
+  it('dashboard overview: the per-stage sums are the counter rows, and the open sum reads only the {status, currency, value} index', async () => {
+    const plans = await plansFor('/dashboard/overview')
+    const deals = onlyOn(plans, 'deals')
+    expect(deals, 'one aggregation over the deals: the open pipeline').toHaveLength(1)
+    const [open] = deals
+    expect(open.plan).toContain('{orgId_1_status_1_currency_1_value_1}')
+    expect(open.plan).not.toContain('FETCH')
+    expect(open.docsExamined, open.plan).toBe(0) // totalDocsExamined 0: no deal document is read
+    const [stageTotals, ...more] = onlyOn(plans, 'dealstagetotals')
+    expect(more).toEqual([])
+    expect(stageTotals.plan).toContain('{orgId_1_stageKey_1_currency_1}')
   })
 
   describe('GET /deals/board', () => {
     const CARDS = '{orgId_1_stageKey_1_createdAt_-1__id_-1}'
     const OWNER_CARDS = '{orgId_1_ownerId_1_stageKey_1_createdAt_-1__id_-1}'
 
-    it('whole org: the totals are one aggregation answered from the stage index alone', async () => {
+    it('whole org: the totals are one read of the org’s counter rows on the unique {orgId, stageKey, currency} index, not a walk over the deals', async () => {
       const plans = await plansFor('/deals/board')
       for (const { plan } of plans) expect(plan).not.toContain('COLLSCAN')
-      const [totals, ...more] = onlyOn(plans, 'deals').filter((p) => p.kind === 'aggregate')
-      expect(more, 'one aggregation for every stage').toEqual([])
-      expect(totals.plan).toContain('{orgId_1_stageKey_1_currency_1_value_1}')
-      expect(totals.plan).not.toContain('FETCH')
-      expect(totals.docsExamined, totals.plan).toBe(0)
+      expect(onlyOn(plans, 'deals').filter((p) => p.kind === 'aggregate')).toEqual([])
+      const [totals, ...more] = onlyOn(plans, 'dealstagetotals')
+      expect(more, 'one read for every stage').toEqual([])
+      expect(totals.plan).toContain('{orgId_1_stageKey_1_currency_1}')
     })
 
     it('whole org: each stage’s 20 cards are an index scan in card order on {orgId, stageKey, createdAt, _id}: no sort, only the cards read', async () => {

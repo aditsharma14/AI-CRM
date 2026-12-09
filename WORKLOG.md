@@ -872,3 +872,23 @@ no in-row stage select below md (the list stays the small-screen view).
 **Not red first:** the demo handler and contract entries, the Playwright specs (written with the feature), the visual wait.
 
 **Next:** decide how to meet 200 ms at 100k whole-org (a Mongo-backed cache with single-flight, or per-stage counters). Vitest runner flake persists (`--maxWorkers=3`).
+
+---
+
+## 2026-12-10 · Phase 2 follow-up: per-stage counters
+
+**Goal:** bring the whole-org board and the Dashboard's deals per stage under the 200 ms budget at 100,000 deals.
+
+**Changed:** `DealStageTotal` (org, stage, currency, count, value; unique on the first three), `$inc`'d in the transaction of every
+deal write (crud `onChange` hook for create/update/delete, `moveStage`, lead convert via `create`, both backfills); stage removal
+deletes the empty stage's rows. The board (no owner filter) and the dashboard read the rows; an org with none is grouped from its
+deals; one owner's board still groups. `scripts/reconcile-stage-totals.js` (dry run, `--apply`) is the drift guard and the upgrade
+step (order in CLAUDE.md §6). A 409 toast e2e assertion no longer trips on Radix's live-region duplicate.
+
+**Verified:** `stage-totals.test.js` (random sequences of every write == the grouping; 5 tests, red first: all 5 failed without the
+hooks), `reconcile-stage-totals.test.js` (5), query-plan tests for the counter reads. Bench at 100k deals (`bench/results/counters100k.json`):
+whole-org board p95 118 ms (was 458), dashboard 93 ms (was 214), one owner 154 ms. Not red first: the reconcile/backfill tests and the
+query-plan changes.
+
+**Trade-off:** counters are floats summed in a different order than the grouping would, so values with decimals can differ in the last
+digit; reconcile compares to a 1e-6 relative tolerance. A deal write path added later must call `trackDeal`.

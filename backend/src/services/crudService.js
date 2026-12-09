@@ -27,6 +27,9 @@ import { labelFor, logActivity } from './activityLogService.js'
  *   (default: the lowercase label and the record's name, `lead "Acme"`); an activity says `task "Call back"`.
  * @property {(body: Record<string, unknown>) => import('../policies/references.js').Reference[]} [references]
  *   The ids a write body points at; create and update reject any outside the caller's org.
+ * @property {(orgId: unknown, before: any, after: any, session: import('mongoose').ClientSession) => Promise<void>} [onChange]
+ *   Called inside the write's transaction with the record before and after it (null before a create, null after a
+ *   delete), so a derived total commits or rolls back with the write. Like `work`, it may run again after a conflict.
  */
 
 /**
@@ -48,6 +51,7 @@ export function createCrudService(Model, options) {
     activityLabel,
     describe,
     references,
+    onChange,
   } = options
   const filterableFields = Object.keys(list.filters)
   const sortableFields = list.sort ?? []
@@ -157,6 +161,7 @@ export function createCrudService(Model, options) {
         // Boundary cast: create([one doc]) resolves to exactly one document, but tsc only
         // sees the array overload's loosely typed, possibly-undefined element.
         const doc = /** @type {import('mongoose').HydratedDocument<T>} */ (first)
+        await onChange?.(actor.orgId, null, doc, tx)
         await log(actor, 'create', doc, { session: tx })
         return doc
       })
@@ -177,12 +182,16 @@ export function createCrudService(Model, options) {
         if (references) await assertReferencesInOrg(actor.orgId, references(clean), { session: tx })
         // One atomic, scoped write: a record the caller can't change is simply
         // not matched, so there's no check-then-write race.
-        const doc = await Model.findOneAndUpdate(
-          { _id: id, orgId: actor.orgId, ...scopeFor(actor, resource, 'write') },
-          clean,
-          { returnDocument: 'after', runValidators: true, session: tx },
-        )
+        const filter = { _id: id, orgId: actor.orgId, ...scopeFor(actor, resource, 'write') }
+        // The record as it was, read in the same transaction: a write that lands in between is a write conflict.
+        const before = onChange ? await Model.findOne(filter).session(tx).lean() : null
+        const doc = await Model.findOneAndUpdate(filter, clean, {
+          returnDocument: 'after',
+          runValidators: true,
+          session: tx,
+        })
         if (!doc) throw await missOrForbidden(Model, actor, id)
+        await onChange?.(actor.orgId, before, doc, tx)
         await log(actor, 'update', doc, { session: tx })
         return doc
       })
@@ -202,6 +211,7 @@ export function createCrudService(Model, options) {
           { session: tx },
         )
         if (!doc) throw await missOrForbidden(Model, actor, id)
+        await onChange?.(actor.orgId, doc, null, tx)
         await log(actor, 'delete', doc, { session: tx })
         return doc
       })

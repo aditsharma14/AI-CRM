@@ -6,6 +6,7 @@ import { Company, Contact, Lead } from '../models/CRM.js'
 import Deal from '../models/Deal.js'
 import { ActivityLog } from '../models/Logs.js'
 import { scopedPopulate } from '../policies/references.js'
+import { stageGroups } from './stageTotalsService.js'
 
 // Aggregation output shapes. Mongoose types every pipeline result as any[],
 // so each pipeline's rows are named here and the result cast once at the call.
@@ -71,6 +72,23 @@ async function leadCountsByStatus(orgId) {
 }
 
 /**
+ * The counter rows folded to one row per stage, with its per-currency totals.
+ * @param {import('./stageTotalsService.js').StageGroup[]} groups
+ * @returns {StageRow[]}
+ */
+function foldByStage(groups) {
+  /** @type {Map<string, StageRow>} */
+  const stages = new Map()
+  for (const g of groups) {
+    const row = stages.get(g._id.stageKey) ?? { _id: g._id.stageKey, count: 0, totals: [] }
+    row.count += g.count
+    row.totals.push({ currency: g._id.currency, value: g.value })
+    stages.set(g._id.stageKey, row)
+  }
+  return [...stages.values()]
+}
+
+/**
  * @param {string} orgId
  * @returns Lead/deal counts, per-currency deal and open pipeline totals, and the latest audit entries.
  */
@@ -79,27 +97,8 @@ export async function dashboardOverview(orgId) {
 
   const [leadsByStatus, dealsByStage, openPipeline, recentActivity] = await Promise.all([
     leadCountsByStatus(oid),
-    /** @type {Promise<StageRow[]>} */ (
-      // $match on orgId first, then a $group on {stageKey, currency} that the {orgId, stageKey, currency, value} index
-      // answers alone (no document read); the second $group only folds the few (stage, currency) rows per stage.
-      Deal.aggregate([
-        { $match: { orgId: oid } },
-        {
-          $group: {
-            _id: { stageKey: '$stageKey', currency: '$currency' },
-            count: { $sum: 1 },
-            value: { $sum: '$value' },
-          },
-        },
-        {
-          $group: {
-            _id: '$_id.stageKey',
-            count: { $sum: '$count' },
-            totals: { $push: { currency: '$_id.currency', value: '$value' } },
-          },
-        },
-      ]).exec()
-    ),
+    // The per-stage counters (stageTotalsService): a few rows, not a group over every deal.
+    stageGroups(oid).then(foldByStage),
     /** @type {Promise<CurrencyRow[]>} */ (
       Deal.aggregate([
         { $match: { orgId: oid, status: 'open' } },

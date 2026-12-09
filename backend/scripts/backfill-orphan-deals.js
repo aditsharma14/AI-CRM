@@ -1,6 +1,7 @@
 // Moves deals whose stage no longer exists in their org's pipeline (a stage removed before removal was refused while
 // it held deals) into the org's first open stage, reopening them, and writes a move-stage audit entry for each.
 // A deal in a stage that exists is never touched; an org with no open stage is reported and skipped.
+// Per org, one transaction: the move, its audit entries and the per-stage counters (stageTotalsService).
 // Usage (from backend/): node scripts/backfill-orphan-deals.js           reports what would change (reads MONGO_URI from .env)
 //                        node scripts/backfill-orphan-deals.js --apply   writes it; running it again changes nothing
 import 'dotenv/config'
@@ -12,6 +13,7 @@ import mongoose from 'mongoose'
 import Deal from '../src/models/Deal.js'
 import { ActivityLog } from '../src/models/Logs.js'
 import Organization from '../src/models/Organization.js'
+import { applyDeltas } from '../src/services/stageTotalsService.js'
 import { closesOf } from '../src/utils/pipeline.js'
 
 /**
@@ -26,7 +28,10 @@ export async function backfillOrphanDeals({ apply = false } = {}) {
   for await (const org of Organization.find().select('pipelineStages ownerId').lean()) {
     const keys = org.pipelineStages.map((s) => s.key)
     const orphans = await Deal.collection
-      .find({ orgId: org._id, stageKey: { $nin: keys } }, { projection: { title: 1, stageKey: 1, ownerId: 1 } })
+      .find(
+        { orgId: org._id, stageKey: { $nin: keys } },
+        { projection: { title: 1, stageKey: 1, ownerId: 1, currency: 1, value: 1 } },
+      )
       .toArray()
     if (!orphans.length) continue
     const target = [...org.pipelineStages].sort((a, b) => a.order - b.order).find((s) => closesOf(s) === null)
@@ -38,20 +43,32 @@ export async function backfillOrphanDeals({ apply = false } = {}) {
     deals += orphans.length
     if (!apply) continue
     const ids = orphans.map((d) => d._id)
-    await Deal.collection.updateMany(
-      { _id: { $in: ids } },
-      { $set: { stageKey: target.key, status: 'open' }, $unset: { closedAt: '', wonLostReason: '' } },
-    )
-    await ActivityLog.insertMany(
-      orphans.map((d) => ({
-        orgId: org._id,
-        userId: org.ownerId ?? d.ownerId,
-        action: 'move-stage',
-        entityType: 'deal',
-        entityId: d._id,
-        message: `Moved deal "${d.title}" to ${target.label}: its stage "${d.stageKey}" no longer exists`,
-      })),
-    )
+    await Deal.db.transaction(async (session) => {
+      await Deal.collection.updateMany(
+        { _id: { $in: ids } },
+        { $set: { stageKey: target.key, status: 'open' }, $unset: { closedAt: '', wonLostReason: '' } },
+        { session },
+      )
+      await ActivityLog.insertMany(
+        orphans.map((d) => ({
+          orgId: org._id,
+          userId: org.ownerId ?? d.ownerId,
+          action: 'move-stage',
+          entityType: 'deal',
+          entityId: d._id,
+          message: `Moved deal "${d.title}" to ${target.label}: its stage "${d.stageKey}" no longer exists`,
+        })),
+        { session },
+      )
+      await applyDeltas(
+        org._id,
+        orphans.flatMap((d) => [
+          { stageKey: d.stageKey, currency: d.currency ?? null, count: -1, value: -(d.value ?? 0) },
+          { stageKey: target.key, currency: d.currency ?? null, count: 1, value: d.value ?? 0 },
+        ]),
+        session,
+      )
+    })
   }
   return { apply, orgs, deals, skipped }
 }

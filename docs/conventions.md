@@ -264,6 +264,19 @@ return Model.db.transaction(async (session) => {
   make `logActivity` throw, expect a 500 and the record unchanged, and expect exactly one entry when nothing fails.
 - **Cost:** none measurable on the bench; numbers in [WORKLOG.md](../WORKLOG.md).
 
+## Derived counters: `DealStageTotal`
+
+The board and the Dashboard's deals per stage read [DealStageTotal](../backend/src/models/DealStageTotal.js), one row
+per (org, stage, currency) with a count and a value, not the deals. [stageTotalsService.js](../backend/src/services/stageTotalsService.js)
+keeps them: every write that changes a deal's stage, value, currency or existence (create, update, delete through the
+`onChange` hook of the crud factory; move-stage; lead convert, which creates through `dealsService.create`; both
+backfill scripts) applies a `$inc` **in the same transaction**, so a rolled-back write leaves the counters alone and a
+write-conflict rerun re-applies only its own. A new deal write path must call `trackDeal`. Stage removal deletes the
+(empty) stage's rows. An org with no counter rows is answered by grouping its deals, so an old database reads right
+before it is reconciled; `node scripts/reconcile-stage-totals.js` (a dry run, then `--apply`) rebuilds them from the
+deals and is the drift guard. A one-owner board still groups that owner's deals. `stage-totals.test.js` runs random
+sequences of every write and asserts the counters equal the grouping.
+
 ## Money is never summed across currencies
 
 A deal has its own `currency`. Anything that adds deals up groups by it and returns one total per currency
