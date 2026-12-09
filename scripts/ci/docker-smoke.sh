@@ -33,8 +33,9 @@ for svc in client api worker ai mongo; do
 done
 
 echo "== mongo publishes no host port (docker-compose.override.yml is dev-only)"
-published=$(docker compose port mongo 27017 2>/dev/null || true)
-[ -z "$published" ] || { echo "mongo is published on $published"; exit 1; }
+# `docker compose port` prints "invalid IP:0" for an unpublished port, so read the bindings themselves.
+published=$(docker inspect -f '{{range $p, $b := .NetworkSettings.Ports}}{{range $b}}{{.HostPort}} {{end}}{{end}}' "$(docker compose ps -q mongo)")
+[ -z "${published// /}" ] || { echo "mongo is published on host port(s): $published"; exit 1; }
 
 echo "== waiting for $API/health"
 for _ in $(seq 1 60); do
