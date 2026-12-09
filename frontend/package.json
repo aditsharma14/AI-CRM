@@ -12,7 +12,9 @@
     "test:coverage": "vitest run --coverage",
     "e2e": "playwright test",
     "preview": "vite preview",
-    "e2e:demo": "playwright test -c playwright.demo.config.js"
+    "e2e:demo": "playwright test -c playwright.demo.config.js",
+    "ladle": "ladle serve",
+    "ladle:build": "ladle build"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.2",
@@ -33,6 +35,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@ladle/react": "^5.1.1",
     "@playwright/test": "^1.65.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",

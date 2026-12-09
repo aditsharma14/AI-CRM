@@ -773,5 +773,13 @@ role; fixed in the next commit, `fix(a11y): search palette as a modal dialog`). 
 `npm run dev`. The Members tab's remove button is measured too, with a second member planted through the e2e server's control port
 (`POST /seed-member`); shrinking `RowIconButton` to 32 px turns the check red on all three row buttons.
 
+**Ladle (commit 4).** `@ladle/react` 5.1.1 (dev only, MIT): `npm run ladle` / `npm run ladle:build`, `.ladle/` (config with
+widths 360/768/1280, a provider that maps Ladle's theme onto `.dark`), 21 story files with 47 stories for every
+`components/ui/` component, `stories.test.jsx` (every component has stories; every story renders in both themes: 116
+tests) and a `ladle:build` step in the CI `frontend` job. Frontend 861 tests (was 745), bundle unchanged (initial JS
+126.0 kB gzip of 130.5). The stories came before the test, so the render tests were not red first; the missing-stories
+check was shown red by hiding one story file. First Ladle build rendered "React is not defined": the app's
+`@vitejs/plugin-react` (for Vite 8) breaks Ladle's own Vite 6, so `.ladle/vite.config.mjs` adds no plugin.
+
 **Found on the way:** Vitest "failed to find the runner" came back for a whole afternoon when its output was redirected
 to a file; the same files passed at once when piped. Seen, not explained; added to the known-issues entry, not chased.

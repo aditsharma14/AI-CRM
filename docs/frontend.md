@@ -127,6 +127,17 @@ unchanged.
 6. **An empty list offers the first record** (`emptyAction`), and an error shows `ErrorAlert` with Retry, never an
    empty state.
 
+## Component workshop (Ladle)
+
+`npm run ladle` in `frontend/` serves the workshop on :61000; `npm run ladle:build` writes the static site to
+`dist-ladle/` (git-ignored), and CI builds it in the `frontend` job. Each component in `components/ui/` has a
+`*.stories.jsx` beside it with its variants and states (47 stories). The toolbar switches **light and dark** (the
+[provider](../frontend/.ladle/components.jsx) maps Ladle's theme onto the `.dark` class the tokens use) and the
+**width**: 360 (phone), 768, 1280. Overlays (dialog, drawer, menu, popover) have stories that start open.
+[stories.test.jsx](../frontend/src/components/ui/stories.test.jsx) fails if a component has no stories file and renders
+every story in both themes. Ladle runs its own Vite and React plugin ([.ladle/vite.config.mjs](../frontend/.ladle/vite.config.mjs)):
+adding the app's `@vitejs/plugin-react` there breaks JSX ("React is not defined").
+
 ## Touch targets
 
 Below `md` every button, link and form control is at least 44 x 44 px. Two Playwright specs measure it in the browser at
