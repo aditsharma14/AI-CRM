@@ -790,7 +790,9 @@ artifact, never commits). No Docker here, so the Linux baselines come from that 
 and caught at 0.02, so 0.02 with `maxDiffPixelRatio` 0.001 (asked ceiling 0.01). Red first: no baselines, so all 6 tests
 failed ("snapshot doesn't exist"). Two flakes fixed on the way: a helper that picked drawer or rail by what was visible
 just after sign-in (a 120 s timeout in 2 of 6 runs; now by width) and not waiting for a page's own spinners. Rules and
-the "10 consecutive green runs" requirement: [docs/ci.md](docs/ci.md#visual-regression).
+the "10 consecutive green runs" requirement: [docs/ci.md](docs/ci.md#visual-regression). The Linux baselines
+are committed (56 PNGs, 4.5 MB, no Git LFS) from the `visual-baselines` run, and `continue-on-error` is gone from the
+`visual` job, so a visual failure now shows red on `main`.
 
 **Found on the way:** Vitest "failed to find the runner" came back for a whole afternoon when its output was redirected
 to a file; the same files passed at once when piped. Seen, not explained; added to the known-issues entry, not chased.

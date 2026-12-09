@@ -89,8 +89,9 @@ and `tokens.test.js` guards contrast) passes. If CI shows noise the Windows runs
 write the number here. Two flakes found and fixed while measuring: a helper that chose the drawer or the rail by what was
 visible a moment after sign-in (now by width), and not waiting for a page's own spinners.
 
-**Making it required.** It runs with `continue-on-error: true` until the Linux baselines are committed (the commit that
-adds them removes that line). Add it to the ruleset's required checks only after **10 consecutive green runs on `main`**
+**Making it required.** It was `continue-on-error: true` only until the Linux baselines were committed (56 PNGs, from the
+`visual-baselines` run on `4189378`; the commit that added them removed that line), so a visual failure is red on `main`
+and is fixed forward like any other. It is still not a required check. Add it to the ruleset's required checks only after **10 consecutive green runs on `main`**
 (`gh run list --workflow CI --branch main --limit 10`, every `visual` job green) with no baseline refresh that was not
 intended; until then a red `visual` is read, and fixed forward, like any other.
 

@@ -136,9 +136,6 @@ jobs:
   # The image tag must match @playwright/test in frontend/package.json: baselines are Linux PNGs made in this same image.
   visual:
     runs-on: ubuntu-latest
-    # TEMPORARY: there are no baselines until the visual-baselines workflow has run and they are committed; the commit
-    # that adds them removes this line, so a visual change then shows red on main like any other failure.
-    continue-on-error: true
     container: mcr.microsoft.com/playwright:v1.65.1-noble
     env:
       HOME: /root
