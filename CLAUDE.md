@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 Project memory for **Nimbus CRM**: a multi-tenant sales CRM with an AI assistant layer.
-Read this before changing anything. Overview: [readme.md](readme.md). History: [WORKLOG.md](WORKLOG.md) (recent sessions; older ones in [docs/history.md](docs/history.md)). Detail: [docs/conventions.md](docs/conventions.md), [docs/frontend.md](docs/frontend.md) (design system), [docs/known-issues.md](docs/known-issues.md), [docs/security.md](docs/security.md) (STRIDE model).
+Read this before changing anything. Overview: [readme.md](readme.md). History: [WORKLOG.md](WORKLOG.md) (recent sessions; older ones in [docs/history.md](docs/history.md)). Design and decisions: [docs/DESIGN.md](docs/DESIGN.md), [docs/adr/](docs/adr/README.md) (one ADR per decision, each citing code and the test that proves it). Detail: [docs/conventions.md](docs/conventions.md), [docs/frontend.md](docs/frontend.md) (design system), [docs/known-issues.md](docs/known-issues.md), [docs/security.md](docs/security.md) (STRIDE model).
 
 ## 1. Architecture
 
@@ -34,6 +34,7 @@ Read this before changing anything. Overview: [readme.md](readme.md). History: [
 | [backend/src/routes/](backend/src/routes/) | HTTP wiring: permission → validation → service → `apiResponse` |
 | [backend/src/services/](backend/src/services/) | Business logic. `crudService` factory, `activityLogService` (sole writer of audit log + notifications) |
 | [backend/src/policies/](backend/src/policies/) | `ownership.js` (which records) and `membership.js` (which members), §5. Pure rules + a 403/404 helper each |
+| [docs/adr/](docs/adr/README.md) | One ADR per architecture decision (context, decision, alternatives rejected, consequences, proof). A new decision gets the next number in its commit; [DESIGN.md](docs/DESIGN.md) is the overview. Cite code as `` `path::symbol` `` and tests as `` `path::"title"` `` so the docs check keeps them true |
 | [backend/tests/](backend/tests/) | Vitest + supertest + in-memory Mongo. `helpers.js` seeds orgs/records; `factories.js` (typed) does auth fixtures |
 | [backend/src/models/](backend/src/models/) | Mongoose schemas. `Organization` is the tenant root; `CRM.js` = Lead/Contact/Company; `Logs.js` = audit + notification; `DealStageTotal.js` = per-stage deal counters |
 | [backend/src/schemas/](backend/src/schemas/) | Every Zod request schema plus its `z.infer` typedef. Routes import them; services use the types |
@@ -213,7 +214,7 @@ Read in [backend/src/config/index.js](backend/src/config/index.js) (`GIT_COMMIT`
   coverage badges are the one source, taken from the CI run named in [docs/ci.md](docs/ci.md#coverage); don't repeat the numbers here;
   the frontend number covers only `src/api` and `src/context`, not the pages, and isn't gated). Budgets ([bench/](bench/)): lead
   list p95 under 200 ms at 100k leads on the bench machine (28 ms); first-load JS under [bundle-budget.json](frontend/bundle-budget.json) (CI).
-- **Checks (repo root):** `npm run lint` (ESLint, zero warnings, plus ruff), `npm run typecheck`, `npm run format:check`. The husky
+- **Checks (repo root):** `npm run lint` (ESLint, zero warnings, plus ruff), `npm run typecheck`, `npm run format:check`, and `npm run docs:check` (every link, anchor, `file::symbol` and `test-file::"title"` citation in the Markdown files must resolve; ADRs must be complete; [docs/adr/](docs/adr/README.md)). The husky
   pre-commit hook runs them on staged files and blocks the commit; see [CONTRIBUTING.md](CONTRIBUTING.md). Logs are pino JSON.
 - **CI** ([docs/ci.md](docs/ci.md)): `repo`, `ai`, `backend` (fails below 98.65% `src/services` line coverage), `frontend`, `e2e`,
   `docker` (compose stack, PRIMARY replica set, [smoke.mjs](scripts/smoke.mjs) through nginx). They run on every push to `main` (never cancelled there). A seventh job, `visual`, is not required yet ([docs/ci.md](docs/ci.md#visual-regression)), nor is the separate `Security` workflow ([docs/ci.md](docs/ci.md#security-scans)). The ruleset requires the 6 checks on PRs; the repository admin bypasses it for direct pushes, so the local checks come first and a red `main` is fixed forward immediately ([CONTRIBUTING.md](CONTRIBUTING.md)).

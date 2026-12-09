@@ -45,6 +45,8 @@ without a test or job says so under [Gaps](#gaps); nothing here is claimed on tr
 
 ## Supply chain and CI scans
 
+The decisions behind this section: [ADR 0010](adr/0010-hardening-and-security-scans.md); all ADRs: [index](adr/README.md).
+
 [security.yml](../.github/workflows/security.yml) runs on every push to `main`, on pull requests (Dependabot's
 included) and weekly. Details and the suppression rules: [docs/ci.md](ci.md#security-scans).
 

@@ -892,3 +892,26 @@ query-plan changes.
 
 **Trade-off:** counters are floats summed in a different order than the grouping would, so values with decimals can differ in the last
 digit; reconcile compares to a 1e-6 relative tolerance. A deal write path added later must call `trackDeal`.
+
+---
+
+## 2026-12-10 · Phase 3: Design docs and ADRs
+
+**Goal:** [docs/DESIGN.md](docs/DESIGN.md), an ADR for each decision already in the code ([docs/adr/](docs/adr/README.md)), and a
+checker in CI so every cited file, symbol and test title exists.
+
+**Changed:** `scripts/ci/check-doc-links.mjs` (`npm run docs:check`, `npm run docs:test`): relative links, `#anchors` by GitHub's
+slug rules, `` `file::symbol` `` and `` `test-file::"title"` `` citations (the title must appear in the file), mermaid fences, and ADR
+completeness (five sections, a proof or "No direct test", listed in the index), over readme, CLAUDE, WORKLOG, CONTRIBUTING,
+`docs/`, `bench/*.md` and `AI/**/*.md`. It runs in the `repo` job and in pre-commit when a `.md` file is staged. 15 ADRs (0001-0015:
+tenancy, ownership, envelope, idempotency, write plus audit, AI queue, login throttle, refresh families, per-currency totals, phase 1,
+board, stage removal, counters, AI isolation, Pages demo). DESIGN.md: context, data model, flows, limits with bench numbers,
+"What breaks at 10×", non-goals. A stale open finding in known-issues (stage removal) moved to Resolved.
+
+**Verified:** checker tests 20, of which 14 failed against a stub first (the 6 "passes" cases passed vacuously); `docs:check` ok on the
+whole repo; lint, typecheck, format clean. ADR proofs were checked by the checker against the test files, not by running those tests
+here (they were green in earlier sessions; no code changed).
+**Not verified:** the Mermaid blocks are checked for a known diagram type and closed fences only, not rendered. The 10× table marks which
+rows are measured and which are reasoning. The ADRs' "alternatives rejected" are reasoned from the code's constraints, not recalled discussions.
+**Push:** GitHub was unreachable from this machine (DNS), so these commits were not pushed or watched in CI when this was written.
+**Next:** phase 4.
