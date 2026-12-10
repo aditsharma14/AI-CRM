@@ -915,3 +915,27 @@ here (they were green in earlier sessions; no code changed).
 rows are measured and which are reasoning. The ADRs' "alternatives rejected" are reasoned from the code's constraints, not recalled discussions.
 **Push:** GitHub was unreachable from this machine (DNS), so these commits were not pushed or watched in CI when this was written.
 **Next:** phase 4.
+
+---
+
+## 2026-12-10 · Phase 4: RAG + chat (backend and AI service)
+
+**Goal:** answer questions from the org's own CRM records, streamed, with citations, without ever letting a search cross a tenant.
+
+**Changed**
+- AI service (`AI/app/rag/`): embedder interface (hash fake, Ollama `nomic-embed-text`); `store.py` is the only Qdrant client, `search()`
+  needs an org id and filters both the dense and the sparse (term-frequency, IDF) leg, fused by RRF in one Query API call; one collection
+  per embedder id and dimension; `org_id` tenant index; versioned upserts. Lexical reranker (cross-encoder optional), threshold,
+  delimited prompts, link guard, citation rule; `POST /v1/index`, `/v1/index/delete`, `/v1/chat` (SSE). `AI/notebooks/01_rag.ipynb` picks the
+  threshold (0.15) from the golden set, pinned in config and asserted by a test.
+- Express: `RagIndexJob` queued in each write's transaction (single-flight per record, no text in the job); the worker loads the current record
+  and indexes or deletes; `scripts/reindex-search.js`. `POST /api/v1/ai/chat` (SSE) with `ai:use`, per-message limits (30 per user, 100 per
+  org per hour), private threads (`ChatThread`, `ChatMessage`), citations re-checked against the org, partial answers saved as `aborted` or `error`.
+- Compose: `qdrant` (no host port); nginx: unbuffered chat route. Docs: ADRs 0016-0018 (0018 amends 0006 and 0014), ai.md, DESIGN.md, security.md, CLAUDE.md section 1.
+
+**Verified:** see the final report in the conversation (suite results are recorded there). Tests written after the code, not red first:
+all of `AI/tests/test_rag*.py`, `backend/tests/rag-index.test.js`, `backend/tests/ai-chat.test.js`. Two were checked for teeth by mutation:
+"an older job running after a newer one..." fails with a constant version; "a client that leaves aborts..." fails without the abort.
+**Not verified:** Qdrant server (only its in-process mode, which ignores payload indexes), the Ollama embedder, the cross-encoder, the compose
+stack and the nginx route (no Docker run here). `qdrant/qdrant:v1.17.1` is the tag chosen to match the client; its pull was not tested.
+**Next:** phase 5 (chat UI, demo handlers, contracts).

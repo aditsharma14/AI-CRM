@@ -26,3 +26,6 @@ table below ([checker](../../scripts/ci/check-doc-links.mjs)). The system as a w
 | [0013](0013-per-stage-counters-with-stagetotalsready.md) | Per-stage deal counters kept in each write's transaction, read once `stageTotalsReady` (phase 2) | Data |
 | [0014](0014-ai-service-never-touches-mongodb.md) | The AI service never touches MongoDB; the worker is its only caller | AI, Security |
 | [0015](0015-pages-demo-via-msw-and-contracts.md) | A public demo that answers the API in the browser, pinned by contracts | Frontend |
+| [0016](0016-qdrant-search-index-with-mandatory-org-filter.md) | The search index is Qdrant, and no search can run without an org filter (phase 4) | AI, Security |
+| [0017](0017-hybrid-retrieval-with-rerank-and-a-pinned-threshold.md) | Hybrid retrieval, a rerank, and an "I don't know" threshold from a golden set (phase 4) | AI |
+| [0018](0018-chat-streams-from-express-to-the-ai-service.md) | The chat streams from Express to the AI service; the worker stays the only caller for jobs (phase 4) | AI, API |

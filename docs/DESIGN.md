@@ -14,12 +14,15 @@ flowchart LR
     W["Worker<br/>backend/src/worker.js, scaled with --scale worker=N"] -->|"claim, lease, heartbeat"| M
     W -->|"X-Internal-Token, minimal bundle"| S["AI service<br/>FastAPI :8000"]
     S --> P["Provider<br/>fake or Ollama (local)"]
+    S -->|"org-filtered search"| Q[("Qdrant<br/>no host port")]
+    A -->|"POST /ai/chat, SSE (ADR 0018)"| S
     D["Pages demo<br/>MSW answers in the browser"] -.->|"same shapes, pinned by contracts/"| A
 ```
 
-- The browser only calls same-origin `/api/v1`; the worker is the only caller of the AI service, which never touches
-  MongoDB ([ADR 0014](adr/0014-ai-service-never-touches-mongodb.md)).
-- The stack is the compose file: `client`, `api`, `worker`, `mongo`, `ai`. Every image runs non-root with a healthcheck
+- The browser only calls same-origin `/api/v1`; for jobs the worker is the only caller of the AI service, which never
+  touches MongoDB ([ADR 0014](adr/0014-ai-service-never-touches-mongodb.md)). The chat is the one request-time call, made by
+  the API ([ADR 0018](adr/0018-chat-streams-from-express-to-the-ai-service.md)).
+- The stack is the compose file: `client`, `api`, `worker`, `mongo`, `ai`, `qdrant`. Every image runs non-root with a healthcheck
   ([ADR 0010](adr/0010-hardening-and-security-scans.md)). There is no hosted backend; the public demo is a static build
   ([ADR 0015](adr/0015-pages-demo-via-msw-and-contracts.md)).
 - Code layers: routes (permission, validation, one service call) → services (queries, side effects, audit) → models
@@ -143,6 +146,35 @@ The full sequence is in [docs/ai.md](ai.md#the-job-queue). In short: the API che
 minimal bundle while a heartbeat renews the lease, and saves the validated brief and the job result in one transaction;
 the browser polls `GET /ai/jobs/:id`.
 
+### Chat ([ADR 0016](adr/0016-qdrant-search-index-with-mandatory-org-filter.md), [ADR 0017](adr/0017-hybrid-retrieval-with-rerank-and-a-pinned-threshold.md), [ADR 0018](adr/0018-chat-streams-from-express-to-the-ai-service.md))
+
+```mermaid
+sequenceDiagram
+    participant U as Browser
+    participant E as Express
+    participant M as MongoDB
+    participant W as Worker
+    participant A as AI service
+    participant Q as Qdrant
+    Note over E,Q: indexing (async)
+    E->>M: CRM write + RagIndexJob {kind, type, id}, one transaction
+    W->>M: claim job, load the record as it is now
+    W->>A: POST /v1/index (minimal text, version)
+    A->>Q: upsert dense + sparse vectors, orgId payload
+    Note over U,Q: a question (streamed)
+    U->>E: POST /ai/chat (JWT, ai:use, limits per message)
+    E->>M: save question
+    E->>A: POST /v1/chat {orgId from token, question, history}
+    A->>Q: hybrid search, org filter on both legs, RRF
+    A->>A: rerank, threshold, delimited prompt
+    A-->>E: SSE tokens, citations, done
+    E->>M: re-check citations in the org, save answer
+    E-->>U: SSE relayed
+```
+
+A write queues at most one waiting job per record; a record that is gone has its vectors deleted. If the browser leaves,
+Express aborts the call to the AI service and saves the partial answer as `aborted`.
+
 ## Decisions
 
 | Area | Decision | ADR |
@@ -162,6 +194,9 @@ the browser polls `GET /ai/jobs/:id`.
 | Data | Per-stage counters, `stageTotalsReady` (phase 2) | [0013](adr/0013-per-stage-counters-with-stagetotalsready.md) |
 | AI | The AI service never touches Mongo | [0014](adr/0014-ai-service-never-touches-mongodb.md) |
 | Frontend | Pages demo via MSW, pinned by contracts | [0015](adr/0015-pages-demo-via-msw-and-contracts.md) |
+| AI, Security | Qdrant search index, org filter in one function (phase 4) | [0016](adr/0016-qdrant-search-index-with-mandatory-org-filter.md) |
+| AI | Hybrid retrieval, rerank, pinned "I don't know" threshold (phase 4) | [0017](adr/0017-hybrid-retrieval-with-rerank-and-a-pinned-threshold.md) |
+| AI, API | Chat streams from Express; worker still the only caller for jobs (phase 4) | [0018](adr/0018-chat-streams-from-express-to-the-ai-service.md) |
 
 ## Limits
 

@@ -10,7 +10,8 @@ without a test or job says so under [Gaps](#gaps); nothing here is claimed on tr
 |---|---|---|
 | Internet → nginx (`client`, uid 101, :8080) | Browser requests | Same-origin only; nginx proxies `/api` and nothing else |
 | nginx → API (`api`, uid 1000, :5000) | `/api/v1/*` | JWT, permission, validation, org scope ([auth.js](../backend/src/middleware/auth.js), [guards.js](../backend/src/middleware/guards.js)) |
-| API / worker → AI service (`ai`, uid 10001, no host port) | `X-Internal-Token` | Shared token, minimal bundle, answer re-validated by Express |
+| API / worker → AI service (`ai`, uid 10001, no host port) | `X-Internal-Token` | Shared token, minimal bundle, answer re-validated by Express; the API streams the chat ([ADR 0018](adr/0018-chat-streams-from-express-to-the-ai-service.md)) |
+| AI service → Qdrant (no host port) | Vector store client | Every search and delete built with the org filter in one module ([ADR 0016](adr/0016-qdrant-search-index-with-mandatory-org-filter.md)) |
 | API / worker → MongoDB (no host port in the base compose file) | Driver | Every query scoped by `orgId` |
 | Dev host → MongoDB | `docker-compose.override.yml`, 127.0.0.1 only | Dev only: a deployment uses the base file |
 
@@ -28,17 +29,21 @@ without a test or job says so under [Gaps](#gaps); nothing here is claimed on tr
 | | References pointing into another org | `assertReferencesInOrg`, `scopedPopulate` | [cross-org-refs.test.js](../backend/tests/cross-org-refs.test.js), [cross-org-populate.test.js](../backend/tests/cross-org-populate.test.js), [references.unit.test.js](../backend/tests/references.unit.test.js) |
 | | Lost updates, double submits | Atomic single-document writes; `Idempotency-Key` | [deal-move-race.test.js](../backend/tests/deal-move-race.test.js), [idempotency.test.js](../backend/tests/idempotency.test.js) |
 | | Poisoned prompt data | AI input is data, output re-validated; injection defences | `test_lead_brief.py`, [ai-brief.test.js](../backend/tests/ai-brief.test.js) |
+| | Instructions hidden in a CRM record steer the chat (prompt injection) | Records go in delimiters with a per-request random tag and neutralised angle brackets, the prompt marks them as data, links absent from the sources are dropped as the answer streams, a citation counts only if it was retrieved ([ADR 0017](adr/0017-hybrid-retrieval-with-rerank-and-a-pinned-threshold.md)) | [test_rag.py](../AI/tests/test_rag.py): delimiters, forged delimiter, an obedient model |
+| | A stale index overwrites a newer record | Versioned upserts under a lock per record; jobs carry no text | [rag-index.test.js](../backend/tests/rag-index.test.js) |
 | | Vulnerable or tampered dependencies and images | Weekly and per-push audits, image scans, CodeQL | CI job `Security` ([security.yml](../.github/workflows/security.yml)): `audit`, `trivy`, `codeql` |
 | **R**epudiation | A write with no record of who did it | Every CRM mutation is logged in the same transaction as its write | [audit-atomic.test.js](../backend/tests/audit-atomic.test.js), [activity-log.unit.test.js](../backend/tests/activity-log.unit.test.js) |
 | **I**nformation disclosure | Cross-tenant reads; a 403 that reveals another org's record | Scoped queries; 404 for another org, 403 only inside the org | [cross-org.test.js](../backend/tests/cross-org.test.js), [ownership.matrix.test.js](../backend/tests/ownership.matrix.test.js) |
 | | Secrets in the repo or history | gitleaks over the full history, redacted output | CI job `Security`: `gitleaks` ([.gitleaks.toml](../.gitleaks.toml) lists the reviewed false positives) |
 | | Secrets in logs | pino redaction of credentials | [logger.js](../backend/src/config/logger.js) (no dedicated test: see Gaps) |
-| | PII sent to the AI service | Minimal bundle: no emails, phones or users | [ai-brief.test.js](../backend/tests/ai-brief.test.js) |
+| | PII sent to the AI service | Minimal bundle: no emails, phones or users; index text has none either | [ai-brief.test.js](../backend/tests/ai-brief.test.js), [rag-index.test.js](../backend/tests/rag-index.test.js) |
+| | Cross-tenant retrieval: the chat shows another org's record | `Store.search` cannot be called without an org id and filters both legs; hits are re-checked; Express keeps only citations that exist in the caller's org | [test_rag.py](../AI/tests/test_rag.py) (search, no-org, only-search-queries), [ai-chat.test.js](../backend/tests/ai-chat.test.js) |
+| | Reading another user's chat | Threads found by `{ _id, orgId, userId }`; a stranger gets 404 | [ai-chat.test.js](../backend/tests/ai-chat.test.js) (role x owner matrix) |
 | | Database reachable from outside the compose network | No Mongo host port in the base file; the CI `docker` job runs that file and fails if one is published | CI job `docker`: [docker-smoke.sh](../scripts/ci/docker-smoke.sh) |
 | | Cached API responses | `Cache-Control: no-store` on every API response | [production-settings.test.js](../backend/tests/production-settings.test.js) |
 | **D**enial of service | Request floods | Per-visitor `/api` limiter on the trusted-proxy address; forged `X-Forwarded-For` gets no new bucket | [rate-limit.test.js](../backend/tests/rate-limit.test.js), [trust-proxy.test.js](../backend/tests/trust-proxy.test.js) |
 | | Oversized bodies | 100 kB JSON limit, 413 in the envelope | [error-contract.test.js](../backend/tests/error-contract.test.js) |
-| | AI cost and queue abuse | Per-org hourly AI limits and single-flight in MongoDB, shared by replicas | [shared-state.test.js](../backend/tests/shared-state.test.js), [ai-jobs.test.js](../backend/tests/ai-jobs.test.js) |
+| | AI cost and queue abuse | Per-org hourly AI limits and single-flight in MongoDB, shared by replicas; chat: 30 messages per user and 100 per org per hour, counted per message | [shared-state.test.js](../backend/tests/shared-state.test.js), [ai-jobs.test.js](../backend/tests/ai-jobs.test.js) |
 | | A hung worker unnoticed | Worker heartbeat file; the container is unhealthy when it stops beating | [ai-jobs.test.js](../backend/tests/ai-jobs.test.js) (heartbeat), CI job `docker` (every service healthy) |
 | **E**levation of privilege | A member acting as admin; admins granting admin; self-promotion | `requirePermission`, membership policy (owner-managed admins, nobody acts on themselves) | [org-admin.test.js](../backend/tests/org-admin.test.js), [membership.unit.test.js](../backend/tests/membership.unit.test.js) |
 | | A process escaping its container as root | Every image runs a non-root user; npm and pip removed from runtime images | CI job `docker`: the smoke test checks the real uid of PID 1 in each container |

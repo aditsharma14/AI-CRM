@@ -1,9 +1,8 @@
-# AI: the lead brief
+# AI: the lead brief and the chat
 
 Nimbus CRM has one AI feature: the **lead brief** on a lead's page (`/leads/:id`). One click writes a 2–3 sentence
 summary of the lead, one next step with a due date, and a draft follow-up email (copied by the rep, never sent by
-the app), each claim citing the history entries it rests on. Nothing else is built: no chat, no memory, no search
-over documents.
+the app), each claim citing the history entries it rests on. The second feature is the **chat** ([below](#chat)): questions answered from the org's own records, with citations.
 
 **It costs ₹0 to build, test, run and demo.** Two providers exist and both are free:
 
@@ -316,6 +315,30 @@ the metrics and the eval results.
 - **A paid API (for example Anthropic's)** needs one new provider class implementing `complete()`, and its key from
   the environment. Everything around it stays the same.
 
+## Chat
+
+Ask a question; the answer streams in, citing the records it rests on, or says it does not know. Why each piece:
+[ADR 0016](adr/0016-qdrant-search-index-with-mandatory-org-filter.md) (index), [ADR 0017](adr/0017-hybrid-retrieval-with-rerank-and-a-pinned-threshold.md) (retrieval),
+[ADR 0018](adr/0018-chat-streams-from-express-to-the-ai-service.md) (the streaming path). Flow: [DESIGN.md](DESIGN.md#chat-adr-0016-adr-0017-adr-0018).
+
+- **Indexing.** Leads, deals, contacts, companies and notes. A write queues one `RagIndexJob` (only `{kind, recordType,
+  recordId}`) in its transaction; the worker loads the record now and posts minimal text (no emails, phones, owners) with its
+  `updatedAt` as the version to `POST /v1/index`; a missing record means `POST /v1/index/delete`. Retries: 4 attempts with a
+  backoff. Existing data: `node scripts/reindex-search.js` (dry run) then `--apply`, in `backend/`.
+- **Retrieval.** Text is cut into about 600-character chunks. Each chunk has a dense vector (embedder) and a sparse
+  term-frequency vector; one Qdrant query searches both legs with the org filter and fuses them (RRF); the top candidates
+  are reranked; the best rerank score must reach `RAG_MIN_SCORE` (0.15, from [the notebook](../AI/notebooks/01_rag.ipynb))
+  or the answer is "I don't know" and the model is not called.
+- **Embedders and rerankers.** `fake` is a deterministic hash embedder (CI, compose, demo); `ollama` uses
+  `nomic-embed-text` (`ollama pull nomic-embed-text`, 768 dimensions). Rerank: `lexical` (built in) or `cross-encoder`
+  (`pip install sentence-transformers`, model `cross-encoder/ms-marco-MiniLM-L-6-v2`). Changing the embedder starts a new
+  collection (its id and dimension are in the name): run the reindex script.
+- **API.** `POST /api/v1/ai/chat` `{ threadId?, message }` streams `thread`, `meta`, `token`*, `citations`, `done` (or
+  `error`) as server-sent events; `GET /ai/chat/threads`, `GET`/`DELETE /ai/chat/threads/:id`. Needs `ai:use`; 30 messages
+  per user and 100 per org per hour, counted per message. A thread is private to its user.
+- **Quality on the golden set** (offline, fake provider): recall@5 1.0, MRR 1.0, 12 of 12 answerable questions answered, 5 of 5
+  unanswerable refused (`cd AI && python -m evals.rag.run`).
+
 ## Configuration
 
 | Variable | Where | Default | What |
@@ -328,5 +351,8 @@ the metrics and the eval results.
 | `AI_TIMEOUT_MS` | both | `90000` | Per attempt (AI) and per request (Express, sent as `X-Deadline-Ms`; it aborts 1 s later). From the measured p95 ([Results](#results)). |
 | `AI_PROVIDER` | AI | `fake` | `fake` or `ollama`. |
 | `OLLAMA_URL`, `OLLAMA_MODEL` | AI | `http://localhost:11434`, `llama3.2:3b` | Compose: `http://host.docker.internal:11434`. |
+| `QDRANT_URL` | AI | empty (in-process store) | The Qdrant server (compose: `http://qdrant:6333`). |
+| `AI_EMBEDDER` | AI | `fake` | `fake` or `ollama` (`OLLAMA_EMBED_MODEL`, default `nomic-embed-text`). |
+| `RAG_RERANKER`, `RAG_MIN_SCORE`, `RAG_TOP_K`, `RAG_CANDIDATES` | AI | `lexical`, `0.15`, `5`, `20` | Rerank, the "I don't know" cut (pinned from the notebook), sources per answer, candidates searched. |
 | `OLLAMA_THINK` | AI | unset | `false` turns a thinking model's thinking off (`qwen3`); unset sends nothing. |
 | `AI_PRICE_INPUT_PER_MTOK`, `AI_PRICE_OUTPUT_PER_MTOK` | AI | `0`, `0` | USD per million tokens, for the cost in logs and evals. |

@@ -10,18 +10,20 @@ Read this before changing anything. Overview: [readme.md](readme.md). History: [
  browser ───────────────────────────▶ Express API (backend/, :5000) ──read/write, queue AI jobs──▶ MongoDB
  (frontend/, Vite :5173 / nginx :8080)                                                   claim, lease │
                                      FastAPI AI service (AI/, :8000) ◀──X-Internal-Token── worker(s) (backend/src/worker.js)
-                                              └──▶ provider: fake | Ollama (local)
+                                       ▲  │  └──▶ provider: fake | Ollama (local)     jobs: briefs, search-index updates
+                    chat: SSE, same token  │  └──▶ Qdrant (:6333, no host port): vectors, every search filtered by org
+                   (Express → AI, ADR 0018)└── POST /api/v1/ai/chat streams the answer to the browser
 ```
 
 - **The browser only calls same-origin `/api/v1`.** [client.js](frontend/src/api/client.js) hardcodes
   `baseURL: '/api/v1'`. [vite.config.js](frontend/vite.config.js) proxies it in dev and
   [nginx.conf](frontend/nginx.conf) proxies it in Docker. Never put an API host in the client.
-- **The worker is the only caller of the AI service; the frontend never talks to FastAPI.** The lead brief is a job ([docs/ai.md](docs/ai.md#the-job-queue)):
+- **For jobs the worker is the only caller of the AI service; the one exception is the chat, which Express streams ([ADR 0018](docs/adr/0018-chat-streams-from-express-to-the-ai-service.md)). The frontend never talks to FastAPI.** The lead brief is a job ([docs/ai.md](docs/ai.md#the-job-queue)):
   the API queues it and answers 202 ([aiBriefService.js](backend/src/services/aiBriefService.js)), a worker process runs it ([aiJobService.js](backend/src/services/aiJobService.js)
   → [aiProxyService.js](backend/src/services/aiProxyService.js)). Queue, single-flight, AI limits and cache are in Mongo; only the `/api` limiter is per process.
-- **The AI service never touches MongoDB.** Express loads the data (org-scoped), sends a minimal bundle (no emails,
+- **The AI service never touches MongoDB.** Its only store is Qdrant, whose every search carries the org filter ([ADR 0016](docs/adr/0016-qdrant-search-index-with-mandatory-org-filter.md)). Express loads the data (org-scoped), sends a minimal bundle (no emails,
   phones, users or ids beyond history ids), re-validates the answer and saves what it keeps. Everything is free: no paid API.
-- [docker-compose.yml](docker-compose.yml): `client`, `api`, `worker` (`--scale worker=N`), `mongo` (Mongo 7), `ai` (fake provider; no host port).
+- [docker-compose.yml](docker-compose.yml): `client`, `api`, `worker` (`--scale worker=N`), `mongo` (Mongo 7), `ai` (fake provider; no host port), `qdrant` (no host port).
 - **There is no hosted backend.** The full stack runs in docker compose. The public demo ([pages.yml](.github/workflows/pages.yml))
   is a `VITE_DEMO=true` build on GitHub Pages that answers the API in the browser; its shapes are pinned by [contracts/](contracts/).
 
@@ -282,4 +284,4 @@ Open gaps only. Smaller findings, open questions and everything resolved (with d
 
 1. **No email verification.** All users are created with `isEmailVerified: true`. (Reset works end to end since S1.7.)
 2. **No email sending** (`EMAIL_ENABLED=false`): no reset offered; the inviting admin copies the invite link. Dev logs the links.
-3. **One AI feature** (the lead brief). The rescore promised in [leadsService.js](backend/src/services/leadsService.js) doesn't exist.
+3. **Two AI features** (the lead brief; the chat, backend only until phase 5 adds its UI). The rescore promised in [leadsService.js](backend/src/services/leadsService.js) doesn't exist.

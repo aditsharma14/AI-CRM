@@ -1,6 +1,6 @@
 # ADR 0006: The AI brief is a MongoDB job with a lease
 
-**Status:** Accepted · **Date:** 2026-12-10
+**Status:** Accepted · **Date:** 2026-12-10 · Amended by [0018](0018-chat-streams-from-express-to-the-ai-service.md): the queue covers briefs and index updates; the chat is not queued
 
 ## Context
 
