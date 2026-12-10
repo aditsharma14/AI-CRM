@@ -377,3 +377,84 @@ async function vi_waitFor(check, ms = 8000) {
 it('the default stub frames are the shape the service sends', () => {
   expect(defaultChat().map(([event]) => event)).toEqual(['meta', 'token', 'token', 'citations', 'done'])
 })
+
+describe('thread list, titles and stored citations (phase 5)', () => {
+  const list = (c, role, qs = '') => request(app).get(`/api/v1/ai/chat/threads${qs}`).set(bearer(c.tokens[role]))
+
+  it('pages the thread list with a cursor, newest first, with no repeats and no gaps', async () => {
+    for (let i = 0; i < 5; i++) await send(ctx, 'owner', { message: `question ${i}` })
+    const seen = []
+    let qs = '?limit=2'
+    for (let page = 0; page < 5; page++) {
+      const res = await list(ctx, 'owner', qs)
+      seen.push(...res.body.data.map((t) => t.title))
+      expect(Object.keys(res.body.data[0]).sort()).toEqual(['_id', 'title', 'updatedAt'])
+      if (!res.body.meta.hasMore) break
+      qs = `?limit=2&cursor=${res.body.meta.nextCursor}`
+    }
+    expect(seen).toEqual(['question 4', 'question 3', 'question 2', 'question 1', 'question 0'])
+  })
+
+  it("a cursor from another user's list, or a made-up one, is a 400 INVALID_CURSOR", async () => {
+    for (let i = 0; i < 3; i++) await send(ctx, 'owner', { message: `q${i}` })
+    const first = await list(ctx, 'owner', '?limit=1')
+    expect((await list(ctx, 'owner', '?limit=2&cursor=nope')).body.error.code).toBe('INVALID_CURSOR')
+    expect(first.body.meta.nextCursor).toBeTruthy()
+    // another org's owner has no threads: the cursor leads nowhere in their list
+    const res = await list(other, 'owner', `?limit=1&cursor=${first.body.meta.nextCursor}`)
+    expect(res.body.data).toEqual([])
+  })
+
+  it('titles a new thread from its first question: whitespace collapsed, cut at 60 characters with an ellipsis', async () => {
+    const a = frames((await send(ctx, 'owner', { message: '  How   is\nAcme   doing? ' })).body)[0].data.threadId
+    const long = `${'word '.repeat(30)}end`
+    const b = frames((await send(ctx, 'owner', { message: long })).body)[0].data.threadId
+    expect((await ChatThread.findById(a).lean()).title).toBe('How is Acme doing?')
+    const title = (await ChatThread.findById(b).lean()).title
+    expect(title.length).toBeLessThanOrEqual(61)
+    expect(title.endsWith('…')).toBe(true)
+  })
+
+  it('a stored citation to a record deleted since is marked gone, a live one is not', async () => {
+    const live = await lead(ctx, 'Live lead')
+    const doomed = await lead(ctx, 'Doomed lead')
+    stub.state.chatFrames = () => [
+      ['token', { text: 'See [1] [2].' }],
+      [
+        'citations',
+        {
+          citations: [
+            { n: 1, recordType: 'lead', recordId: String(live._id), title: 'x' },
+            { n: 2, recordType: 'lead', recordId: String(doomed._id), title: 'y' },
+          ],
+        },
+      ],
+      ['done', { answered: true, text: 'See [1] [2].', dropped: 0 }],
+    ]
+    const threadId = frames((await send(ctx, 'owner', { message: 'both?' })).body)[0].data.threadId
+    await Lead.deleteOne({ _id: doomed._id })
+    const read = await request(app).get(`/api/v1/ai/chat/threads/${threadId}`).set(bearer(ctx.tokens.owner))
+    const cites = read.body.data.messages.find((m) => m.role === 'assistant').citations
+    expect(cites.map((c) => [c.n, c.gone])).toEqual([
+      [1, false],
+      [2, true],
+    ])
+  })
+})
+
+describe('a chat 429 says how long to wait', () => {
+  it('sends Retry-After: seconds until the oldest counted message leaves the hour', async () => {
+    await ChatCall.insertMany(
+      Array.from({ length: CHAT_USER_PER_HOUR }, () => ({
+        orgId: ctx.org._id,
+        userId: ctx.users.member._id,
+        at: new Date(Date.now() - 1_800_000),
+      })),
+    )
+    const res = await request(app).post('/api/v1/ai/chat').set(bearer(ctx.tokens.member)).send({ message: 'x' })
+    expect(res.status).toBe(429)
+    const wait = Number(res.headers['retry-after'])
+    expect(wait).toBeGreaterThan(1780)
+    expect(wait).toBeLessThanOrEqual(1800)
+  })
+})

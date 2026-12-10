@@ -21,9 +21,10 @@ export class AiError extends AppError {
    * @param {'AI_UNAVAILABLE' | 'AI_RATE_LIMITED' | 'AI_BAD_OUTPUT'} code
    * @param {string} message
    * @param {Partial<AiCallMeta> | null} [meta]
+   * @param {number} [retryAfterSeconds] For a 429: sent as the Retry-After header.
    */
-  constructor(status, code, message, meta = null) {
-    super(status, code, message)
+  constructor(status, code, message, meta = null, retryAfterSeconds) {
+    super(status, code, message, retryAfterSeconds)
     this.meta = meta
   }
 }
@@ -37,9 +38,11 @@ export const aiUnavailable = (message, meta) => new AiError(503, 'AI_UNAVAILABLE
 /**
  * @param {string} message Safe to show to the client.
  * @param {Partial<AiCallMeta> | null} [meta] Token counts for the log line.
+ * @param {number} [retryAfterSeconds] How long until a retry can succeed, when known.
  * @returns {AiError}
  */
-export const aiRateLimited = (message, meta) => new AiError(429, 'AI_RATE_LIMITED', message, meta)
+export const aiRateLimited = (message, meta, retryAfterSeconds) =>
+  new AiError(429, 'AI_RATE_LIMITED', message, meta, retryAfterSeconds)
 /**
  * @param {string} message Safe to show to the client.
  * @param {Partial<AiCallMeta> | null} [meta] Token counts for the log line.

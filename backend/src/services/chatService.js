@@ -6,14 +6,17 @@
 // records before anyone sees them: the AI service's word that a record exists is not enough.
 import { env } from '../config/index.js'
 import { ChatCall, ChatMessage, ChatThread } from '../models/Chat.js'
+import { ChatFeedback } from '../models/ChatFeedback.js'
 import { RAG_TYPES } from '../models/RagIndexJob.js'
 import { notFound } from '../utils/http.js'
+import { cursorPaginate } from '../utils/queryBuilder.js'
 import * as aiProxy from './aiProxyService.js'
 import { loadRecordDoc } from './ragIndexService.js'
 
 /** @typedef {import('../types/index.js').AuthUser} AuthUser */
 /** @typedef {{ event: string, data: Record<string, unknown> }} Frame */
 /** @typedef {import('./aiBriefService.js').Log} Log */
+/** @typedef {{ _id: import('mongoose').Types.ObjectId, threadId: import('mongoose').Types.ObjectId, content: string, answered: boolean, status: string, createdAt: Date, citations?: { recordType?: string, recordId?: import('mongoose').Types.ObjectId }[] }} AnswerRow */
 
 export const CHAT_USER_PER_HOUR = 30
 export const CHAT_ORG_PER_HOUR = 100
@@ -38,10 +41,22 @@ async function countMessage(actor) {
   ])
   if (user <= CHAT_USER_PER_HOUR && org <= CHAT_ORG_PER_HOUR) return
   await ChatCall.deleteOne({ _id: row._id })
+  const byUser = user > CHAT_USER_PER_HOUR
+  // The wait ends when the oldest message counted against the exceeded limit leaves the hour.
+  const oldest = await ChatCall.findOne({
+    orgId: actor.orgId,
+    ...(byUser ? { userId: actor.id } : {}),
+    at: { $gt: since },
+  })
+    .sort({ at: 1 })
+    .lean()
+  const wait = Math.max(1, Math.ceil(((oldest?.at ?? now).getTime() + HOUR_MS - now.getTime()) / 1000))
   throw aiProxy.aiRateLimited(
-    user > CHAT_USER_PER_HOUR
+    byUser
       ? `You have sent ${CHAT_USER_PER_HOUR} chat messages this hour. Try again later.`
       : `Your workspace has used its ${CHAT_ORG_PER_HOUR} chat messages for this hour. Try again later.`,
+    null,
+    wait,
   )
 }
 
@@ -98,6 +113,21 @@ export async function verifyCitations(orgId, claimed) {
   return { kept, dropped: list.length - kept.length }
 }
 
+const TITLE_MAX = 60
+
+/**
+ * A thread's title from its first question: whitespace collapsed, cut at a word with an ellipsis when long.
+ * @param {string} message
+ * @returns {string}
+ */
+export function threadTitle(message) {
+  const flat = message.replace(/\s+/g, ' ').trim()
+  if (flat.length <= TITLE_MAX) return flat
+  const cut = flat.slice(0, TITLE_MAX)
+  const word = cut.lastIndexOf(' ')
+  return `${(word > TITLE_MAX / 2 ? cut.slice(0, word) : cut).trimEnd()}\u2026`
+}
+
 /**
  * Everything before the first byte of the stream: AI on, limits, the caller's thread, the saved question and the
  * open call to the AI service. Any failure here is an ordinary enveloped error, because no stream has started.
@@ -124,7 +154,7 @@ export async function startChat(actor, body, { signal, log }) {
         .map((m) => ({ role: m.role, content: m.content }))
     : []
   const upstream = await aiProxy.chatStream({ orgId: String(actor.orgId), question: body.message, history }, signal)
-  const live = thread ?? (await ChatThread.create({ ...scope, title: body.message.slice(0, 80) }))
+  const live = thread ?? (await ChatThread.create({ ...scope, title: threadTitle(body.message) }))
   await ChatMessage.create({ ...scope, threadId: live._id, role: 'user', content: body.message })
   const upstreamBody = /** @type {ReadableStream<Uint8Array>} */ (upstream.body)
 
@@ -195,17 +225,25 @@ export async function startChat(actor, body, { signal, log }) {
 }
 
 /**
- * The caller's own threads, newest first.
+ * One page of the caller's own threads, newest first (cursor pagination: a page costs the same at any depth).
  * @param {AuthUser} actor
- * @param {{ limit?: number }} query
- * @returns {Promise<{ _id: unknown, title: string, updatedAt: Date }[]>}
+ * @param {{ limit?: number, cursor?: string }} query
+ * @returns {Promise<{ items: { _id: unknown, title: string, updatedAt: Date }[], meta: import('../utils/queryBuilder.js').CursorMeta }>}
+ * @throws {import('../utils/http.js').AppError} 400 INVALID_CURSOR
  */
-export async function listThreads(actor, { limit = 50 } = {}) {
-  return ChatThread.find({ orgId: actor.orgId, userId: actor.id })
-    .sort({ updatedAt: -1 })
-    .limit(limit)
-    .select('title updatedAt')
-    .lean()
+export async function listThreads(actor, { limit = 20, cursor } = {}) {
+  const plan = {
+    filter: { orgId: actor.orgId, userId: actor.id },
+    sortSpec: { updatedAt: -1 },
+    skip: 0,
+    limit,
+    page: 1,
+  }
+  const { items, meta } = await cursorPaginate(ChatThread, /** @type {any} */ (plan), {
+    resource: 'chat-threads',
+    query: { cursor },
+  })
+  return { items: items.map(({ _id, title, updatedAt }) => ({ _id, title, updatedAt })), meta }
 }
 
 /**
@@ -225,7 +263,38 @@ export async function getThread(actor, id) {
     .sort({ createdAt: 1 })
     .select('role content citations status answered createdAt')
     .lean()
-  return { thread, messages }
+  const rated = await ChatFeedback.find({ ...scope, threadId: thread._id })
+    .select('messageId rating note')
+    .lean()
+  const ratings = new Map(rated.map((f) => [String(f.messageId), { rating: f.rating, note: f.note ?? '' }]))
+  const cited = messages.flatMap(
+    (m) =>
+      /** @type {{ recordType: import('../models/RagIndexJob.js').RagType, recordId: unknown }[]} */ (
+        m.citations ?? []
+      ),
+  )
+  const alive = new Map(
+    await Promise.all(
+      cited.map(async (c) => {
+        const key = `${c.recordType}/${c.recordId}`
+        return /** @type {[string, boolean]} */ ([
+          key,
+          Boolean(await loadRecordDoc(String(actor.orgId), c.recordType, String(c.recordId)).catch(() => null)),
+        ])
+      }),
+    ),
+  )
+  return {
+    thread,
+    messages: messages.map((m) => ({
+      ...m,
+      // A record may be deleted after it was cited: the stored citation stays, marked so the UI can say so.
+      ...(m.citations?.length
+        ? { citations: m.citations.map((c) => ({ ...c, gone: !alive.get(`${c.recordType}/${c.recordId}`) })) }
+        : {}),
+      ...(ratings.has(String(m._id)) ? { feedback: ratings.get(String(m._id)) } : {}),
+    })),
+  }
 }
 
 /**
@@ -241,5 +310,71 @@ export async function deleteThread(actor, id) {
     const gone = await ChatThread.findOneAndDelete({ _id: id, ...scope }, { session })
     if (!gone) throw notFound('Thread not found.')
     await ChatMessage.deleteMany({ ...scope, threadId: gone._id }, { session })
+    await ChatFeedback.deleteMany({ ...scope, threadId: gone._id }, { session })
   })
+}
+
+/**
+ * The caller's own assistant answer, or a 404 (a user message, someone else's answer, another org's, an unknown id).
+ * @param {AuthUser} actor
+ * @param {string} messageId
+ * @returns {Promise<{ scope: { orgId: string, userId: string }, message: AnswerRow }>}
+ */
+async function ownAnswer(actor, messageId) {
+  const scope = { orgId: actor.orgId, userId: actor.id }
+  const message = /** @type {AnswerRow | null} */ (
+    await ChatMessage.findOne({ _id: messageId, ...scope, role: 'assistant' }).lean()
+  )
+  if (!message) throw notFound('Answer not found.')
+  return { scope, message }
+}
+
+/**
+ * Saves (or replaces) the caller's rating of one answer, with the question and answer as an eval case.
+ * @param {AuthUser} actor
+ * @param {string} messageId
+ * @param {import('../schemas/ai.js').FeedbackBody} body
+ * @returns {Promise<{ rating: string, note: string }>}
+ * @throws {import('../utils/http.js').AppError} 404
+ */
+export async function rateAnswer(actor, messageId, body) {
+  const { scope, message } = await ownAnswer(actor, messageId)
+  const asked = await ChatMessage.findOne({
+    ...scope,
+    threadId: message.threadId,
+    role: 'user',
+    createdAt: { $lte: message.createdAt },
+  })
+    .sort({ createdAt: -1, _id: -1 })
+    .lean()
+  const note = body.note ?? ''
+  await ChatFeedback.updateOne(
+    { ...scope, messageId: message._id },
+    {
+      $set: {
+        threadId: message.threadId,
+        rating: body.rating,
+        note,
+        question: asked?.content ?? '',
+        answer: message.content,
+        answered: message.answered,
+        status: message.status,
+        citedIds: (message.citations ?? []).map((c) => ({ recordType: c.recordType, recordId: c.recordId })),
+      },
+    },
+    { upsert: true },
+  )
+  return { rating: body.rating, note }
+}
+
+/**
+ * Takes the caller's rating of an answer back.
+ * @param {AuthUser} actor
+ * @param {string} messageId
+ * @returns {Promise<void>}
+ * @throws {import('../utils/http.js').AppError} 404
+ */
+export async function clearRating(actor, messageId) {
+  const { scope, message } = await ownAnswer(actor, messageId)
+  await ChatFeedback.deleteOne({ ...scope, messageId: message._id })
 }

@@ -5,7 +5,7 @@ import { Router } from 'express'
 import { auth } from '../middleware/auth.js'
 import { requirePermission, validate } from '../middleware/guards.js'
 import { idempotent } from '../middleware/idempotency.js'
-import { chatBody, jobIdParam, leadBriefBody, threadIdParam, threadListQuery } from '../schemas/ai.js'
+import { chatBody, feedbackBody, jobIdParam, leadBriefBody, threadIdParam, threadListQuery } from '../schemas/ai.js'
 import { idParam } from '../schemas/common.js'
 import { requestLeadBrief } from '../services/aiBriefService.js'
 import { getJob, queueStats } from '../services/aiJobService.js'
@@ -83,7 +83,8 @@ router.get(
   requirePermission('ai', 'use'),
   validate({ query: threadListQuery }),
   asyncHandler(async (req, res) => {
-    apiResponse(res, await chat.listThreads(req.user, req.query))
+    const { items, meta } = await chat.listThreads(req.user, req.query)
+    apiResponse(res, items, meta)
   }),
 )
 
@@ -93,6 +94,25 @@ router.get(
   validate({ params: threadIdParam }),
   asyncHandler(async (req, res) => {
     apiResponse(res, await chat.getThread(req.user, req.params.id))
+  }),
+)
+
+router.post(
+  '/chat/messages/:id/feedback',
+  requirePermission('ai', 'use'),
+  validate({ params: idParam, body: feedbackBody }),
+  asyncHandler(async (req, res) => {
+    apiResponse(res, await chat.rateAnswer(req.user, req.params.id, req.body))
+  }),
+)
+
+router.delete(
+  '/chat/messages/:id/feedback',
+  requirePermission('ai', 'use'),
+  validate({ params: idParam }),
+  asyncHandler(async (req, res) => {
+    await chat.clearRating(req.user, req.params.id)
+    apiResponse(res, { deleted: true })
   }),
 )
 

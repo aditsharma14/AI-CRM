@@ -52,10 +52,18 @@ export const chatBody = z
 export const threadIdParam = z.object({ id: objectId })
 
 /** GET /api/v1/ai/chat/threads */
-export const threadListQuery = z.object({ limit: z.coerce.number().int().min(1).max(100).optional() }).strict()
+export const threadListQuery = z
+  .object({ limit: z.coerce.number().int().min(1).max(100).optional(), cursor: z.string().min(1).max(300).optional() })
+  .strict()
+
+/** POST /api/v1/ai/chat/messages/:id/feedback: a rating on one of the caller's own answers. */
+export const feedbackBody = z
+  .object({ rating: z.enum(['up', 'down']), note: z.string().trim().max(500).optional() })
+  .strict()
 
 /** @typedef {z.infer<typeof leadBriefBody>} LeadBriefBody */
 /** @typedef {z.infer<typeof chatBody>} ChatBody */
+/** @typedef {z.infer<typeof feedbackBody>} FeedbackBody */
 /** @typedef {z.infer<typeof jobIdParam>} JobIdParam */
 /** @typedef {z.infer<typeof leadBrief>} LeadBrief */
 /** @typedef {z.infer<typeof aiCallMeta>} AiCallMeta */
