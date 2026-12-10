@@ -23,6 +23,7 @@ const PAGES = [
   { slug: 'pipeline', link: 'Pipeline', ready: /^New, \d+ deals?$/ },
   { slug: 'tasks', link: 'Tasks' },
   { slug: 'calendar', link: 'Calendar' },
+  { slug: 'chat', link: 'Chat' },
   { slug: 'settings', link: 'Settings' },
 ]
 

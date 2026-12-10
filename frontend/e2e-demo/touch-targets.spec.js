@@ -28,10 +28,19 @@ test('every control is at least 44 x 44 px on a phone, except the listed ones', 
   await page.getByRole('button', { name: 'Try as Sales Manager' }).click()
   await expect(page).toHaveURL(/\/AI-CRM\/?$/)
 
-  for (const name of ['Dashboard', 'Leads', 'Contacts', 'Companies', 'Pipeline', 'Tasks', 'Calendar']) {
+  for (const name of ['Dashboard', 'Leads', 'Contacts', 'Companies', 'Pipeline', 'Tasks', 'Calendar', 'Chat']) {
     await go(name)
     await check(name.toLowerCase())
   }
+
+  // The chat with an answer on screen (copy, thumbs, citation chips, the composer) and its conversations drawer.
+  await page.getByRole('textbox', { name: 'Message' }).fill('What is the status of Tapti Logistics?')
+  await page.getByRole('textbox', { name: 'Message' }).press('Enter')
+  await expect(page.getByRole('button', { name: 'Good answer' })).toBeVisible()
+  await check('chat with an answer')
+  await page.getByRole('button', { name: 'Conversations' }).click()
+  await check('chat conversations', '[role=dialog]')
+  await page.keyboard.press('Escape')
 
   // The shell: the drawer, the search palette and the account menu.
   await go('Leads')

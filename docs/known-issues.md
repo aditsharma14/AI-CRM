@@ -28,7 +28,18 @@ plus a record of what has been resolved. Newest resolutions first.
   not tied to a test file (a file that failed passed on the next try), to the Vite cache (moving `node_modules/.vite`
   aside changed nothing), nor to a stray process. Seen on 2026-12-08 with the output redirected to a file
   (`vitest run … > out.txt`): about ten starts in a row failed, then the same files passed at once when the output went to
-  a pipe. One observation, not a confirmed cause; not investigated.
+  a pipe. One observation, not a confirmed cause; not investigated. **Seen 2026-12-11 with a pattern:** every run started
+  from the Bash tool (working directory `c:/MyCode/...`, lower-case drive) failed on every file, including files that had just
+  passed, while the same command from PowerShell (`C:\MyCode\...`) passed on the first try with the same files. Worth
+  testing whether the drive-letter case of the working directory is the cause.
+- **The app shell has two axe findings** (`label-content-name-mismatch`, found 2026-12-11 by the chat e2e scan, which is
+  scoped to `main` for that reason): a header button whose accessible name does not contain its visible text (the Search
+  button, "Search" against "Search ⌘K", and one more Radix trigger in the header). Not fixed in phase 5.
+- **Chat: a retry after a mid-stream failure repeats the question in the thread** (the first attempt's user message was
+  already saved; the history sent to the model only uses complete messages, so the repeat reads as a duplicate question).
+  A failure before the stream starts (429, 503) saves nothing.
+- **Chat citations: only a lead has a page to open;** a deal, contact or company chip opens its list and a note chip has
+  no link, because those pages have no per-record route.
 - **[#19] Pipeline save is two calls (move-stage, then update), not atomic;** revisit with a single endpoint or transaction in
   S2.7. (S1.3b made the UI resync after a partial failure, and a retry doesn't repeat the move.)
 - **A hard load of a demo route with a parameter answers HTTP 404** (`/AI-CRM/leads/<id>`, `/AI-CRM/invite/<token>`).

@@ -951,3 +951,26 @@ stack and the nginx route (no Docker run here). `qdrant/qdrant:v1.17.1` is the t
 - **Red first:** 7 Python tests (2 new, 5 old ones whose `delete_record` signature changed) and 6 backend tests failed before the code. Passed before
   the code (not red): the company "edit that leaves the name alone" and "AI off / other org" cases. A "two workers racing" test was vacuous
   (the single-flight index refused its setup), so it was deleted. The older stale-text test was rewritten: with serialisation, only a lost lease lets two jobs overlap.
+
+---
+
+## 2026-12-11 · Phase 5: Chat UI
+
+**Goal:** a chat page for `POST /api/v1/ai/chat` and the thread routes, with feedback stored for phase 8, in the Pages demo too.
+
+**Changed**
+- Backend: thread list by cursor, thread titles from the first question, `gone` on stored citations whose record was deleted, `Retry-After` on the chat 429,
+  `POST`/`DELETE /ai/chat/messages/:id/feedback` (`ChatFeedback`, only the caller's own assistant answers, removed with the thread). ADRs 0019 (fetch stream) and 0020 (feedback).
+- Frontend: `api/chatStream.js` (fetch + ReadableStream, shared single-flight refresh, logout on a failed one), `features/chat/` (lazy page: stream, Stop,
+  Try again, Copy, citation chips, refusals, threads with optimistic delete, thumbs and note, polite live region, reduced motion), nav item.
+- Demo and contracts: `demo/chat.js`, `contracts/chat-stream.json` plus five JSON endpoints in `api-shapes.json`, checked on both sides.
+- Tests: component, stream client, demo, contract, e2e on the real stack with axe (`@axe-core/playwright`, dev only), demo e2e, touch targets, visual cases (chat page).
+
+**Verified:** backend 1006 passed (1 skipped), frontend 927, e2e 45, pytest 177, lint, typecheck, format, docs:check clean.
+Chat chunk 15.4 kB (5.7 kB gzip). Entry +0.4 kB raw / +0.15 kB gzip (route and nav item); bundle budget passes.
+**Red first:** backend (5 in `ai-chat.test.js`, all of `chat-feedback.test.js`), `chatStream.test.js`, `ChatPage.test.jsx`. **Not red first:** `demo/chat.test.js`, the contract
+additions, the e2e specs. **Not verified:** visual baselines (Linux only; the 6 new screenshots have none yet, so `visual` is red until they are committed),
+Stop on the real stack (the fake provider is too fast; the component test is the deterministic one), the compose stack.
+**Found:** the axe scan of the app shell (two header buttons, in known-issues; the chat scan is scoped to `main`); the Vitest "failed to find the runner" pattern
+looks tied to the Bash tool's lower-case drive letter (known-issues).
+**Next:** push, run the visual-baselines workflow, commit the PNGs; phase 6.

@@ -175,12 +175,43 @@ A control below 44 px fails the run, listed by page and size. The only exception
 account? Sign up" on the login page. An exception no run used fails too, so the list can't go stale. The spec measures
 under reduced motion, because overlays scale in and a 44 px box reads 43 mid-animation. Desktop is not checked on purpose.
 
+## Chat
+
+`/chat` is one lazy chunk (`frontend/src/features/chat/ChatPage.jsx`, 15 kB, 5.7 kB gzip); the entry only gained its route
+and the nav link. It uses the kit (Button, Textarea, Drawer, ConfirmDialog, EmptyState) and tokens, so light and dark need
+nothing of their own, and every control is 44 px below `md`. The nav item shows for roles with `ai:use`; the page says so
+when the workspace has AI off.
+
+- **Streaming** is `fetch` + `ReadableStream` ([ADR 0019](adr/0019-chat-ui-reads-the-stream-with-fetch.md)), read by
+  `frontend/src/api/chatStream.js::streamChat` and driven by `frontend/src/features/chat/useChat.js::useChat`. A message
+  ends complete, stopped or failed; the text that arrived is always kept. Leaving the page aborts the read.
+- **Answers are plain text**, never Markdown. **Stop** aborts; **Try again** asks the last question once more (a 429 shows
+  the server's `Retry-After` as "about N minutes" and holds the button until it passes); **Copy answer** copies the text.
+- **"I don't know"** (`answered: false`) has its own dashed, muted style and the label "Not found in your records".
+- **Sources** are chips. Only the five record types the server cites get one; a lead's chip opens `/leads/:id`, a deal,
+  contact or company opens its list (they have no page of their own), a note has no link. A record deleted since the
+  answer shows "record no longer exists" instead of a link (the server marks it `gone` when the thread is read).
+- **Threads:** the list is cursor-paged ("Show more"), opening one loads its messages, deleting asks first and removes it
+  from the list at once (back if the call fails). A new thread is titled from its first question. Below `md` the list is a drawer.
+- **Feedback:** thumbs up or down on a finished answer, saved at once; the same thumb again takes it back; a thumbs down
+  offers a note. Stored as an eval case ([ADR 0020](adr/0020-chat-feedback-is-an-eval-case-that-dies-with-its-thread.md)).
+- **Accessibility:** one polite `role="status"` line says "Answering…" and then holds the finished answer once; the
+  streamed text is not a live region, so a screen reader does not read every token. The caret blinks only under
+  `motion-safe`. Enter sends, Shift+Enter adds a line; the composer keeps focus, and New chat and a deleted thread move
+  focus to the composer or the New chat button. axe runs in [chat.spec.js](../frontend/e2e/chat.spec.js) on the page's `main`.
+- **Tests:** [ChatPage.test.jsx](../frontend/src/features/chat/ChatPage.test.jsx) (streams through the real fetch reader on
+  MSW), [chatStream.test.js](../frontend/src/api/chatStream.test.js), the demo's [chat.test.js](../frontend/src/demo/chat.test.js),
+  and e2e on the real stack (the fake provider answers in milliseconds, so Stop there is a race; the deterministic Stop test is the component one).
+- **Demo:** [chat.js](../frontend/src/demo/chat.js) streams a canned answer built from the seed records (a question that
+  matches nothing is refused). Frame shapes are in [contracts/chat-stream.json](../contracts/chat-stream.json), checked
+  against the real stream and the demo.
+
 ## Tests
 
 - Overflow at 360, 768 and 1280, the drawer (open, focus trap, close), the rail and the collapse:
   [e2e/responsive.spec.js](../frontend/e2e/responsive.spec.js); the demo at 360:
   [e2e-demo/responsive.spec.js](../frontend/e2e-demo/responsive.spec.js); touch targets: [above](#touch-targets); visual regression of the demo
-  (56 screenshots, Linux baselines): [ci.md](ci.md#visual-regression).
+  (62 screenshots, Linux baselines): [ci.md](ci.md#visual-regression).
 - Per page group, a `*-responsive.test.jsx` (cards below `md`, the first-record action, the h1). jsdom has no layout, so
   a phone is `window.matchMedia` answering "no match" (see `narrow()` in
   [crm-responsive.test.jsx](../frontend/src/features/crm-responsive.test.jsx)).

@@ -8,7 +8,7 @@ test('no horizontal overflow on the main pages at 360px, and the drawer opens an
   await page.goto('login')
   await page.getByRole('button', { name: 'Try as Sales Manager' }).click()
   await expect(page).toHaveURL(/\/AI-CRM\/?$/)
-  for (const route of ['', 'leads', 'contacts', 'companies', 'deals', 'tasks', 'calendar', 'settings']) {
+  for (const route of ['', 'leads', 'contacts', 'companies', 'deals', 'tasks', 'calendar', 'chat', 'settings']) {
     await page.goto(route)
     await page.waitForLoadState('networkidle')
     await expect(page.getByRole('status', { name: 'Loading page' })).toHaveCount(0)

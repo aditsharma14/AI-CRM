@@ -49,6 +49,31 @@ test('sign in as the Sales Manager, close a deal as Won from the Pipeline, the D
   })
 })
 
+test('the chat streams an answer from the demo records with a citation that opens the record, and refuses what it cannot find', async ({
+  page,
+}) => {
+  await page.goto('login')
+  await page.getByRole('button', { name: 'Try as Member' }).click()
+  await expect(page).toHaveURL(/\/AI-CRM\/?$/)
+  await page.getByRole('navigation').first().getByRole('link', { name: 'Chat' }).click()
+  const message = page.getByRole('textbox', { name: 'Message' })
+  await message.fill('What is the status of Tapti Logistics?')
+  await message.press('Enter')
+  const reply = page.getByRole('article', { name: 'Assistant answer' }).last()
+  await expect(reply).toContainText('From your records')
+  const chip = reply.getByRole('link').first()
+  await expect(chip).toContainText('Tapti')
+  await chip.click()
+  await expect(page).toHaveURL(/\/AI-CRM\/(leads\/[0-9a-f]{24}|deals|contacts|companies)$/)
+
+  await page.getByRole('navigation').first().getByRole('link', { name: 'Chat' }).click()
+  await message.fill('What is the weather forecast tomorrow?')
+  await message.press('Enter')
+  await expect(page.getByRole('article', { name: 'Assistant answer' }).last()).toContainText(
+    'Not found in your records',
+  )
+})
+
 for (const path of ['pipeline', 'deals']) {
   test(`a hard reload of /AI-CRM/${path} loads the app with status 200`, async ({ page }) => {
     // First visit straight to the deep link: Pages answers with the route's copy of index.html.

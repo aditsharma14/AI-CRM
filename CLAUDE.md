@@ -211,7 +211,7 @@ Read in [backend/src/config/index.js](backend/src/config/index.js) (`GIT_COMMIT`
 - **Invite and reset links** are printed to the backend console (no email provider).
 - **Tests:** `npm test` in `backend/` (Vitest + supertest + mongodb-memory-server; first run downloads a ~70 MB mongod) and in
   `frontend/` (Vitest + Testing Library + MSW). No `.env` needed. **e2e:** `npm run e2e` in `frontend/` (Playwright; starts its
-  own API on in-memory Mongo, the AI service + Vite on :5055/:5057/:5175; first time: `npx playwright install chromium`). AI: `pytest` in `AI/`. Also in `frontend/`: `npm run e2e:visual` (Linux only; compares 56 screenshots), `npm run ladle` (the component workshop) and `npm run ladle:build`.
+  own API on in-memory Mongo, the AI service + Vite on :5055/:5057/:5175; first time: `npx playwright install chromium`). AI: `pytest` in `AI/`. Also in `frontend/`: `npm run e2e:visual` (Linux only; compares 62 screenshots), `npm run ladle` (the component workshop) and `npm run ladle:build`.
 - **Coverage and budgets:** `npm run test:coverage` in both (backend `src/services`, aiProxyService included: the README's
   coverage badges are the one source, taken from the CI run named in [docs/ci.md](docs/ci.md#coverage); don't repeat the numbers here;
   the frontend number covers only `src/api` and `src/context`, not the pages, and isn't gated). Budgets ([bench/](bench/)): lead
@@ -284,4 +284,4 @@ Open gaps only. Smaller findings, open questions and everything resolved (with d
 
 1. **No email verification.** All users are created with `isEmailVerified: true`. (Reset works end to end since S1.7.)
 2. **No email sending** (`EMAIL_ENABLED=false`): no reset offered; the inviting admin copies the invite link. Dev logs the links.
-3. **Two AI features** (the lead brief; the chat, backend only until phase 5 adds its UI). The rescore promised in [leadsService.js](backend/src/services/leadsService.js) doesn't exist.
+3. **Two AI features** (the lead brief; the chat, with its page at `/chat`). The rescore promised in [leadsService.js](backend/src/services/leadsService.js) doesn't exist.

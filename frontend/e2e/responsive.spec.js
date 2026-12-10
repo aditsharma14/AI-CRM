@@ -13,6 +13,7 @@ const PAGES = [
   ['Pipeline', '/deals'],
   ['Tasks', '/tasks'],
   ['Calendar', '/calendar'],
+  ['Chat', '/chat'],
   ['Settings', '/settings'],
 ]
 const WIDTHS = [360, 768, 1280]

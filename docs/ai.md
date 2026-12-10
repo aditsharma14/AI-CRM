@@ -336,8 +336,14 @@ Ask a question; the answer streams in, citing the records it rests on, or says i
   (`pip install sentence-transformers`, model `cross-encoder/ms-marco-MiniLM-L-6-v2`). Changing the embedder starts a new
   collection (its id and dimension are in the name): run the reindex script.
 - **API.** `POST /api/v1/ai/chat` `{ threadId?, message }` streams `thread`, `meta`, `token`*, `citations`, `done` (or
-  `error`) as server-sent events; `GET /ai/chat/threads`, `GET`/`DELETE /ai/chat/threads/:id`. Needs `ai:use`; 30 messages
-  per user and 100 per org per hour, counted per message. A thread is private to its user.
+  `error`) as server-sent events; `GET /ai/chat/threads` (cursor pages: `limit`, `cursor`), `GET`/`DELETE /ai/chat/threads/:id`
+  (a read marks a stored citation `gone: true` when its record was deleted since). Needs `ai:use`; 30 messages per user
+  and 100 per org per hour, counted per message; the 429 carries `Retry-After` (when the oldest counted message leaves the
+  hour). A thread is private to its user, titled from its first question (whitespace collapsed, 60 characters).
+- **Feedback.** `POST /api/v1/ai/chat/messages/:id/feedback` `{ rating: "up" | "down", note? }` (a note is at most 500
+  characters) and `DELETE` on the same path. Only the caller's own assistant messages take it (anything else is a 404). Each
+  row keeps the question, the answer and the cited ids as an eval case for phase 8, one per user and answer, and is removed
+  with its thread ([ADR 0020](adr/0020-chat-feedback-is-an-eval-case-that-dies-with-its-thread.md)).
 - **Quality on the golden set** (offline, fake provider, `cd AI && python -m evals.rag.run`): 22 answerable questions
   (direct, paraphrase, near-miss): recall@5 1.0, MRR 0.943 (paraphrases 0.792); 19 answered at the threshold; 5 of 5 off-topic
   questions refused; 0 of 5 near-miss or other-tenant-only questions refused (the lexical reranker cannot tell them
