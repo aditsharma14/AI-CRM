@@ -59,6 +59,29 @@ export async function createRecord(resource, payload) {
 
 let refreshPromise = null
 
+/**
+ * Trades the refresh cookie for a new access token. Callers in flight share one call. A failure clears the session
+ * and runs the logout hook once, the same for axios and for fetch (the chat stream).
+ * @returns {Promise<string>} The new access token.
+ */
+export function refreshAccessToken() {
+  refreshPromise ??= api
+    .post('/auth/refresh')
+    .then(({ data }) => {
+      setAccessToken(data.data.accessToken)
+      return data.data.accessToken
+    })
+    .catch((error) => {
+      setAccessToken(null)
+      onUnauthorized()
+      throw error
+    })
+    .finally(() => {
+      refreshPromise = null
+    })
+  return refreshPromise
+}
+
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
@@ -87,18 +110,12 @@ api.interceptors.response.use(
     }
     config._retried = true
 
+    // Multiple 401s in flight share one refresh call instead of racing; a failed one has already logged out.
     try {
-      // Multiple 401s in flight share one refresh call instead of racing.
-      refreshPromise ??= api.post('/auth/refresh').finally(() => {
-        refreshPromise = null
-      })
-      const { data } = await refreshPromise
-      setAccessToken(data.data.accessToken)
-      return api(config)
+      await refreshAccessToken()
     } catch (refreshError) {
-      setAccessToken(null)
-      onUnauthorized()
       return Promise.reject(refreshError)
     }
+    return api(config)
   },
 )
