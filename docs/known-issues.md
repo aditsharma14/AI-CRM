@@ -112,7 +112,7 @@ plus a record of what has been resolved. Newest resolutions first.
 - **Chat index: a stale vector can outlive a failed job** (phase 4). An index job that fails four times leaves the record's
   old text searchable until its next write or `node scripts/reindex-search.js --apply`. A tombstone for each deleted record stays
   in the index forever ([ADR 0016](adr/0016-qdrant-search-index-with-mandatory-org-filter.md)).
-- **Chat quality is measured only on the fake provider** (phase 4): the lexical reranker's threshold (0.2) guards off-topic questions only; near-miss ones are answered from a wrong own-org record (never another tenant's).
+- **Chat quality is measured only on the fake provider** (phase 4): the lexical reranker's threshold (0.2) guards off-topic questions only; near-miss ones are answered from a wrong own-org record (never another tenant's). Near-miss refusal is 0 of 5 on the golden set: phase 8 adds a grounding check (a local judge or the cross-encoder) and measures it there.
   The Ollama embedder and the cross-encoder were not run on the golden set here; re-run the notebook and pin a new `RAG_MIN_SCORE` first.
 - **The chat has no UI or demo handler yet** (phase 5), and its route is not in `contracts/`.
 
