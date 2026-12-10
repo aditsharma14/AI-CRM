@@ -5,6 +5,22 @@
     "error": "null",
     "meta": "null"
   },
+  "DELETE /ai/chat/messages/:id/feedback": {
+    "success": "boolean",
+    "data": {
+      "deleted": "boolean"
+    },
+    "error": "null",
+    "meta": "null"
+  },
+  "DELETE /ai/chat/threads/:id": {
+    "success": "boolean",
+    "data": {
+      "deleted": "boolean"
+    },
+    "error": "null",
+    "meta": "null"
+  },
   "DELETE /companies/:id": {
     "success": "boolean",
     "data": "null",
@@ -94,6 +110,57 @@
       "createdAt": "date",
       "updatedAt": "date",
       "__v": "number"
+    },
+    "error": "null",
+    "meta": "null"
+  },
+  "GET /ai/chat/threads": {
+    "success": "boolean",
+    "data": [
+      {
+        "_id": "id",
+        "title": "string",
+        "updatedAt": "date"
+      }
+    ],
+    "error": "null",
+    "meta": {
+      "limit": "number",
+      "hasMore": "boolean",
+      "nextCursor": "string"
+    }
+  },
+  "GET /ai/chat/threads/:id": {
+    "success": "boolean",
+    "data": {
+      "thread": {
+        "_id": "id",
+        "title": "string",
+        "updatedAt": "date"
+      },
+      "messages": [
+        {
+          "_id": "id",
+          "role": "string",
+          "content": "string",
+          "status": "string",
+          "answered": "boolean",
+          "citations": [
+            {
+              "n": "number",
+              "recordType": "string",
+              "recordId": "id",
+              "title": "string",
+              "gone": "boolean"
+            }
+          ],
+          "createdAt": "date",
+          "feedback?": {
+            "rating": "string",
+            "note": "string"
+          }
+        }
+      ]
     },
     "error": "null",
     "meta": "null"
@@ -869,6 +936,15 @@
       "__v": "number",
       "startAt?": "date",
       "endAt?": "date"
+    },
+    "error": "null",
+    "meta": "null"
+  },
+  "POST /ai/chat/messages/:id/feedback": {
+    "success": "boolean",
+    "data": {
+      "rating": "string",
+      "note": "string"
     },
     "error": "null",
     "meta": "null"

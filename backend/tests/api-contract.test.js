@@ -17,6 +17,7 @@ import { startAiStub } from './aiStub.js'
 import { asRefreshCookie, createUserWithPassword, refreshCookieFrom } from './factories.js'
 
 const CONTRACT = new URL('../../contracts/api-shapes.json', import.meta.url)
+const STREAM_CONTRACT = new URL('../../contracts/chat-stream.json', import.meta.url)
 const UPDATE = process.env.UPDATE_CONTRACT === '1'
 // Objects keyed by data, not by field name: the contract says "any key, values of this shape".
 const MAPS = { 'GET /dashboard/overview': ['data', 'leadsByStatus'] }
@@ -29,6 +30,8 @@ function asMap(shape, [key, ...rest]) {
 
 /** endpoint ("METHOD /path/:param") -> response bodies seen */
 const samples = new Map()
+/** chat event name -> the data objects the real stream sent (the SSE half of the contract) */
+const streamSamples = new Map()
 let token = ''
 let cookie = ''
 
@@ -271,6 +274,57 @@ beforeAll(async () => {
   })
   await drain({ log: quiet })
   await poll(failed.jobId)
+  // ---- the chat: a streamed answer (its frames are contracts/chat-stream.json), a refusal, an AI error mid-stream,
+  // then the saved thread, the list, a rating with a note, and its removal
+  const chatSse = (res, cb) => {
+    let data = ''
+    res.on('data', (c) => (data += c))
+    res.on('end', () => cb(null, data))
+  }
+  const chat = async (body, frames) => {
+    stub.state.chatFrames = () => frames
+    const res = await request(app)
+      .post('/api/v1/ai/chat')
+      .set('Authorization', `Bearer ${token}`)
+      .buffer(true)
+      .parse(chatSse)
+      .send(body)
+    expect(res.status).toBe(200)
+    const got = [...res.body.matchAll(/event: (.+)\ndata: (.*)\n\n/g)].map(([, event, data]) => [
+      event,
+      JSON.parse(data),
+    ])
+    for (const [event, data] of got) streamSamples.set(event, [...(streamSamples.get(event) ?? []), data])
+    return got
+  }
+  const answered = await chat({ message: 'What does Acme want?' }, [
+    ['meta', { answered: true, promptVersion: 'rag/1', model: 'fake' }],
+    ['token', { text: 'Acme wants a pilot [1].' }],
+    ['citations', { citations: [{ n: 1, recordType: 'lead', recordId: String(lead._id), title: 'x', score: 0.9 }] }],
+    ['done', { answered: true, text: 'Acme wants a pilot [1].', dropped: 0 }],
+  ])
+  await chat({ message: 'What is the weather?' }, [
+    ['meta', { answered: false, promptVersion: 'rag/1' }],
+    ['token', { text: "I don't know." }],
+    ['done', { answered: false, text: "I don't know.", dropped: 0 }],
+  ])
+  await chat({ message: 'Break please' }, [
+    ['token', { text: 'Starting' }],
+    ['error', { code: 'X', message: 'x' }],
+  ])
+  const threadId = answered[0][1].threadId
+  await hit('GET /ai/chat/threads', 200, { query: { limit: 2 } })
+  const thread = await dataOf('GET /ai/chat/threads/:id', 200, { path: `/ai/chat/threads/${threadId}` })
+  const answer = thread.messages.find((m) => m.role === 'assistant')
+  await hit('POST /ai/chat/messages/:id/feedback', 200, {
+    path: `/ai/chat/messages/${answer._id}/feedback`,
+    method: 'POST',
+    body: { rating: 'down', note: 'Wrong deal' },
+  })
+  await hit('GET /ai/chat/threads/:id', 200, { path: `/ai/chat/threads/${threadId}` })
+  await hit('DELETE /ai/chat/messages/:id/feedback', 200, { path: `/ai/chat/messages/${answer._id}/feedback` })
+  await hit('DELETE /ai/chat/threads/:id', 200, { path: `/ai/chat/threads/${threadId}` })
+
   env.aiEnabled = false
   await hit('error', 503, { path: briefOf(lead._id), method: 'POST', body: {} })
   Object.assign(env, saved)
@@ -293,6 +347,12 @@ beforeAll(async () => {
       }),
     )
     writeFileSync(CONTRACT, `${JSON.stringify(contract, null, 2)}\n`)
+    const stream = Object.fromEntries(
+      [...streamSamples.keys()]
+        .sort()
+        .map((event) => [event, streamSamples.get(event).map(shapeOf).reduce(mergeShapes)]),
+    )
+    writeFileSync(STREAM_CONTRACT, `${JSON.stringify(stream, null, 2)}\n`)
   }
 })
 
@@ -305,5 +365,17 @@ describe('the real API matches contracts/api-shapes.json', () => {
 
   it.each(Object.keys(contract))('%s', (endpoint) => {
     for (const body of samples.get(endpoint) ?? []) expect(checkShape(contract[endpoint], body)).toEqual([])
+  })
+})
+
+describe('the real chat stream matches contracts/chat-stream.json', () => {
+  const contract = JSON.parse(readFileSync(STREAM_CONTRACT, 'utf8'))
+
+  it('sends exactly the events the contract lists', () => {
+    expect([...streamSamples.keys()].sort()).toEqual(Object.keys(contract).sort())
+  })
+
+  it.each(Object.keys(contract))('%s frame', (event) => {
+    for (const data of streamSamples.get(event) ?? []) expect(checkShape(contract[event], data)).toEqual([])
   })
 })

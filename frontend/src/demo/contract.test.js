@@ -4,8 +4,10 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import contract from '../../../contracts/api-shapes.json'
+import streamContract from '../../../contracts/chat-stream.json'
 import { checkShape } from '../../../contracts/shape.js'
 import { API, server } from '../../tests/server.js'
+import { streamChat } from '../api/chatStream.js'
 import { api, setAccessToken } from '../api/client.js'
 import { createDemoApi } from './handlers.js'
 import { DEMO_ACCOUNTS, KIND, oid } from './seed.js'
@@ -13,6 +15,9 @@ import { DEMO_ACCOUNTS, KIND, oid } from './seed.js'
 /** endpoint -> response bodies */
 const samples = new Map()
 const record = (endpoint, body) => samples.set(endpoint, [...(samples.get(endpoint) ?? []), body])
+
+/** chat event name -> the data objects the demo's stream sent (checked against contracts/chat-stream.json) */
+const streamSamples = new Map()
 
 /** Calls through the real client; errors are recorded too (their bodies are envelopes as well). */
 async function call(endpoint, { path, body, params, expect: status = 200 } = {}) {
@@ -34,7 +39,7 @@ const errorSample = async (request, status) => {
 const id = (kind, n) => oid(KIND[kind], n)
 
 beforeAll(async () => {
-  const demo = createDemoApi({ now: () => new Date('2026-11-02T06:30:00.000Z') })
+  const demo = createDemoApi({ now: () => new Date('2026-11-02T06:30:00.000Z'), chatDelayMs: 0 })
   // Kept across this file's tests: the global afterEach resets handlers, so re-add them before each call below.
   const use = () => server.use(...demo.handlers)
   use()
@@ -177,6 +182,30 @@ beforeAll(async () => {
   await call('POST /ai/leads/:id/brief', { path: briefPath, body: {} })
   const fresh = await call('POST /ai/leads/:id/brief queued', { path: briefPath, body: { refresh: true }, expect: 202 })
   await call('GET /ai/jobs/:jobId', { path: `/ai/jobs/${fresh.jobId}` })
+  // the chat: a streamed answer citing seed records, a refusal, the saved threads, a rating and its removal
+  const ask = async (message) => {
+    const got = []
+    for await (const { event, data } of streamChat({ message })) {
+      got.push([event, data])
+      streamSamples.set(event, [...(streamSamples.get(event) ?? []), data])
+    }
+    return got
+  }
+  const answered = await ask('What is the status of Sahyadri?')
+  await ask('What is the weather forecast tomorrow?')
+  await ask('Anything on Sahyadri again?') // a third thread, so the page of two has a cursor
+  const chatThreadId = answered[0][1].threadId
+  await call('GET /ai/chat/threads', { params: { limit: 2 } })
+  const chatThread = await call('GET /ai/chat/threads/:id', { path: `/ai/chat/threads/${chatThreadId}` })
+  const chatAnswer = chatThread.messages.find((m) => m.role === 'assistant')
+  await call('POST /ai/chat/messages/:id/feedback', {
+    path: `/ai/chat/messages/${chatAnswer._id}/feedback`,
+    body: { rating: 'down', note: 'Wrong deal' },
+  })
+  await call('GET /ai/chat/threads/:id', { path: `/ai/chat/threads/${chatThreadId}` })
+  await call('DELETE /ai/chat/messages/:id/feedback', { path: `/ai/chat/messages/${chatAnswer._id}/feedback` })
+  await call('DELETE /ai/chat/threads/:id', { path: `/ai/chat/threads/${chatThreadId}` })
+
   await call('GET /dashboard/overview')
   await call('GET /dashboard/reports')
   await call('GET /search', { params: { q: 'Sahyadri' } })
@@ -207,5 +236,20 @@ describe('the demo matches contracts/api-shapes.json', () => {
 
   it.each(Object.keys(contract))('%s', (endpoint) => {
     for (const body of samples.get(endpoint) ?? []) expect(checkShape(contract[endpoint], body)).toEqual([])
+  })
+})
+
+describe('the demo chat stream matches contracts/chat-stream.json', () => {
+  // The demo has no failing AI, so it never sends an `error` frame; the real stream's is pinned by the backend test.
+  it('sends every event the contract lists except error', () => {
+    expect([...streamSamples.keys()].sort()).toEqual(
+      Object.keys(streamContract)
+        .filter((e) => e !== 'error')
+        .sort(),
+    )
+  })
+
+  it.each(Object.keys(streamContract).filter((e) => e !== 'error'))('%s frame', (event) => {
+    for (const data of streamSamples.get(event) ?? []) expect(checkShape(streamContract[event], data)).toEqual([])
   })
 })

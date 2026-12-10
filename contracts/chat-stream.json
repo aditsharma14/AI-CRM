@@ -1,0 +1,31 @@
+{
+  "citations": {
+    "citations": [
+      {
+        "n": "number",
+        "recordType": "string",
+        "recordId": "id",
+        "title": "string"
+      }
+    ]
+  },
+  "done": {
+    "messageId": "id",
+    "answered": "boolean"
+  },
+  "error": {
+    "code": "string",
+    "message": "string"
+  },
+  "meta": {
+    "answered": "boolean",
+    "promptVersion": "string",
+    "model?": "string"
+  },
+  "thread": {
+    "threadId": "id"
+  },
+  "token": {
+    "text": "string"
+  }
+}

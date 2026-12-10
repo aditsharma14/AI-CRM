@@ -5,6 +5,7 @@
 import { http, HttpResponse } from 'msw'
 
 import { canModifyRecord, hasPermission } from '../lib/constants.js'
+import { createDemoChat } from './chat.js'
 import { fail, ok } from './envelope.js'
 import { briefKey, buildBundle, fakeBrief } from './leadBrief.js'
 import { createSeed, oid } from './seed.js'
@@ -172,9 +173,9 @@ const RESOURCES = {
 
 /**
  * The demo API over a fresh seed. Returns the MSW handlers and the store (tests inspect it).
- * @param {{ now?: () => Date }} [options]
+ * @param {{ now?: () => Date, chatDelayMs?: number }} [options] `chatDelayMs` is the pause between streamed words.
  */
-export function createDemoApi({ now = () => new Date() } = {}) {
+export function createDemoApi({ now = () => new Date(), chatDelayMs = 25 } = {}) {
   const db = createSeed(now())
   /** Briefs already generated in this tab: same input, same brief (cached: true), as the API's cache. */
   const briefCache = new Map()
@@ -198,6 +199,7 @@ export function createDemoApi({ now = () => new Date() } = {}) {
     generatedAt: entry.generatedAt,
   })
   const newId = () => oid('2a', ++sequence)
+  const chat = createDemoChat({ db, now, newId, errors: { badRequest, notFound }, delayMs: chatDelayMs })
   const userById = (userId) => db.users.find((u) => u._id === String(userId))
   const stages = () => [...db.org.pipelineStages].sort((a, b) => a.order - b.order)
 
@@ -806,6 +808,48 @@ export function createDemoApi({ now = () => new Date() } = {}) {
       const job = briefJobs.get(params.jobId)
       if (!job) throw notFound('Job not found.')
       return [{ state: 'done', brief: presentBrief(briefCache.get(job.key), false, job.bundle) }]
+    }),
+
+    // The chat streams server-sent events, so it is not a `route` (those answer one JSON envelope); errors before the first
+    // byte are still envelopes, as in the real API.
+    http.post(`${API}/ai/chat`, async ({ request }) => {
+      try {
+        const actor = actorOf(request)
+        requirePermission(actor, 'ai', 'use')
+        let body
+        try {
+          body = JSON.parse(await request.text())
+        } catch {
+          throw badRequest('Malformed JSON in request body.', 'BAD_REQUEST')
+        }
+        return chat.stream(actor, body, request.signal)
+      } catch (err) {
+        if (err instanceof ApiError) return fail(err.status, err.code, err.message)
+        throw err
+      }
+    }),
+    route('get', '/ai/chat/threads', ({ actor, url }) => {
+      requirePermission(actor, 'ai', 'use')
+      const { items, meta } = chat.list(actor, url)
+      return [items, 200, meta]
+    }),
+    route('get', '/ai/chat/threads/:id', ({ actor, params }) => {
+      requirePermission(actor, 'ai', 'use')
+      return [chat.read(actor, params.id)]
+    }),
+    route('delete', '/ai/chat/threads/:id', ({ actor, params }) => {
+      requirePermission(actor, 'ai', 'use')
+      chat.remove(actor, params.id)
+      return [{ deleted: true }]
+    }),
+    route('post', '/ai/chat/messages/:id/feedback', ({ actor, params, body }) => {
+      requirePermission(actor, 'ai', 'use')
+      return [chat.rate(actor, params.id, body)]
+    }),
+    route('delete', '/ai/chat/messages/:id/feedback', ({ actor, params }) => {
+      requirePermission(actor, 'ai', 'use')
+      chat.unrate(actor, params.id)
+      return [{ deleted: true }]
     }),
 
     route('get', '/search', ({ url }) => {
