@@ -5,10 +5,11 @@ import { Router } from 'express'
 import { auth } from '../middleware/auth.js'
 import { requirePermission, validate } from '../middleware/guards.js'
 import { idempotent } from '../middleware/idempotency.js'
-import { jobIdParam, leadBriefBody } from '../schemas/ai.js'
+import { chatBody, jobIdParam, leadBriefBody, threadIdParam, threadListQuery } from '../schemas/ai.js'
 import { idParam } from '../schemas/common.js'
 import { requestLeadBrief } from '../services/aiBriefService.js'
 import { getJob, queueStats } from '../services/aiJobService.js'
+import * as chat from '../services/chatService.js'
 import { apiResponse, asyncHandler } from '../utils/http.js'
 
 const router = Router()
@@ -41,6 +42,67 @@ router.get(
   requirePermission('org', 'manage'),
   asyncHandler(async (req, res) => {
     apiResponse(res, await queueStats(req.user))
+  }),
+)
+
+// The chat streams server-sent events: the one route that does not answer with the JSON envelope once it has begun.
+// Anything wrong before the first byte (permission, validation, limits, an unknown thread, the AI down) is still an
+// enveloped error; after it, a failure is an `error` frame. A client that leaves aborts the call to the AI service.
+router.post(
+  '/chat',
+  requirePermission('ai', 'use'),
+  validate({ body: chatBody }),
+  asyncHandler(async (req, res) => {
+    const controller = new AbortController()
+    res.on('close', () => {
+      if (!res.writableEnded) controller.abort()
+    })
+    const { frames } = await chat.startChat(req.user, req.body, { signal: controller.signal, log: req.log })
+    res.status(200).set({
+      'Content-Type': 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-store, no-transform',
+      Connection: 'keep-alive',
+      'X-Accel-Buffering': 'no',
+    })
+    res.flushHeaders()
+    try {
+      for await (const frame of frames) {
+        if (res.destroyed) break
+        res.write(`event: ${frame.event}\ndata: ${JSON.stringify(frame.data)}\n\n`)
+      }
+    } finally {
+      // Closing the generator on a disconnect runs its `finally`: the partial answer is saved as aborted.
+      await frames.return(undefined)
+      res.end()
+    }
+  }),
+)
+
+router.get(
+  '/chat/threads',
+  requirePermission('ai', 'use'),
+  validate({ query: threadListQuery }),
+  asyncHandler(async (req, res) => {
+    apiResponse(res, await chat.listThreads(req.user, req.query))
+  }),
+)
+
+router.get(
+  '/chat/threads/:id',
+  requirePermission('ai', 'use'),
+  validate({ params: threadIdParam }),
+  asyncHandler(async (req, res) => {
+    apiResponse(res, await chat.getThread(req.user, req.params.id))
+  }),
+)
+
+router.delete(
+  '/chat/threads/:id',
+  requirePermission('ai', 'use'),
+  validate({ params: threadIdParam }),
+  asyncHandler(async (req, res) => {
+    await chat.deleteThread(req.user, req.params.id)
+    apiResponse(res, { deleted: true })
   }),
 )
 

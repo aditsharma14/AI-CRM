@@ -43,7 +43,19 @@ export const leadBriefAnswer = z.object({ brief: leadBrief, meta: aiCallMeta })
 /** GET /v1/info: what, besides the input, decides a brief (part of the cache key). */
 export const aiInfo = z.object({ provider: z.string(), model: z.string(), promptVersion: z.string() })
 
+/** POST /api/v1/ai/chat: a question, in a new thread or an existing one of the caller's. */
+export const chatBody = z
+  .object({ threadId: objectId.optional(), message: z.string().trim().min(1).max(2000) })
+  .strict()
+
+/** /api/v1/ai/chat/threads/:id */
+export const threadIdParam = z.object({ id: objectId })
+
+/** GET /api/v1/ai/chat/threads */
+export const threadListQuery = z.object({ limit: z.coerce.number().int().min(1).max(100).optional() }).strict()
+
 /** @typedef {z.infer<typeof leadBriefBody>} LeadBriefBody */
+/** @typedef {z.infer<typeof chatBody>} ChatBody */
 /** @typedef {z.infer<typeof jobIdParam>} JobIdParam */
 /** @typedef {z.infer<typeof leadBrief>} LeadBrief */
 /** @typedef {z.infer<typeof aiCallMeta>} AiCallMeta */

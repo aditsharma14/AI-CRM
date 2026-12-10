@@ -83,11 +83,29 @@ services:
       OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
       OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
       AI_TIMEOUT_MS: ${AI_TIMEOUT_MS:-90000}
+      # The search index for the chat (ADR 0016): the AI service's own store, never MongoDB.
+      QDRANT_URL: http://qdrant:6333
+      AI_EMBEDDER: ${AI_EMBEDDER:-fake}
+    depends_on:
+      qdrant:
+        condition: service_healthy
     extra_hosts:
       # host.docker.internal on Linux too (Docker Desktop provides it already).
       - 'host.docker.internal:host-gateway'
     healthcheck:
       test: ['CMD', 'python', '-c', "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Vector store for the chat's retrieval: no host port, reachable only by `ai`. Every search carries the org filter
+  # (AI/app/rag/store.py). Its data is derived from MongoDB and rebuilt by backend/scripts/reindex-search.js.
+  qdrant:
+    image: qdrant/qdrant:v1.17.1
+    volumes:
+      - qdrant-data:/qdrant/storage
+    healthcheck:
+      test: ['CMD-SHELL', 'bash -c ":> /dev/tcp/127.0.0.1/6333"']
       interval: 5s
       timeout: 3s
       retries: 20
@@ -115,3 +133,4 @@ services:
 
 volumes:
   mongo-data:
+  qdrant-data:
