@@ -4,7 +4,23 @@ import http from 'node:http'
 
 /** The AI service stand-in: counts calls, keeps what it was sent, and answers as `stub.reply` says. */
 export function startAiStub() {
-  const state = { calls: 0, bodies: [], headers: [], reply: null, delayMs: 0, infoDelayMs: 0, aborted: 0 }
+  const state = {
+    index: new Map(),
+    indexCalls: [],
+    onIndex: null,
+    indexStatus: 200,
+    chatBodies: [],
+    chatFrames: null,
+    chatGapMs: 0,
+    chatClosed: 0,
+    calls: 0,
+    bodies: [],
+    headers: [],
+    reply: null,
+    delayMs: 0,
+    infoDelayMs: 0,
+    aborted: 0,
+  }
   const server = http.createServer((req, res) => {
     // A caller that gave up before the answer (a worker that lost its lease aborts its call).
     res.on('close', () => {
@@ -18,6 +34,37 @@ export function startAiStub() {
         if (state.infoDelayMs) await new Promise((resolve) => setTimeout(resolve, state.infoDelayMs))
         res.writeHead(200, { 'content-type': 'application/json' })
         return res.end(JSON.stringify({ provider: 'fake', model: 'fake', promptVersion: 'lead-brief/1' }))
+      }
+      if (req.url === '/v1/index' || req.url === '/v1/index/delete') {
+        const doc = JSON.parse(raw)
+        state.indexCalls.push({ url: req.url, ...doc })
+        await state.onIndex?.(doc, state.indexCalls.length)
+        if (state.indexStatus !== 200) {
+          res.writeHead(state.indexStatus, { 'content-type': 'application/json' })
+          return res.end('{}')
+        }
+        const key = `${doc.orgId}/${doc.recordType}/${doc.recordId}`
+        let indexed = true
+        if (req.url === '/v1/index/delete') state.index.delete(key)
+        else if ((state.index.get(key)?.version ?? -1) > doc.version)
+          indexed = false // the service's version guard
+        else state.index.set(key, doc)
+        res.writeHead(200, { 'content-type': 'application/json' })
+        return res.end(JSON.stringify(req.url === '/v1/index' ? { indexed, chunks: 1 } : { deleted: true }))
+      }
+      if (req.url === '/v1/chat') {
+        const doc = JSON.parse(raw)
+        state.chatBodies.push(doc)
+        res.on('close', () => {
+          if (!res.writableEnded) state.chatClosed += 1
+        })
+        res.writeHead(200, { 'content-type': 'text/event-stream' })
+        for (const [event, data] of (state.chatFrames ?? defaultChat)(doc)) {
+          if (state.chatGapMs) await new Promise((resolve) => setTimeout(resolve, state.chatGapMs))
+          if (res.destroyed) return
+          res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)
+        }
+        return res.end()
       }
       state.calls += 1
       const body = JSON.parse(raw)
@@ -49,4 +96,15 @@ export function goodAnswer(body) {
     },
     meta: { ...META, costUsd: 0, latencyMs: 40, firstTokenMs: 10, attempts: 1, citationsRejected: 0 },
   }
+}
+
+/** The AI service's chat stream for an answered question: two tokens, one citation, done. */
+export function defaultChat() {
+  return [
+    ['meta', { answered: true }],
+    ['token', { text: 'Acme wants a pilot ' }],
+    ['token', { text: '[1].' }],
+    ['citations', { citations: [{ n: 1, recordType: 'lead', recordId: 'x', title: 'x', score: 0.9 }] }],
+    ['done', { answered: true, text: 'Acme wants a pilot [1].', dropped: 0 }],
+  ]
 }

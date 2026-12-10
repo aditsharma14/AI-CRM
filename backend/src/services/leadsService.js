@@ -9,6 +9,7 @@ import { badRequest } from '../utils/http.js'
 import { labelFor, logActivity, notify } from './activityLogService.js'
 import { createCrudService } from './crudService.js'
 import * as dealsService from './dealsService.js'
+import { enqueueIndex } from './ragIndexService.js'
 
 export const crud = createCrudService(Lead, {
   resource: 'lead',
@@ -16,6 +17,7 @@ export const crud = createCrudService(Lead, {
   searchFields: ['name', 'email'],
   populate: { path: 'companyId', select: 'name' },
   activityLabel: 'Lead',
+  indexAs: 'lead',
   references: (body) => [{ field: 'companyId', model: Company, ids: body.companyId }],
 })
 
@@ -70,6 +72,7 @@ export async function convertToDeal(actor, leadId, dealInput = {}, { beforeCommi
       { session },
     )
     if (marked.modifiedCount !== 1) throw alreadyConverted()
+    await enqueueIndex(orgId, 'lead', lead._id, 'index', { session })
 
     await logActivity(
       {
@@ -115,6 +118,7 @@ export async function remove(actor, id) {
     )
     if (!doc) throw await missOrForbidden(Lead, actor, id)
     await AiBrief.deleteMany({ orgId: actor.orgId, leadId: doc._id }, { session })
+    await enqueueIndex(actor.orgId, 'lead', doc._id, 'delete', { session })
     // Its open jobs end here: a worker still running one finds it no longer running and writes nothing.
     await AiJob.updateMany(
       { orgId: actor.orgId, leadId: doc._id, state: { $in: [...ACTIVE_STATES] } },

@@ -82,6 +82,7 @@ export const contactsRoutes = crudRouter(
     searchFields: ['name', 'email'],
     populate: { path: 'companyId', select: 'name' },
     activityLabel: 'Contact',
+    indexAs: 'contact',
     references: (body) => [{ field: 'companyId', model: Company, ids: body.companyId }],
   }),
   { createSchema: contactCreate, updateSchema: contactUpdate, listSchema: contactListQuery },
@@ -93,6 +94,7 @@ export const companiesRoutes = crudRouter(
     list: companyList,
     searchFields: ['name'],
     activityLabel: 'Company',
+    indexAs: 'company',
   }),
   { createSchema: companyCreate, updateSchema: companyUpdate, listSchema: companyListQuery },
 )
@@ -104,6 +106,7 @@ export const notesRoutes = crudRouter(
     list: noteList,
     populate: { path: 'authorId', select: 'name avatarUrl' },
     activityLabel: 'Note',
+    indexAs: 'note',
     // "Created note "Called, will ring back" on a lead": the first 40 characters, and what it is attached to.
     describe: (doc) => `note "${doc.body.length > 40 ? `${doc.body.slice(0, 40)}…` : doc.body}" on a ${doc.entityType}`,
     // What a note is attached to is fixed after create, so only a create body carries entityId.

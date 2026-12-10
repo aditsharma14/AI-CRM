@@ -13,6 +13,7 @@ import AiJob from '../models/AiJob.js'
 import { notFound } from '../utils/http.js'
 import { generateFromBundle, present } from './aiBriefService.js'
 import { AiError } from './aiProxyService.js'
+import { claimNextIndex, runIndexJob } from './ragIndexService.js'
 
 /** @typedef {import('../types/index.js').AuthUser} AuthUser */
 /** @typedef {import('./aiBriefService.js').Log} Log */
@@ -243,6 +244,12 @@ export function startWorker({
         const job = await claimNext(workerId, { leaseMs })
         if (job) {
           await runJob(job, { workerId, leaseMs, log })
+          continue
+        }
+        // Briefs first (a person waits for one); search-index updates in the gaps.
+        const indexJob = await claimNextIndex(workerId, { leaseMs })
+        if (indexJob) {
+          await runIndexJob(indexJob, { workerId, leaseMs, log })
           continue
         }
       } catch (err) {

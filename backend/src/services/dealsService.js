@@ -13,6 +13,7 @@ import { badRequest, conflict, notFound } from '../utils/http.js'
 import { closesOf, isUnflaggedClosing } from '../utils/pipeline.js'
 import { logActivity, notify } from './activityLogService.js'
 import { createCrudService } from './crudService.js'
+import { enqueueIndex } from './ragIndexService.js'
 import { stageGroups, trackDeal } from './stageTotalsService.js'
 
 // Private: create() below is the only way to make a deal, so its stage rules and close-on-create
@@ -25,6 +26,7 @@ const crud = createCrudService(Deal, {
     { path: 'contactIds', select: 'name' },
   ],
   activityLabel: 'Deal',
+  indexAs: 'deal',
   references: (body) => [
     { field: 'companyId', model: Company, ids: body.companyId },
     { field: 'contactIds', model: Contact, ids: body.contactIds },
@@ -276,6 +278,7 @@ export async function moveStage(actor, dealId, stageKey, wonLostReason) {
       throw await missOrForbidden(Deal, actor, dealId)
     }
     await claimStage(orgId, toStage.key, session)
+    await enqueueIndex(orgId, 'deal', moved._id, 'index', { session })
     // Value and currency are what the write just saw (a move leaves them alone): the deal leaves the stage it was
     // claimed in and enters the new one.
     await trackDeal(orgId, { stageKey: deal.stageKey, currency: moved.currency, value: moved.value }, moved, session)

@@ -138,3 +138,58 @@ export async function leadBrief(bundle, signal) {
   if (code === 'TIMEOUT') throw aiUnavailable(TOO_LONG, meta)
   throw aiUnavailable(DOWN, meta)
 }
+
+/**
+ * Sends one record's text to the search index. An older `version` than the stored one is refused by the service
+ * (`indexed: false`), which is a success here: the newer text is already there.
+ * @param {{ orgId: string, recordType: string, recordId: string, title: string, text: string, version: number }} doc
+ * @param {AbortSignal} [signal]
+ * @returns {Promise<boolean>} Whether the text was stored.
+ * @throws {AiError}
+ */
+export async function indexRecord(doc, signal) {
+  const res = await call(
+    '/v1/index',
+    { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(doc) },
+    signal,
+  )
+  const json = /** @type {{ indexed?: boolean } | null} */ (await jsonOf(res))
+  if (!res.ok || typeof json?.indexed !== 'boolean') throw aiUnavailable(DOWN)
+  return json.indexed
+}
+
+/**
+ * @param {{ orgId: string, recordType: string, recordId: string }} ref
+ * @param {AbortSignal} [signal]
+ * @returns {Promise<void>}
+ * @throws {AiError}
+ */
+export async function deleteRecordVectors(ref, signal) {
+  const res = await call(
+    '/v1/index/delete',
+    { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(ref) },
+    signal,
+  )
+  if (!res.ok) throw aiUnavailable(DOWN)
+}
+
+/**
+ * Opens the chat stream. The caller reads the body (server-sent events) and aborts `signal` when its client leaves;
+ * the same abort ends the call to the AI service, and the overall time limit applies to the whole stream.
+ * @param {{ orgId: string, question: string, history: { role: string, content: string }[] }} body
+ * @param {AbortSignal} signal
+ * @returns {Promise<Response>}
+ * @throws {AiError} when the service is unreachable or refuses the request
+ */
+export async function chatStream(body, signal) {
+  const res = await call(
+    '/v1/chat',
+    { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) },
+    signal,
+  )
+  if (res.ok && res.body) return res
+  const json = /** @type {{ error?: { code?: string } } | null} */ (await jsonOf(res))
+  if (res.status === 429 || json?.error?.code === 'RATE_LIMITED')
+    throw aiRateLimited('The AI model is busy. Try again in a minute.')
+  throw aiUnavailable(DOWN)
+}
