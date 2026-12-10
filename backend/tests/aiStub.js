@@ -11,6 +11,7 @@ export function startAiStub() {
     indexStatus: 200,
     chatBodies: [],
     chatFrames: null,
+    chatStatus: 200,
     chatGapMs: 0,
     chatClosed: 0,
     calls: 0,
@@ -55,6 +56,12 @@ export function startAiStub() {
       if (req.url === '/v1/chat') {
         const doc = JSON.parse(raw)
         state.chatBodies.push(doc)
+        if (state.chatStatus !== 200) {
+          res.writeHead(state.chatStatus, { 'content-type': 'application/json' })
+          return res.end(
+            JSON.stringify({ error: { code: state.chatStatus === 429 ? 'RATE_LIMITED' : 'PROVIDER_ERROR' } }),
+          )
+        }
         res.on('close', () => {
           if (!res.writableEnded) state.chatClosed += 1
         })

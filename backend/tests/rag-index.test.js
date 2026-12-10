@@ -13,6 +13,7 @@ import Deal from '../src/models/Deal.js'
 import { ActivityLog } from '../src/models/Logs.js'
 import Note from '../src/models/Note.js'
 import RagIndexJob from '../src/models/RagIndexJob.js'
+import { startWorker } from '../src/services/aiJobService.js'
 import {
   claimNextIndex,
   drainIndex,
@@ -242,6 +243,75 @@ describe('running a job', () => {
     await enqueueIndex(ctx.org._id, 'lead', lead._id, 'index') // a newer write queues its own job meanwhile
     expect(await runIndexJob(job, { workerId: 'w', log: quiet })).toBe('requeued')
     expect(await RagIndexJob.countDocuments({ state: 'queued' })).toBe(1)
+  })
+})
+
+describe('what each resource sends', () => {
+  it('a deal, contact, company and note send their own words and nothing private', async () => {
+    const company = await Company.create({
+      orgId: ctx.org._id,
+      name: 'Zenith Foods',
+      domain: 'zenith.example',
+      industry: 'food',
+      size: '51-200',
+      ownerId: ctx.users.owner._id,
+    })
+    const contact = await Contact.create({
+      orgId: ctx.org._id,
+      name: 'Marco Silva',
+      email: 'marco@private.test',
+      phone: '555-0100',
+      title: 'CTO',
+      tags: ['vip'],
+      companyId: company._id,
+      ownerId: ctx.users.owner._id,
+    })
+    const deal = await Deal.create({
+      orgId: ctx.org._id,
+      title: 'Zenith renewal',
+      value: 4800,
+      currency: 'USD',
+      stageKey: 'won',
+      status: 'won',
+      wonLostReason: 'price was right',
+      companyId: company._id,
+      ownerId: ctx.users.owner._id,
+    })
+    const long = await Note.create({
+      orgId: ctx.org._id,
+      entityType: 'deal',
+      entityId: deal._id,
+      body: 'x'.repeat(100),
+      authorId: ctx.users.owner._id,
+    })
+    for (const [type, id] of [
+      ['company', company._id],
+      ['contact', contact._id],
+      ['deal', deal._id],
+      ['note', long._id],
+    ]) {
+      await enqueueIndex(ctx.org._id, type, id, 'index')
+    }
+    await drainIndex({ log: quiet })
+    const byType = Object.fromEntries(stub.state.indexCalls.map((c) => [c.recordType, c]))
+    expect(byType.company.text).toContain('Industry food')
+    expect(byType.company.text).toContain('Website zenith.example')
+    expect(byType.contact.text).toContain('Marco Silva, CTO at Zenith Foods')
+    expect(byType.deal.text).toContain('Deal Zenith renewal with Zenith Foods. Value 4800 USD')
+    expect(byType.deal.text).toContain('Reason price was right')
+    expect(byType.note.title).toBe(`Note: ${'x'.repeat(60)}\u2026`)
+    const everything = JSON.stringify(stub.state.indexCalls)
+    for (const secret of ['marco@private.test', '555-0100']) expect(everything).not.toContain(secret)
+  })
+
+  it('the worker loop runs index jobs when no brief is waiting', async () => {
+    const lead = await Lead.create({ orgId: ctx.org._id, name: 'Looped', ownerId: ctx.users.owner._id })
+    await enqueueIndex(ctx.org._id, 'lead', lead._id, 'index')
+    const worker = startWorker({ pollMs: 20, log: quiet })
+    const deadline = Date.now() + 8000
+    while (!stub.state.index.has(keyOf(ctx, 'lead', lead._id)) && Date.now() < deadline) await wait(25)
+    await worker.stop()
+    expect(stub.state.index.has(keyOf(ctx, 'lead', lead._id))).toBe(true)
   })
 })
 

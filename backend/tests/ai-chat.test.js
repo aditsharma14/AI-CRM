@@ -4,7 +4,7 @@
 import http from 'node:http'
 
 import request from 'supertest'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import app from '../src/app.js'
 import { env } from '../src/config/index.js'
@@ -46,7 +46,7 @@ beforeEach(async () => {
     aiInternalToken: TOKEN,
     aiTimeoutMs: 5000,
   })
-  Object.assign(stub.state, { chatBodies: [], chatFrames: null, chatGapMs: 0, chatClosed: 0 })
+  Object.assign(stub.state, { chatBodies: [], chatFrames: null, chatGapMs: 0, chatClosed: 0, chatStatus: 200 })
   await Promise.all([ChatThread.deleteMany({}), ChatMessage.deleteMany({}), ChatCall.deleteMany({})])
 })
 afterEach(() => Object.assign(env, saved))
@@ -226,6 +226,31 @@ describe('limits count per message', () => {
       })),
     )
     expect((await send(ctx, 'owner', { message: 'q' })).status).toBe(200)
+  })
+})
+
+describe('the AI service refusing the call', () => {
+  it('a busy model is a 429 AI_RATE_LIMITED and a failing one a 503, both before any stream', async () => {
+    stub.state.chatStatus = 429
+    const busy = await request(app).post('/api/v1/ai/chat').set(bearer(ctx.tokens.owner)).send({ message: 'q' })
+    expect([busy.status, busy.body.error.code]).toEqual([429, 'AI_RATE_LIMITED'])
+    stub.state.chatStatus = 500
+    const down = await request(app).post('/api/v1/ai/chat').set(bearer(ctx.tokens.owner)).send({ message: 'q' })
+    expect([down.status, down.body.error.code]).toEqual([503, 'AI_UNAVAILABLE'])
+    expect(await ChatMessage.countDocuments()).toBe(0) // nothing is saved for a call that never opened
+  })
+
+  it('an answer that cannot be saved is logged, and the stream still finishes', async () => {
+    const real = ChatMessage.create.bind(ChatMessage)
+    const failing = vi
+      .spyOn(ChatMessage, 'create')
+      .mockImplementation((doc, ...rest) =>
+        doc.role === 'assistant' ? Promise.reject(new Error('disk full')) : real(doc, ...rest),
+      )
+    const res = await send(ctx, 'owner', { message: 'q' })
+    failing.mockRestore()
+    expect(res.status).toBe(200)
+    expect(frames(res.body).at(-1)).toMatchObject({ event: 'done', data: { messageId: null } })
   })
 })
 
