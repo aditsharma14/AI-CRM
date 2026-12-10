@@ -27,6 +27,20 @@ class Settings(BaseSettings):
     # sent and the model's default applies (llama3.2 has no thinking mode).
     ollama_think: bool | None = None
 
+    # RAG (docs/ai.md#chat). Embedder: fake-hash (CI, demo) or Ollama's nomic-embed-text. Qdrant: empty means an
+    # in-process store (tests, a single-process dev run); compose sets the server's URL.
+    ai_embedder: Literal["fake", "ollama"] = "fake"
+    ollama_embed_model: str = "nomic-embed-text"
+    qdrant_url: str = ""
+    # lexical: the small built-in reranker (CI). cross-encoder: a local sentence-transformers model, installed by hand.
+    rag_reranker: Literal["lexical", "cross-encoder"] = "lexical"
+    rag_cross_encoder_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    rag_top_k: int = Field(default=5, ge=1, le=20)
+    rag_candidates: int = Field(default=20, ge=5, le=100)
+    # Below this rerank score for the best chunk the chat says it does not know. Chosen from the golden set in
+    # AI/notebooks/01_rag.ipynb; tests/test_rag_eval.py fails if the notebook's numbers and this value part.
+    rag_min_score: float = Field(default=0.15, ge=0, le=1)
+
     ai_max_output_tokens: int = Field(default=800, ge=128, le=8000)
     # One attempt gets this whole budget; Express aborts a little later (its AI_TIMEOUT_MS plus a margin). 90 s: the
     # measured p95 of llama3.2:3b on a CPU is 52,277 ms, its slowest brief 56,331 ms (docs/ai.md#results).

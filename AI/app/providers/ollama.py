@@ -1,6 +1,8 @@
 """OllamaProvider: a model running locally in Ollama (POST /api/chat, `format` = the brief's JSON schema), over httpx.
 Nothing leaves the machine and nothing costs money. Settings pick the URL, model and limits."""
 
+import json
+from collections.abc import AsyncIterator
 from typing import Any
 
 import httpx
@@ -72,3 +74,34 @@ class OllamaProvider:
             model=str(data.get("model", self.model)),
             first_token_ms=load_and_prompt_ns // NS_PER_MS,
         )
+
+    async def stream_chat(self, *, system: str, messages: list[dict[str, str]], timeout_ms: int) -> AsyncIterator[str]:
+        s = self._settings
+        body = {
+            "model": self.model,
+            "stream": True,
+            "messages": [{"role": "system", "content": system}, *messages],
+            "options": {"temperature": 0.2, "num_ctx": s.ollama_num_ctx, "num_predict": s.ai_max_output_tokens},
+            "keep_alive": s.ollama_keep_alive,
+        }
+        if s.ollama_think is not None:
+            body["think"] = s.ollama_think
+        try:
+            async with self._client.stream("POST", self._url, json=body, timeout=timeout_ms / 1000) as res:
+                if res.status_code == 429:
+                    raise ProviderRateLimitedError("Ollama is busy")
+                if res.status_code >= 400:
+                    raise ProviderError(f"Ollama returned {res.status_code}")
+                async for line in res.aiter_lines():
+                    if not line:
+                        continue
+                    try:
+                        piece = json.loads(line).get("message", {}).get("content", "")
+                    except ValueError as err:
+                        raise ProviderError("Ollama returned an unreadable stream") from err
+                    if piece:
+                        yield piece
+        except httpx.TimeoutException as err:
+            raise ProviderTimeoutError("the local model did not answer in time") from err
+        except httpx.HTTPError as err:
+            raise ProviderError(f"could not reach Ollama at {s.ollama_url}") from err

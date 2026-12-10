@@ -2,6 +2,8 @@
 (frontend/src/demo/ has the same rules in JavaScript). It never calls out and costs nothing."""
 
 import json
+import re
+from collections.abc import AsyncIterator
 from datetime import timedelta
 from typing import Any
 
@@ -71,3 +73,17 @@ class FakeProvider:
         prompt_chars = len(system) + sum(len(m["content"]) for m in messages)
         # Rough token counts (4 characters a token), so the log and metrics plumbing sees realistic numbers.
         return Completion(text, prompt_chars // 4, len(text) // 4, self.model, first_token_ms=0)
+
+    async def stream_chat(self, *, system: str, messages: list[dict[str, str]], timeout_ms: int) -> AsyncIterator[str]:
+        """Extractive and deterministic: quotes the first sentence of the top record and cites it. It reads the prompt
+        like a model would, but it can never be talked into anything: nothing in a record changes what it does."""
+        user = messages[-1]["content"]
+        found = re.search(r'<record-[0-9a-f]+ n="1"[^>]*>\n(.*?)\n(.*?)\n</record-', user, re.DOTALL)
+        if not found:
+            answer = "I don't know."
+        else:
+            title, body = found.group(1).strip(), found.group(2).strip()
+            sentence = re.split(r"(?<=[.!?])\s", body, maxsplit=1)[0][:240]
+            answer = f"{title}: {sentence} [1]"
+        for word in re.findall(r"\S+\s*", answer):
+            yield word

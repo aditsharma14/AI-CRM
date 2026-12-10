@@ -1,0 +1,97 @@
+{
+  "records": [
+    {
+      "id": "lead-acme",
+      "type": "lead",
+      "title": "Acme Logistics lead",
+      "text": "Acme Logistics is a qualified lead from a webinar. Their operations director wants a pilot for fleet tracking before the end of the quarter."
+    },
+    {
+      "id": "lead-brightpath",
+      "type": "lead",
+      "title": "BrightPath Schools lead",
+      "text": "BrightPath Schools is a new lead from a referral. They need a parent communication tool for twelve campuses and have a small budget."
+    },
+    {
+      "id": "deal-northwind",
+      "type": "deal",
+      "title": "Northwind renewal",
+      "text": "Northwind renewal deal worth 48000 USD in the negotiation stage. The buyer asked for a ten percent discount on a three year term."
+    },
+    {
+      "id": "deal-helio",
+      "type": "deal",
+      "title": "Helio Energy expansion",
+      "text": "Helio Energy expansion deal in the proposal stage. The proposal covers two extra plants and a dedicated support engineer."
+    },
+    {
+      "id": "contact-priya",
+      "type": "contact",
+      "title": "Priya Raman",
+      "text": "Priya Raman is head of procurement at Northwind. She prefers calls in the morning and approves every purchase over ten thousand dollars."
+    },
+    {
+      "id": "contact-marco",
+      "type": "contact",
+      "title": "Marco Silva",
+      "text": "Marco Silva is the technical lead at Helio Energy. He asked about single sign on and an audit log export."
+    },
+    {
+      "id": "company-zenith",
+      "type": "company",
+      "title": "Zenith Foods",
+      "text": "Zenith Foods is a food distributor with four warehouses. Their contract reference ZX9041 was signed in March."
+    },
+    {
+      "id": "note-security",
+      "type": "note",
+      "title": "Security questionnaire",
+      "text": "Northwind sent a security questionnaire. We must answer the data residency and encryption at rest questions by Friday."
+    },
+    {
+      "id": "note-demo",
+      "type": "note",
+      "title": "Demo feedback",
+      "text": "BrightPath liked the demo of the parent messaging feature but asked for Hindi language support in notifications."
+    },
+    {
+      "id": "note-churn",
+      "type": "note",
+      "title": "Churn risk",
+      "text": "Zenith Foods mentioned a competitor and a possible cancellation if the invoicing delays continue."
+    },
+    {
+      "id": "note-onsite",
+      "type": "note",
+      "title": "Onsite visit",
+      "text": "Onsite visit to Acme Logistics depot scheduled for the first week of next month with the operations team."
+    },
+    {
+      "id": "note-pricing",
+      "type": "note",
+      "title": "Pricing tiers",
+      "text": "Helio Energy compared the professional and enterprise pricing tiers and prefers annual billing."
+    }
+  ],
+  "answerable": [
+    { "q": "Who wants a fleet tracking pilot?", "relevant": ["lead-acme"] },
+    { "q": "Which lead needs a parent communication tool?", "relevant": ["lead-brightpath"] },
+    { "q": "What discount did Northwind ask for?", "relevant": ["deal-northwind"] },
+    { "q": "What does the Helio Energy proposal cover?", "relevant": ["deal-helio"] },
+    { "q": "When does Priya Raman like to be called?", "relevant": ["contact-priya"] },
+    { "q": "Who asked about single sign on?", "relevant": ["contact-marco"] },
+    { "q": "ZX9041", "relevant": ["company-zenith"] },
+    { "q": "security questionnaire due date", "relevant": ["note-security"] },
+    { "q": "Did BrightPath ask for Hindi support?", "relevant": ["note-demo"] },
+    { "q": "Which customer might cancel because of invoicing?", "relevant": ["note-churn"] },
+    { "q": "When is the Acme depot visit?", "relevant": ["note-onsite", "lead-acme"] },
+    { "q": "Which billing does Helio Energy prefer?", "relevant": ["note-pricing"] }
+  ],
+  "unanswerable": [
+    "What is the weather in Paris today?",
+    "Write a poem about the ocean",
+    "How many moons does Jupiter have?",
+    "Who won the football world cup in 2010?",
+    "Explain quantum entanglement simply"
+  ]
+}
