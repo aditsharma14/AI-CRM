@@ -1,7 +1,8 @@
 // Generic reusable hooks: useCrudQuery, useDebounce, useDisclosure, usePaginationState, useClickOutside,
 // useMutationError, usePipelineStages, useAppConfig.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 
 import { api, createRecord } from './api/client.js'
 import { apiErrorMessage, SAVE_FAILED, splitFieldErrors } from './lib/utils.js'
@@ -44,6 +45,42 @@ export function useCrudQuery(resource) {
   }
 
   return { useList, useCreate, useUpdate, useRemove }
+}
+
+/**
+ * Opens the record named by `?open=<id>` in the page's own edit dialog (the chat's citation chips link here), then drops
+ * the parameter so a reload or Back does not reopen it. A record that is gone (or not readable) opens nothing.
+ * @param {string} resource e.g. 'contacts'
+ * @param {(record: object) => void} openRecord the page's own `openEdit`
+ */
+export function useOpenFromUrl(resource, openRecord) {
+  const [params, setParams] = useSearchParams()
+  const id = params.get('open')
+  const open = useRef(openRecord)
+  useEffect(() => {
+    open.current = openRecord
+  })
+  useEffect(() => {
+    if (!id) return undefined
+    let cancelled = false
+    api
+      .get(`/${resource}/${id}`)
+      .then((res) => !cancelled && open.current(res.data.data))
+      .catch(() => {})
+      .finally(() => {
+        if (cancelled) return
+        setParams(
+          (current) => {
+            current.delete('open')
+            return current
+          },
+          { replace: true },
+        )
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [resource, id, setParams])
 }
 
 export function useDebounce(value, delay = 300) {

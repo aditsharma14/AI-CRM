@@ -105,7 +105,7 @@ export default function ChatPage() {
           </Button>
         }
       />
-      <div className="flex h-[calc(100dvh-11rem)] min-h-[24rem] gap-4">
+      <div className="flex h-[calc(100dvh-18rem)] min-h-[20rem] md:h-[calc(100dvh-12rem)] gap-4">
         <aside className="hidden w-64 shrink-0 flex-col md:flex">{list}</aside>
         <section aria-label="Conversation" className="flex min-w-0 flex-1 flex-col">
           <div

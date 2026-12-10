@@ -109,7 +109,7 @@ function ProfileTrigger({ user, ...props }) {
       className="flex h-touch w-touch items-center justify-center rounded-full md:h-9 md:w-9"
       {...props}
     >
-      <Avatar name={user?.name} />
+      <Avatar name={user?.name} decorative />
     </button>
   )
 }
@@ -278,8 +278,12 @@ export default function AppLayout() {
             >
               <Search size={16} strokeWidth={1.75} />
               <span className="hidden sm:inline">Search</span>
-              <kbd className="ml-2 hidden items-center gap-0.5 rounded border border-border-strong px-1 text-xs md:flex">
-                <Command size={11} strokeWidth={1.75} />K
+              <kbd
+                aria-hidden="true"
+                className="ml-2 hidden items-center gap-0.5 rounded border border-border-strong px-1 text-xs md:flex"
+              >
+                <Command size={11} strokeWidth={1.75} />
+                <span className="before:content-['K']" />
               </kbd>
             </button>
 

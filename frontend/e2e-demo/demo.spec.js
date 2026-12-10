@@ -64,8 +64,16 @@ test('the chat streams an answer from the demo records with a citation that open
   const chip = reply.getByRole('link').first()
   await expect(chip).toContainText('Tapti')
   await chip.click()
-  await expect(page).toHaveURL(/\/AI-CRM\/(leads\/[0-9a-f]{24}|deals|contacts|companies)$/)
+  await expect(page).toHaveURL(/\/AI-CRM\/(leads\/[0-9a-f]{24}|deals|contacts|companies)(\?open=[0-9a-f]{24})?$/)
+  // A lead has a page; any other record opens in its own edit dialog on its list.
+  await expect(
+    page
+      .getByRole('dialog', { name: /^Edit (deal|contact|company)$/ })
+      .or(page.getByRole('heading', { name: /Tapti/ }))
+      .first(),
+  ).toBeVisible()
 
+  await page.keyboard.press('Escape') // closes the record's dialog, if the chip opened one
   await page.getByRole('navigation').first().getByRole('link', { name: 'Chat' }).click()
   await message.fill('What is the weather forecast tomorrow?')
   await message.press('Enter')

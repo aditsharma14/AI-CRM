@@ -9,16 +9,14 @@ import { expect, test } from '@playwright/test'
  * @param {import('@playwright/test').Page} page
  * @param {string} where
  *
- * Fails the test on any accessibility violation axe finds inside the page's <main>, naming each rule. The app shell
- * (header buttons) has its own open finding in docs/known-issues.md; this checks the chat.
+ * Fails the test on any accessibility violation axe finds on the whole page (the shell included), naming each rule.
  */
 async function expectNoA11yViolations(page, where) {
-  const { violations } = await new AxeBuilder({ page })
-    .include('main')
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze()
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   expect(
-    violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`),
+    violations.map(
+      (v) => `${v.id}: ${v.nodes.map((n) => `${n.target.join(' ')} ${n.html.slice(0, 200)}`).join(' | ')}`,
+    ),
     `axe on ${where}`,
   ).toEqual([])
 }

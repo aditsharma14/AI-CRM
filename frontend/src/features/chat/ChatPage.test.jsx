@@ -199,6 +199,20 @@ describe('ChatPage', () => {
     expect(within(reply).queryByText(/Spoof/)).toBeNull()
   })
 
+  it.each([
+    ['lead', `/leads/${LEAD}`],
+    ['deal', `/deals?open=${LEAD}`],
+    ['contact', `/contacts?open=${LEAD}`],
+    ['company', `/companies?open=${LEAD}`],
+  ])('a %s chip opens the cited record', async (recordType, href) => {
+    const cite = { n: 1, recordType, recordId: LEAD, title: `Cited ${recordType}` }
+    serve({ chat: () => streamOf(answer({ citations: [cite] })) })
+    const user = renderChat()
+    await ask(user)
+    const reply = await screen.findByRole('article', { name: 'Assistant answer' })
+    expect(await within(reply).findByRole('link', { name: /Cited/ })).toHaveAttribute('href', href)
+  })
+
   it('Copy answer puts the text on the clipboard', async () => {
     serve({ chat: () => streamOf(answer({ tokens: ['Copy me.'] })) })
     const user = renderChat()

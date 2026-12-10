@@ -17,7 +17,14 @@ import { Button } from '../../components/ui/Button.jsx'
 import { PageHeader } from '../../components/ui/PageHeader.jsx'
 import { Select } from '../../components/ui/Select.jsx'
 import { useSession } from '../../context/SessionContext.jsx'
-import { useCrudQuery, useCursorPagination, useDisclosure, useMutationError, usePipelineStages } from '../../hooks.js'
+import {
+  useCrudQuery,
+  useCursorPagination,
+  useDisclosure,
+  useMutationError,
+  useOpenFromUrl,
+  usePipelineStages,
+} from '../../hooks.js'
 import { canModifyRecord } from '../../lib/constants.js'
 import { useMediaQuery } from '../../lib/useMediaQuery.js'
 import { formatCurrency } from '../../lib/utils.js'
@@ -112,6 +119,7 @@ export default function PipelinePage() {
     setEditing(deal)
   }
   const close = () => setEditing(null)
+  useOpenFromUrl('deals', openEdit)
 
   const onSubmit = async (values) => {
     const { stageKey, ...rest } = values

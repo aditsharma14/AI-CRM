@@ -4,12 +4,13 @@ import { Link } from 'react-router-dom'
 
 import { cn } from '../../lib/utils.js'
 
-// Where each type lives. Only leads have a page of their own; the others open their list. A note has no page of its own.
+// Where each type opens. A lead has a page of its own; a deal, contact or company opens its list with the record's own
+// edit dialog already open (?open=<id>, hooks.js::useOpenFromUrl). A note has no page of its own.
 const TARGETS = {
   lead: (id) => `/leads/${id}`,
-  deal: () => '/deals',
-  contact: () => '/contacts',
-  company: () => '/companies',
+  deal: (id) => `/deals?open=${id}`,
+  contact: (id) => `/contacts?open=${id}`,
+  company: (id) => `/companies?open=${id}`,
   note: () => null,
 }
 

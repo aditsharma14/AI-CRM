@@ -188,8 +188,9 @@ when the workspace has AI off.
 - **Answers are plain text**, never Markdown. **Stop** aborts; **Try again** asks the last question once more (a 429 shows
   the server's `Retry-After` as "about N minutes" and holds the button until it passes); **Copy answer** copies the text.
 - **"I don't know"** (`answered: false`) has its own dashed, muted style and the label "Not found in your records".
-- **Sources** are chips. Only the five record types the server cites get one; a lead's chip opens `/leads/:id`, a deal,
-  contact or company opens its list (they have no page of their own), a note has no link. A record deleted since the
+- **Sources** are chips. Only the five record types the server cites get one; a lead's chip opens `/leads/:id`; a deal,
+  contact or company opens its list with that record's own edit dialog open (`?open=<id>`, read by
+  `frontend/src/hooks.js::useOpenFromUrl`, which drops the parameter again); a note has no link. A record deleted since the
   answer shows "record no longer exists" instead of a link (the server marks it `gone` when the thread is read).
 - **Threads:** the list is cursor-paged ("Show more"), opening one loads its messages, deleting asks first and removes it
   from the list at once (back if the call fails). A new thread is titled from its first question. Below `md` the list is a drawer.
@@ -198,7 +199,7 @@ when the workspace has AI off.
 - **Accessibility:** one polite `role="status"` line says "Answering…" and then holds the finished answer once; the
   streamed text is not a live region, so a screen reader does not read every token. The caret blinks only under
   `motion-safe`. Enter sends, Shift+Enter adds a line; the composer keeps focus, and New chat and a deleted thread move
-  focus to the composer or the New chat button. axe runs in [chat.spec.js](../frontend/e2e/chat.spec.js) on the page's `main`.
+  focus to the composer or the New chat button. axe runs in [chat.spec.js](../frontend/e2e/chat.spec.js) on the whole page, shell included.
 - **Tests:** [ChatPage.test.jsx](../frontend/src/features/chat/ChatPage.test.jsx) (streams through the real fetch reader on
   MSW), [chatStream.test.js](../frontend/src/api/chatStream.test.js), the demo's [chat.test.js](../frontend/src/demo/chat.test.js),
   and e2e on the real stack (the fake provider answers in milliseconds, so Stop there is a race; the deterministic Stop test is the component one).

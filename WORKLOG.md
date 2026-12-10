@@ -974,3 +974,12 @@ Stop on the real stack (the fake provider is too fast; the component test is the
 **Found:** the axe scan of the app shell (two header buttons, in known-issues; the chat scan is scoped to `main`); the Vitest "failed to find the runner" pattern
 looks tied to the Bash tool's lower-case drive letter (known-issues).
 **Next:** push, run the visual-baselines workflow, commit the PNGs; phase 6.
+
+### Phase 5 follow-up (2026-12-11)
+
+- **Shell axe findings fixed** (red first: the chat e2e scan widened from `main` to the whole page failed on `label-content-name-mismatch`): the Search
+  button's "K" hint and the account button's initials are now drawn by CSS (`Avatar decorative`), so the accessible name contains the visible text; `aria-hidden`
+  did not help, axe counts it. Entries removed from known-issues.
+- **Citation chips open the record:** deal, contact and company chips go to `/deals|/contacts|/companies?open=<id>`, which opens that record's edit dialog
+  (`useOpenFromUrl`) and drops the parameter; a record that is gone opens nothing. 9 tests red first (one chip and one page per type, and the gone case).
+- **Visual baselines:** opening the first workflow run's chat PNGs showed the composer off-screen at 360 px and clipped at 1280 px (the chat area ignored the banner and the wrapped header); the height is fixed (`18rem` below md, `12rem` from md) and the baselines are regenerated from the fixed code.

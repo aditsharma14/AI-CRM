@@ -10,7 +10,14 @@ import { ConfirmDialog, Modal } from '../../components/Modal.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { PageHeader } from '../../components/ui/PageHeader.jsx'
 import { useSession } from '../../context/SessionContext.jsx'
-import { useCrudQuery, useDebounce, useDisclosure, useMutationError, usePaginationState } from '../../hooks.js'
+import {
+  useCrudQuery,
+  useDebounce,
+  useDisclosure,
+  useMutationError,
+  useOpenFromUrl,
+  usePaginationState,
+} from '../../hooks.js'
 import { canModifyRecord } from '../../lib/constants.js'
 import { contactSchema } from '../../schemas/crm.js'
 import NotesPanel from '../notes/NotesPanel.jsx'
@@ -58,6 +65,7 @@ export default function ContactsPage() {
     setEditing(contact)
   }
   const close = () => setEditing(null)
+  useOpenFromUrl('contacts', openEdit)
 
   const onSubmit = async (values) => {
     const payload = values
