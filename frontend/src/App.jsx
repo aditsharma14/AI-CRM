@@ -20,6 +20,7 @@ const LoginPage = authPage('LoginPage')
 const RegisterOrgPage = authPage('RegisterOrgPage')
 const ResetPasswordPage = authPage('ResetPasswordPage')
 const CalendarPage = lazy(() => import('./features/calendar/CalendarPage.jsx'))
+const ChatPage = lazy(() => import('./features/chat/ChatPage.jsx'))
 const CompaniesPage = lazy(() => import('./features/companies/CompaniesPage.jsx'))
 const ContactsPage = lazy(() => import('./features/contacts/ContactsPage.jsx'))
 const DashboardPage = lazy(() => import('./features/dashboard/DashboardPage.jsx'))
@@ -82,6 +83,7 @@ export function AppRoutes() {
           <Route path="/pipeline" element={<Navigate to="/deals" replace />} />
           <Route path="/tasks" element={<TasksPage />} />
           <Route path="/calendar" element={<CalendarPage />} />
+          <Route path="/chat" element={<ChatPage />} />
           {/* Every member can reach Settings — the tabs gate individual
               management actions (invite, rename org, etc.) by role themselves. */}
           <Route path="/settings" element={<SettingsPage />} />

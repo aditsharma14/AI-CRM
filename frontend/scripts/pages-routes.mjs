@@ -3,6 +3,7 @@
 // (/leads/:id, /invite/:token) fall through to 404.html. tests/pages-routes.test.js keeps this in step with App.jsx.
 export const STATIC_ROUTES = [
   'calendar',
+  'chat',
   'companies',
   'contacts',
   'deals',

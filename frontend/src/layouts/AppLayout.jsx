@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   ListChecks,
   Menu,
+  MessagesSquare,
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
@@ -44,6 +45,8 @@ const NAV_ITEMS = [
   { to: '/deals', label: 'Pipeline', icon: Kanban },
   { to: '/tasks', label: 'Tasks', icon: ListChecks },
   { to: '/calendar', label: 'Calendar', icon: Calendar },
+  // Shown to roles that may use AI (the page itself says so when the workspace has AI off).
+  { to: '/chat', label: 'Chat', icon: MessagesSquare, needs: ['ai', 'use'] },
 ]
 
 // Settings isn't in NAV_ITEMS (it's rendered as its own link below the main
@@ -116,6 +119,7 @@ function ProfileTrigger({ user, ...props }) {
  * drawer (`mode="drawer"`: always labelled). Every link has an aria-label, since a rail hides the text.
  */
 function NavLinks({ mode, collapsed, user, onNavigate }) {
+  const { can } = useSession()
   const inDrawer = mode === 'drawer'
   const linkClass = ({ isActive }) =>
     cn(
@@ -145,7 +149,7 @@ function NavLinks({ mode, collapsed, user, onNavigate }) {
       )}
 
       <nav aria-label="Main" className="flex flex-1 flex-col gap-1 px-3">
-        {[...NAV_ITEMS, SETTINGS_ITEM].map((item) => (
+        {[...NAV_ITEMS.filter((item) => !item.needs || can(...item.needs)), SETTINGS_ITEM].map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
