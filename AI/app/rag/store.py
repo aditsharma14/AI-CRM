@@ -41,6 +41,11 @@ def _org_filter(org_id: str, *extra: q.FieldCondition) -> q.Filter:
     return q.Filter(must=[q.FieldCondition(key="org_id", match=q.MatchValue(value=org_id)), *extra])
 
 
+def _without_tombstones(scope: q.Filter) -> q.Filter:
+    scope.must_not = [q.FieldCondition(key="tombstone", match=q.MatchValue(value=True))]
+    return scope
+
+
 def _eq(key: str, value: str) -> q.FieldCondition:
     return q.FieldCondition(key=key, match=q.MatchValue(value=value))
 
@@ -97,10 +102,16 @@ class Store:
         scope = _org_filter(org_id, _eq("record_type", record_type), _eq("record_id", record_id))
         async with self._lock((org_id, record_type, record_id)):
             stored, _ = await self._client.scroll(
-                self.collection, scroll_filter=scope, limit=1, with_payload=["version"]
+                self.collection, scroll_filter=scope, limit=500, with_payload=["version", "tombstone"]
             )
-            if stored and int(stored[0].payload["version"]) > version:  # type: ignore[index]
-                return False
+            for point in stored:
+                have = int(point.payload["version"])  # type: ignore[index]
+                # A tombstone is the version of a delete: an index call at or before it must not bring the record back.
+                if point.payload.get("tombstone"):  # type: ignore[union-attr]
+                    if have >= version:
+                        return False
+                elif have > version:
+                    return False
             points = []
             for idx, (text, vec) in enumerate(zip(chunks, vectors, strict=True)):
                 indices, values = sparse_vector(f"{title} {text}")
@@ -132,22 +143,48 @@ class Store:
             )
             return True
 
-    async def delete_record(self, *, org_id: str, record_type: str, record_id: str) -> None:
+    async def delete_record(self, *, org_id: str, record_type: str, record_id: str, version: int) -> None:
+        """Removes a record's chunks and leaves a tombstone at `version`: an index call for the record at or before it
+        (a slow one that was already in flight) stores nothing. Searches never return a tombstone."""
         await self.ensure()
         scope = _org_filter(org_id, _eq("record_type", record_type), _eq("record_id", record_id))
         async with self._lock((org_id, record_type, record_id)):
+            stored, _ = await self._client.scroll(
+                self.collection, scroll_filter=scope, limit=500, with_payload=["version", "tombstone"]
+            )
+            newest = max([version] + [int(p.payload["version"]) for p in stored if p.payload.get("tombstone")])  # type: ignore[index,union-attr]
             await self._client.delete(self.collection, points_selector=q.FilterSelector(filter=scope), wait=True)
+            await self._client.upsert(
+                self.collection,
+                points=[
+                    q.PointStruct(
+                        id=point_id(org_id, record_type, record_id, -1),
+                        vector={DENSE: [1.0] + [0.0] * (self._dim - 1)},
+                        payload={
+                            "org_id": org_id,
+                            "record_type": record_type,
+                            "record_id": record_id,
+                            "chunk_idx": -1,
+                            "version": newest,
+                            "tombstone": True,
+                        },
+                    )
+                ],
+                wait=True,
+            )
 
     async def count(self, org_id: str) -> int:
         await self.ensure()
-        res = await self._client.count(self.collection, count_filter=_org_filter(org_id), exact=True)
+        res = await self._client.count(
+            self.collection, count_filter=_without_tombstones(_org_filter(org_id)), exact=True
+        )
         return res.count
 
     async def search(self, *, org_id: str, dense: list[float], sparse_text: str, limit: int) -> list[Hit]:
         """Hybrid search: dense and sparse legs, each filtered to the org, fused with reciprocal rank fusion by Qdrant.
         The one function every read goes through; `org_id` has no default and an empty one raises."""
         await self.ensure()
-        scope = _org_filter(org_id)
+        scope = _without_tombstones(_org_filter(org_id))
         indices, values = sparse_vector(sparse_text)
         legs = [q.Prefetch(query=dense, using=DENSE, filter=scope, limit=limit)]
         if indices:

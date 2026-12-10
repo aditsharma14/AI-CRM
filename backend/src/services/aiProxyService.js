@@ -159,7 +159,8 @@ export async function indexRecord(doc, signal) {
 }
 
 /**
- * @param {{ orgId: string, recordType: string, recordId: string }} ref
+ * @param {{ orgId: string, recordType: string, recordId: string, version: number }} ref `version`: when the record was
+ *   deleted; the service refuses an index call at or before it.
  * @param {AbortSignal} [signal]
  * @returns {Promise<void>}
  * @throws {AiError}

@@ -6,6 +6,7 @@ import http from 'node:http'
 export function startAiStub() {
   const state = {
     index: new Map(),
+    tombstones: new Map(),
     indexCalls: [],
     onIndex: null,
     indexStatus: 200,
@@ -46,10 +47,17 @@ export function startAiStub() {
         }
         const key = `${doc.orgId}/${doc.recordType}/${doc.recordId}`
         let indexed = true
-        if (req.url === '/v1/index/delete') state.index.delete(key)
-        else if ((state.index.get(key)?.version ?? -1) > doc.version)
-          indexed = false // the service's version guard
-        else state.index.set(key, doc)
+        if (req.url === '/v1/index/delete') {
+          state.index.delete(key)
+          state.tombstones.set(key, Math.max(state.tombstones.get(key) ?? 0, doc.version))
+        } else if (
+          (state.index.get(key)?.version ?? -1) > doc.version ||
+          (state.tombstones.get(key) ?? -1) >= doc.version
+        ) {
+          indexed = false // the service's version guard and its tombstone
+        } else {
+          state.index.set(key, doc)
+        }
         res.writeHead(200, { 'content-type': 'application/json' })
         return res.end(JSON.stringify(req.url === '/v1/index' ? { indexed, chunks: 1 } : { deleted: true }))
       }

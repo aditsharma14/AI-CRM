@@ -323,11 +323,13 @@ Ask a question; the answer streams in, citing the records it rests on, or says i
 
 - **Indexing.** Leads, deals, contacts, companies and notes. A write queues one `RagIndexJob` (only `{kind, recordType,
   recordId}`) in its transaction; the worker loads the record now and posts minimal text (no emails, phones, owners) with its
-  `updatedAt` as the version to `POST /v1/index`; a missing record means `POST /v1/index/delete`. Retries: 4 attempts with a
+  `updatedAt` as the version to `POST /v1/index`; a missing record means `POST /v1/index/delete` (which leaves a tombstone: a
+  slower index call for it stores nothing). Only one job per record runs at a time. Renaming a company queues its leads, deals
+  and contacts too. Retries: 4 attempts with a
   backoff. Existing data: `node scripts/reindex-search.js` (dry run) then `--apply`, in `backend/`.
 - **Retrieval.** Text is cut into about 600-character chunks. Each chunk has a dense vector (embedder) and a sparse
   term-frequency vector; one Qdrant query searches both legs with the org filter and fuses them (RRF); the top candidates
-  are reranked; the best rerank score must reach `RAG_MIN_SCORE` (0.15, from [the notebook](../AI/notebooks/01_rag.ipynb))
+  are reranked; the best rerank score must reach `RAG_MIN_SCORE` (0.2, from [the notebook](../AI/notebooks/01_rag.ipynb))
   or the answer is "I don't know" and the model is not called.
 - **Embedders and rerankers.** `fake` is a deterministic hash embedder (CI, compose, demo); `ollama` uses
   `nomic-embed-text` (`ollama pull nomic-embed-text`, 768 dimensions). Rerank: `lexical` (built in) or `cross-encoder`
@@ -336,8 +338,10 @@ Ask a question; the answer streams in, citing the records it rests on, or says i
 - **API.** `POST /api/v1/ai/chat` `{ threadId?, message }` streams `thread`, `meta`, `token`*, `citations`, `done` (or
   `error`) as server-sent events; `GET /ai/chat/threads`, `GET`/`DELETE /ai/chat/threads/:id`. Needs `ai:use`; 30 messages
   per user and 100 per org per hour, counted per message. A thread is private to its user.
-- **Quality on the golden set** (offline, fake provider): recall@5 1.0, MRR 1.0, 12 of 12 answerable questions answered, 5 of 5
-  unanswerable refused (`cd AI && python -m evals.rag.run`).
+- **Quality on the golden set** (offline, fake provider, `cd AI && python -m evals.rag.run`): 22 answerable questions
+  (direct, paraphrase, near-miss): recall@5 1.0, MRR 0.943 (paraphrases 0.792); 19 answered at the threshold; 5 of 5 off-topic
+  questions refused; 0 of 5 near-miss or other-tenant-only questions refused (the lexical reranker cannot tell them
+  apart: [ADR 0017](adr/0017-hybrid-retrieval-with-rerank-and-a-pinned-threshold.md)); 0 records of another tenant returned.
 
 ## Configuration
 
@@ -353,6 +357,6 @@ Ask a question; the answer streams in, citing the records it rests on, or says i
 | `OLLAMA_URL`, `OLLAMA_MODEL` | AI | `http://localhost:11434`, `llama3.2:3b` | Compose: `http://host.docker.internal:11434`. |
 | `QDRANT_URL` | AI | empty (in-process store) | The Qdrant server (compose: `http://qdrant:6333`). |
 | `AI_EMBEDDER` | AI | `fake` | `fake` or `ollama` (`OLLAMA_EMBED_MODEL`, default `nomic-embed-text`). |
-| `RAG_RERANKER`, `RAG_MIN_SCORE`, `RAG_TOP_K`, `RAG_CANDIDATES` | AI | `lexical`, `0.15`, `5`, `20` | Rerank, the "I don't know" cut (pinned from the notebook), sources per answer, candidates searched. |
+| `RAG_RERANKER`, `RAG_MIN_SCORE`, `RAG_TOP_K`, `RAG_CANDIDATES` | AI | `lexical`, `0.2`, `5`, `20` | Rerank, the "I don't know" cut (pinned from the notebook), sources per answer, candidates searched. |
 | `OLLAMA_THINK` | AI | unset | `false` turns a thinking model's thinking off (`qwen3`); unset sends nothing. |
 | `AI_PRICE_INPUT_PER_MTOK`, `AI_PRICE_OUTPUT_PER_MTOK` | AI | `0`, `0` | USD per million tokens, for the cost in logs and evals. |

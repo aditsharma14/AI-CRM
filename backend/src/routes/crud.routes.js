@@ -22,6 +22,7 @@ import {
   noteUpdate,
 } from '../schemas/crm.js'
 import { createCrudService } from '../services/crudService.js'
+import { reindexCompanyDependents } from '../services/ragIndexService.js'
 import { apiResponse, asyncHandler } from '../utils/http.js'
 
 /** The five REST endpoints for one resource, behind auth, for app.js to mount at the resource's path. */
@@ -95,6 +96,8 @@ export const companiesRoutes = crudRouter(
     searchFields: ['name'],
     activityLabel: 'Company',
     indexAs: 'company',
+    // The name is part of the text of every lead, deal and contact that mentions the company.
+    onChange: reindexCompanyDependents,
   }),
   { createSchema: companyCreate, updateSchema: companyUpdate, listSchema: companyListQuery },
 )

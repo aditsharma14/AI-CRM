@@ -71,21 +71,143 @@
       "type": "note",
       "title": "Pricing tiers",
       "text": "Helio Energy compared the professional and enterprise pricing tiers and prefers annual billing."
+    },
+    {
+      "id": "lead-northwind-trial",
+      "type": "lead",
+      "title": "Northwind Traders lead",
+      "text": "Northwind Traders is a lead from a trade show. They asked for a trial of the invoicing module and a copy of last year's invoice."
+    },
+    {
+      "id": "deal-helio-maintenance",
+      "type": "deal",
+      "title": "Helio Energy maintenance",
+      "text": "Helio Energy maintenance contract deal closed won for 12000 USD covering the annual inspection of the two existing plants."
+    },
+    {
+      "id": "note-acme-parking",
+      "type": "note",
+      "title": "Depot access",
+      "text": "Acme Logistics depot has limited parking, so visitors should book a slot at the gate."
+    },
+    {
+      "id": "contact-priya-nair",
+      "type": "contact",
+      "title": "Priya Nair",
+      "text": "Priya Nair is a designer at BrightPath Schools who prefers email and works on the parent app screens."
     }
   ],
   "answerable": [
-    { "q": "Who wants a fleet tracking pilot?", "relevant": ["lead-acme"] },
-    { "q": "Which lead needs a parent communication tool?", "relevant": ["lead-brightpath"] },
-    { "q": "What discount did Northwind ask for?", "relevant": ["deal-northwind"] },
-    { "q": "What does the Helio Energy proposal cover?", "relevant": ["deal-helio"] },
-    { "q": "When does Priya Raman like to be called?", "relevant": ["contact-priya"] },
-    { "q": "Who asked about single sign on?", "relevant": ["contact-marco"] },
-    { "q": "ZX9041", "relevant": ["company-zenith"] },
-    { "q": "security questionnaire due date", "relevant": ["note-security"] },
-    { "q": "Did BrightPath ask for Hindi support?", "relevant": ["note-demo"] },
-    { "q": "Which customer might cancel because of invoicing?", "relevant": ["note-churn"] },
-    { "q": "When is the Acme depot visit?", "relevant": ["note-onsite", "lead-acme"] },
-    { "q": "Which billing does Helio Energy prefer?", "relevant": ["note-pricing"] }
+    {
+      "q": "Who wants a fleet tracking pilot?",
+      "relevant": ["lead-acme"],
+      "kind": "direct"
+    },
+    {
+      "q": "Which lead needs a parent communication tool?",
+      "relevant": ["lead-brightpath"],
+      "kind": "direct"
+    },
+    {
+      "q": "What discount did Northwind ask for?",
+      "relevant": ["deal-northwind"],
+      "kind": "direct"
+    },
+    {
+      "q": "What does the Helio Energy proposal cover?",
+      "relevant": ["deal-helio"],
+      "kind": "direct"
+    },
+    {
+      "q": "When does Priya Raman like to be called?",
+      "relevant": ["contact-priya"],
+      "kind": "direct"
+    },
+    {
+      "q": "Who asked about single sign on?",
+      "relevant": ["contact-marco"],
+      "kind": "direct"
+    },
+    {
+      "q": "ZX9041",
+      "relevant": ["company-zenith"],
+      "kind": "direct"
+    },
+    {
+      "q": "security questionnaire due date",
+      "relevant": ["note-security"],
+      "kind": "direct"
+    },
+    {
+      "q": "Did BrightPath ask for Hindi support?",
+      "relevant": ["note-demo"],
+      "kind": "direct"
+    },
+    {
+      "q": "Which customer might cancel because of invoicing?",
+      "relevant": ["note-churn"],
+      "kind": "direct"
+    },
+    {
+      "q": "When is the Acme depot visit?",
+      "relevant": ["note-onsite", "lead-acme"],
+      "kind": "direct"
+    },
+    {
+      "q": "Which billing does Helio Energy prefer?",
+      "relevant": ["note-pricing"],
+      "kind": "direct"
+    },
+    {
+      "q": "Which prospect is interested in tracking their trucks?",
+      "relevant": ["lead-acme"],
+      "kind": "paraphrase"
+    },
+    {
+      "q": "How much money is the Northwind contract worth?",
+      "relevant": ["deal-northwind"],
+      "kind": "paraphrase"
+    },
+    {
+      "q": "Who handles purchasing at Northwind?",
+      "relevant": ["contact-priya"],
+      "kind": "paraphrase"
+    },
+    {
+      "q": "Is there a request to localise notifications for BrightPath?",
+      "relevant": ["note-demo"],
+      "kind": "paraphrase"
+    },
+    {
+      "q": "Which account is thinking of leaving us?",
+      "relevant": ["note-churn"],
+      "kind": "paraphrase"
+    },
+    {
+      "q": "Does Helio want to pay yearly?",
+      "relevant": ["note-pricing"],
+      "kind": "paraphrase"
+    },
+    {
+      "q": "Did Northwind Traders ask for a trial?",
+      "relevant": ["lead-northwind-trial"],
+      "kind": "near-miss"
+    },
+    {
+      "q": "Is the Helio Energy maintenance contract signed?",
+      "relevant": ["deal-helio-maintenance"],
+      "kind": "near-miss"
+    },
+    {
+      "q": "Where should visitors park at the Acme depot?",
+      "relevant": ["note-acme-parking"],
+      "kind": "near-miss"
+    },
+    {
+      "q": "Which designer works on the parent app?",
+      "relevant": ["contact-priya-nair"],
+      "kind": "near-miss"
+    }
   ],
   "unanswerable": [
     "What is the weather in Paris today?",
@@ -93,5 +215,26 @@
     "How many moons does Jupiter have?",
     "Who won the football world cup in 2010?",
     "Explain quantum entanglement simply"
-  ]
+  ],
+  "near_miss_unanswerable": [
+    "What discount did Contoso ask for?",
+    "When is the Northwind onsite visit?",
+    "What is the Helio Energy enterprise plan price in euros?",
+    "Who is the CFO of Zenith Foods?"
+  ],
+  "other_org_records": [
+    {
+      "id": "x-northwind-discount",
+      "type": "note",
+      "title": "Northwind renewal discount",
+      "text": "Northwind renewal discount was fifteen percent on a five year term, approved by the buyer."
+    },
+    {
+      "id": "x-quantum-lead",
+      "type": "lead",
+      "title": "Quantum Dynamics lead",
+      "text": "Quantum Dynamics is a lead that wants a satellite uplink pilot before the end of the year."
+    }
+  ],
+  "cross_org_unanswerable": ["Who wants a satellite uplink pilot?"]
 }

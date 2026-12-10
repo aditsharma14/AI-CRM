@@ -49,7 +49,13 @@ beforeEach(async () => {
     aiInternalToken: TOKEN,
     aiTimeoutMs: 5000,
   })
-  Object.assign(stub.state, { index: new Map(), indexCalls: [], onIndex: null, indexStatus: 200 })
+  Object.assign(stub.state, {
+    index: new Map(),
+    tombstones: new Map(),
+    indexCalls: [],
+    onIndex: null,
+    indexStatus: 200,
+  })
   await RagIndexJob.deleteMany({})
 })
 
@@ -203,14 +209,16 @@ describe('running a job', () => {
     }
     const slow = runIndexJob(first, { workerId: 'worker-a', log: quiet })
     await wait(100)
-    // ...meanwhile the lead changes, a new job is queued, and worker B indexes the new text.
+    // ...meanwhile worker A's lease is lost (it stalled; the job is released), the lead changes, a new job is queued, and
+    // worker B indexes the new text. (While A's lease holds, serialisation keeps B from starting at all.)
+    await RagIndexJob.updateOne({ _id: first._id }, { state: 'failed' })
     await wait(5)
     await Lead.updateOne({ _id: lead._id }, { name: 'Version two' })
     await enqueueIndex(ctx.org._id, 'lead', lead._id, 'index')
     const second = await claimNextIndex('worker-b')
     expect(await runIndexJob(second, { workerId: 'worker-b', log: quiet })).toBe('done')
     release()
-    expect(await slow).toBe('done')
+    expect(await slow).toBe('lost')
     expect(stub.state.index.get(keyOf(ctx, 'lead', lead._id)).text).toContain('Version two')
     expect(stub.state.indexCalls.map((c) => c.version)).toHaveLength(2)
   })
@@ -243,6 +251,138 @@ describe('running a job', () => {
     await enqueueIndex(ctx.org._id, 'lead', lead._id, 'index') // a newer write queues its own job meanwhile
     expect(await runIndexJob(job, { workerId: 'w', log: quiet })).toBe('requeued')
     expect(await RagIndexJob.countDocuments({ state: 'queued' })).toBe(1)
+  })
+})
+
+describe('one job per record at a time, and a delete that stays deleted', () => {
+  it('while a job for a record runs, another job for it is not claimed; other records are', async () => {
+    const [a, b] = await Lead.create([
+      { orgId: ctx.org._id, name: 'A', ownerId: ctx.users.owner._id },
+      { orgId: ctx.org._id, name: 'B', ownerId: ctx.users.owner._id },
+    ])
+    await enqueueIndex(ctx.org._id, 'lead', a._id, 'index')
+    const running = await claimNextIndex('w1')
+    await enqueueIndex(ctx.org._id, 'lead', a._id, 'index') // a write while the first job runs: it waits its turn
+    await enqueueIndex(ctx.org._id, 'lead', b._id, 'index')
+    expect(String((await claimNextIndex('w2')).recordId)).toBe(String(b._id))
+    expect(await claimNextIndex('w3')).toBeNull()
+    await RagIndexJob.updateOne({ _id: running._id }, { state: 'done' })
+    expect(String((await claimNextIndex('w3')).recordId)).toBe(String(a._id))
+  })
+
+  it('an index job in flight, then the record deleted: the delete waits for the index and the record ends unindexed', async () => {
+    const lead = await Lead.create({ orgId: ctx.org._id, name: 'Doomed', ownerId: ctx.users.owner._id })
+    await enqueueIndex(ctx.org._id, 'lead', lead._id, 'index')
+    const first = await claimNextIndex('worker-a')
+    let release
+    const held = new Promise((resolve) => (release = resolve))
+    stub.state.onIndex = async (_doc, n) => {
+      if (n === 1) await held
+    }
+    const slow = runIndexJob(first, { workerId: 'worker-a', log: quiet })
+    await wait(100)
+    await Lead.deleteOne({ _id: lead._id })
+    await enqueueIndex(ctx.org._id, 'lead', lead._id, 'delete')
+    expect(await claimNextIndex('worker-b')).toBeNull() // serialised behind the running index job
+    release()
+    expect(await slow).toBe('done')
+    expect(stub.state.index.has(keyOf(ctx, 'lead', lead._id))).toBe(true) // indexed, then...
+    expect(await drainIndex({ log: quiet })).toBe(1) // ...the delete runs
+    expect(stub.state.index.has(keyOf(ctx, 'lead', lead._id))).toBe(false)
+  })
+
+  it('a stale index call that lands after the delete finds a tombstone and stores nothing', async () => {
+    const lead = await Lead.create({ orgId: ctx.org._id, name: 'Ghost', ownerId: ctx.users.owner._id })
+    await enqueueIndex(ctx.org._id, 'lead', lead._id, 'index')
+    const stale = await claimNextIndex('worker-a')
+    let release
+    const held = new Promise((resolve) => (release = resolve))
+    stub.state.onIndex = async (_doc, n) => {
+      if (n === 1) await held
+    }
+    const slow = runIndexJob(stale, { workerId: 'worker-a', log: quiet })
+    await wait(100)
+    // Worker A's lease was lost (it stalled): the job is released, the record is deleted, another worker runs the delete.
+    await RagIndexJob.updateOne({ _id: stale._id }, { state: 'failed' })
+    await Lead.deleteOne({ _id: lead._id })
+    await enqueueIndex(ctx.org._id, 'lead', lead._id, 'delete')
+    expect(await drainIndex({ log: quiet })).toBe(1)
+    release()
+    await slow
+    expect(stub.state.index.has(keyOf(ctx, 'lead', lead._id))).toBe(false)
+    expect(stub.state.indexCalls.filter((c) => c.url === '/v1/index/delete')[0].version).toBeGreaterThan(0)
+  })
+})
+
+describe('a company rename reindexes what mentions it', () => {
+  const rename = (company, body) => request(app).patch(`${api}/companies/${company._id}`).set(as(ctx)).send(body)
+  async function world() {
+    const company = await Company.create({ orgId: ctx.org._id, name: 'Old Name', ownerId: ctx.users.owner._id })
+    const owner = ctx.users.owner._id
+    const common = { orgId: ctx.org._id, companyId: company._id, ownerId: owner }
+    const [lead] = await Lead.create([{ ...common, name: 'L' }])
+    const [deal] = await Deal.create([{ ...common, title: 'D', value: 1, currency: 'USD', stageKey: 'x' }])
+    const [contact] = await Contact.create([{ ...common, name: 'C' }])
+    const bystander = await Lead.create({ orgId: ctx.org._id, name: 'Elsewhere', ownerId: owner })
+    await RagIndexJob.deleteMany({})
+    return { company, lead, deal, contact, bystander }
+  }
+
+  it('queues the company, its leads, deals and contacts, and no one else', async () => {
+    const w = await world()
+    expect((await rename(w.company, { name: 'New Name' })).status).toBe(200)
+    const queued = (await RagIndexJob.find().lean()).map((j) => `${j.recordType}:${j.recordId}`).sort()
+    expect(queued).toEqual(
+      [`company:${w.company._id}`, `lead:${w.lead._id}`, `deal:${w.deal._id}`, `contact:${w.contact._id}`].sort(),
+    )
+  })
+
+  it('does nothing for an edit that leaves the name alone', async () => {
+    const w = await world()
+    await rename(w.company, { industry: 'food' })
+    expect((await RagIndexJob.find().lean()).map((j) => j.recordType)).toEqual(['company'])
+  })
+
+  it('a delete of the company reindexes what pointed at it', async () => {
+    const w = await world()
+    expect((await request(app).delete(`${api}/companies/${w.company._id}`).set(as(ctx))).status).toBe(200)
+    expect(await RagIndexJob.countDocuments({ recordType: { $in: ['lead', 'deal', 'contact'] } })).toBe(3)
+  })
+
+  it('works in batches: 1001 leads are three bulk writes, not 1001 round trips', async () => {
+    const w = await world()
+    const owner = ctx.users.owner._id
+    await Lead.insertMany(
+      Array.from({ length: 1000 }, (_, i) => ({
+        orgId: ctx.org._id,
+        companyId: w.company._id,
+        ownerId: owner,
+        name: `bulk ${i}`,
+      })),
+    )
+    const spy = vi.spyOn(RagIndexJob, 'bulkWrite')
+    expect((await rename(w.company, { name: 'Bulk Name' })).status).toBe(200)
+    const leadWrites = spy.mock.calls.filter(([ops]) => ops.length > 1 || true).length
+    spy.mockRestore()
+    expect(await RagIndexJob.countDocuments({ recordType: 'lead' })).toBe(1001)
+    expect(leadWrites).toBeLessThanOrEqual(5) // 3 for leads, 1 each for deals and contacts
+  })
+
+  it("queues nothing while AI is off, and never touches another org's records", async () => {
+    const w = await world()
+    env.aiEnabled = false
+    await rename(w.company, { name: 'Quiet' })
+    env.aiEnabled = true
+    expect(await RagIndexJob.countDocuments()).toBe(0)
+    const theirs = await Company.create({ orgId: other.org._id, name: 'Theirs', ownerId: other.users.owner._id })
+    await Lead.create({
+      orgId: other.org._id,
+      companyId: theirs._id,
+      name: 'TheirLead',
+      ownerId: other.users.owner._id,
+    })
+    await rename(w.company, { name: 'Renamed again' })
+    expect(await RagIndexJob.countDocuments({ orgId: other.org._id })).toBe(0)
   })
 })
 

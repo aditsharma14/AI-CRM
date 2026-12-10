@@ -19,7 +19,7 @@ when nothing in the CRM is relevant.
 - **Say "I don't know" below a threshold.** If the best rerank score is under `rag_min_score`
   (`AI/app/config.py::Settings`), the model is not called, no record is cited and the fixed answer is returned
   (`AI/app/rag/chat.py::answer_stream`). The value is chosen in `AI/notebooks/01_rag.ipynb` from the golden set
-  (`AI/evals/rag/golden.json`: 12 answerable questions, 5 the CRM cannot answer, a second tenant with the same records) and
+  (`AI/evals/rag/golden.json`: 22 answerable questions, of them 6 paraphrases and 4 about near-miss distractor records; 10 the CRM cannot answer, of them 4 near-miss and 1 whose only match is in another tenant; a second tenant with the same records and look-alikes of its own) and
   pinned in config; a test fails when the two disagree.
 - **Records are data.** The prompt wraps each record in a delimiter with a per-request random tag, neutralises `<` and `>`
   in record text, tells the model not to follow instructions in records, drops links that are not in the sources as the
@@ -37,9 +37,12 @@ when nothing in the CRM is relevant.
 
 ## Consequences
 
-- On the offline set: recall@5 1.0, MRR 1.0, 12 of 12 answered, 5 of 5 refused. The lexical reranker is crude (a
-  paraphrase with no shared word scores low), so the threshold is deliberately low; a deployment on the cross-encoder
-  should re-run the notebook and pin a higher value.
+- On the offline set: recall@5 1.0, MRR 0.943 (direct 1.0, paraphrase 0.792, near-miss 1.0), no record of another tenant in
+  any result, threshold 0.2, 19 of 22 answerable questions answered and all 5 off-topic ones refused. The lexical reranker
+  cannot refuse near-misses: a made-up customer sharing words with real records scores 0.28 to 0.64, above the three
+  paraphrases it already loses (0.0 to 0.21), so 0 of 5 near-miss and cross-tenant-only questions are refused (they get an
+  answer from a wrong own-org record, never from another tenant's). The threshold guards off-topic questions only; the
+  cross-encoder has not been run on this set, and a deployment on it should re-run the notebook and pin its own value.
 - RRF scores are ranks, not confidences: only the rerank score can gate an answer.
 
 ## Proof

@@ -939,3 +939,15 @@ all of `AI/tests/test_rag*.py`, `backend/tests/rag-index.test.js`, `backend/test
 **Not verified:** Qdrant server (only its in-process mode, which ignores payload indexes), the Ollama embedder, the cross-encoder, the compose
 stack and the nginx route (no Docker run here). `qdrant/qdrant:v1.17.1` is the tag chosen to match the client; its pull was not tested.
 **Next:** phase 5 (chat UI, demo handlers, contracts).
+
+### Phase 4 follow-up (2026-12-11)
+
+- **Delete vs index race:** one running index job per record (partial unique index, claim skips on duplicate key), and
+  `delete_record` leaves a tombstone version that makes a later or slower index call a no-op. Tombstones are filtered out of search and count.
+- **Company rename/delete** queues its leads, deals and contacts in the same transaction, in bulk writes of 500.
+- **Golden set grew** to 22 answerable (12 direct, 6 paraphrase, 4 near-miss) and 10 refusable (5 off-topic, 4 near-miss, 1 other-tenant-only),
+  plus other-tenant look-alikes. recall@5 1.0, MRR 0.943 (paraphrase 0.792), cross-tenant hits 0. Threshold moved 0.15 to 0.2 and is re-pinned.
+  The lexical reranker refuses 0 of 5 near-miss questions: stated in ADR 0017, not hidden.
+- **Red first:** 7 Python tests (2 new, 5 old ones whose `delete_record` signature changed) and 6 backend tests failed before the code. Passed before
+  the code (not red): the company "edit that leaves the name alone" and "AI off / other org" cases. A "two workers racing" test was vacuous
+  (the single-flight index refused its setup), so it was deleted. The older stale-text test was rewritten: with serialisation, only a lost lease lets two jobs overlap.

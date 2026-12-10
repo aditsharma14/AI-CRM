@@ -134,28 +134,47 @@ export async function loadRecordDoc(orgId, recordType, recordId) {
 }
 
 /**
- * Takes the oldest due queued job, or a running one whose lease ran out.
+ * Takes the oldest due job whose record has no other job running, or a running one whose lease ran out. The unique
+ * index on running jobs per record is what makes this safe with several workers: a claim that would start a second
+ * running job for one record fails with a duplicate key, and the next candidate is tried.
  * @param {string} workerId
  * @param {{ leaseMs?: number }} [options]
  * @returns {Promise<IndexJob | null>}
  */
 export async function claimNextIndex(workerId, { leaseMs = env.aiJobLeaseMs } = {}) {
-  const now = new Date()
-  const job = await RagIndexJob.findOneAndUpdate(
-    {
+  /** @type {mongoose.Types.ObjectId[]} */
+  const skipped = []
+  for (let tries = 0; tries < 25; tries++) {
+    const now = new Date()
+    /** @type {import('mongoose').QueryFilter<any>} */
+    const due = {
+      _id: { $nin: skipped },
       $or: [
         { state: 'queued', runAfter: { $lte: now } },
         { state: 'running', lockedUntil: { $lt: now } },
       ],
       attempts: { $lt: INDEX_MAX_ATTEMPTS },
-    },
-    {
-      $set: { state: 'running', lockedBy: workerId, lockedUntil: new Date(now.getTime() + leaseMs) },
-      $inc: { attempts: 1 },
-    },
-    { sort: { createdAt: 1 }, returnDocument: 'after' },
-  ).lean()
-  return /** @type {IndexJob | null} */ (job)
+    }
+    const next = await RagIndexJob.findOne(due).sort({ createdAt: 1 }).select('_id').lean()
+    if (!next) return null
+    try {
+      const job = await RagIndexJob.findOneAndUpdate(
+        { ...due, _id: next._id },
+        {
+          $set: { state: 'running', lockedBy: workerId, lockedUntil: new Date(now.getTime() + leaseMs) },
+          $inc: { attempts: 1 },
+        },
+        { returnDocument: 'after' },
+      ).lean()
+      if (job) return /** @type {IndexJob} */ (job)
+    } catch (err) {
+      if (/** @type {{ code?: number }} */ (err).code !== 11000) throw err
+      skipped.push(next._id) // its record has a job running: leave it for later
+      continue
+    }
+    skipped.push(next._id) // taken by another worker between the read and the claim
+  }
+  return null
 }
 
 /**
@@ -174,7 +193,7 @@ export async function runIndexJob(job, { workerId, leaseMs = env.aiJobLeaseMs, l
     // The call may not outlive the lease, or another worker could take the job while this one still talks.
     const signal = AbortSignal.timeout(Math.floor(leaseMs * 0.8))
     if (doc) await aiProxy.indexRecord({ ...ref, ...doc }, signal)
-    else await aiProxy.deleteRecordVectors(ref, signal)
+    else await aiProxy.deleteRecordVectors({ ...ref, version: Date.now() }, signal)
     const res = await RagIndexJob.updateOne(mine, {
       $set: { state: 'done', finishedAt: new Date(), lockedBy: null, lockedUntil: null },
     })
@@ -237,6 +256,64 @@ export async function drainIndex({ workerId = 'drain', leaseMs = env.aiJobLeaseM
     if (!job) return ran
     await runIndexJob(job, { workerId, leaseMs, log })
     ran += 1
+  }
+}
+
+/** Records per bulk write when a change touches many (a company rename). */
+export const INDEX_BATCH = 500
+
+/**
+ * `enqueueIndex` for many records, in bulk writes of INDEX_BATCH, inside the caller's transaction.
+ * @param {string | mongoose.Types.ObjectId} orgId
+ * @param {RagType} recordType
+ * @param {(string | mongoose.Types.ObjectId)[]} ids
+ * @param {{ session?: import('mongoose').ClientSession }} [options]
+ * @returns {Promise<void>}
+ */
+export async function enqueueIndexMany(orgId, recordType, ids, { session } = {}) {
+  if (!env.aiEnabled) return
+  for (let at = 0; at < ids.length; at += INDEX_BATCH) {
+    await RagIndexJob.bulkWrite(
+      ids.slice(at, at + INDEX_BATCH).map((recordId) => ({
+        updateOne: {
+          filter: { orgId, recordType, recordId, state: 'queued' },
+          update: {
+            $set: { kind: 'index' },
+            $setOnInsert: { attempts: 0, runAfter: new Date(0), createdAt: new Date() },
+          },
+          upsert: true,
+        },
+      })),
+      { session, ordered: false },
+    )
+  }
+}
+
+/**
+ * A company's name is part of the text of the leads, deals and contacts that point at it: when it changes or the
+ * company goes, they are queued for reindexing (in the write's transaction; the company's own job is queued by the
+ * CRUD factory). Meant for the company CRUD factory's `onChange`.
+ * @param {unknown} orgId
+ * @param {{ _id: unknown, name?: string } | null} before
+ * @param {{ _id: unknown, name?: string } | null} after
+ * @param {import('mongoose').ClientSession} session
+ * @returns {Promise<void>}
+ */
+export async function reindexCompanyDependents(orgId, before, after, session) {
+  if (!env.aiEnabled || !before) return // a create has no dependents yet
+  if (after && after.name === before.name) return
+  for (const [type, Model] of /** @type {[RagType, import('mongoose').Model<any>][]} */ ([
+    ['lead', Lead],
+    ['deal', Deal],
+    ['contact', Contact],
+  ])) {
+    const rows = await Model.find({ orgId, companyId: before._id }).select('_id').session(session).lean()
+    await enqueueIndexMany(
+      /** @type {string} */ (orgId),
+      type,
+      rows.map((/** @type {{ _id: mongoose.Types.ObjectId }} */ r) => r._id),
+      { session },
+    )
   }
 }
 

@@ -39,7 +39,7 @@ class Settings(BaseSettings):
     rag_candidates: int = Field(default=20, ge=5, le=100)
     # Below this rerank score for the best chunk the chat says it does not know. Chosen from the golden set in
     # AI/notebooks/01_rag.ipynb; tests/test_rag_eval.py fails if the notebook's numbers and this value part.
-    rag_min_score: float = Field(default=0.15, ge=0, le=1)
+    rag_min_score: float = Field(default=0.2, ge=0, le=1)
 
     ai_max_output_tokens: int = Field(default=800, ge=128, le=8000)
     # One attempt gets this whole budget; Express aborts a little later (its AI_TIMEOUT_MS plus a margin). 90 s: the

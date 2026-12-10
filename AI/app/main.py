@@ -117,7 +117,9 @@ def create_app(
 
     @app.post("/v1/index/delete", dependencies=[Depends(require_token)])
     async def delete_record(body: DeleteRequest) -> JSONResponse:
-        await store.delete_record(org_id=body.org_id, record_type=body.record_type, record_id=body.record_id)
+        await store.delete_record(
+            org_id=body.org_id, record_type=body.record_type, record_id=body.record_id, version=body.version
+        )
         return JSONResponse({"deleted": True})
 
     @app.post("/v1/chat", dependencies=[Depends(require_token)], response_model=None)

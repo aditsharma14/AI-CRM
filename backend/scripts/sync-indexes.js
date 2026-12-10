@@ -21,6 +21,7 @@ import LoginAttempt from '../src/models/LoginAttempt.js'
 import { Log } from '../src/models/Logs.js'
 import Note from '../src/models/Note.js'
 import Organization from '../src/models/Organization.js'
+import RagIndexJob from '../src/models/RagIndexJob.js'
 import User from '../src/models/User.js'
 
 export const MODELS = [
@@ -35,6 +36,7 @@ export const MODELS = [
   Log,
   AiBrief,
   AiJob,
+  RagIndexJob,
   AiCall,
   IdempotencyRecord,
   LoginAttempt,

@@ -25,6 +25,8 @@ class DeleteRequest(Strict):
     org_id: str = Field(alias="orgId", min_length=1, max_length=64)
     record_type: RecordType = Field(alias="recordType")
     record_id: str = Field(alias="recordId", min_length=1, max_length=64)
+    # When the record was deleted (ms): an index call at or before it is refused (a tombstone).
+    version: int = Field(ge=0)
 
 
 class ChatTurn(Strict):

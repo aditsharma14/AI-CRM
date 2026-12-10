@@ -34,6 +34,12 @@ ragIndexJobSchema.index(
   { orgId: 1, recordType: 1, recordId: 1 },
   { unique: true, partialFilterExpression: { state: 'queued' }, name: 'one_queued_index_job_per_record' },
 )
+// Serialised per record: of two jobs for one record only one runs, so a delete never overtakes (or races) an index
+// call that is still in flight. The claim skips a record whose job is running (ragIndexService.claimNextIndex).
+ragIndexJobSchema.index(
+  { orgId: 1, recordType: 1, recordId: 1 },
+  { unique: true, partialFilterExpression: { state: 'running' }, name: 'one_running_index_job_per_record' },
+)
 ragIndexJobSchema.index({ state: 1, runAfter: 1, createdAt: 1 })
 
 /** @typedef {import('mongoose').InferSchemaType<typeof ragIndexJobSchema>} RagIndexJobRecord */

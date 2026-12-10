@@ -25,6 +25,14 @@ another organization's notes to the model, and from there to a user.
   email, phone or owner), and a missing record means its vectors are deleted. One queued job per record is the single-flight.
 - **An older job cannot overwrite a newer one.** The text travels with a version (the record's `updatedAt`) and
   `AI/app/rag/store.py::Store.upsert_record` refuses a version older than the stored one, under a lock per record.
+- **One job per record at a time, and a delete stays deleted.** A partial unique index allows one running job per record
+  (`backend/src/models/RagIndexJob.js::RAG_TYPES` lists the types; the index is `one_running_index_job_per_record`), and
+  `backend/src/services/ragIndexService.js::claimNextIndex` skips a record whose job runs, so a delete queued behind an index
+  call runs after it. For a call that outlives its lease anyway, `AI/app/rag/store.py::Store.delete_record` leaves a
+  tombstone at the delete's time: an index call at or before it stores nothing, and searches never return a tombstone.
+- **A company rename reindexes what mentions it.** The company factory's `onChange`
+  (`backend/src/services/ragIndexService.js::reindexCompanyDependents`) queues its leads, deals and contacts in the rename's
+  transaction, in bulk writes of `backend/src/services/ragIndexService.js::INDEX_BATCH`.
 - **Existing data:** `backend/scripts/reindex-search.js` (dry run, then `--apply`) queues every record.
 
 ## Alternatives rejected
@@ -42,7 +50,7 @@ another organization's notes to the model, and from there to a user.
 
 - The index is derived data: losing it is repaired by the reindex script. A job that fails four times leaves a record stale
   until its next write or a reindex ([known-issues](../known-issues.md)).
-- A rename of a company does not reindex the leads and deals that mention it, until they change.
+- A tombstone stays in the index (one small point per deleted record); nothing expires it.
 - A new searchable resource needs an `indexAs` option on its CRUD factory and an entry in `loadRecordDoc`.
 
 ## Proof
@@ -54,5 +62,11 @@ another organization's notes to the model, and from there to a user.
 - `AI/tests/test_rag.py::"test_an_older_version_never_replaces_a_newer_one"`
 - `backend/tests/rag-index.test.js::"an older job running after a newer one never indexes stale text"`
 - `backend/tests/rag-index.test.js::"ten writes to one record while its job waits are one job (single-flight)"`
+- `AI/tests/test_rag.py::"test_a_delete_leaves_a_tombstone_so_a_slower_index_call_cannot_bring_the_record_back"`
+- `backend/tests/rag-index.test.js::"while a job for a record runs, another job for it is not claimed; other records are"`
+- `backend/tests/rag-index.test.js::"an index job in flight, then the record deleted: the delete waits for the index and the record ends unindexed"`
+- `backend/tests/rag-index.test.js::"a stale index call that lands after the delete finds a tombstone and stores nothing"`
+- `backend/tests/rag-index.test.js::"queues the company, its leads, deals and contacts, and no one else"`
+- `backend/tests/rag-index.test.js::"works in batches: 1001 leads are three bulk writes, not 1001 round trips"`
 - `backend/tests/rag-index.test.js::"a job carries only kind, type and id: no record text"`
 - `backend/tests/rag-index.test.js::"sends the current record, minimised: no email, phone or owner"`

@@ -72,7 +72,7 @@ async def test_a_search_without_an_org_is_refused(org: object) -> None:
     with pytest.raises(TenantError):
         await store.search(org_id=org, dense=[0.0] * EMB.dim, sparse_text="x", limit=3)  # type: ignore[arg-type]
     with pytest.raises(TenantError):
-        await store.delete_record(org_id=org, record_type="note", record_id="x")  # type: ignore[arg-type]
+        await store.delete_record(org_id=org, record_type="note", record_id="x", version=1)  # type: ignore[arg-type]
 
 
 def test_search_has_no_way_to_omit_the_org() -> None:
@@ -98,6 +98,7 @@ def test_only_store_search_queries_the_vector_database() -> None:
                     not in {
                         ("store.py", "search"),
                         ("store.py", "upsert_record"),  # version lookup, scoped by _org_filter
+                        ("store.py", "delete_record"),  # reads the record's own tombstone, scoped by _org_filter
                         ("store.py", "count"),  # scoped by _org_filter
                     }
                 ):
@@ -116,6 +117,29 @@ async def test_an_older_version_never_replaces_a_newer_one() -> None:
     assert "thirty" in top.hit.text
 
 
+async def test_a_delete_leaves_a_tombstone_so_a_slower_index_call_cannot_bring_the_record_back() -> None:
+    store = new_store()
+    await put(store, ORG_A, "n1", "pricing is twenty percent", version=1000)
+    await store.delete_record(org_id=ORG_A, record_type="note", record_id="n1", version=2000)
+    assert not await put(store, ORG_A, "n1", "pricing is twenty percent", version=1500)  # the slow, older index call
+    assert not await put(store, ORG_A, "n1", "pricing is ten percent", version=2000)  # same instant: the delete wins
+    assert await ask(store, ORG_A, "pricing") == []
+    assert await store.count(ORG_A) == 0
+    # A delete of a record that was never indexed leaves one too; another org's id is untouched.
+    await store.delete_record(org_id=ORG_A, record_type="note", record_id="never", version=500)
+    assert not await put(store, ORG_A, "never", "late text", version=400)
+    assert await put(store, ORG_B, "n1", "pricing is twenty percent", version=1500)
+
+
+async def test_a_tombstone_is_never_returned_and_a_newer_version_may_index_again() -> None:
+    store = new_store()
+    await store.delete_record(org_id=ORG_A, record_type="note", record_id="n1", version=2000)
+    await put(store, ORG_A, "other", "tombstone placeholder text")
+    assert {s.hit.record_id for s in await ask(store, ORG_A, "tombstone placeholder text")} == {"other"}
+    assert await put(store, ORG_A, "n1", "restored later", version=3000)
+    assert (await ask(store, ORG_A, "restored later"))[0].hit.record_id == "n1"
+
+
 async def test_delete_removes_every_chunk_and_a_shorter_text_drops_old_chunks() -> None:
     store = new_store()
     await store.upsert_record(
@@ -130,9 +154,11 @@ async def test_delete_removes_every_chunk_and_a_shorter_text_drops_old_chunks() 
     assert await store.count(ORG_A) == 2
     await put(store, ORG_A, "n1", "alpha one", version=2)
     assert await store.count(ORG_A) == 1
-    await store.delete_record(org_id=ORG_B, record_type="note", record_id="n1")  # another org's delete matches nothing
+    await store.delete_record(
+        org_id=ORG_B, record_type="note", record_id="n1", version=9
+    )  # another org's delete matches nothing
     assert await store.count(ORG_A) == 1
-    await store.delete_record(org_id=ORG_A, record_type="note", record_id="n1")
+    await store.delete_record(org_id=ORG_A, record_type="note", record_id="n1", version=9)
     assert await store.count(ORG_A) == 0
 
 
@@ -303,7 +329,9 @@ def test_chat_and_index_need_the_token_and_reject_unknown_fields(api: TestClient
 
 def test_delete_endpoint_removes_the_records_vectors(api: TestClient) -> None:
     index(api, ORG_A, "a1", "Acme asked about onboarding next week.")
-    api.post("/v1/index/delete", headers=AUTH, json={"orgId": ORG_A, "recordType": "note", "recordId": "a1"})
+    api.post(
+        "/v1/index/delete", headers=AUTH, json={"orgId": ORG_A, "recordType": "note", "recordId": "a1", "version": 5}
+    )
     res = api.post("/v1/chat", headers=AUTH, json={"orgId": ORG_A, "question": "Acme onboarding?"})
     assert '"answered": false' in res.text
 
