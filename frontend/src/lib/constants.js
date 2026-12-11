@@ -18,6 +18,7 @@ const MATRIX = {
     crm: ['read', 'write', 'delete'],
     reports: ['view'],
     ai: ['use'],
+    integrations: ['manage'],
   },
   [ROLES.ADMIN]: {
     org: [],
@@ -26,6 +27,7 @@ const MATRIX = {
     crm: ['read', 'write', 'delete'],
     reports: ['view'],
     ai: ['use'],
+    integrations: ['manage'],
   },
   [ROLES.MANAGER]: {
     org: [],
@@ -34,8 +36,17 @@ const MATRIX = {
     crm: ['read', 'write', 'delete'],
     reports: ['view'],
     ai: ['use'],
+    integrations: [],
   },
-  [ROLES.MEMBER]: { org: [], members: [], pipeline: [], crm: ['read', 'write'], reports: ['view'], ai: ['use'] },
+  [ROLES.MEMBER]: {
+    org: [],
+    members: [],
+    pipeline: [],
+    crm: ['read', 'write'],
+    reports: ['view'],
+    ai: ['use'],
+    integrations: [],
+  },
 }
 
 /**

@@ -2,7 +2,7 @@
 // Static role-permission matrix and hasPermission().
 
 /** @typedef {import('../types/index.js').Role} Role */
-/** @typedef {'org' | 'members' | 'pipeline' | 'crm' | 'reports' | 'ai'} PermissionResource */
+/** @typedef {'org' | 'members' | 'pipeline' | 'crm' | 'reports' | 'ai' | 'integrations'} PermissionResource */
 /** @typedef {'manage' | 'configure' | 'read' | 'write' | 'delete' | 'view' | 'use'} PermissionAction */
 
 /** @type {readonly Role[]} */
@@ -20,6 +20,7 @@ const MATRIX = {
     crm: ['read', 'write', 'delete'],
     reports: ['view'],
     ai: ['use'],
+    integrations: ['manage'],
   },
   admin: {
     org: [],
@@ -28,6 +29,7 @@ const MATRIX = {
     crm: ['read', 'write', 'delete'],
     reports: ['view'],
     ai: ['use'],
+    integrations: ['manage'],
   },
   manager: {
     org: [],
@@ -36,6 +38,7 @@ const MATRIX = {
     crm: ['read', 'write', 'delete'],
     reports: ['view'],
     ai: ['use'],
+    integrations: [],
   },
   member: {
     org: [],
@@ -44,6 +47,7 @@ const MATRIX = {
     crm: ['read', 'write'],
     reports: ['view'],
     ai: ['use'],
+    integrations: [],
   },
 }
 
