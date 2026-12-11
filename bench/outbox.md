@@ -23,3 +23,11 @@ reported. The database was a local single-node replica set (the write path needs
   event costs one insert and nothing else. That is well under the 25% line, so nothing is kept to document as a drop.
 - **What it did not measure**: A against C on a quiet machine. Re-run `write.mjs` with and without the event write
   (`bench/results/p7-write-control.json` was made by skipping `emitForWrite`) when the machine is in its fast state.
+
+## A against C, back to back (the check that was missing)
+
+`2e59db1` (A, no outbox, run from a git worktree) and HEAD (C) alternated in one session on the same database, 10
+connections, the outbox collection emptied before each run. The first pair: A 11 / 17 ms p50 / p95, C 12 / 16 ms. The
+second pair (full table): A 13 / 29 ms and 645 req/s (spread 542-696), C 13 / 26 ms and 639 req/s (453-671). C is within
+1% of A in throughput and inside the run-to-run spread in latency: the version `$inc` and the event insert cost nothing a
+10-connection run can see. The raw files were not kept (the A runs were made in a temporary worktree).
