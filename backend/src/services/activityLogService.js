@@ -1,6 +1,7 @@
 // @ts-check
 // Single choke point for writing to Logs: logActivity() and notify().
 import { ActivityLog, Notification } from '../models/Logs.js'
+import { emitForWrite } from './outboxService.js'
 
 /** @typedef {import('mongoose').Types.ObjectId} ObjectId */
 /** @typedef {'lead' | 'contact' | 'company' | 'deal' | 'activity' | 'note'} LoggedEntity */
@@ -21,13 +22,15 @@ import { ActivityLog, Notification } from '../models/Logs.js'
 
 /**
  * Audit trail — who did what, to which record, when. Never mutated after insert.
- * @param {LogEntry & { action: string }} entry
+ * @param {LogEntry & { action: string }} entry A logged write also leaves an OutboxEvent.
  * @param {WriteOptions} [options]
  * @returns {Promise<void>}
  */
 export async function logActivity({ orgId, userId, action, entityType, entityId, message }, { session } = {}) {
   // Array form: Model.create only accepts a session that way.
   await ActivityLog.create([{ orgId, userId, action, entityType, entityId, message }], { session })
+  // The same transaction, the same rule: a logged write is an announced write (outboxService).
+  await emitForWrite({ orgId, action, entityType, entityId }, { session })
 }
 
 /**

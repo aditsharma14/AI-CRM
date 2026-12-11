@@ -14,6 +14,7 @@ import { assertReferencesInOrg, scopedPopulate } from '../policies/references.js
 import { badRequest, conflict, notFound } from '../utils/http.js'
 import { closesOf } from '../utils/pipeline.js'
 import { hashToken } from '../utils/tokens.js'
+import { emitEvent } from './outboxService.js'
 
 /** @typedef {import('../types/index.js').Role} Role */
 /** @typedef {import('../types/index.js').AuthUser} AuthUser */
@@ -251,6 +252,17 @@ export async function updatePipelineStages(orgId, stages) {
       { returnDocument: 'after', runValidators: true, session },
     )
     if (!org) throw notFound('Organization not found.')
+    // The stage list is announced in the same transaction as it is written (outboxService).
+    await emitEvent(
+      {
+        orgId,
+        type: 'pipeline.updated',
+        aggregateType: 'pipeline',
+        aggregateId: orgId,
+        payload: { stages: org.pipelineStages },
+      },
+      { session },
+    )
     return org.pipelineStages
   })
 }
