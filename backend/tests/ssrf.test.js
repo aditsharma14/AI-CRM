@@ -2,7 +2,7 @@
 // connection is made. Addresses are parsed with node:net; the resolver is injected, so no test touches DNS.
 import { describe, expect, it } from 'vitest'
 
-import { assertPublicUrl, classifyAddress, guardedLookup } from '../src/utils/ssrf.js'
+import { assertNotPrivateLiteral, assertPublicUrl, classifyAddress, guardedLookup } from '../src/utils/ssrf.js'
 
 /** @param {Record<string, string[]>} table */
 const resolverOf = (table) => async (host) => {
@@ -167,5 +167,24 @@ describe('guardedLookup (at connect)', () => {
     const lookup = guardedLookup({ resolve: async () => ['93.184.216.34'] })
     expect((await run(lookup, '169.254.169.254')).err).toMatchObject({ code: 'UNSAFE_URL' })
     expect((await run(lookup, 'metadata.google.internal')).err).toMatchObject({ code: 'UNSAFE_URL' })
+  })
+})
+
+describe('assertNotPrivateLiteral (at connect, for hosts that are already addresses)', () => {
+  // node:net does not call lookup for these, so guardedLookup alone would let them through.
+  it.each([
+    'https://127.0.0.1/',
+    'https://[::1]/',
+    'https://169.254.169.254/',
+    'https://2130706433/',
+    'https://0x7f000001/',
+    'https://[::ffff:127.0.0.1]/',
+  ])('refuses %s', (url) => {
+    expect(() => assertNotPrivateLiteral(url)).toThrow(expect.objectContaining({ code: 'UNSAFE_URL' }))
+  })
+
+  it("lets a public literal and a name through (names are the lookup guard's job)", () => {
+    expect(() => assertNotPrivateLiteral('https://93.184.216.34/')).not.toThrow()
+    expect(() => assertNotPrivateLiteral('https://hooks.example.com/')).not.toThrow()
   })
 })

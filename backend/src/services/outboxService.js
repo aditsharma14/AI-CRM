@@ -3,6 +3,7 @@
 // back with the write it describes. activityLogService.logActivity calls it, which makes "every CRM mutation is
 // logged" (CLAUDE.md rule 6) and "every CRM mutation emits an event" the same rule; tests/outbox.test.js lists the routes.
 import OutboxEvent from '../models/OutboxEvent.js'
+import { currentTraceparent } from '../telemetry/tracing.js'
 
 /** @typedef {import('mongoose').Types.ObjectId} ObjectId */
 
@@ -43,7 +44,10 @@ function plain(doc) {
 export async function emitEvent({ orgId, type, aggregateType, aggregateId, version, payload }, { session } = {}) {
   // The version comes from the aggregate's own write ($inc in its update), so two events of one record cannot share one:
   // the writes conflict first, and the unique index is the backstop.
-  await OutboxEvent.create([{ orgId, type, aggregateType, aggregateId, version, payload: plain(payload) }], { session })
+  await OutboxEvent.create(
+    [{ orgId, type, aggregateType, aggregateId, version, payload: plain(payload), traceparent: currentTraceparent() }],
+    { session },
+  )
 }
 
 /**

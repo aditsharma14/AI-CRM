@@ -19,6 +19,8 @@ const outboxEventSchema = new Schema(
     version: { type: Number, required: true },
     // The record as plain JSON after the write ({ _id } for a delete). Never a user or a credential.
     payload: { type: Schema.Types.Mixed, required: true },
+    // The trace of the write: a delivery's span is a child of it.
+    traceparent: { type: String, default: undefined },
     createdAt: { type: Date, required: true, default: () => new Date() },
     relayed: { type: Boolean, required: true, default: false },
     // Set when the relay has made its deliveries: the TTL index below removes the event 30 days later.

@@ -272,3 +272,17 @@ export function guardedLookup({ resolve = systemResolver } = {}) {
     )
   }
 }
+
+/**
+ * node:net never calls `lookup` for a host that is already an IP address, so guardedLookup cannot see a literal one:
+ * this is the connect-time check for those. (The URL parser has already turned 2130706433 and 0x7f000001 into 127.0.0.1.)
+ * @param {string} urlText
+ * @returns {void}
+ * @throws {import('./http.js').AppError} 400 UNSAFE_URL
+ */
+export function assertNotPrivateLiteral(urlText) {
+  const host = literalOf(new URL(urlText).hostname)
+  if (!isIP(host)) return
+  const why = classifyAddress(host)
+  if (why) throw unsafe(`The address ${host} is not allowed (${why}).`)
+}

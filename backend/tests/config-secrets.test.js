@@ -3,12 +3,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const STRONG = 'k'.repeat(32)
 const THROTTLE = 'x'.repeat(32)
+const WEBHOOK_KEY = 'ab'.repeat(32)
 
 /** Imports config/index.js fresh, with these env vars on top of the test env. */
 async function bootWith(vars) {
   vi.resetModules()
-  // A valid throttle key unless the test says otherwise, so each test below fails (or not) for its own variable.
-  for (const [key, value] of Object.entries({ LOGIN_THROTTLE_KEY: THROTTLE, ...vars })) vi.stubEnv(key, value)
+  // A valid throttle key and webhook key unless the test says otherwise, so each test below fails (or not) for its own variable.
+  for (const [key, value] of Object.entries({ LOGIN_THROTTLE_KEY: THROTTLE, WEBHOOK_SECRET_KEY: WEBHOOK_KEY, ...vars }))
+    vi.stubEnv(key, value)
   return import('../src/config/index.js')
 }
 
@@ -112,5 +114,50 @@ describe('AI_INTERNAL_TOKEN', () => {
     expect(env.aiTimeoutMs).toBe(90_000)
     vi.resetModules()
     await expect(bootWith({ AI_TIMEOUT_MS: '500' })).rejects.toThrow(/AI_TIMEOUT_MS/)
+  })
+})
+
+describe('WEBHOOK_SECRET_KEY', () => {
+  const prod = { NODE_ENV: 'production', JWT_ACCESS_SECRET: STRONG }
+
+  it.each([
+    ['missing', ''],
+    ['63 characters', 'ab'.repeat(31) + 'a'],
+    ['not hexadecimal', 'zz'.repeat(32)],
+  ])('%s -> refuses to start in production, and never echoes the key', async (_, key) => {
+    const err = await bootWith({ ...prod, WEBHOOK_SECRET_KEY: key }).catch((e) => e)
+    expect(err.message).toMatch(/WEBHOOK_SECRET_KEY/)
+    if (key) expect(err.message).not.toContain(key)
+  })
+
+  it('a bad key is refused outside production too (a typo is not a reason to seal under the wrong key)', async () => {
+    await expect(bootWith({ NODE_ENV: 'development', WEBHOOK_SECRET_KEY: 'abc' })).rejects.toThrow(/WEBHOOK_SECRET_KEY/)
+  })
+
+  it('a 64-hex key starts, with the id k1 unless one is set; development has a built-in key', async () => {
+    expect((await bootWith(prod)).env.webhookKey).toMatchObject({ id: 'k1', key: Buffer.from(WEBHOOK_KEY, 'hex') })
+    expect((await bootWith({ ...prod, WEBHOOK_SECRET_KEY_ID: 'k7' })).env.webhookKey.id).toBe('k7')
+    const dev = await bootWith({ NODE_ENV: 'development', WEBHOOK_SECRET_KEY: '' })
+    expect(dev.env.webhookKey.key).toHaveLength(32)
+  })
+
+  it('a previous key is read with its id, so secrets sealed under it still open', async () => {
+    const { env } = await bootWith({
+      ...prod,
+      WEBHOOK_SECRET_KEY_PREVIOUS: 'cd'.repeat(32),
+      WEBHOOK_SECRET_KEY_PREVIOUS_ID: 'k0',
+    })
+    expect(env.webhookPreviousKey).toMatchObject({ id: 'k0', key: Buffer.from('cd'.repeat(32), 'hex') })
+  })
+
+  it('a malformed key id is refused', async () => {
+    await expect(bootWith({ ...prod, WEBHOOK_SECRET_KEY_ID: 'Bad Id!' })).rejects.toThrow(/WEBHOOK_SECRET_KEY_ID/)
+  })
+
+  it('WEBHOOK_ALLOW_PRIVATE is refused in production and allowed in development', async () => {
+    await expect(bootWith({ ...prod, WEBHOOK_ALLOW_PRIVATE: 'true' })).rejects.toThrow(/WEBHOOK_ALLOW_PRIVATE/)
+    expect((await bootWith({ NODE_ENV: 'development', WEBHOOK_ALLOW_PRIVATE: 'true' })).env.webhookAllowPrivate).toBe(
+      true,
+    )
   })
 })

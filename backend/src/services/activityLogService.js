@@ -4,7 +4,7 @@ import { ActivityLog, Notification } from '../models/Logs.js'
 import { emitForWrite } from './outboxService.js'
 
 /** @typedef {import('mongoose').Types.ObjectId} ObjectId */
-/** @typedef {'lead' | 'contact' | 'company' | 'deal' | 'activity' | 'note'} LoggedEntity */
+/** @typedef {'lead' | 'contact' | 'company' | 'deal' | 'activity' | 'note' | 'webhook'} LoggedEntity */
 
 /**
  * @typedef {object} LogEntry

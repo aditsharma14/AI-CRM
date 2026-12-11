@@ -75,3 +75,46 @@ export const stageDrift = new Counter({
   help: 'Negative deal stage counters seen on read (run scripts/reconcile-stage-totals.js --apply).',
   registers: [registry],
 })
+export const outboxRelayed = new Counter({
+  name: 'outbox_events_relayed_total',
+  help: 'Outbox events the relay turned into deliveries (or none, when nothing subscribed).',
+  registers: [registry],
+})
+export const outboxUnrelayed = new Gauge({
+  name: 'outbox_unrelayed_events',
+  help: 'Outbox events not relayed yet.',
+  registers: [registry],
+})
+export const outboxOldestAge = new Gauge({
+  name: 'outbox_oldest_unrelayed_age_seconds',
+  help: 'Age of the oldest event not relayed yet (0 when none).',
+  registers: [registry],
+})
+export const webhookDeliveries = new Counter({
+  name: 'webhook_deliveries_total',
+  help: 'Webhook delivery attempts by outcome: delivered, retry (will try again), dead (gave up), lost (lease lost).',
+  labelNames: ['outcome'],
+  registers: [registry],
+})
+export const webhookDuration = new Histogram({
+  name: 'webhook_delivery_duration_seconds',
+  help: 'One delivery attempt, request sent to answer, by outcome.',
+  labelNames: ['outcome'],
+  buckets: SECONDS,
+  registers: [registry],
+})
+export const webhookEndpointsDisabled = new Counter({
+  name: 'webhook_endpoints_disabled_total',
+  help: 'Endpoints switched off after too many failures in a row.',
+  registers: [registry],
+})
+export const webhookDeliveriesQueued = new Gauge({
+  name: 'webhook_deliveries_queued',
+  help: 'Deliveries waiting to be sent (queued, including those waiting to retry).',
+  registers: [registry],
+})
+export const webhookDeadDeliveries = new Gauge({
+  name: 'webhook_dead_deliveries',
+  help: 'Dead-lettered deliveries waiting to be redelivered or purged.',
+  registers: [registry],
+})

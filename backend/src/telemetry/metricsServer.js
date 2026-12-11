@@ -3,8 +3,18 @@
 import { createServer } from 'node:http'
 
 import AiJob from '../models/AiJob.js'
+import OutboxEvent from '../models/OutboxEvent.js'
 import RagIndexJob from '../models/RagIndexJob.js'
-import { aiJobOldestAge, aiJobsQueued, registry } from './metrics.js'
+import WebhookDelivery from '../models/WebhookDelivery.js'
+import {
+  aiJobOldestAge,
+  aiJobsQueued,
+  outboxOldestAge,
+  outboxUnrelayed,
+  registry,
+  webhookDeadDeliveries,
+  webhookDeliveriesQueued,
+} from './metrics.js'
 
 /**
  * Queue depth and the oldest job's age are read when Prometheus scrapes, so they are right even if no worker runs.
@@ -22,6 +32,16 @@ async function readQueues() {
     aiJobsQueued.set({ queue }, depth)
     aiJobOldestAge.set({ queue }, oldest ? (Date.now() - new Date(oldest.createdAt).getTime()) / 1000 : 0)
   }
+  const [unrelayed, oldestEvent, queued, dead] = await Promise.all([
+    OutboxEvent.countDocuments({ relayed: false }),
+    OutboxEvent.findOne({ relayed: false }).sort({ createdAt: 1 }).select('createdAt').lean(),
+    WebhookDelivery.countDocuments({ state: 'queued' }),
+    WebhookDelivery.countDocuments({ state: 'dead' }),
+  ])
+  outboxUnrelayed.set(unrelayed)
+  outboxOldestAge.set(oldestEvent ? (Date.now() - new Date(oldestEvent.createdAt).getTime()) / 1000 : 0)
+  webhookDeliveriesQueued.set(queued)
+  webhookDeadDeliveries.set(dead)
 }
 
 /**

@@ -11,7 +11,7 @@ const logSchema = new Schema(
   {
     orgId: { type: Schema.Types.ObjectId, ref: 'Organization', required: true, index: true },
     userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
-    entityType: { type: String, enum: ['lead', 'contact', 'company', 'deal', 'activity', 'note'] },
+    entityType: { type: String, enum: ['lead', 'contact', 'company', 'deal', 'activity', 'note', 'webhook'] },
     entityId: { type: Schema.Types.ObjectId },
     message: { type: String, required: true },
   },
