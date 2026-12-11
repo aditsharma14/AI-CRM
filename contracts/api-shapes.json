@@ -68,6 +68,7 @@
         "createdAt": "date",
         "updatedAt": "date",
         "__v": "number",
+        "version?": "number",
         "linkedTo?": {
           "entityType": "string",
           "entityId": "id"
@@ -109,7 +110,8 @@
       "status": "string",
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number"
+      "__v": "number",
+      "version?": "number"
     },
     "error": "null",
     "meta": "null"
@@ -211,6 +213,7 @@
         "createdAt": "date",
         "updatedAt": "date",
         "__v": "number",
+        "version?": "number",
         "domain?": "string",
         "industry?": "string",
         "size?": "string"
@@ -236,7 +239,8 @@
       "ownerId": "id",
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number"
+      "__v": "number",
+      "version?": "number"
     },
     "error": "null",
     "meta": "null"
@@ -262,6 +266,7 @@
         "createdAt": "date",
         "updatedAt": "date",
         "__v": "number",
+        "version?": "number",
         "email?": "string",
         "phone?": "string",
         "title?": "string",
@@ -296,7 +301,8 @@
       "tags": ["string"],
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number"
+      "__v": "number",
+      "version?": "number"
     },
     "error": "null",
     "meta": "null"
@@ -395,6 +401,7 @@
         "createdAt": "date",
         "updatedAt": "date",
         "__v": "number",
+        "version?": "number",
         "companyId?": {
           "_id": "id",
           "name": "string"
@@ -437,6 +444,7 @@
       "createdAt": "date",
       "updatedAt": "date",
       "__v": "number",
+      "version?": "number",
       "closedAt?": "date",
       "wonLostReason?": "string"
     },
@@ -474,6 +482,7 @@
               "createdAt": "date",
               "updatedAt": "date",
               "__v": "number",
+              "version?": "number",
               "companyId?": {
                 "_id": "id",
                 "name": "string"
@@ -507,6 +516,7 @@
         "createdAt": "date",
         "updatedAt": "date",
         "__v": "number",
+        "version?": "number",
         "companyId?": {
           "_id": "id",
           "name": "string"
@@ -543,7 +553,8 @@
       "ownerId": "id",
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number"
+      "__v": "number",
+      "version?": "number"
     },
     "error": "null",
     "meta": "null"
@@ -564,7 +575,8 @@
         },
         "createdAt": "date",
         "updatedAt": "date",
-        "__v": "number"
+        "__v": "number",
+        "version?": "number"
       }
     ],
     "error": "null",
@@ -741,7 +753,8 @@
       "status": "string",
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number"
+      "__v": "number",
+      "version?": "number"
     },
     "error": "null",
     "meta": "null"
@@ -765,7 +778,8 @@
       "status": "string",
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number"
+      "__v": "number",
+      "version?": "number"
     },
     "error": "null",
     "meta": "null"
@@ -782,7 +796,8 @@
       "ownerId": "id",
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number"
+      "__v": "number",
+      "version?": "number"
     },
     "error": "null",
     "meta": "null"
@@ -801,7 +816,8 @@
       "tags": ["string"],
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number"
+      "__v": "number",
+      "version?": "number"
     },
     "error": "null",
     "meta": "null"
@@ -824,6 +840,7 @@
       "createdAt": "date",
       "updatedAt": "date",
       "__v": "number",
+      "version?": "number",
       "closedAt?": "date",
       "wonLostReason?": "string"
     },
@@ -847,6 +864,7 @@
       "createdAt": "date",
       "updatedAt": "date",
       "__v": "number",
+      "version?": "number",
       "closedAt?": "date",
       "wonLostReason?": "string",
       "convertedFromLeadId?": "id"
@@ -869,7 +887,8 @@
       "ownerId": "id",
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number"
+      "__v": "number",
+      "version?": "number"
     },
     "error": "null",
     "meta": "null"
@@ -885,7 +904,8 @@
       "authorId": "id",
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number"
+      "__v": "number",
+      "version?": "number"
     },
     "error": "null",
     "meta": "null"
@@ -934,6 +954,7 @@
       "createdAt": "date",
       "updatedAt": "date",
       "__v": "number",
+      "version?": "number",
       "startAt?": "date",
       "endAt?": "date"
     },
@@ -1045,7 +1066,8 @@
       "_id": "id",
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number"
+      "__v": "number",
+      "version?": "number"
     },
     "error": "null",
     "meta": "null"
@@ -1064,7 +1086,8 @@
       "_id": "id",
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number"
+      "__v": "number",
+      "version?": "number"
     },
     "error": "null",
     "meta": "null"
@@ -1085,7 +1108,8 @@
       "_id": "id",
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number"
+      "__v": "number",
+      "version?": "number"
     },
     "error": "null",
     "meta": "null"
@@ -1105,7 +1129,8 @@
       "_id": "id",
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number"
+      "__v": "number",
+      "version?": "number"
     },
     "error": "null",
     "meta": "null"
@@ -1127,7 +1152,8 @@
       "_id": "id",
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number"
+      "__v": "number",
+      "version?": "number"
     },
     "error": "null",
     "meta": "null"
@@ -1143,7 +1169,8 @@
       "_id": "id",
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number"
+      "__v": "number",
+      "version?": "number"
     },
     "error": "null",
     "meta": "null"

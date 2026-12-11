@@ -6,6 +6,8 @@ const { Schema } = mongoose
 
 const dealSchema = new Schema(
   {
+    // The outbox event's version: every logged write raises it in its own update (outboxService).
+    version: { type: Number, default: 1 },
     orgId: { type: Schema.Types.ObjectId, ref: 'Organization', required: true, index: true },
     title: { type: String, required: true, trim: true },
     value: { type: Number, required: true, min: 0 },

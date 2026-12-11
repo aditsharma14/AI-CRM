@@ -249,7 +249,7 @@ export async function updatePipelineStages(orgId, stages) {
     const org = await Organization.findByIdAndUpdate(
       orgId,
       { pipelineStages: flagged, $inc: { pipelineRev: 1 } },
-      { returnDocument: 'after', runValidators: true, session },
+      { returnDocument: 'after', runValidators: true, session, select: '+pipelineRev' },
     )
     if (!org) throw notFound('Organization not found.')
     // The stage list is announced in the same transaction as it is written (outboxService).
@@ -259,6 +259,7 @@ export async function updatePipelineStages(orgId, stages) {
         type: 'pipeline.updated',
         aggregateType: 'pipeline',
         aggregateId: orgId,
+        version: org.pipelineRev,
         payload: { stages: org.pipelineStages },
       },
       { session },

@@ -134,7 +134,7 @@ describe('converting into a closing stage', () => {
 describe('atomicity', () => {
   it('if marking the lead converted fails, the deal and every log entry and notification are rolled back', async () => {
     const lead = await makeRecord('leads', base.org, base.users.owner)
-    vi.spyOn(Lead, 'updateOne').mockRejectedValueOnce(new Error('simulated write failure'))
+    vi.spyOn(Lead, 'findOneAndUpdate').mockRejectedValueOnce(new Error('simulated write failure'))
 
     const res = await convert(base, lead._id, { stageKey: 'won' })
 

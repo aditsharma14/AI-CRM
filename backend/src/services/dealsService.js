@@ -127,7 +127,10 @@ export async function create(actor, body, { session } = {}) {
   deal.stageKey = toStage.key
   if (closing) Object.assign(deal, { status: closing, closedAt: new Date() })
   // A deal created in an open stage is already in that state: no second write.
-  if (deal.isModified()) await deal.save({ session })
+  if (deal.isModified()) {
+    deal.version = (deal.version ?? 1) + 1
+    await deal.save({ session })
+  }
   await claimStage(actor.orgId, toStage.key, session)
   await recordStage(deal, toStage, actor, { isCreate: true, session })
   return deal
@@ -297,16 +300,21 @@ export async function moveStage(actor, dealId, stageKey, wonLostReason) {
 function stageChange(toStage, wonLostReason) {
   const closing = toStage.closes
   if (!closing) {
-    return { $set: { stageKey: toStage.key, status: 'open' }, $unset: { closedAt: '', wonLostReason: '' } }
+    return {
+      $set: { stageKey: toStage.key, status: 'open' },
+      $unset: { closedAt: '', wonLostReason: '' },
+      $inc: { version: 1 },
+    }
   }
   const $set = { stageKey: toStage.key, status: closing, closedAt: new Date() }
-  return wonLostReason ? { $set: { ...$set, wonLostReason } } : { $set, $unset: { wonLostReason: '' } }
+  const $inc = { version: 1 }
+  return wonLostReason ? { $set: { ...$set, wonLostReason }, $inc } : { $set, $unset: { wonLostReason: '' }, $inc }
 }
 
 /**
  * The audit entry and the won/lost notification for a deal that has just entered `toStage`. A move is always logged;
  * a creation is already logged by the CRUD factory, so only one that closes the deal gets an entry of its own.
- * @param {{ _id: unknown, title: string, ownerId: unknown }} deal
+ * @param {{ _id: unknown, title: string, ownerId: unknown, version?: number | null }} deal
  * @param {Stage} toStage
  * @param {AuthUser} actor
  * @param {{ isCreate: boolean, session?: import('mongoose').ClientSession }} options
@@ -322,6 +330,7 @@ async function recordStage(deal, toStage, actor, { isCreate, session }) {
         action: isCreate ? 'close' : 'move-stage',
         entityType: 'deal',
         entityId: /** @type {import('mongoose').Types.ObjectId} */ (deal._id),
+        record: deal,
         message: isCreate
           ? `Created deal "${deal.title}" in ${toStage.label}`
           : `Moved deal "${deal.title}" to ${toStage.label}`,

@@ -1,0 +1,88 @@
+{
+  "label": "p7-write-after-version",
+  "date": "2026-12-11T18:41:28.263Z",
+  "machine": {
+    "cpu": "AMD Ryzen 7 8840HS w/ Radeon 780M Graphics",
+    "threads": 16,
+    "ramGb": 31,
+    "os": "Windows_NT 10.0.26300",
+    "node": "v24.16.0",
+    "mongo": "7.0.24"
+  },
+  "method": {
+    "warmupSeconds": 5,
+    "runs": 3,
+    "runSeconds": 10,
+    "leads": 5000
+  },
+  "results": [
+    {
+      "name": "PATCH /leads/:id, 1 connection",
+      "connections": 1,
+      "runs": [
+        {
+          "p50": 15,
+          "p95": 16,
+          "mean": 14.98,
+          "reqPerSec": 64
+        },
+        {
+          "p50": 15,
+          "p95": 16,
+          "mean": 14.91,
+          "reqPerSec": 64
+        },
+        {
+          "p50": 15,
+          "p95": 16,
+          "mean": 14.95,
+          "reqPerSec": 64
+        }
+      ],
+      "p50": 15,
+      "p95": 16,
+      "mean": 14.95,
+      "reqPerSec": 64,
+      "spread": {
+        "p50": "15-15",
+        "p95": "16-16",
+        "mean": "14.91-14.98",
+        "reqPerSec": "64-64"
+      }
+    },
+    {
+      "name": "PATCH /leads/:id, 10 connections",
+      "connections": 10,
+      "runs": [
+        {
+          "p50": 31,
+          "p95": 33,
+          "mean": 30.92,
+          "reqPerSec": 317
+        },
+        {
+          "p50": 31,
+          "p95": 33,
+          "mean": 30.72,
+          "reqPerSec": 319
+        },
+        {
+          "p50": 31,
+          "p95": 34,
+          "mean": 30.88,
+          "reqPerSec": 318
+        }
+      ],
+      "p50": 31,
+      "p95": 33,
+      "mean": 30.88,
+      "reqPerSec": 318,
+      "spread": {
+        "p50": "31-31",
+        "p95": "33-34",
+        "mean": "30.72-30.92",
+        "reqPerSec": "317-319"
+      }
+    }
+  ]
+}

@@ -66,12 +66,12 @@ export async function convertToDeal(actor, leadId, dealInput = {}, { beforeCommi
 
     // Conditional, so of two parallel converts only one can mark the lead;
     // the other aborts and its deal is rolled back with it.
-    const marked = await Lead.updateOne(
+    const marked = await Lead.findOneAndUpdate(
       { _id: lead._id, orgId, status: { $ne: 'converted' } },
-      { status: 'converted', convertedToDealId: deal._id, convertedAt: new Date() },
-      { session },
+      { status: 'converted', convertedToDealId: deal._id, convertedAt: new Date(), $inc: { version: 1 } },
+      { returnDocument: 'after', session },
     )
-    if (marked.modifiedCount !== 1) throw alreadyConverted()
+    if (!marked) throw alreadyConverted()
     await enqueueIndex(orgId, 'lead', lead._id, 'index', { session })
 
     await logActivity(
@@ -81,6 +81,7 @@ export async function convertToDeal(actor, leadId, dealInput = {}, { beforeCommi
         action: 'convert',
         entityType: 'lead',
         entityId: lead._id,
+        record: marked,
         message: `Converted lead "${lead.name}" into a deal`,
       },
       { session },
@@ -141,6 +142,7 @@ export async function remove(actor, id) {
         action: 'delete',
         entityType: 'lead',
         entityId: doc._id,
+        record: doc,
         message: `Deleted lead "${labelFor(doc)}"`,
       },
       { session },

@@ -91,6 +91,7 @@ export async function toggleStatus(actor, id) {
     }).session(session)
     if (!doc) throw await missOrForbidden(Activity, actor, id)
     doc.status = doc.status === 'done' ? 'open' : 'done'
+    doc.version = (doc.version ?? 1) + 1
     await doc.save({ session })
     await logActivity(
       {
@@ -99,6 +100,7 @@ export async function toggleStatus(actor, id) {
         action: 'toggle',
         entityType: 'activity',
         entityId: doc._id,
+        record: doc,
         message: `${doc.status === 'done' ? 'Marked' : 'Reopened'} ${doc.type} "${doc.title}"${doc.status === 'done' ? ' as done' : ''}`,
       },
       { session },

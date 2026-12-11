@@ -6,6 +6,8 @@ const { Schema } = mongoose
 
 const companySchema = new Schema(
   {
+    // The outbox event's version: every logged write raises it in its own update (outboxService).
+    version: { type: Number, default: 1 },
     orgId: { type: Schema.Types.ObjectId, ref: 'Organization', required: true, index: true },
     name: { type: String, required: true, trim: true },
     domain: { type: String, trim: true, lowercase: true },
@@ -21,6 +23,8 @@ companySchema.index({ orgId: 1, name: 'text' })
 
 const contactSchema = new Schema(
   {
+    // The outbox event's version: every logged write raises it in its own update (outboxService).
+    version: { type: Number, default: 1 },
     orgId: { type: Schema.Types.ObjectId, ref: 'Organization', required: true, index: true },
     name: { type: String, required: true, trim: true },
     email: { type: String, trim: true, lowercase: true },
@@ -37,6 +41,8 @@ contactSchema.index({ orgId: 1, name: 'text', email: 'text' })
 
 const leadSchema = new Schema(
   {
+    // The outbox event's version: every logged write raises it in its own update (outboxService).
+    version: { type: Number, default: 1 },
     orgId: { type: Schema.Types.ObjectId, ref: 'Organization', required: true, index: true },
     name: { type: String, required: true, trim: true },
     email: { type: String, trim: true, lowercase: true },

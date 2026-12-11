@@ -16,21 +16,27 @@ import { emitForWrite } from './outboxService.js'
  */
 
 /**
+ * @typedef {object} WriteRecord
+ * @property {{ version?: number | null }} record The record as the write left it (as it was, for a delete): the
+ *   outbox event's payload and version come from it, so the event costs no extra read.
+ */
+
+/**
  * @typedef {object} WriteOptions
  * @property {import('mongoose').ClientSession} [session] Write inside this transaction, so the entry rolls back with it.
  */
 
 /**
  * Audit trail — who did what, to which record, when. Never mutated after insert.
- * @param {LogEntry & { action: string }} entry A logged write also leaves an OutboxEvent.
+ * @param {LogEntry & WriteRecord & { action: string }} entry A logged write also leaves an OutboxEvent.
  * @param {WriteOptions} [options]
  * @returns {Promise<void>}
  */
-export async function logActivity({ orgId, userId, action, entityType, entityId, message }, { session } = {}) {
+export async function logActivity({ orgId, userId, action, entityType, entityId, message, record }, { session } = {}) {
   // Array form: Model.create only accepts a session that way.
   await ActivityLog.create([{ orgId, userId, action, entityType, entityId, message }], { session })
   // The same transaction, the same rule: a logged write is an announced write (outboxService).
-  await emitForWrite({ orgId, action, entityType, entityId }, { session })
+  await emitForWrite({ orgId, action, entityType, entityId, record }, { session })
 }
 
 /**

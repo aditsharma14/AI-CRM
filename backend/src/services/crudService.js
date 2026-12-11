@@ -79,6 +79,8 @@ export function createCrudService(Model, options) {
         // Boundary cast: with T generic, Mongoose can't resolve _id's type, but
         // every model in this app uses the default ObjectId _id.
         entityId: /** @type {import('mongoose').Types.ObjectId} */ (doc._id),
+        // Boundary cast: with T generic tsc can't see the version field every CRM model has.
+        record: /** @type {{ version?: number | null }} */ (/** @type {unknown} */ (doc)),
         message: `${action === 'create' ? 'Created' : action === 'update' ? 'Updated' : 'Deleted'} ${
           describe ? describe(doc) : `${activityLabel.toLowerCase()} "${labelFor(doc)}"`
         }`,
@@ -197,11 +199,15 @@ export function createCrudService(Model, options) {
         const filter = { _id: id, orgId: actor.orgId, ...scopeFor(actor, resource, 'write') }
         // The record as it was, read in the same transaction: a write that lands in between is a write conflict.
         const before = onChange ? await Model.findOne(filter).session(tx).lean() : null
-        const doc = await Model.findOneAndUpdate(filter, clean, {
-          returnDocument: 'after',
-          runValidators: true,
-          session: tx,
-        })
+        const doc = await Model.findOneAndUpdate(
+          filter,
+          { ...clean, $inc: { version: 1 } },
+          {
+            returnDocument: 'after',
+            runValidators: true,
+            session: tx,
+          },
+        )
         if (!doc) throw await missOrForbidden(Model, actor, id)
         await onChange?.(actor.orgId, before, doc, tx)
         if (indexAs)
