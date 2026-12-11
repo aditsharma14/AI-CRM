@@ -49,6 +49,9 @@ milder, longer problem. Alerts that are about the system rather than a target:
 | `StageCounterDrift` | a negative deal stage counter was read in the last hour |
 | `LoginThrottleSpike` | more than 50 sign-ins answered 429 in 10 minutes |
 
+A metrics listener that cannot bind only logs an error (the process keeps serving), so `TargetDown` is the alert that catches it: Prometheus
+can no longer scrape that process.
+
 The alert rules are tested with `promtool test rules` ([rules_test.yml](../observability/prometheus/rules_test.yml)) in CI
 job `repo`: a sustained burn fires the page, a burn at exactly the budget and a short blip do not.
 
