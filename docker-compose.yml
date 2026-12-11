@@ -148,7 +148,7 @@ services:
   # port (loopback, behind its login); the collector, Jaeger and Prometheus are reachable on the compose network only.
   otel-collector:
     profiles: [observability]
-    image: otel/opentelemetry-collector-contrib:0.116.0
+    image: otel/opentelemetry-collector-contrib:0.167.0
     command: ['--config=/etc/otelcol/config.yml']
     volumes:
       - ./observability/otel-collector.yml:/etc/otelcol/config.yml:ro
