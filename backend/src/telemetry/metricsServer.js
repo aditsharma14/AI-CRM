@@ -44,6 +44,8 @@ export function startMetricsServer({ port, host, log }) {
       res.writeHead(500).end()
     }
   })
+  // A port that cannot be bound is logged, never an uncaught error that takes the api down with it.
+  server.on('error', (err) => log.error({ err, port, host }, 'metrics: listener failed'))
   server.listen(port, host, () => log.info({ port, host }, 'metrics listening'))
   return server
 }

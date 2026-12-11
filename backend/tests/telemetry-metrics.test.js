@@ -1,6 +1,7 @@
 // The Prometheus metrics: RED per route template, queue depth and age (read at scrape), lease expiries, chat
 // time-to-first-token and refusals, login throttle 429s, stage-counter drift, and the separate internal listener.
 import { readFileSync } from 'node:fs'
+import { createServer } from 'node:http'
 
 import mongoose from 'mongoose'
 import request from 'supertest'
@@ -21,6 +22,13 @@ import { startAiStub } from './aiStub.js'
 import { bearer, seedOrg } from './helpers.js'
 
 const text = () => registry.metrics()
+const freePort = () =>
+  new Promise((resolve) => {
+    const s = createServer().listen(0, '127.0.0.1', () => {
+      const { port } = s.address()
+      s.close(() => resolve(port))
+    })
+  })
 /** The value of one sample, matching its label text loosely. */
 async function sample(name, labels = {}) {
   const lines = (await text()).split('\n').filter((l) => l.startsWith(`${name}{`) || l.startsWith(`${name} `))
@@ -79,14 +87,15 @@ describe('jobs', () => {
       ...extra,
     })
     await AiJob.create([mk({ createdAt: old }), mk({ createdAt: new Date() })])
-    const server = startMetricsServer({ port: 39464, host: '127.0.0.1', log: { info() {}, warn() {}, error() {} } })
+    const port = await freePort()
+    const server = startMetricsServer({ port, host: '127.0.0.1', log: { info() {}, warn() {}, error() {} } })
     try {
       await new Promise((resolve) => server.once('listening', resolve))
-      const body = await (await fetch('http://127.0.0.1:39464/metrics')).text()
+      const body = await (await fetch(`http://127.0.0.1:${port}/metrics`)).text()
       expect(body).toMatch(/ai_jobs_queued\{queue="brief"\} 2/)
       const age = Number(/ai_job_oldest_queued_age_seconds\{queue="brief"\} ([\d.]+)/.exec(body)[1])
       expect(age).toBeGreaterThanOrEqual(89)
-      expect((await fetch('http://127.0.0.1:39464/other')).status).toBe(404)
+      expect((await fetch(`http://127.0.0.1:${port}/other`)).status).toBe(404)
     } finally {
       server.close()
     }
