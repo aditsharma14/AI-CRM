@@ -13,6 +13,7 @@ import authRoutes from './routes/auth.routes.js'
 import { companiesRoutes, contactsRoutes, notesRoutes } from './routes/crud.routes.js'
 import dealsRoutes from './routes/deals.routes.js'
 import { dashboardRoutes, searchRoutes } from './routes/insights.routes.js'
+import integrationsRoutes from './routes/integrations.routes.js'
 import leadsRoutes from './routes/leads.routes.js'
 import notificationsRoutes from './routes/notifications.routes.js'
 import orgAdminRoutes from './routes/orgAdmin.routes.js'
@@ -57,6 +58,7 @@ app.use('/api/v1/notifications', notificationsRoutes)
 app.use('/api/v1/search', searchRoutes)
 app.use('/api/v1/dashboard', dashboardRoutes)
 app.use('/api/v1/ai', aiRoutes)
+app.use('/api/v1/integrations', integrationsRoutes)
 
 app.use(notFoundHandler)
 app.use(errorHandler)

@@ -80,6 +80,30 @@ function parseBoolean(name, raw) {
 }
 
 const DEV_LOGIN_THROTTLE_KEY = 'dev-only-login-throttle-key'
+// 32 bytes as 64 hex characters; the error never includes the key. A key id travels with every secret it encrypts, so a
+// new key can be introduced while the old one (WEBHOOK_SECRET_KEY_PREVIOUS) still opens what it sealed.
+// Development and tests only: a fixed key, so a fresh checkout works. Production refuses to start without its own.
+const DEV_WEBHOOK_KEY = '00'.repeat(32)
+function parseKey(name, raw) {
+  if (raw === undefined || raw === '') return null
+  const key = Buffer.from(raw, 'hex')
+  if (raw.length !== 64 || key.length !== 32) throw new Error(`${name} must be 64 hexadecimal characters (32 bytes).`)
+  return key
+}
+function parseKeyId(name, raw, fallback) {
+  const id = raw || fallback
+  if (id.length > 16 || [...id].some((c) => !'abcdefghijklmnopqrstuvwxyz0123456789-_'.includes(c))) {
+    throw new Error(`${name} must be 1 to 16 characters of a-z, 0-9, - or _.`)
+  }
+  return id
+}
+function parseCount(name, raw, fallback, min, max) {
+  if (raw === undefined || raw === '') return fallback
+  const n = Number(raw)
+  if (!Number.isInteger(n) || n < min || n > max)
+    throw new Error(`${name} must be a whole number from ${min} to ${max}.`)
+  return n
+}
 
 export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
@@ -114,6 +138,23 @@ export const env = {
   metricsHost: process.env.METRICS_HOST || '127.0.0.1',
   metricsPort: parsePort('METRICS_PORT', process.env.METRICS_PORT, 9464),
   workerMetricsPort: parsePort('WORKER_METRICS_PORT', process.env.WORKER_METRICS_PORT, 9465),
+  // Webhooks (docs/adr/0023): secrets are sealed with AES-256-GCM under this key; the relay's limits.
+  webhookKey: {
+    id: parseKeyId('WEBHOOK_SECRET_KEY_ID', process.env.WEBHOOK_SECRET_KEY_ID, 'k1'),
+    key: parseKey('WEBHOOK_SECRET_KEY', process.env.WEBHOOK_SECRET_KEY) ?? Buffer.from(DEV_WEBHOOK_KEY, 'hex'),
+  },
+  webhookPreviousKey: parseKey('WEBHOOK_SECRET_KEY_PREVIOUS', process.env.WEBHOOK_SECRET_KEY_PREVIOUS)
+    ? {
+        id: parseKeyId('WEBHOOK_SECRET_KEY_PREVIOUS_ID', process.env.WEBHOOK_SECRET_KEY_PREVIOUS_ID, 'k0'),
+        key: /** @type {Buffer} */ (parseKey('WEBHOOK_SECRET_KEY_PREVIOUS', process.env.WEBHOOK_SECRET_KEY_PREVIOUS)),
+      }
+    : null,
+  // Development only (refused in production): let webhooks reach loopback and private addresses.
+  webhookAllowPrivate: parseBoolean('WEBHOOK_ALLOW_PRIVATE', process.env.WEBHOOK_ALLOW_PRIVATE),
+  webhookMaxAttempts: parseCount('WEBHOOK_MAX_ATTEMPTS', process.env.WEBHOOK_MAX_ATTEMPTS, 6, 1, 20),
+  webhookDisableAfter: parseCount('WEBHOOK_DISABLE_AFTER', process.env.WEBHOOK_DISABLE_AFTER, 10, 1, 1000),
+  webhookTimeoutMs: parseMs('WEBHOOK_TIMEOUT_MS', process.env.WEBHOOK_TIMEOUT_MS, 10_000, 500, 60_000),
+  webhookBackoffBaseMs: parseMs('WEBHOOK_BACKOFF_BASE_MS', process.env.WEBHOOK_BACKOFF_BASE_MS, 30_000, 10, 3_600_000),
   // Silent under the test runner: the role matrix makes hundreds of requests per file.
   logLevel: process.env.LOG_LEVEL || (process.env.NODE_ENV === 'test' ? 'silent' : 'info'),
 }
@@ -143,6 +184,11 @@ if (env.nodeEnv === 'production') {
       'LOGIN_THROTTLE_KEY must be at least 32 characters, not a placeholder, and not the JWT_ACCESS_SECRET, when NODE_ENV=production.',
     )
   }
+}
+
+if (env.nodeEnv === 'production') {
+  if (!process.env.WEBHOOK_SECRET_KEY) throw new Error('WEBHOOK_SECRET_KEY is required when NODE_ENV=production.')
+  if (env.webhookAllowPrivate) throw new Error('WEBHOOK_ALLOW_PRIVATE must not be set when NODE_ENV=production.')
 }
 
 // With AI on, Express must authenticate to the AI service. The token is required whenever AI_ENABLED=true, and in

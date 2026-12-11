@@ -1,0 +1,73 @@
+// Integrations: webhook endpoints, their secrets and delivery log. Everything needs integrations:manage (owner, admin).
+import { Router } from 'express'
+
+import { auth } from '../middleware/auth.js'
+import { requirePermission, validate } from '../middleware/guards.js'
+import {
+  deliveryList,
+  deliveryParam,
+  secretRotate,
+  webhookCreate,
+  webhookParam,
+  webhookUpdate,
+} from '../schemas/integrations.js'
+import * as webhookService from '../services/webhookService.js'
+import { apiResponse, asyncHandler } from '../utils/http.js'
+
+const router = Router()
+router.use(auth, requirePermission('integrations', 'manage'))
+
+router.get(
+  '/webhooks',
+  asyncHandler(async (req, res) => apiResponse(res, await webhookService.list(req.user))),
+)
+router.get(
+  '/webhooks/events',
+  asyncHandler(async (_req, res) => apiResponse(res, webhookService.eventTypes())),
+)
+router.post(
+  '/webhooks',
+  validate({ body: webhookCreate }),
+  asyncHandler(async (req, res) => apiResponse(res, await webhookService.create(req.user, req.body), null, 201)),
+)
+router.patch(
+  '/webhooks/:id',
+  validate({ params: webhookParam, body: webhookUpdate }),
+  asyncHandler(async (req, res) => apiResponse(res, await webhookService.update(req.user, req.params.id, req.body))),
+)
+router.delete(
+  '/webhooks/:id',
+  validate({ params: webhookParam }),
+  asyncHandler(async (req, res) => {
+    await webhookService.remove(req.user, req.params.id)
+    return apiResponse(res, { deleted: true })
+  }),
+)
+router.post(
+  '/webhooks/:id/rotate-secret',
+  validate({ params: webhookParam, body: secretRotate }),
+  asyncHandler(async (req, res) =>
+    apiResponse(res, await webhookService.rotateSecret(req.user, req.params.id, req.body)),
+  ),
+)
+router.get(
+  '/webhooks/:id/deliveries',
+  validate({ params: webhookParam, query: deliveryList }),
+  asyncHandler(async (req, res) =>
+    apiResponse(res, await webhookService.listDeliveries(req.user, req.params.id, /** @type {any} */ (req.query))),
+  ),
+)
+router.post(
+  '/webhooks/:id/deliveries/purge-dead',
+  validate({ params: webhookParam }),
+  asyncHandler(async (req, res) => apiResponse(res, await webhookService.purgeDead(req.user, req.params.id))),
+)
+router.post(
+  '/webhooks/:id/deliveries/:deliveryId/redeliver',
+  validate({ params: deliveryParam }),
+  asyncHandler(async (req, res) =>
+    apiResponse(res, await webhookService.redeliver(req.user, req.params.id, req.params.deliveryId)),
+  ),
+)
+
+export default router
