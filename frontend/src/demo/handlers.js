@@ -7,6 +7,7 @@ import { http, HttpResponse } from 'msw'
 import { canModifyRecord, hasPermission } from '../lib/constants.js'
 import { createDemoChat } from './chat.js'
 import { fail, ok } from './envelope.js'
+import { createIntegrationsDemo, exportCsv } from './integrations.js'
 import { briefKey, buildBundle, fakeBrief } from './leadBrief.js'
 import { createSeed, oid } from './seed.js'
 
@@ -24,6 +25,7 @@ class ApiError extends Error {
 const badRequest = (message, code = 'VALIDATION_ERROR') => new ApiError(400, code, message)
 const forbidden = (message) => new ApiError(403, 'FORBIDDEN', message)
 const notFound = (message) => new ApiError(404, 'NOT_FOUND', message)
+const conflict = (message, code = 'CONFLICT') => new ApiError(409, code, message)
 const unauthorized = (message, code = 'UNAUTHORIZED') => new ApiError(401, code, message)
 
 const ID = /^[0-9a-f]{24}$/
@@ -613,6 +615,20 @@ export function createDemoApi({ now = () => new Date(), chatDelayMs = 25 } = {})
       }
     })
 
+  const { webhooks, csvImport } = createIntegrationsDemo({
+    stamp,
+    now,
+    newId,
+    orgId: db.org._id,
+    existing: (resource) => db[resource],
+    createRecord: (resource, actor, body) => create(resource, actor, body),
+    errors: { badRequest, notFound, conflict },
+  })
+  const manageIntegrations = (actor) => {
+    requirePermission(actor, 'integrations', 'manage')
+    return { webhooks }
+  }
+
   const crudRoutes = (resource) => [
     route('get', `/${resource}`, ({ url }) => {
       const { items, meta } = list(resource, listQuery(resource, url))
@@ -935,6 +951,76 @@ export function createDemoApi({ now = () => new Date(), chatDelayMs = 25 } = {})
       if (!notification) throw notFound('Notification not found.')
       Object.assign(notification, { read: true, updatedAt: stamp() })
       return [notification]
+    }),
+
+    // integrations (webhooks need integrations:manage; imports crm:write; exports crm:read)
+    route('get', '/integrations/webhooks', ({ actor }) => [manageIntegrations(actor).webhooks.list()]),
+    route('post', '/integrations/webhooks', ({ actor, body }) => [
+      manageIntegrations(actor).webhooks.create(body ?? {}),
+      201,
+    ]),
+    route('patch', '/integrations/webhooks/:id', ({ actor, params, body }) => [
+      manageIntegrations(actor).webhooks.update(params.id, body ?? {}),
+    ]),
+    route('delete', '/integrations/webhooks/:id', ({ actor, params }) => [
+      manageIntegrations(actor).webhooks.remove(params.id),
+    ]),
+    route('post', '/integrations/webhooks/:id/rotate-secret', ({ actor, params, body }) => [
+      manageIntegrations(actor).webhooks.rotate(params.id, body ?? {}),
+    ]),
+    route('get', '/integrations/webhooks/:id/deliveries', ({ actor, params, url }) => [
+      manageIntegrations(actor).webhooks.deliveries(params.id, url.searchParams),
+    ]),
+    route('post', '/integrations/webhooks/:id/deliveries/purge-dead', ({ actor, params }) => [
+      manageIntegrations(actor).webhooks.purgeDead(params.id),
+    ]),
+    route('post', '/integrations/webhooks/:id/deliveries/:deliveryId/redeliver', ({ actor, params }) => [
+      manageIntegrations(actor).webhooks.redeliver(params.id, params.deliveryId),
+    ]),
+    // The upload is the raw file, not JSON, so it is not a `route`.
+    http.post(`${API}/imports`, async ({ request }) => {
+      try {
+        const actor = actorOf(request)
+        requirePermission(actor, 'crm', 'write')
+        const url = new URL(request.url)
+        const resource = url.searchParams.get('resource')
+        const text = await request.text()
+        return ok(
+          json(csvImport.upload(actor, { resource, filename: url.searchParams.get('filename') ?? '', text })),
+          null,
+          201,
+        )
+      } catch (err) {
+        if (err instanceof ApiError) return fail(err.status, err.code, err.message)
+        throw err
+      }
+    }),
+    route('get', '/imports/:id', ({ actor, params }) => {
+      requirePermission(actor, 'crm', 'write')
+      return [csvImport.get(actor, params.id)]
+    }),
+    route('post', '/imports/:id/preview', ({ actor, params, body }) => {
+      requirePermission(actor, 'crm', 'write')
+      return [csvImport.preview(actor, params.id, body?.mapping)]
+    }),
+    route('post', '/imports/:id/apply', ({ actor, params, body }) => {
+      requirePermission(actor, 'crm', 'write')
+      return csvImport.apply(actor, params.id, { mapping: body?.mapping, dryRun: body?.dryRun === true })
+    }),
+    http.get(`${API}/exports/:resource`, ({ request, params }) => {
+      try {
+        const actor = actorOf(request)
+        requirePermission(actor, 'crm', 'read')
+        if (!['leads', 'contacts', 'companies'].includes(params.resource)) throw badRequest('resource: unknown')
+        const owner = new URL(request.url).searchParams.get('ownerId')
+        const rows = db[params.resource].filter((r) => !owner || r.ownerId === (owner === 'me' ? actor.id : owner))
+        return new HttpResponse(exportCsv(params.resource, rows), {
+          headers: { 'Content-Type': 'text/csv; charset=utf-8' },
+        })
+      } catch (err) {
+        if (err instanceof ApiError) return fail(err.status, err.code, err.message)
+        throw err
+      }
     }),
 
     // Everything else: signup, invites, password reset and change, org and pipeline settings, profile edits, AI.

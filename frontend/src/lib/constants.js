@@ -117,3 +117,52 @@ export function canManageMember(user, member) {
 export const CURRENCIES = ['INR', 'USD', 'EUR', 'GBP']
 
 export const LEAD_STATUSES = ['new', 'contacted', 'qualified', 'unqualified', 'converted']
+
+// Webhook event types (the backend's utils/webhookEvents.js; parity.test.js compares the two lists) and the columns a CSV
+// import can fill (the backend's services/importService.js: owner and org are never importable).
+export const WEBHOOK_EVENTS = [
+  'lead.created',
+  'lead.updated',
+  'lead.deleted',
+  'lead.converted',
+  'contact.created',
+  'contact.updated',
+  'contact.deleted',
+  'company.created',
+  'company.updated',
+  'company.deleted',
+  'deal.created',
+  'deal.updated',
+  'deal.deleted',
+  'deal.stage_changed',
+  'deal.closed',
+  'activity.created',
+  'activity.updated',
+  'activity.deleted',
+  'activity.toggled',
+  'note.created',
+  'note.updated',
+  'note.deleted',
+  'pipeline.updated',
+]
+
+export const IMPORT_FIELDS = {
+  lead: [
+    ['name', 'Name'],
+    ['email', 'Email'],
+    ['phone', 'Phone'],
+    ['source', 'Source'],
+  ],
+  contact: [
+    ['name', 'Name'],
+    ['email', 'Email'],
+    ['phone', 'Phone'],
+    ['title', 'Title'],
+  ],
+  company: [
+    ['name', 'Name'],
+    ['domain', 'Domain'],
+    ['industry', 'Industry'],
+    ['size', 'Size'],
+  ],
+}

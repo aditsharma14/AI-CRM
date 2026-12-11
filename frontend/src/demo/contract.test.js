@@ -20,10 +20,10 @@ const record = (endpoint, body) => samples.set(endpoint, [...(samples.get(endpoi
 const streamSamples = new Map()
 
 /** Calls through the real client; errors are recorded too (their bodies are envelopes as well). */
-async function call(endpoint, { path, body, params, expect: status = 200 } = {}) {
+async function call(endpoint, { path, body, params, headers, expect: status = 200 } = {}) {
   const [method, template] = endpoint.split(' ')
   const res = await api
-    .request({ method, url: path ?? template, data: body, params })
+    .request({ method, url: path ?? template, data: body, params, headers })
     .catch((err) => err.response ?? Promise.reject(err))
   expect(res.status, `${endpoint} -> ${JSON.stringify(res.data)}`).toBe(status)
   record(endpoint, res.data)
@@ -212,6 +212,56 @@ beforeAll(async () => {
   const notifications = await call('GET /notifications')
   await call('PATCH /notifications/:id/read', { path: `/notifications/${notifications[0]._id}/read` })
   await call('PATCH /notifications/read-all')
+
+  // integrations and CSV import: webhooks need integrations:manage, which the demo's two accounts lack, so the
+  // test adds an owner to the demo's own database and signs in as it
+  const [managerRow] = demo.db().users.filter((u) => u.email === DEMO_ACCOUNTS.manager.email)
+  demo.db().users.push({ ...managerRow, _id: id('user', 90), email: 'owner@demo.example', role: 'owner' })
+  const owner = await call('POST /auth/login', { body: { email: 'owner@demo.example', password: 'x' } })
+  setAccessToken(owner.accessToken)
+  const hook = await call('POST /integrations/webhooks', {
+    body: { url: 'https://93.184.216.34/hooks/nimbus', events: ['lead.created'], description: 'Contract' },
+    expect: 201,
+  })
+  await call('GET /integrations/webhooks')
+  await call('PATCH /integrations/webhooks/:id', {
+    path: `/integrations/webhooks/${hook._id}`,
+    body: { enabled: false },
+  })
+  await call('POST /integrations/webhooks/:id/rotate-secret', {
+    path: `/integrations/webhooks/${hook._id}/rotate-secret`,
+    body: { overlapHours: 1 },
+  })
+  const deliveries = await call('GET /integrations/webhooks/:id/deliveries', {
+    path: `/integrations/webhooks/${hook._id}/deliveries`,
+  })
+  const dead = deliveries.find((d) => d.state === 'dead')
+  await call('POST /integrations/webhooks/:id/deliveries/:deliveryId/redeliver', {
+    path: `/integrations/webhooks/${hook._id}/deliveries/${dead._id}/redeliver`,
+  })
+  await call('DELETE /integrations/webhooks/:id', { path: `/integrations/webhooks/${hook._id}` })
+
+  const upload = await call('POST /imports', {
+    path: '/imports?resource=lead&filename=leads.csv',
+    body: 'Name,Email\nAda Lovelace,ada@contract.test\n,missing@contract.test',
+    headers: { 'Content-Type': 'text/csv' },
+    expect: 201,
+  })
+  await call('POST /imports/:id/preview', {
+    path: `/imports/${upload._id}/preview`,
+    body: { mapping: { name: 'Name', email: 'Email' } },
+  })
+  await call('POST /imports/:id/apply', {
+    path: `/imports/${upload._id}/apply`,
+    body: { mapping: { name: 'Name', email: 'Email' }, dryRun: true },
+  })
+  await call('POST /imports/:id/apply', {
+    path: `/imports/${upload._id}/apply`,
+    body: { mapping: { name: 'Name', email: 'Email' } },
+    expect: 202,
+  })
+  await call('GET /imports/:id', { path: `/imports/${upload._id}` })
+  setAccessToken(manager.accessToken)
 
   // the error envelope: 404, 403 (the member changing the manager's deal), 400, 401, and the demo's own 400
   await errorSample(() => api.get(`/leads/${'0'.repeat(24)}`), 404)

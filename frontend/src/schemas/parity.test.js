@@ -21,12 +21,17 @@ import * as backendActivities from '../../../backend/src/schemas/activities.js'
 import * as backendAuth from '../../../backend/src/schemas/auth.js'
 import * as backendCrm from '../../../backend/src/schemas/crm.js'
 import * as backendDeals from '../../../backend/src/schemas/deals.js'
+import * as backendImports from '../../../backend/src/schemas/imports.js'
+import * as backendIntegrations from '../../../backend/src/schemas/integrations.js'
 import * as backendLeads from '../../../backend/src/schemas/leads.js'
 import * as backendOrg from '../../../backend/src/schemas/org.js'
+import { EVENT_TYPES as BACKEND_EVENTS } from '../../../backend/src/utils/webhookEvents.js'
+import { WEBHOOK_EVENTS } from '../lib/constants.js'
 import * as activities from './activities.js'
 import * as auth from './auth.js'
 import * as crm from './crm.js'
 import * as deals from './deals.js'
+import * as integrations from './integrations.js'
 import * as leads from './leads.js'
 import * as org from './org.js'
 
@@ -328,6 +333,41 @@ const SUITES = [
     ],
   },
   {
+    name: 'webhook endpoint',
+    fe: integrations.webhookSchema,
+    be: backendIntegrations.webhookCreate,
+    rows: [
+      ['url and every event', { url: 'https://hooks.acme.test/in', events: ['*'] }, true],
+      [
+        'a few events and a description',
+        { url: 'https://h.test/', events: ['lead.created', 'deal.closed'], description: 'CRM' },
+        true,
+      ],
+      ['blank description', { url: 'https://h.test/', events: ['*'], description: '' }, true],
+      ['url empty', { url: '', events: ['*'] }, false],
+      ['url only whitespace', { url: '   ', events: ['*'] }, false],
+      ['url 2048 characters', { url: chars(2048), events: ['*'] }, true],
+      ['url 2049 characters', { url: chars(2049), events: ['*'] }, false],
+      ['no events', { url: 'https://h.test/', events: [] }, false],
+      ['unknown event', { url: 'https://h.test/', events: ['lead.exploded'] }, false],
+      ['description 200 characters', { url: 'https://h.test/', events: ['*'], description: chars(200) }, true],
+      ['description 201 characters', { url: 'https://h.test/', events: ['*'], description: chars(201) }, false],
+    ],
+  },
+  {
+    name: 'csv import mapping',
+    fe: integrations.importMappingSchema,
+    be: backendImports.importMapping,
+    rows: [
+      ['name column only', { name: 'Full name' }, true],
+      ['every lead column', { name: 'N', email: 'E', phone: 'P', source: 'S' }, true],
+      // The page sends only the columns that were chosen (importExportTab's mappingOf).
+      ['blank optional columns are omitted', { name: 'N', email: '', phone: '' }, true, true, { name: 'N' }],
+      ['no name column', { email: 'E' }, false],
+      ['name column empty', { name: '' }, false],
+    ],
+  },
+  {
     name: 'invite a member',
     fe: org.inviteSchema,
     be: backendOrg.memberInvite,
@@ -459,6 +499,12 @@ describe.each([
   it.each(PASSWORDS)('%s', (_label, password, ok) => {
     expect(fe.safeParse(build(password)).success).toBe(ok)
     expect(be.safeParse(api(build(password))).success).toBe(ok)
+  })
+})
+
+describe('webhook events', () => {
+  it('the form offers exactly the event types the backend accepts', () => {
+    expect([...WEBHOOK_EVENTS]).toEqual([...BACKEND_EVENTS])
   })
 })
 
