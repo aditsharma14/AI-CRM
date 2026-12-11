@@ -169,6 +169,22 @@ jobs:
           path: frontend/test-results
           retention-days: 7
 
+  # The observability compose profile, started for real (not a required check yet): collector, Jaeger, Prometheus, Grafana.
+  observability:
+    runs-on: ubuntu-latest
+    env:
+      COMPOSE_FILE: docker-compose.yml
+      OTEL_ENABLED: 'true'
+    steps:
+      - uses: actions/checkout@v7
+      # A password made for this run only: nothing to keep in the repository.
+      - run: echo "GRAFANA_ADMIN_PASSWORD=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
+      - run: bash scripts/ci/observability-smoke.sh
+      - if: failure()
+        run: docker compose --profile observability ps -a && docker compose --profile observability logs --no-color
+      - if: always()
+        run: docker compose --profile observability down -v
+
   docker:
     runs-on: ubuntu-latest
     env:
