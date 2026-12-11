@@ -6,6 +6,7 @@ import { pinoHttp } from 'pino-http'
 
 import { env } from '../config/index.js'
 import { logger } from '../config/logger.js'
+import { httpDuration, httpRequests } from '../telemetry/metrics.js'
 import { AppError } from '../utils/http.js'
 
 // The path, not the route pattern: Express resets req.baseUrl when a handler fails, so the pattern
@@ -30,6 +31,37 @@ export const requestLogger = pinoHttp({
   customSuccessMessage: (req, res) => `${req.method} ${pathOf(req)} ${res.statusCode}`,
   customErrorMessage: (req, res) => `${req.method} ${pathOf(req)} ${res.statusCode}`,
 })
+
+// RED metrics per route *template* ("/api/v1/leads/:id"), never the URL: ids, search terms and tokens would be an
+// unbounded label set. The route is read in res.end, while the handler's router still knows its mount path; a request no
+// route matched is "unmatched".
+export function httpMetrics(req, res, next) {
+  const started = process.hrtime.bigint()
+  // Express resets req.baseUrl as a handler fails (the error layers run unmounted), so the mount path is remembered
+  // as the router sets it: the longest value seen is the full mount of the matched route.
+  let mount = ''
+  Object.defineProperty(req, 'baseUrl', {
+    configurable: true,
+    get: () => current,
+    set: (value) => {
+      current = value
+      if (value.length > mount.length) mount = value
+    },
+  })
+  let current = ''
+  const end = res.end
+  let route = 'unmatched'
+  res.end = function patched(...args) {
+    route = req.route ? `${mount}${req.route.path}`.replace(/(.)\/$/, '$1') : 'unmatched'
+    return end.apply(this, args)
+  }
+  res.on('finish', () => {
+    const labels = { method: req.method, route, status: String(res.statusCode) }
+    httpRequests.inc(labels)
+    httpDuration.observe(labels, Number(process.hrtime.bigint() - started) / 1e9)
+  })
+  next()
+}
 
 // Per API process (express-rate-limit's MemoryStore), on purpose: compose runs one api, and a MongoDB store added
 // 14-27% to the filtered lead list's p95 (bench/results/s2-1-limiter-*.json). A shared store waits for Redis (S2.5);

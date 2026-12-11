@@ -10,6 +10,8 @@ import mongoose from 'mongoose'
 import { env } from '../config/index.js'
 import AiBrief from '../models/AiBrief.js'
 import AiJob from '../models/AiJob.js'
+import { aiJobDuration, aiJobLeaseExpiries } from '../telemetry/metrics.js'
+import { contextFromTraceparent, orgLabel, withSpan } from '../telemetry/tracing.js'
 import { notFound } from '../utils/http.js'
 import { generateFromBundle, present } from './aiBriefService.js'
 import { AiError } from './aiProxyService.js'
@@ -75,6 +77,7 @@ export async function reapExpired() {
     { state: 'running', lockedUntil: { $lt: now }, attempts: { $gte: MAX_ATTEMPTS } },
     { $set: { state: 'failed', error: GAVE_UP, finishedAt: now, ...RELEASED }, $unset: { bundle: 1 } },
   )
+  if (res.modifiedCount) aiJobLeaseExpiries.inc({ kind: 'reaped' }, res.modifiedCount)
   return res.modifiedCount
 }
 
@@ -86,7 +89,7 @@ export async function reapExpired() {
  * @param {{ workerId: string, leaseMs?: number, log: Log }} options
  * @returns {Promise<RunOutcome>}
  */
-export async function runJob(job, { workerId, leaseMs = env.aiJobLeaseMs, log }) {
+async function runJobBody(job, { workerId, leaseMs = env.aiJobLeaseMs, log }) {
   const started = Date.now()
   const mine = { _id: job._id, lockedBy: workerId, state: /** @type {const} */ ('running') }
   const controller = new AbortController()
@@ -197,6 +200,27 @@ export async function runJob(job, { workerId, leaseMs = env.aiJobLeaseMs, log })
   } finally {
     clearInterval(heartbeat)
   }
+}
+
+/**
+ * runJobBody inside a span that continues the trace of the request that queued the job.
+ * @param {Job} job As claimNext returned it.
+ * @param {{ workerId: string, leaseMs?: number, log: Log }} options
+ * @returns {Promise<RunOutcome>}
+ */
+export function runJob(job, options) {
+  return withSpan(
+    'ai.job.lead_brief',
+    { 'nimbus.org': orgLabel(job.orgId), 'nimbus.attempt': job.attempts },
+    async (span) => {
+      const outcome = await runJobBody(job, options)
+      span.setAttribute('nimbus.outcome', outcome)
+      aiJobDuration.observe({ outcome }, (Date.now() - new Date(job.createdAt).getTime()) / 1000)
+      if (outcome === 'lost') aiJobLeaseExpiries.inc({ kind: 'lost' })
+      return outcome
+    },
+    contextFromTraceparent(job.traceparent),
+  )
 }
 
 /**

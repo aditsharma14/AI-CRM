@@ -8,6 +8,8 @@ import mongoose from 'mongoose'
 import { connectDB, env } from './config/index.js'
 import { logger } from './config/logger.js'
 import { startWorker } from './services/aiJobService.js'
+import { startMetricsServer } from './telemetry/metricsServer.js'
+import { shutdownTelemetry } from './telemetry/sdk.js'
 
 try {
   await connectDB()
@@ -15,6 +17,8 @@ try {
   logger.fatal({ err }, 'ai worker: failed to start')
   process.exit(1)
 }
+
+startMetricsServer({ port: env.workerMetricsPort, host: env.metricsHost, log: logger })
 
 // The container healthcheck (scripts/worker-health.js) reads this file's mtime; one file per container.
 writeFileSync(env.workerHeartbeatFile, '')
@@ -42,6 +46,7 @@ for (const signal of ['SIGTERM', 'SIGINT']) {
     logger.info({ workerId: worker.workerId, signal }, 'ai worker stopping: finishing the job in hand')
     await worker.stop()
     await mongoose.disconnect()
+    await shutdownTelemetry()
     logger.info({ workerId: worker.workerId }, 'ai worker stopped')
     process.exit(0)
   })

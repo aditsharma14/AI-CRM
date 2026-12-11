@@ -10,6 +10,7 @@ import { Company, Contact, Lead } from '../models/CRM.js'
 import Deal from '../models/Deal.js'
 import Note from '../models/Note.js'
 import RagIndexJob, { RAG_TYPES } from '../models/RagIndexJob.js'
+import { contextFromTraceparent, currentTraceparent, orgLabel, withSpan } from '../telemetry/tracing.js'
 import * as aiProxy from './aiProxyService.js'
 
 /** @typedef {import('../models/RagIndexJob.js').RagType} RagType */
@@ -41,9 +42,11 @@ const MODELS = /** @type {Record<RagType, import('mongoose').Model<any>>} */ ({
  */
 export async function enqueueIndex(orgId, recordType, recordId, kind, { session } = {}) {
   if (!env.aiEnabled) return
+  const traceparent = currentTraceparent()
+  const tp = traceparent ? { traceparent } : {}
   await RagIndexJob.updateOne(
     { orgId, recordType, recordId, state: 'queued' },
-    { $set: { kind }, $setOnInsert: { attempts: 0, runAfter: new Date(0), createdAt: new Date() } },
+    { $set: { kind }, $setOnInsert: { attempts: 0, runAfter: new Date(0), createdAt: new Date(), ...tp } },
     { upsert: true, session },
   )
 }
@@ -184,7 +187,7 @@ export async function claimNextIndex(workerId, { leaseMs = env.aiJobLeaseMs } = 
  * @param {{ workerId: string, leaseMs?: number, log: Log }} options
  * @returns {Promise<'done' | 'requeued' | 'failed' | 'lost'>}
  */
-export async function runIndexJob(job, { workerId, leaseMs = env.aiJobLeaseMs, log }) {
+async function runIndexJobBody(job, { workerId, leaseMs = env.aiJobLeaseMs, log }) {
   const mine = { _id: job._id, lockedBy: workerId, state: /** @type {const} */ ('running') }
   const started = Date.now()
   try {
@@ -242,6 +245,25 @@ export async function runIndexJob(job, { workerId, leaseMs = env.aiJobLeaseMs, l
     )
     return res.matchedCount === 0 ? 'lost' : retry ? 'requeued' : 'failed'
   }
+}
+
+/**
+ * runIndexJobBody inside a span that continues the trace of the write that queued the job.
+ * @param {IndexJob} job
+ * @param {{ workerId: string, leaseMs?: number, log: Log }} options
+ * @returns {Promise<'done' | 'requeued' | 'failed' | 'lost'>}
+ */
+export function runIndexJob(job, options) {
+  return withSpan(
+    'ai.job.index',
+    { 'nimbus.org': orgLabel(job.orgId), 'nimbus.record_type': job.recordType },
+    async (span) => {
+      const outcome = await runIndexJobBody(job, options)
+      span.setAttribute('nimbus.outcome', outcome)
+      return outcome
+    },
+    contextFromTraceparent(job.traceparent),
+  )
 }
 
 /**

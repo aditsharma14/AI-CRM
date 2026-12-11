@@ -53,6 +53,25 @@ function parseMs(name, raw, fallback, min, max) {
   return ms
 }
 
+// OTEL_TRACES_SAMPLER_ARG: the share of new traces kept (1 = all, 0.1 = one in ten); a trace that arrives with a
+// sampled parent is kept whatever this says, so a request and its job stay in one trace.
+function parseRatio(name, raw, fallback) {
+  if (raw === undefined || raw === '') return fallback
+  const n = Number(raw)
+  if (!Number.isFinite(n) || n < 0 || n > 1)
+    throw new Error(`${name} must be a number from 0 to 1, got ${JSON.stringify(raw)}.`)
+  return n
+}
+
+// A TCP port for the internal /metrics listener; 0 turns it off.
+function parsePort(name, raw, fallback) {
+  if (raw === undefined || raw === '') return fallback
+  const n = Number(raw)
+  if (!Number.isInteger(n) || n < 0 || n > 65535)
+    throw new Error(`${name} must be a port from 0 to 65535, got ${JSON.stringify(raw)}.`)
+  return n
+}
+
 function parseBoolean(name, raw) {
   if (raw === undefined || raw === '') return false
   if (raw !== 'true' && raw !== 'false')
@@ -87,6 +106,14 @@ export const env = {
   aiWorkerPollMs: parseMs('AI_WORKER_POLL_MS', process.env.AI_WORKER_POLL_MS, 500, 20, 60_000),
   // Touched by the worker on every tick; scripts/worker-health.js (the compose healthcheck) judges it by age.
   workerHeartbeatFile: process.env.WORKER_HEARTBEAT_FILE || join(tmpdir(), 'nimbus-worker-heartbeat'),
+  // Observability (docs/observability.md in DESIGN.md): traces are off unless OTEL_ENABLED=true; /metrics is a
+  // listener of its own, never the public port. The hosts default to loopback; compose sets 0.0.0.0 (no host port).
+  otelEnabled: parseBoolean('OTEL_ENABLED', process.env.OTEL_ENABLED),
+  otelEndpoint: process.env.OTEL_EXPORTER_OTLP_ENDPOINT || 'http://localhost:4318',
+  otelSampleRatio: parseRatio('OTEL_TRACES_SAMPLER_ARG', process.env.OTEL_TRACES_SAMPLER_ARG, 1),
+  metricsHost: process.env.METRICS_HOST || '127.0.0.1',
+  metricsPort: parsePort('METRICS_PORT', process.env.METRICS_PORT, 9464),
+  workerMetricsPort: parsePort('WORKER_METRICS_PORT', process.env.WORKER_METRICS_PORT, 9465),
   // Silent under the test runner: the role matrix makes hundreds of requests per file.
   logLevel: process.env.LOG_LEVEL || (process.env.NODE_ENV === 'test' ? 'silent' : 'info'),
 }

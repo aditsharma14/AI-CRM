@@ -8,15 +8,27 @@
     "test:coverage": "vitest run --coverage",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "node scripts/check-ts-optin.js && tsc --noEmit -p .",
-    "dev": "node --watch src/server.js | pino-pretty",
-    "start": "node src/server.js",
-    "worker": "node --watch src/worker.js | pino-pretty"
+    "dev": "node --watch --import ./src/telemetry/register.js src/server.js | pino-pretty",
+    "start": "node --import ./src/telemetry/register.js src/server.js",
+    "worker": "node --watch --import ./src/telemetry/register.js src/worker.js | pino-pretty"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/core": "^2.12.1",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.302.0",
+    "@opentelemetry/instrumentation": "^0.302.0",
+    "@opentelemetry/instrumentation-express": "^0.74.1",
+    "@opentelemetry/instrumentation-http": "^0.302.0",
+    "@opentelemetry/instrumentation-mongodb": "^0.79.1",
+    "@opentelemetry/instrumentation-undici": "^0.36.1",
+    "@opentelemetry/resources": "^2.12.1",
+    "@opentelemetry/sdk-trace-base": "^2.12.1",
+    "@opentelemetry/sdk-trace-node": "^2.12.1",
+    "@prometheus-io/client": "^0.16.1",
     "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
@@ -47,6 +59,21 @@
     "pino-pretty": "^13.2.0",
     "supertest": "^7.3.1",
     "typescript": "^6.0.3",
-    "vitest": "^5.0.5"
+    "vitest": "^5.0.5",
+    "yaml": "^2.9.1"
+  },
+  "overrides": {
+    "@opentelemetry/sdk-trace-base": {
+      "@opentelemetry/api": "$@opentelemetry/api"
+    },
+    "@opentelemetry/sdk-trace-node": {
+      "@opentelemetry/api": "$@opentelemetry/api"
+    },
+    "@opentelemetry/resources": {
+      "@opentelemetry/api": "$@opentelemetry/api"
+    },
+    "@opentelemetry/core": {
+      "@opentelemetry/api": "$@opentelemetry/api"
+    }
   }
 }

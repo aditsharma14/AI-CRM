@@ -22,6 +22,8 @@ const ragIndexJobSchema = new Schema(
     lockedBy: { type: String, default: null },
     lockedUntil: { type: Date, default: null },
     error: { type: String, default: null },
+    // The W3C traceparent of the write that queued it (see AiJob.traceparent); the first one wins while queued.
+    traceparent: { type: String, default: undefined },
     createdAt: { type: Date, required: true, default: () => new Date() },
     finishedAt: { type: Date, default: null },
   },

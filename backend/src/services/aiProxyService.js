@@ -3,6 +3,7 @@
 // failures turned into our three error codes (AI_UNAVAILABLE 503, AI_RATE_LIMITED 429, AI_BAD_OUTPUT 502).
 import { env } from '../config/index.js'
 import { aiInfo, leadBriefAnswer } from '../schemas/ai.js'
+import { aiCallDuration } from '../telemetry/metrics.js'
 import { AppError } from '../utils/http.js'
 
 /** @typedef {import('../schemas/ai.js').AiInfo} AiInfo */
@@ -64,6 +65,15 @@ export function resetInfoCache() {
   infoCache = null
 }
 
+// A closed set of operation labels for the AI-call histogram (never the path itself).
+const OPERATIONS = /** @type {Record<string, string>} */ ({
+  '/v1/info': 'info',
+  '/v1/lead-brief': 'lead_brief',
+  '/v1/index': 'index',
+  '/v1/index/delete': 'index_delete',
+  '/v1/chat': 'chat',
+})
+
 /**
  * @param {string} path
  * @param {{ method: string, headers?: Record<string, string>, body?: string }} init
@@ -73,13 +83,18 @@ export function resetInfoCache() {
  */
 async function call(path, init, signal) {
   const timeout = AbortSignal.timeout(env.aiTimeoutMs + ABORT_MARGIN_MS)
+  const operation = OPERATIONS[path] ?? 'other'
+  const timer = aiCallDuration.startTimer({ operation })
   try {
-    return await fetch(`${env.aiServiceUrl.replace(/\/+$/, '')}${path}`, {
+    const res = await fetch(`${env.aiServiceUrl.replace(/\/+$/, '')}${path}`, {
       ...init,
       headers: { ...init.headers, 'x-internal-token': env.aiInternalToken ?? '' },
       signal: signal ? AbortSignal.any([timeout, signal]) : timeout,
     })
+    timer({ outcome: res.ok ? 'ok' : 'error' })
+    return res
   } catch (err) {
+    timer({ outcome: 'unreachable' })
     const name = err instanceof Error ? err.name : ''
     throw aiUnavailable(name === 'TimeoutError' || name === 'AbortError' ? TOO_LONG : DOWN)
   }

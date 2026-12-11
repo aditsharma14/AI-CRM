@@ -8,6 +8,8 @@ import { env } from '../config/index.js'
 import { ChatCall, ChatMessage, ChatThread } from '../models/Chat.js'
 import { ChatFeedback } from '../models/ChatFeedback.js'
 import { RAG_TYPES } from '../models/RagIndexJob.js'
+import { chatAnswers, chatFirstToken } from '../telemetry/metrics.js'
+import { orgLabel, startSpan } from '../telemetry/tracing.js'
 import { notFound } from '../utils/http.js'
 import { cursorPaginate } from '../utils/queryBuilder.js'
 import * as aiProxy from './aiProxyService.js'
@@ -138,6 +140,7 @@ export function threadTitle(message) {
  * @throws {import('../utils/http.js').AppError} 404 for a thread that is not the caller's, 429, 503
  */
 export async function startChat(actor, body, { signal, log }) {
+  const startedAt = performance.now()
   if (!env.aiEnabled) throw aiProxy.aiUnavailable('AI features are turned off for this workspace.')
   const scope = { orgId: actor.orgId, userId: actor.id }
   const thread = body.threadId ? await ChatThread.findOne({ _id: body.threadId, ...scope }) : null
@@ -156,6 +159,8 @@ export async function startChat(actor, body, { signal, log }) {
   const upstream = await aiProxy.chatStream({ orgId: String(actor.orgId), question: body.message, history }, signal)
   const live = thread ?? (await ChatThread.create({ ...scope, title: threadTitle(body.message) }))
   await ChatMessage.create({ ...scope, threadId: live._id, role: 'user', content: body.message })
+  const span = startSpan('chat.stream', { 'nimbus.org': orgLabel(actor.orgId) })
+  let firstTokenSeen = false
   const upstreamBody = /** @type {ReadableStream<Uint8Array>} */ (upstream.body)
 
   /** @returns {AsyncGenerator<Frame>} */
@@ -170,6 +175,12 @@ export async function startChat(actor, body, { signal, log }) {
       yield { event: 'thread', data: { threadId: String(live._id) } }
       for await (const frame of parseSse(upstreamBody)) {
         if (frame.event === 'token' && typeof frame.data.text === 'string') {
+          if (!firstTokenSeen) {
+            firstTokenSeen = true
+            const ttft = performance.now() - startedAt
+            span.setAttribute('nimbus.ttft_ms', Math.round(ttft))
+            chatFirstToken.observe(ttft / 1000)
+          }
           text += frame.data.text
           yield frame
         } else if (frame.event === 'citations') {
@@ -213,6 +224,11 @@ export async function startChat(actor, body, { signal, log }) {
         return null
       })
       await ChatThread.updateOne({ _id: live._id, ...scope }, { $set: { updatedAt: new Date() } }).catch(() => null)
+      const refused = status === 'complete' && !answered
+      chatAnswers.inc({ status, refused: String(refused) })
+      span.setAttribute('nimbus.status', status)
+      span.setAttribute('nimbus.refused', refused)
+      span.end()
       log.info(
         { event: 'chat_message', status, answered, citations: citations.length, chars: text.length },
         'chat message',

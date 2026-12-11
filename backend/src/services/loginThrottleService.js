@@ -6,6 +6,7 @@ import crypto from 'node:crypto'
 
 import { env } from '../config/index.js'
 import LoginAttempt from '../models/LoginAttempt.js'
+import { loginThrottled } from '../telemetry/metrics.js'
 import { AppError } from '../utils/http.js'
 
 /**
@@ -82,6 +83,7 @@ export async function reserveLoginAttempt(subject) {
   const now = Date.now()
   const waits = results.filter((r) => r.count > r.limit).map((r) => r.expiresAt.getTime() - now)
   if (waits.length === 0) return
+  loginThrottled.inc()
   throw new AppError(
     429,
     'LOGIN_RATE_LIMITED',

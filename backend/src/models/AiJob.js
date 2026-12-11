@@ -28,6 +28,9 @@ const aiJobSchema = new Schema(
     // Exactly what the cache key was computed from, so the worker sends that. Holds lead history text: unset on every
     // path that ends the job (done, failed, the reaper, lead deletion).
     bundle: { type: Schema.Types.Mixed, default: undefined },
+    // The W3C traceparent of the request that queued the job: the worker's span is a child of it, so one trace runs from
+    // the HTTP request through the queue to the AI service. Absent when tracing was off.
+    traceparent: { type: String, default: undefined },
     createdAt: { type: Date, required: true, default: () => new Date() },
   },
   { versionKey: false },

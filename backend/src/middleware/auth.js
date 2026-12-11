@@ -2,6 +2,7 @@
 import jwt from 'jsonwebtoken'
 
 import { env } from '../config/index.js'
+import { tagOrg } from '../telemetry/tracing.js'
 import { unauthorized } from '../utils/http.js'
 
 export function auth(req, res, next) {
@@ -14,6 +15,7 @@ export function auth(req, res, next) {
     // and horizontally scalable.
     const payload = jwt.verify(token, env.jwtAccessSecret)
     req.user = { id: payload.sub, orgId: payload.orgId, role: payload.role }
+    tagOrg(payload.orgId)
     next()
   } catch {
     next(unauthorized('Invalid or expired access token.'))

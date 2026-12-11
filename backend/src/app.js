@@ -6,7 +6,7 @@ import helmet from 'helmet'
 
 import { env } from './config/index.js'
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js'
-import { apiRateLimiter, requestLogger } from './middleware/observability.js'
+import { apiRateLimiter, httpMetrics, requestLogger } from './middleware/observability.js'
 import activitiesRoutes from './routes/activities.routes.js'
 import aiRoutes from './routes/ai.routes.js'
 import authRoutes from './routes/auth.routes.js'
@@ -24,6 +24,7 @@ app.set('trust proxy', env.trustProxy)
 
 // First, so every request gets an id and a log line, even one that fails in body parsing.
 app.use(requestLogger)
+app.use(httpMetrics)
 app.use(helmet())
 app.use(cors({ origin: env.clientOrigin, credentials: true }))
 // Before body parsing, so its errors carry it too: sessions and tenant data must never be kept by a CDN or browser.

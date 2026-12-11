@@ -15,6 +15,7 @@ import { Lead } from '../models/CRM.js'
 import Note from '../models/Note.js'
 import { scopeFor } from '../policies/ownership.js'
 import { scopedPopulate } from '../policies/references.js'
+import { currentTraceparent } from '../telemetry/tracing.js'
 import { notFound } from '../utils/http.js'
 import * as aiProxy from './aiProxyService.js'
 
@@ -306,7 +307,14 @@ export async function requestLeadBrief(actor, leadId, { refresh = false }, log) 
   // The limits guard what costs time or money: jobs that will reach the AI service.
   const counted = await countCall(actor.orgId, lead._id, refresh)
   try {
-    const job = await AiJob.create({ orgId: actor.orgId, leadId: lead._id, key, refresh, bundle })
+    const job = await AiJob.create({
+      orgId: actor.orgId,
+      leadId: lead._id,
+      key,
+      refresh,
+      bundle,
+      traceparent: currentTraceparent() ?? undefined,
+    })
     return queued(job._id, false)
   } catch (err) {
     await AiCall.deleteMany({ _id: { $in: counted } })

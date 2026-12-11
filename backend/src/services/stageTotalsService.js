@@ -7,6 +7,7 @@ import { logger } from '../config/logger.js'
 import Deal from '../models/Deal.js'
 import DealStageTotal from '../models/DealStageTotal.js'
 import Organization from '../models/Organization.js'
+import { stageDrift } from '../telemetry/metrics.js'
 
 /**
  * @typedef {{ stageKey: string, currency?: string | null, value?: number }} DealState What a counter needs to know of
@@ -105,6 +106,7 @@ export async function stageGroups(orgId) {
   const rows = await DealStageTotal.find({ orgId: oid }).select('stageKey currency count value').lean()
   for (const r of rows) {
     if (r.count < 0 || r.value < 0) {
+      stageDrift.inc()
       logger.warn(
         { orgId: String(orgId), stageKey: r.stageKey, currency: r.currency, count: r.count, value: r.value },
         'negative deal stage counter: drift, run scripts/reconcile-stage-totals.js --apply',

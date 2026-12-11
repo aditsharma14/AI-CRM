@@ -12,4 +12,4 @@ USER node
 EXPOSE 5000
 # The worker (same image) overrides this in docker-compose.yml: it has no port to probe.
 HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=3 CMD wget -q -O /dev/null http://127.0.0.1:5000/health || exit 1
-CMD ["node", "src/server.js"]
+CMD ["node", "--import", "./src/telemetry/register.js", "src/server.js"]
