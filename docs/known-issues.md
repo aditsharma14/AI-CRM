@@ -4,6 +4,12 @@ Everything known to be wrong, missing or unverified that isn't a top-level gap i
 plus a record of what has been resolved. Newest resolutions first.
 
 ## Open findings (verified 2026-10-29, updated 2026-11-03; GitHub issue numbers in brackets)
+- **Tracing costs about 9 ms on the lead list** (phase 6, [bench/tracing.md](../bench/tracing.md)): p95 25.5 ms off, 34 ms
+  at sampler 1.0 (+33%), 32 ms at 0.1 (+25%); req/s down 14 to 20%. The board is within noise. Sampling barely helps, because
+  the instrumentations wrap every request and query whether or not the trace is kept. Accepted: tracing is off by default and
+  the list stays far under the 200 ms budget. Workaround: `OTEL_NODE_DISABLED_INSTRUMENTATIONS=express,mongodb` keeps HTTP
+  and fetch spans only. Which instrumentation costs most was not isolated (the runs were too noisy); that moves to phase 9
+  (k6, more runs).
 - **After a password reset, a tab that is already open keeps working for up to 15 minutes.** The reset revokes every
   refresh token, but an access token already in a tab's memory stays valid until it expires (same as role changes, §5).
   The next refresh or reload signs the tab out (the e2e checks this).
