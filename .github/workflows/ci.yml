@@ -36,8 +36,6 @@ jobs:
           $prom check config /p/prometheus.yml
           $prom check rules /p/rules.yml
           $prom test rules /p/rules_test.yml
-      - name: OpenTelemetry collector config
-        run: docker run --rm -v "$PWD/observability/otel-collector.yml:/c.yml:ro" otel/opentelemetry-collector-contrib:0.116.0 validate --config=/c.yml
 
   # The FastAPI service: ruff lint and format, and pytest (a placeholder until S2.1 builds the app).
   # Dev tools only; the runtime requirements join when there are real tests to run.

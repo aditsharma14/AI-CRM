@@ -4,6 +4,12 @@ Everything known to be wrong, missing or unverified that isn't a top-level gap i
 plus a record of what has been resolved. Newest resolutions first.
 
 ## Open findings (verified 2026-10-29, updated 2026-11-03; GitHub issue numbers in brackets)
+- **The observability stack has never been started** (phase 6): there was no Docker where it was written. promtool checks
+  the Prometheus config and runs the alert unit tests in CI, but the collector config, the compose profile and the Grafana
+  provisioning are only checked for structure ([observability-config.test.js](../backend/tests/observability-config.test.js)).
+  A CI step running `otelcol-contrib validate` failed on the runner (`exec /otelcol-contrib: no such file or directory`
+  with `otel/opentelemetry-collector-contrib:0.116.0`) and was removed; the same image tag is in the compose profile, so
+  the first `docker compose --profile observability up` may need another tag.
 - **Tracing costs about 9 ms on the lead list** (phase 6, [bench/tracing.md](../bench/tracing.md)): p95 25.5 ms off, 34 ms
   at sampler 1.0 (+33%), 32 ms at 0.1 (+25%); req/s down 14 to 20%. The board is within noise. Sampling barely helps, because
   the instrumentations wrap every request and query whether or not the trace is kept. Accepted: tracing is off by default and
