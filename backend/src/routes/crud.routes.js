@@ -3,17 +3,14 @@ import { Router } from 'express'
 
 import { auth } from '../middleware/auth.js'
 import { requirePermission, validate } from '../middleware/guards.js'
-import { Company, Contact } from '../models/CRM.js'
 import Note from '../models/Note.js'
 import { entityModel } from '../policies/references.js'
 import { idParam } from '../schemas/common.js'
 import {
   companyCreate,
-  companyList,
   companyListQuery,
   companyUpdate,
   contactCreate,
-  contactList,
   contactListQuery,
   contactUpdate,
   noteCreate,
@@ -21,8 +18,9 @@ import {
   noteListQuery,
   noteUpdate,
 } from '../schemas/crm.js'
+import { crud as companiesCrud } from '../services/companiesService.js'
+import { crud as contactsCrud } from '../services/contactsService.js'
 import { createCrudService } from '../services/crudService.js'
-import { reindexCompanyDependents } from '../services/ragIndexService.js'
 import { apiResponse, asyncHandler } from '../utils/http.js'
 
 /** The five REST endpoints for one resource, behind auth, for app.js to mount at the resource's path. */
@@ -76,31 +74,17 @@ function crudRouter(service, { createSchema, updateSchema, listSchema }) {
   return router
 }
 
-export const contactsRoutes = crudRouter(
-  createCrudService(Contact, {
-    resource: 'contact',
-    list: contactList,
-    searchFields: ['name', 'email'],
-    populate: { path: 'companyId', select: 'name' },
-    activityLabel: 'Contact',
-    indexAs: 'contact',
-    references: (body) => [{ field: 'companyId', model: Company, ids: body.companyId }],
-  }),
-  { createSchema: contactCreate, updateSchema: contactUpdate, listSchema: contactListQuery },
-)
+export const contactsRoutes = crudRouter(contactsCrud, {
+  createSchema: contactCreate,
+  updateSchema: contactUpdate,
+  listSchema: contactListQuery,
+})
 
-export const companiesRoutes = crudRouter(
-  createCrudService(Company, {
-    resource: 'company',
-    list: companyList,
-    searchFields: ['name'],
-    activityLabel: 'Company',
-    indexAs: 'company',
-    // The name is part of the text of every lead, deal and contact that mentions the company.
-    onChange: reindexCompanyDependents,
-  }),
-  { createSchema: companyCreate, updateSchema: companyUpdate, listSchema: companyListQuery },
-)
+export const companiesRoutes = crudRouter(companiesCrud, {
+  createSchema: companyCreate,
+  updateSchema: companyUpdate,
+  listSchema: companyListQuery,
+})
 
 export const notesRoutes = crudRouter(
   createCrudService(Note, {

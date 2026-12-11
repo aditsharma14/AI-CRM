@@ -8,6 +8,7 @@ import mongoose from 'mongoose'
 import { connectDB, env } from './config/index.js'
 import { logger } from './config/logger.js'
 import { startWorker } from './services/aiJobService.js'
+import { startImportWorker } from './services/importService.js'
 import { startRelay } from './services/webhookRelayService.js'
 import { startMetricsServer } from './telemetry/metricsServer.js'
 import { shutdownTelemetry } from './telemetry/sdk.js'
@@ -33,6 +34,7 @@ const onBeat = () => {
 }
 const worker = startWorker({ log: logger, onBeat })
 const relay = startRelay({ log: logger, onBeat })
+const importer = startImportWorker({ log: logger, onBeat })
 logger.info(
   { workerId: worker.workerId, leaseMs: env.aiJobLeaseMs, pollMs: env.aiWorkerPollMs, aiEnabled: env.aiEnabled },
   'ai worker started',
@@ -44,7 +46,7 @@ for (const signal of ['SIGTERM', 'SIGINT']) {
     if (stopping) return
     stopping = true
     logger.info({ workerId: worker.workerId, signal }, 'ai worker stopping: finishing the job in hand')
-    await Promise.all([worker.stop(), relay.stop()])
+    await Promise.all([worker.stop(), relay.stop(), importer.stop()])
     await mongoose.disconnect()
     await shutdownTelemetry()
     logger.info({ workerId: worker.workerId }, 'ai worker stopped')

@@ -12,6 +12,7 @@ import aiRoutes from './routes/ai.routes.js'
 import authRoutes from './routes/auth.routes.js'
 import { companiesRoutes, contactsRoutes, notesRoutes } from './routes/crud.routes.js'
 import dealsRoutes from './routes/deals.routes.js'
+import { exportsRoutes, importsRoutes } from './routes/imports.routes.js'
 import { dashboardRoutes, searchRoutes } from './routes/insights.routes.js'
 import integrationsRoutes from './routes/integrations.routes.js'
 import leadsRoutes from './routes/leads.routes.js'
@@ -59,6 +60,8 @@ app.use('/api/v1/search', searchRoutes)
 app.use('/api/v1/dashboard', dashboardRoutes)
 app.use('/api/v1/ai', aiRoutes)
 app.use('/api/v1/integrations', integrationsRoutes)
+app.use('/api/v1/imports', importsRoutes)
+app.use('/api/v1/exports', exportsRoutes)
 
 app.use(notFoundHandler)
 app.use(errorHandler)

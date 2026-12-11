@@ -40,6 +40,16 @@ export async function logActivity({ orgId, userId, action, entityType, entityId,
 }
 
 /**
+ * Audit entry for a bulk action that is not one record's write: a CSV export, a finished import.
+ * @param {{ orgId: string | ObjectId, userId: string | ObjectId, action: 'import' | 'export', message: string }} entry
+ * @param {WriteOptions} [options]
+ * @returns {Promise<void>}
+ */
+export async function logBulk({ orgId, userId, action, message }, { session } = {}) {
+  await ActivityLog.create([{ orgId, userId, action, message }], { session })
+}
+
+/**
  * In-app notification for one specific user.
  * @param {LogEntry} entry
  * @param {WriteOptions} [options]
