@@ -119,7 +119,7 @@ function view(job) {
     rowCount: job.rowCount,
     mapping: job.mapping,
     progress: job.progress,
-    errors: job.errors,
+    errors: job.rowErrors,
     error: job.error,
     createdAt: job.createdAt,
     startedAt: job.startedAt,
@@ -441,7 +441,7 @@ export async function runJob(job, { workerId, leaseMs = env.aiJobLeaseMs, log })
           }
         }
         const refused = work.filter((r) => r.status === 'invalid')
-        const room = Math.max(0, MAX_ERRORS - (job.errors?.length ?? 0))
+        const room = Math.max(0, MAX_ERRORS - (job.rowErrors?.length ?? 0))
         const lease = await ImportJob.updateOne(
           mine,
           {
@@ -453,7 +453,7 @@ export async function runJob(job, { workerId, leaseMs = env.aiJobLeaseMs, log })
               'progress.skippedDuplicates': work.filter((r) => r.status.startsWith('duplicate')).length,
             },
             $push: {
-              errors: {
+              rowErrors: {
                 $each: refused.slice(0, room).map((r) => ({ line: r.line, message: (r.errors ?? []).join('; ') })),
               },
             },

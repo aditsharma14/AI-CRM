@@ -34,7 +34,8 @@ const importJobSchema = new Schema(
       invalid: { type: Number, default: 0 },
     },
     // The first rows that were refused, for the person to fix: { line, message }.
-    errors: { type: [new Schema({ line: Number, message: String }, { _id: false })], default: [] },
+    // (Not `errors`: Mongoose reserves that name.)
+    rowErrors: { type: [new Schema({ line: Number, message: String }, { _id: false })], default: [] },
     error: { type: new Schema({ code: String, message: String }, { _id: false }), default: null },
     attempts: { type: Number, default: 0 },
     lockedBy: { type: String, default: null },

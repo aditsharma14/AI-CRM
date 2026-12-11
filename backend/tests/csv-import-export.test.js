@@ -172,6 +172,7 @@ describe('apply', () => {
       progress: { processed: 4, created: 2, skippedDuplicates: 1, invalid: 1 },
     })
     expect(job.csv).toBeUndefined()
+    expect(job.errors).toEqual([{ line: 4, message: expect.stringMatching(/name/i) }])
     expect(await ImportJob.findById(body.data._id).lean()).not.toHaveProperty('csv')
     const events = await OutboxEvent.find({ orgId: ctx.org._id, type: 'lead.created' }).lean()
     expect(events).toHaveLength(2)

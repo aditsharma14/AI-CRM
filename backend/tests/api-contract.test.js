@@ -4,6 +4,7 @@
 // After an intended API change: UPDATE_CONTRACT=1 npx vitest run tests/api-contract.test.js, then review the diff.
 import { readFileSync, writeFileSync } from 'node:fs'
 
+import mongoose from 'mongoose'
 import request from 'supertest'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
@@ -11,6 +12,7 @@ import { checkShape, mergeShapes, shapeOf } from '../../contracts/shape.js'
 import app from '../src/app.js'
 import { env } from '../src/config/index.js'
 import Organization from '../src/models/Organization.js'
+import WebhookDelivery from '../src/models/WebhookDelivery.js'
 import { resetAiBriefState } from '../src/services/aiBriefService.js'
 import { drain } from '../src/services/aiJobService.js'
 import { startAiStub } from './aiStub.js'
@@ -36,12 +38,17 @@ let token = ''
 let cookie = ''
 
 /** One call as the signed-in owner (or `as`), recorded under `endpoint`, whose status must be `status`. */
-async function hit(endpoint, status, { path, body, query, as = token, withCookie = false, method: verb } = {}) {
+async function hit(
+  endpoint,
+  status,
+  { path, body, query, as = token, withCookie = false, method: verb, contentType } = {},
+) {
   const [first, template] = endpoint.split(' ')
   const method = verb ?? (template ? first : 'GET')
   const req = request(app)[method.toLowerCase()](`/api/v1${path ?? template}`)
   if (as) req.set('Authorization', `Bearer ${as}`)
   if (withCookie) req.set('Cookie', cookie)
+  if (contentType) req.set('Content-Type', contentType)
   if (query) req.query(query)
   const res = await (body === undefined ? req : req.send(body))
   expect(res.status, `${endpoint} -> ${JSON.stringify(res.body)}`).toBe(status)
@@ -96,6 +103,68 @@ beforeAll(async () => {
     .send({ name: 'Follow-up', subject: 'Following up', body: 'Hi {{name}}' })
   await hit('GET /org/email-templates', 200)
   await hit('GET /config', 200, { as: '' })
+
+  // ---- integrations: webhook endpoints and their delivery log
+  const hook = await dataOf('POST /integrations/webhooks', 201, {
+    body: {
+      url: 'https://93.184.216.34/hooks/nimbus',
+      events: ['lead.created', 'deal.stage_changed'],
+      description: 'CRM sync',
+    },
+  })
+  const hookPath = `/integrations/webhooks/${hook._id}`
+  await hit('GET /integrations/webhooks', 200)
+  await hit('PATCH /integrations/webhooks/:id', 200, { path: hookPath, body: { description: 'CRM sync (prod)' } })
+  await hit('POST /integrations/webhooks/:id/rotate-secret', 200, {
+    path: `${hookPath}/rotate-secret`,
+    body: { overlapHours: 1 },
+  })
+  const oid = () => new mongoose.Types.ObjectId()
+  const delivery = (fields) =>
+    WebhookDelivery.create({
+      orgId,
+      endpointId: hook._id,
+      eventId: oid(),
+      eventType: 'lead.created',
+      aggregateId: oid(),
+      version: 1,
+      body: '{}',
+      ...fields,
+    })
+  const dead = await delivery({
+    state: 'dead',
+    attempts: 6,
+    lastStatus: 500,
+    lastError: 'HTTP 500',
+    finishedAt: new Date(),
+    attemptLog: [{ at: new Date(), status: 500, latencyMs: 41, error: 'HTTP 500' }],
+  })
+  await delivery({
+    state: 'done',
+    attempts: 1,
+    lastStatus: 200,
+    finishedAt: new Date(),
+    expireAt: new Date(Date.now() + 86_400_000),
+    attemptLog: [{ at: new Date(), status: 200, latencyMs: 12, error: null }],
+  })
+  await hit('GET /integrations/webhooks/:id/deliveries', 200, { path: `${hookPath}/deliveries` })
+  await hit('POST /integrations/webhooks/:id/deliveries/:deliveryId/redeliver', 200, {
+    path: `${hookPath}/deliveries/${dead._id}/redeliver`,
+  })
+  await hit('DELETE /integrations/webhooks/:id', 200, { path: hookPath })
+
+  // ---- CSV import (a job a worker runs) and the preview in front of it
+  const upload = await dataOf('POST /imports', 201, {
+    query: { resource: 'lead', filename: 'people.csv' },
+    contentType: 'text/csv',
+    body: 'Name,Email\nAda Lovelace,ada@contract.test\n,missing@contract.test',
+  })
+  const importPath = `/imports/${upload._id}`
+  const mapping = { name: 'Name', email: 'Email' }
+  await hit('POST /imports/:id/preview', 200, { path: `${importPath}/preview`, body: { mapping } })
+  await hit('POST /imports/:id/apply', 200, { path: `${importPath}/apply`, body: { mapping, dryRun: true } })
+  await hit('POST /imports/:id/apply', 202, { path: `${importPath}/apply`, body: { mapping } })
+  await hit('GET /imports/:id', 200, { path: importPath })
 
   // ---- companies, contacts
   const company = await dataOf('POST /companies', 201, {

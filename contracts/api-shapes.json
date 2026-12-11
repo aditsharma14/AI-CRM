@@ -39,6 +39,14 @@
     "error": "null",
     "meta": "null"
   },
+  "DELETE /integrations/webhooks/:id": {
+    "success": "boolean",
+    "data": {
+      "deleted": "boolean"
+    },
+    "error": "null",
+    "meta": "null"
+  },
   "DELETE /leads/:id": {
     "success": "boolean",
     "data": "null",
@@ -56,6 +64,7 @@
     "data": [
       {
         "_id": "id",
+        "version?": "number",
         "orgId": "id",
         "type": "string",
         "title": "string",
@@ -68,7 +77,6 @@
         "createdAt": "date",
         "updatedAt": "date",
         "__v": "number",
-        "version?": "number",
         "linkedTo?": {
           "entityType": "string",
           "entityId": "id"
@@ -96,6 +104,7 @@
         "entityId": "id"
       },
       "_id": "id",
+      "version?": "number",
       "orgId": "id",
       "type": "string",
       "title": "string",
@@ -110,8 +119,7 @@
       "status": "string",
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number",
-      "version?": "number"
+      "__v": "number"
     },
     "error": "null",
     "meta": "null"
@@ -207,13 +215,13 @@
     "data": [
       {
         "_id": "id",
+        "version?": "number",
         "orgId": "id",
         "name": "string",
         "ownerId": "id",
         "createdAt": "date",
         "updatedAt": "date",
         "__v": "number",
-        "version?": "number",
         "domain?": "string",
         "industry?": "string",
         "size?": "string"
@@ -231,6 +239,7 @@
     "success": "boolean",
     "data": {
       "_id": "id",
+      "version?": "number",
       "orgId": "id",
       "name": "string",
       "domain?": "string",
@@ -239,8 +248,7 @@
       "ownerId": "id",
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number",
-      "version?": "number"
+      "__v": "number"
     },
     "error": "null",
     "meta": "null"
@@ -259,6 +267,7 @@
     "data": [
       {
         "_id": "id",
+        "version?": "number",
         "orgId": "id",
         "name": "string",
         "ownerId": "id",
@@ -266,7 +275,6 @@
         "createdAt": "date",
         "updatedAt": "date",
         "__v": "number",
-        "version?": "number",
         "email?": "string",
         "phone?": "string",
         "title?": "string",
@@ -288,6 +296,7 @@
     "success": "boolean",
     "data": {
       "_id": "id",
+      "version?": "number",
       "orgId": "id",
       "name": "string",
       "email?": "string",
@@ -301,8 +310,7 @@
       "tags": ["string"],
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number",
-      "version?": "number"
+      "__v": "number"
     },
     "error": "null",
     "meta": "null"
@@ -384,6 +392,7 @@
     "data": [
       {
         "_id": "id",
+        "version?": "number",
         "orgId": "id",
         "title": "string",
         "value": "number",
@@ -401,7 +410,6 @@
         "createdAt": "date",
         "updatedAt": "date",
         "__v": "number",
-        "version?": "number",
         "companyId?": {
           "_id": "id",
           "name": "string"
@@ -422,6 +430,7 @@
     "success": "boolean",
     "data": {
       "_id": "id",
+      "version?": "number",
       "orgId": "id",
       "title": "string",
       "value": "number",
@@ -444,7 +453,6 @@
       "createdAt": "date",
       "updatedAt": "date",
       "__v": "number",
-      "version?": "number",
       "closedAt?": "date",
       "wonLostReason?": "string"
     },
@@ -470,6 +478,7 @@
           "deals": [
             {
               "_id": "id",
+              "version?": "number",
               "orgId": "id",
               "title": "string",
               "value": "number",
@@ -482,7 +491,6 @@
               "createdAt": "date",
               "updatedAt": "date",
               "__v": "number",
-              "version?": "number",
               "companyId?": {
                 "_id": "id",
                 "name": "string"
@@ -503,11 +511,94 @@
     "error": "null",
     "meta": "null"
   },
+  "GET /imports/:id": {
+    "success": "boolean",
+    "data": {
+      "_id": "id",
+      "resource": "string",
+      "filename": "string",
+      "state": "string",
+      "headers": ["string"],
+      "rowCount": "number",
+      "mapping": {
+        "name": "string",
+        "email": "string"
+      },
+      "progress": {
+        "cursor": "number",
+        "processed": "number",
+        "created": "number",
+        "skippedDuplicates": "number",
+        "invalid": "number"
+      },
+      "errors": [],
+      "error": "null",
+      "createdAt": "date",
+      "finishedAt": "null"
+    },
+    "error": "null",
+    "meta": "null"
+  },
+  "GET /integrations/webhooks": {
+    "success": "boolean",
+    "data": [
+      {
+        "_id": "id",
+        "url": "string",
+        "description": "string",
+        "events": ["string"],
+        "active": "boolean",
+        "secretHint": "string",
+        "previousSecretExpiresAt": "null",
+        "consecutiveFailures": "number",
+        "disabledAt": "null",
+        "disabledReason": "null",
+        "createdAt": "date",
+        "updatedAt": "date"
+      }
+    ],
+    "error": "null",
+    "meta": "null"
+  },
+  "GET /integrations/webhooks/:id/deliveries": {
+    "success": "boolean",
+    "data": [
+      {
+        "_id": "id",
+        "orgId": "id",
+        "endpointId": "id",
+        "eventId": "id",
+        "eventType": "string",
+        "aggregateId": "id",
+        "version?": "number",
+        "state": "string",
+        "attempts": "number",
+        "lastStatus": "number",
+        "lastError": "null|string",
+        "attemptLog": [
+          {
+            "at": "date",
+            "status": "number",
+            "latencyMs": "number",
+            "error": "null|string"
+          }
+        ],
+        "redeliveries": "number",
+        "finishedAt": "date",
+        "expireAt?": "date",
+        "nextAttemptAt": "date",
+        "createdAt": "date"
+      }
+    ],
+    "error": "null",
+    "meta": "null"
+  },
   "GET /leads": {
     "success": "boolean",
     "data": [
       {
         "_id": "id",
+        "version?": "number",
         "orgId": "id",
         "name": "string",
         "status": "string",
@@ -516,7 +607,6 @@
         "createdAt": "date",
         "updatedAt": "date",
         "__v": "number",
-        "version?": "number",
         "companyId?": {
           "_id": "id",
           "name": "string"
@@ -539,6 +629,7 @@
     "success": "boolean",
     "data": {
       "_id": "id",
+      "version?": "number",
       "orgId": "id",
       "name": "string",
       "email?": "string",
@@ -553,8 +644,7 @@
       "ownerId": "id",
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number",
-      "version?": "number"
+      "__v": "number"
     },
     "error": "null",
     "meta": "null"
@@ -564,6 +654,7 @@
     "data": [
       {
         "_id": "id",
+        "version?": "number",
         "orgId": "id",
         "entityType": "string",
         "entityId": "id",
@@ -575,8 +666,7 @@
         },
         "createdAt": "date",
         "updatedAt": "date",
-        "__v": "number",
-        "version?": "number"
+        "__v": "number"
       }
     ],
     "error": "null",
@@ -742,6 +832,7 @@
         "entityId": "id"
       },
       "_id": "id",
+      "version?": "number",
       "orgId": "id",
       "type": "string",
       "title": "string",
@@ -753,8 +844,7 @@
       "status": "string",
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number",
-      "version?": "number"
+      "__v": "number"
     },
     "error": "null",
     "meta": "null"
@@ -767,6 +857,7 @@
         "entityId": "id"
       },
       "_id": "id",
+      "version?": "number",
       "orgId": "id",
       "type": "string",
       "title": "string",
@@ -778,8 +869,7 @@
       "status": "string",
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number",
-      "version?": "number"
+      "__v": "number"
     },
     "error": "null",
     "meta": "null"
@@ -788,6 +878,7 @@
     "success": "boolean",
     "data": {
       "_id": "id",
+      "version?": "number",
       "orgId": "id",
       "name": "string",
       "domain": "string",
@@ -796,8 +887,7 @@
       "ownerId": "id",
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number",
-      "version?": "number"
+      "__v": "number"
     },
     "error": "null",
     "meta": "null"
@@ -806,6 +896,7 @@
     "success": "boolean",
     "data": {
       "_id": "id",
+      "version?": "number",
       "orgId": "id",
       "name": "string",
       "email": "string",
@@ -816,8 +907,7 @@
       "tags": ["string"],
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number",
-      "version?": "number"
+      "__v": "number"
     },
     "error": "null",
     "meta": "null"
@@ -826,6 +916,7 @@
     "success": "boolean",
     "data": {
       "_id": "id",
+      "version?": "number",
       "orgId": "id",
       "title": "string",
       "value": "number",
@@ -840,7 +931,6 @@
       "createdAt": "date",
       "updatedAt": "date",
       "__v": "number",
-      "version?": "number",
       "closedAt?": "date",
       "wonLostReason?": "string"
     },
@@ -851,6 +941,7 @@
     "success": "boolean",
     "data": {
       "_id": "id",
+      "version?": "number",
       "orgId": "id",
       "title": "string",
       "value": "number",
@@ -864,10 +955,28 @@
       "createdAt": "date",
       "updatedAt": "date",
       "__v": "number",
-      "version?": "number",
       "closedAt?": "date",
       "wonLostReason?": "string",
       "convertedFromLeadId?": "id"
+    },
+    "error": "null",
+    "meta": "null"
+  },
+  "PATCH /integrations/webhooks/:id": {
+    "success": "boolean",
+    "data": {
+      "_id": "id",
+      "url": "string",
+      "description": "string",
+      "events": ["string"],
+      "active": "boolean",
+      "secretHint": "string",
+      "previousSecretExpiresAt": "null",
+      "consecutiveFailures": "number",
+      "disabledAt": "null",
+      "disabledReason": "null",
+      "createdAt": "date",
+      "updatedAt": "date"
     },
     "error": "null",
     "meta": "null"
@@ -876,6 +985,7 @@
     "success": "boolean",
     "data": {
       "_id": "id",
+      "version?": "number",
       "orgId": "id",
       "name": "string",
       "email": "string",
@@ -887,8 +997,7 @@
       "ownerId": "id",
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number",
-      "version?": "number"
+      "__v": "number"
     },
     "error": "null",
     "meta": "null"
@@ -897,6 +1006,7 @@
     "success": "boolean",
     "data": {
       "_id": "id",
+      "version?": "number",
       "orgId": "id",
       "entityType": "string",
       "entityId": "id",
@@ -904,8 +1014,7 @@
       "authorId": "id",
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number",
-      "version?": "number"
+      "__v": "number"
     },
     "error": "null",
     "meta": "null"
@@ -937,6 +1046,7 @@
   "POST /activities": {
     "success": "boolean",
     "data": {
+      "version?": "number",
       "orgId": "id",
       "type": "string",
       "title": "string",
@@ -954,7 +1064,6 @@
       "createdAt": "date",
       "updatedAt": "date",
       "__v": "number",
-      "version?": "number",
       "startAt?": "date",
       "endAt?": "date"
     },
@@ -1057,6 +1166,7 @@
   "POST /companies": {
     "success": "boolean",
     "data": {
+      "version?": "number",
       "orgId": "id",
       "name": "string",
       "domain?": "string",
@@ -1066,8 +1176,7 @@
       "_id": "id",
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number",
-      "version?": "number"
+      "__v": "number"
     },
     "error": "null",
     "meta": "null"
@@ -1075,6 +1184,7 @@
   "POST /contacts": {
     "success": "boolean",
     "data": {
+      "version?": "number",
       "orgId": "id",
       "name": "string",
       "email?": "string",
@@ -1086,8 +1196,7 @@
       "_id": "id",
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number",
-      "version?": "number"
+      "__v": "number"
     },
     "error": "null",
     "meta": "null"
@@ -1095,6 +1204,7 @@
   "POST /deals": {
     "success": "boolean",
     "data": {
+      "version?": "number",
       "orgId": "id",
       "title": "string",
       "value": "number",
@@ -1108,8 +1218,177 @@
       "_id": "id",
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number",
-      "version?": "number"
+      "__v": "number"
+    },
+    "error": "null",
+    "meta": "null"
+  },
+  "POST /imports": {
+    "success": "boolean",
+    "data": {
+      "_id": "id",
+      "resource": "string",
+      "filename": "string",
+      "state": "string",
+      "headers": ["string"],
+      "rowCount": "number",
+      "mapping": "null",
+      "progress": {
+        "cursor": "number",
+        "processed": "number",
+        "created": "number",
+        "skippedDuplicates": "number",
+        "invalid": "number"
+      },
+      "errors": [],
+      "error": "null",
+      "createdAt": "date",
+      "finishedAt": "null",
+      "sample": [["string"]],
+      "suggestedMapping": {
+        "name": "string",
+        "email": "string"
+      }
+    },
+    "error": "null",
+    "meta": "null"
+  },
+  "POST /imports/:id/apply": {
+    "success": "boolean",
+    "data": {
+      "counts?": {
+        "total": "number",
+        "valid": "number",
+        "invalid": "number",
+        "duplicateInFile": "number",
+        "duplicateExisting": "number"
+      },
+      "issues?": [
+        {
+          "line": "number",
+          "status": "string",
+          "data": {
+            "email": "string"
+          },
+          "errors": ["string"]
+        }
+      ],
+      "_id?": "id",
+      "resource?": "string",
+      "filename?": "string",
+      "state?": "string",
+      "headers?": ["string"],
+      "rowCount?": "number",
+      "mapping?": {
+        "name": "string",
+        "email": "string"
+      },
+      "progress?": {
+        "cursor": "number",
+        "processed": "number",
+        "created": "number",
+        "skippedDuplicates": "number",
+        "invalid": "number"
+      },
+      "errors?": [],
+      "error?": "null",
+      "createdAt?": "date",
+      "finishedAt?": "null"
+    },
+    "error": "null",
+    "meta": "null"
+  },
+  "POST /imports/:id/preview": {
+    "success": "boolean",
+    "data": {
+      "counts": {
+        "total": "number",
+        "valid": "number",
+        "invalid": "number",
+        "duplicateInFile": "number",
+        "duplicateExisting": "number"
+      },
+      "rows": [
+        {
+          "line": "number",
+          "status": "string",
+          "data": {
+            "name?": "string",
+            "email": "string"
+          },
+          "errors?": ["string"]
+        }
+      ]
+    },
+    "error": "null",
+    "meta": "null"
+  },
+  "POST /integrations/webhooks": {
+    "success": "boolean",
+    "data": {
+      "_id": "id",
+      "url": "string",
+      "description": "string",
+      "events": ["string"],
+      "active": "boolean",
+      "secretHint": "string",
+      "previousSecretExpiresAt": "null",
+      "consecutiveFailures": "number",
+      "disabledAt": "null",
+      "disabledReason": "null",
+      "createdAt": "date",
+      "updatedAt": "date",
+      "secret": "string"
+    },
+    "error": "null",
+    "meta": "null"
+  },
+  "POST /integrations/webhooks/:id/deliveries/:deliveryId/redeliver": {
+    "success": "boolean",
+    "data": {
+      "_id": "id",
+      "orgId": "id",
+      "endpointId": "id",
+      "eventId": "id",
+      "eventType": "string",
+      "aggregateId": "id",
+      "version?": "number",
+      "state": "string",
+      "attempts": "number",
+      "lastStatus": "null",
+      "lastError": "null",
+      "attemptLog": [
+        {
+          "at": "date",
+          "status": "number",
+          "latencyMs": "number",
+          "error": "string"
+        }
+      ],
+      "redeliveries": "number",
+      "finishedAt": "null",
+      "nextAttemptAt": "date",
+      "createdAt": "date"
+    },
+    "error": "null",
+    "meta": "null"
+  },
+  "POST /integrations/webhooks/:id/rotate-secret": {
+    "success": "boolean",
+    "data": {
+      "_id": "id",
+      "url": "string",
+      "description": "string",
+      "events": ["string"],
+      "active": "boolean",
+      "secretHint": "string",
+      "previousSecretExpiresAt": "date",
+      "consecutiveFailures": "number",
+      "disabledAt": "null",
+      "disabledReason": "null",
+      "createdAt": "date",
+      "updatedAt": "date",
+      "secret": "string"
     },
     "error": "null",
     "meta": "null"
@@ -1117,6 +1396,7 @@
   "POST /leads": {
     "success": "boolean",
     "data": {
+      "version?": "number",
       "orgId": "id",
       "name": "string",
       "email?": "string",
@@ -1129,8 +1409,7 @@
       "_id": "id",
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number",
-      "version?": "number"
+      "__v": "number"
     },
     "error": "null",
     "meta": "null"
@@ -1138,6 +1417,7 @@
   "POST /leads/:id/convert": {
     "success": "boolean",
     "data": {
+      "version?": "number",
       "orgId": "id",
       "title": "string",
       "value": "number",
@@ -1152,8 +1432,7 @@
       "_id": "id",
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number",
-      "version?": "number"
+      "__v": "number"
     },
     "error": "null",
     "meta": "null"
@@ -1161,6 +1440,7 @@
   "POST /notes": {
     "success": "boolean",
     "data": {
+      "version?": "number",
       "orgId": "id",
       "entityType": "string",
       "entityId": "id",
@@ -1169,8 +1449,7 @@
       "_id": "id",
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number",
-      "version?": "number"
+      "__v": "number"
     },
     "error": "null",
     "meta": "null"
