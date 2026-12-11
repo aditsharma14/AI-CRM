@@ -49,7 +49,9 @@ await mongoose.connect(BENCH_URI, { autoIndex: false })
 await syncIndexes()
 const db = mongoose.connection.db
 
-const api = spawn(process.execPath, ['src/server.js'], {
+// Started the way production starts it (`npm start`): the telemetry hook is a no-op unless OTEL_ENABLED=true in the
+// environment, which scripts/bench/tracing.mjs sets to measure the cost of tracing.
+const api = spawn(process.execPath, ['--import', './src/telemetry/register.js', 'src/server.js'], {
   cwd: new URL('../../backend/', import.meta.url),
   env: {
     ...process.env,
@@ -62,6 +64,7 @@ const api = spawn(process.execPath, ['src/server.js'], {
     CLIENT_ORIGIN: 'http://localhost:5173',
     RATE_LIMIT_MAX: '1000000000',
     LOG_LEVEL: 'silent',
+    METRICS_PORT: '0',
   },
   stdio: ['ignore', 'ignore', 'inherit'],
 })
@@ -91,6 +94,11 @@ const token = session?.accessToken
 if (!token) throw new Error(`bench: sign-in failed (${login.status}); run scripts/bench/seed.mjs first`)
 const headers = { authorization: `Bearer ${token}` }
 ENDPOINTS.push(['deal board, one owner', `/deals/board?ownerId=${session.user.id}`])
+// BENCH_ONLY="lead list (default sort),deal board": only the endpoints whose name is listed (the tracing comparison).
+if (process.env.BENCH_ONLY) {
+  const only = process.env.BENCH_ONLY.split(',')
+  ENDPOINTS.splice(0, ENDPOINTS.length, ...ENDPOINTS.filter(([name]) => only.includes(name)))
+}
 
 /** A plan tree as one line, outermost stage first: "LIMIT > FETCH > IXSCAN {orgId_1_status_1}". */
 function stages(plan) {

@@ -41,6 +41,8 @@ Read this before changing anything. Overview: [readme.md](readme.md). History: [
 | [backend/src/models/](backend/src/models/) | Mongoose schemas. `Organization` is the tenant root; `CRM.js` = Lead/Contact/Company; `Logs.js` = audit + notification; `DealStageTotal.js` = per-stage deal counters |
 | [backend/src/schemas/](backend/src/schemas/) | Every Zod request schema plus its `z.infer` typedef. Routes import them; services use the types |
 | [backend/src/types/](backend/src/types/) | Shared JSDoc typedefs (`AuthUser`, `ApiResponse<T>`, …) and the `Express.Request` augmentation |
+| [backend/src/telemetry/](backend/src/telemetry/) | Tracing and metrics: `sdk.js` + `register.js` (started with `node --import`, before Express), `sanitize.js` (the allowlist on the exporter), `tracing.js` (span helpers, `traceparent`), `metrics.js` + `metricsServer.js` (Prometheus on an internal port). [ADR 0021](docs/adr/0021-telemetry-is-opt-in-allowlisted-and-internal.md) |
+| [observability/](observability/) | The compose profile `observability`: collector, Prometheus (`rules.yml`: SLO burn-rate alerts, tested by `rules_test.yml`), Grafana provisioning and 3 dashboards. SLOs: [docs/slo.md](docs/slo.md) |
 | [backend/src/utils/](backend/src/utils/) | `http.js` envelope + errors, `validators.js` Zod fragments, `queryBuilder.js`, `permissions.js` |
 | [frontend/src/api/](frontend/src/api/) | Axios instance, in-memory access token, refresh-on-401 |
 | [frontend/src/context/](frontend/src/context/) | `SessionContext`: bootstrap, login/logout, `can()` |
@@ -197,6 +199,9 @@ docker compose up --build                     # client, api, worker, ai, mongo; 
 | `LOGIN_THROTTLE_KEY` | backend | production: yes (32+ characters, not a placeholder, not the JWT secret); else a dev default | yes (keys the login throttle's account hash) |
 | `CLIENT_ORIGIN` | backend | yes | yes (CORS) |
 | `AI_ENABLED`, `AI_SERVICE_URL`, `AI_INTERNAL_TOKEN`, `AI_TIMEOUT_MS`, `AI_JOB_LEASE_MS`, `AI_WORKER_POLL_MS` | backend | token: when AI is on | yes (kill switch, default off; compose on; the worker's lease and poll: [docs/ai.md](docs/ai.md#configuration)) |
+| `OTEL_ENABLED`, `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_TRACES_SAMPLER_ARG` | backend, worker, AI | no (`false`, `http://localhost:4318`, `1`) | yes (tracing is off unless `OTEL_ENABLED=true`; the backend's `register.js` reads them before config loads; [DESIGN](docs/DESIGN.md#observability)) |
+| `METRICS_HOST`, `METRICS_PORT`, `WORKER_METRICS_PORT`; AI: `AI_METRICS_HOST`, `AI_METRICS_PORT` | backend, worker, AI | no (`127.0.0.1`, `9464`, `9465`; `9466`; `0` = off) | yes (the internal `/metrics` listeners; compose binds `0.0.0.0` and publishes none) |
+| `GRAFANA_ADMIN_PASSWORD` | compose profile `observability` | profile only: yes (12+ characters, never `admin`) | yes (Grafana refuses to start without it) |
 | `ACCESS_TOKEN_TTL` | backend | no (`15m`) | yes |
 | `REFRESH_TOKEN_TTL` | backend | no (`7d`; `30s`/`15m`/`2h`/`7d` form, checked at boot) | yes (refresh cookie lifetime) |
 | `NODE_ENV`, `PORT`, `LOG_LEVEL` | backend | no (`LOG_LEVEL`: `info`; `silent` under test) | yes |

@@ -349,6 +349,16 @@ Ask a question; the answer streams in, citing the records it rests on, or says i
   questions refused; 0 of 5 near-miss or other-tenant-only questions refused (the lexical reranker cannot tell them
   apart: [ADR 0017](adr/0017-hybrid-retrieval-with-rerank-and-a-pinned-threshold.md)); 0 records of another tenant returned.
 
+## Observability
+
+With `OTEL_ENABLED=true` a lead-brief request is one trace: the request, the queued job (its `traceparent` is stored on the
+`AiJob`), the worker's `ai.job.lead_brief` span, the fetch to the AI service and FastAPI's own spans, with Qdrant and Ollama
+calls as children (`ai.retrieve`, `ai.index.upsert`, the httpx client spans). The chat stream is one `chat.stream` span with
+`nimbus.ttft_ms`. The AI service exposes `ai_operation_duration_seconds{operation}`, `rag_retrieval_top_score` (the best
+rerank score per question, against `RAG_MIN_SCORE`) and `ai_chat_answers_total{result}` (the refusal rate) on `AI_METRICS_PORT`
+(9466, internal). Spans carry no prompt, answer or record text ([ADR 0021](adr/0021-telemetry-is-opt-in-allowlisted-and-internal.md),
+[slo.md](slo.md)).
+
 ## Configuration
 
 | Variable | Where | Default | What |
@@ -364,5 +374,7 @@ Ask a question; the answer streams in, citing the records it rests on, or says i
 | `QDRANT_URL` | AI | empty (in-process store) | The Qdrant server (compose: `http://qdrant:6333`). |
 | `AI_EMBEDDER` | AI | `fake` | `fake` or `ollama` (`OLLAMA_EMBED_MODEL`, default `nomic-embed-text`). |
 | `RAG_RERANKER`, `RAG_MIN_SCORE`, `RAG_TOP_K`, `RAG_CANDIDATES` | AI | `lexical`, `0.2`, `5`, `20` | Rerank, the "I don't know" cut (pinned from the notebook), sources per answer, candidates searched. |
+| `OTEL_ENABLED`, `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_TRACES_SAMPLER_ARG` | backend, worker, AI | `false`, `http://localhost:4318`, `1` | Tracing on or off, where spans go, the share of new traces kept ([Observability](#observability)). |
+| `METRICS_HOST`, `METRICS_PORT`, `WORKER_METRICS_PORT`, `AI_METRICS_PORT` | backend, worker, AI | `127.0.0.1`, `9464`, `9465`, `9466` | The internal Prometheus listeners (0 = off). Compose binds `0.0.0.0` and publishes none. |
 | `OLLAMA_THINK` | AI | unset | `false` turns a thinking model's thinking off (`qwen3`); unset sends nothing. |
 | `AI_PRICE_INPUT_PER_MTOK`, `AI_PRICE_OUTPUT_PER_MTOK` | AI | `0`, `0` | USD per million tokens, for the cost in logs and evals. |

@@ -175,6 +175,33 @@ sequenceDiagram
 A write queues at most one waiting job per record; a record that is gone has its vectors deleted. If the browser leaves,
 Express aborts the call to the AI service and saves the partial answer as `aborted`.
 
+## Observability
+
+([ADR 0021](adr/0021-telemetry-is-opt-in-allowlisted-and-internal.md); targets and alerts: [slo.md](slo.md).)
+
+```
+ browser ─▶ nginx ─▶ api :5000 ──queues AiJob{traceparent}──▶ MongoDB ◀── worker (job span resumes the trace)
+                      │ :9464 /metrics (internal)                        │ :9465 /metrics        │ fetch + traceparent
+                      │                                                   ▼                      ▼
+                      │                                              ai :8000 (FastAPI; Qdrant and Ollama calls = child spans)
+                      │                                                   │ :9466 /metrics
+        spans (OTLP/HTTP, allowlisted) ─────────────────▶ otel-collector (transform: allowlist again) ─▶ Jaeger
+        Prometheus scrapes :9464, :9465 (every replica), :9466 ─▶ rules.yml (burn-rate alerts) ─▶ Grafana (login, 3 dashboards)
+```
+
+- **Off unless asked.** `OTEL_ENABLED=true` starts the SDK, through `node --import` so the instrumentations see Express and
+  the MongoDB driver as they load. Sampling is `OTEL_TRACES_SAMPLER_ARG`, parent-based. Tests run with it off. What it costs:
+  [bench/tracing.md](../bench/tracing.md).
+- **One trace per request, through the queue.** The queuing request's `traceparent` is stored on the job; the worker's job span
+  is its child; the fetch to the AI service carries it, so FastAPI joins. The chat stream is one span with the time to the
+  first token as `nimbus.ttft_ms`. Every pino line carries `trace_id` and `span_id`.
+- **What may leave.** An allowlist on the exporter in Node and Python (a span cannot be edited once ended), repeated by the
+  collector. No query strings, statements, headers, emails, phones, tokens, prompts, answers or record text; the org is a hash.
+  Metric labels are route templates and fixed words. The test that fails if one leaks:
+  [telemetry-process.test.js](../backend/tests/telemetry-process.test.js), [test_telemetry.py](../AI/tests/test_telemetry.py).
+- **`/metrics` is never public.** Separate ports, published by nothing, answered 404 by nginx and by the app.
+- **The stack is a compose profile** (`--profile observability`), so the default stack and the CI `docker` job do not run it.
+
 ## Decisions
 
 | Area | Decision | ADR |
@@ -197,6 +224,7 @@ Express aborts the call to the AI service and saves the partial answer as `abort
 | AI, Security | Qdrant search index, org filter in one function (phase 4) | [0016](adr/0016-qdrant-search-index-with-mandatory-org-filter.md) |
 | AI | Hybrid retrieval, rerank, pinned "I don't know" threshold (phase 4) | [0017](adr/0017-hybrid-retrieval-with-rerank-and-a-pinned-threshold.md) |
 | AI, API | Chat streams from Express; worker still the only caller for jobs (phase 4) | [0018](adr/0018-chat-streams-from-express-to-the-ai-service.md) |
+| Ops, Security | Telemetry opt-in, allowlisted at the exporter, internal ports; SLO alerts (phase 6) | [0021](adr/0021-telemetry-is-opt-in-allowlisted-and-internal.md) |
 
 ## Limits
 

@@ -983,3 +983,31 @@ looks tied to the Bash tool's lower-case drive letter (known-issues).
 - **Citation chips open the record:** deal, contact and company chips go to `/deals|/contacts|/companies?open=<id>`, which opens that record's edit dialog
   (`useOpenFromUrl`) and drops the parameter; a record that is gone opens nothing. 9 tests red first (one chip and one page per type, and the gone case).
 - **Visual baselines:** opening the first workflow run's chat PNGs showed the composer off-screen at 360 px and clipped at 1280 px (the chat area ignored the banner and the wrapped header); the height is fixed (`18rem` below md, `12rem` from md) and the baselines are regenerated from the fixed code.
+
+---
+
+## 2026-12-11 · Phase 6: Observability
+
+**Goal:** one trace from the HTTP request through the queued job to the AI service, RED and queue metrics on internal
+ports, SLOs with tested burn-rate alerts, a compose profile with Grafana, and proof that nothing sensitive leaves in a span
+or a label. Decision: [ADR 0021](docs/adr/0021-telemetry-is-opt-in-allowlisted-and-internal.md); targets: [docs/slo.md](docs/slo.md).
+
+**Changed**
+- `backend/src/telemetry/`: SDK started by `node --import` (before Express), allowlist enforced in a wrapping exporter (a
+  SpanProcessor cannot edit an ended span), `traceparent` on `AiJob` and `RagIndexJob`, worker and chat spans (`nimbus.ttft_ms`),
+  `trace_id`/`span_id` on every log line, Prometheus on separate ports (api 9464, worker 9465), nginx 404 on `/metrics`.
+- `AI/app/telemetry.py`: the same exporter rule, FastAPI and httpx spans (Qdrant, Ollama), metrics on 9466 (operation
+  latency, retrieval top score, refusals).
+- `observability/` and compose profile `observability` (collector with a second allowlist, Jaeger, Prometheus, Grafana: no
+  default password, no anonymous access, loopback only), 3 dashboards, `rules.yml` + promtool tests, CI steps, docker-smoke checks.
+- `scripts/bench/tracing.mjs` and [bench/tracing.md](bench/tracing.md).
+
+**Verified:** see the final report. The leak tests were shown red by disabling the sanitizer (2 of 8 Node tests, 1 of 5 Python
+tests). The code preceded its tests in this phase (not red first), except for that mutation check.
+**Not verified locally:** promtool (rules and their unit tests), the collector config and the compose profile: no Docker here,
+and running a downloaded promtool was blocked. CI checks them.
+**Overhead:** lead list p95 +33% at sampler 1.0, +25% at 0.1 (about 8 ms on a 25 ms request); board within noise. The 5% target
+is not met; explained in bench/tracing.md. Tracing stays off by default.
+
+**Next:** decide whether the lead list's 8 ms is worth trimming (turn the Express layer spans off, or sample at the collector);
+wire an alert receiver (alerts fire in Prometheus only); phase 7.

@@ -85,6 +85,16 @@ AI_PROVIDER=ollama docker compose up --build
 The brief is then written by the local model; no lead data leaves your machine. On a CPU a brief takes a while
 (the card says so). Measure it with `npm run eval -- --provider ollama` ([docs/ai.md](docs/ai.md#evals)).
 
+### Traces, metrics and dashboards (optional)
+
+```bash
+OTEL_ENABLED=true GRAFANA_ADMIN_PASSWORD=<12+ characters> docker compose --profile observability up --build
+```
+
+Adds an OpenTelemetry collector, Jaeger, Prometheus and Grafana (`http://127.0.0.1:3000`, behind that password; three
+dashboards and the SLO alerts are provisioned). Without the profile nothing changes, and tracing is off. Targets and alerts:
+[docs/slo.md](docs/slo.md); what is and is not recorded: [ADR 0021](docs/adr/0021-telemetry-is-opt-in-allowlisted-and-internal.md).
+
 ### Running services individually
 
 **Frontend**

@@ -31,3 +31,4 @@ table below ([checker](../../scripts/ci/check-doc-links.mjs)). The system as a w
 | [0018](0018-chat-streams-from-express-to-the-ai-service.md) | The chat streams from Express to the AI service; the worker stays the only caller for jobs (phase 4) | AI, API |
 | [0019](0019-chat-ui-reads-the-stream-with-fetch.md) | The chat UI reads the stream with fetch, not EventSource (phase 5) | Frontend, AI |
 | [0020](0020-chat-feedback-is-an-eval-case-that-dies-with-its-thread.md) | Chat feedback is stored as an eval case, and goes with its thread (phase 5) | AI, Data |
+| [0021](0021-telemetry-is-opt-in-allowlisted-and-internal.md) | Telemetry is opt-in, allowlisted at the exporter, and internal; SLO burn-rate alerts (phase 6) | Ops, Security |
