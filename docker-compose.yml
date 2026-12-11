@@ -37,6 +37,13 @@ services:
       AI_SERVICE_URL: http://ai:8000
       AI_INTERNAL_TOKEN: ${AI_INTERNAL_TOKEN:-dev-only-compose-ai-token-change-me}
       AI_TIMEOUT_MS: ${AI_TIMEOUT_MS:-90000}
+      # Observability (docs/DESIGN.md#observability). The /metrics listeners (api 9464, worker 9465, ai 9466) bind inside
+      # the compose network and publish nothing; tracing is off unless OTEL_ENABLED=true and the `observability`
+      # profile is up (see the profile's comment below).
+      METRICS_HOST: 0.0.0.0
+      OTEL_ENABLED: ${OTEL_ENABLED:-false}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      OTEL_TRACES_SAMPLER_ARG: ${OTEL_TRACES_SAMPLER_ARG:-1}
     ports:
       - '5000:5000'
     depends_on:
@@ -49,7 +56,7 @@ services:
   # image and settings as the api, no port. Any number can run (`--scale worker=N`); they share the queue in mongo.
   worker:
     build: ./backend
-    command: ['node', 'src/worker.js']
+    command: ['node', '--import', './src/telemetry/register.js', 'src/worker.js']
     env_file:
       - path: ./backend/.env
         required: false
@@ -86,6 +93,10 @@ services:
       # The search index for the chat (ADR 0016): the AI service's own store, never MongoDB.
       QDRANT_URL: http://qdrant:6333
       AI_EMBEDDER: ${AI_EMBEDDER:-fake}
+      AI_METRICS_HOST: 0.0.0.0
+      OTEL_ENABLED: ${OTEL_ENABLED:-false}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      OTEL_TRACES_SAMPLER_ARG: ${OTEL_TRACES_SAMPLER_ARG:-1}
     depends_on:
       qdrant:
         condition: service_healthy
@@ -131,6 +142,55 @@ services:
       retries: 30
       start_period: 10s
 
+  # ---- profile `observability`:
+  #   OTEL_ENABLED=true GRAFANA_ADMIN_PASSWORD=<12+ characters> docker compose --profile observability up
+  # Nothing below starts by default, so the default stack and the CI `docker` job are unchanged. Only Grafana publishes a
+  # port (loopback, behind its login); the collector, Jaeger and Prometheus are reachable on the compose network only.
+  otel-collector:
+    profiles: [observability]
+    image: otel/opentelemetry-collector-contrib:0.116.0
+    command: ['--config=/etc/otelcol/config.yml']
+    volumes:
+      - ./observability/otel-collector.yml:/etc/otelcol/config.yml:ro
+    depends_on:
+      - jaeger
+
+  jaeger:
+    profiles: [observability]
+    image: jaegertracing/all-in-one:1.62.0
+    environment:
+      COLLECTOR_OTLP_ENABLED: 'true'
+
+  prometheus:
+    profiles: [observability]
+    image: prom/prometheus:v3.1.0
+    command: ['--config.file=/etc/prometheus/prometheus.yml', '--storage.tsdb.retention.time=7d']
+    volumes:
+      - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/prometheus/rules.yml:/etc/prometheus/rules.yml:ro
+      - prometheus-data:/prometheus
+
+  grafana:
+    profiles: [observability]
+    image: grafana/grafana:11.4.0
+    entrypoint: ['/bin/sh', '/entrypoint.sh']
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}
+      GF_AUTH_ANONYMOUS_ENABLED: 'false'
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+    ports:
+      - '127.0.0.1:3000:3000'
+    volumes:
+      - ./observability/grafana/entrypoint.sh:/entrypoint.sh:ro
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+      - jaeger
+
 volumes:
   mongo-data:
+  prometheus-data:
+  grafana-data:
   qdrant-data:

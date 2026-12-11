@@ -29,6 +29,15 @@ jobs:
       - run: npm run docs:test
       - run: npm run docs:check
       - run: npm run isolation:test
+      # The observability stack's files, with the tools that will load them (free images; docs/slo.md).
+      - name: Prometheus config, rules and the alert unit tests (promtool)
+        run: |
+          prom="docker run --rm --entrypoint promtool -v $PWD/observability/prometheus:/p:ro -v $PWD/observability/prometheus/rules.yml:/etc/prometheus/rules.yml:ro prom/prometheus:v3.1.0"
+          $prom check config /p/prometheus.yml
+          $prom check rules /p/rules.yml
+          $prom test rules /p/rules_test.yml
+      - name: OpenTelemetry collector config
+        run: docker run --rm -v "$PWD/observability/otel-collector.yml:/c.yml:ro" otel/opentelemetry-collector-contrib:0.116.0 validate --config=/c.yml
 
   # The FastAPI service: ruff lint and format, and pytest (a placeholder until S2.1 builds the app).
   # Dev tools only; the runtime requirements join when there are real tests to run.

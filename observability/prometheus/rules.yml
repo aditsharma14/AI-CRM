@@ -1,0 +1,205 @@
+# Generated once from docs/slo.md's table, then kept by hand. SLI recording rules (bad ratio per window) and
+# multi-window multi-burn-rate alerts: an alert fires only when the long AND the short window both burn faster than
+# the rate (the short one makes it stop quickly once fixed). Unit tests: observability/prometheus/rules_test.yml.
+groups:
+  - name: slo_api_availability
+    rules:
+      - record: slo:api_availability:bad_ratio_rate5m
+        expr: sum(rate(http_requests_total{job="api",status=~"5.."}[5m])) / sum(rate(http_requests_total{job="api"}[5m]))
+      - record: slo:api_availability:bad_ratio_rate30m
+        expr: sum(rate(http_requests_total{job="api",status=~"5.."}[30m])) / sum(rate(http_requests_total{job="api"}[30m]))
+      - record: slo:api_availability:bad_ratio_rate1h
+        expr: sum(rate(http_requests_total{job="api",status=~"5.."}[1h])) / sum(rate(http_requests_total{job="api"}[1h]))
+      - record: slo:api_availability:bad_ratio_rate2h
+        expr: sum(rate(http_requests_total{job="api",status=~"5.."}[2h])) / sum(rate(http_requests_total{job="api"}[2h]))
+      - record: slo:api_availability:bad_ratio_rate6h
+        expr: sum(rate(http_requests_total{job="api",status=~"5.."}[6h])) / sum(rate(http_requests_total{job="api"}[6h]))
+      - record: slo:api_availability:bad_ratio_rate1d
+        expr: sum(rate(http_requests_total{job="api",status=~"5.."}[1d])) / sum(rate(http_requests_total{job="api"}[1d]))
+      - record: slo:api_availability:bad_ratio_rate3d
+        expr: sum(rate(http_requests_total{job="api",status=~"5.."}[3d])) / sum(rate(http_requests_total{job="api"}[3d]))
+      - alert: ApiAvailabilityBurnRateFast
+        expr: slo:api_availability:bad_ratio_rate1h > 0.072 and slo:api_availability:bad_ratio_rate5m > 0.072
+        labels: { severity: page, slo: api_availability }
+        annotations:
+          summary: 'API availability: share of requests not answered 5xx: burning the error budget 14.4x too fast (1h and 5m windows)'
+          runbook: 'docs/slo.md#responding-to-an-alert'
+      - alert: ApiAvailabilityBurnRateSlow
+        expr: slo:api_availability:bad_ratio_rate6h > 0.03 and slo:api_availability:bad_ratio_rate30m > 0.03
+        labels: { severity: page, slo: api_availability }
+        annotations:
+          summary: 'API availability: share of requests not answered 5xx: burning the error budget 6x too fast (6h and 30m windows)'
+          runbook: 'docs/slo.md#responding-to-an-alert'
+      - alert: ApiAvailabilityBurnRateTicket1d
+        expr: slo:api_availability:bad_ratio_rate1d > 0.015 and slo:api_availability:bad_ratio_rate2h > 0.015
+        labels: { severity: ticket, slo: api_availability }
+        annotations:
+          summary: 'API availability: share of requests not answered 5xx: burning the error budget 3x too fast (1d and 2h windows)'
+          runbook: 'docs/slo.md#responding-to-an-alert'
+      - alert: ApiAvailabilityBurnRateTicket3d
+        expr: slo:api_availability:bad_ratio_rate3d > 0.005 and slo:api_availability:bad_ratio_rate6h > 0.005
+        labels: { severity: ticket, slo: api_availability }
+        annotations:
+          summary: 'API availability: share of requests not answered 5xx: burning the error budget 1x too fast (3d and 6h windows)'
+          runbook: 'docs/slo.md#responding-to-an-alert'
+  - name: slo_api_latency
+    rules:
+      - record: slo:api_latency:bad_ratio_rate5m
+        expr: 1 - (sum(rate(http_request_duration_seconds_bucket{job="api",route!="/api/v1/ai/chat",le="0.5"}[5m])) / sum(rate(http_request_duration_seconds_count{job="api",route!="/api/v1/ai/chat"}[5m])))
+      - record: slo:api_latency:bad_ratio_rate30m
+        expr: 1 - (sum(rate(http_request_duration_seconds_bucket{job="api",route!="/api/v1/ai/chat",le="0.5"}[30m])) / sum(rate(http_request_duration_seconds_count{job="api",route!="/api/v1/ai/chat"}[30m])))
+      - record: slo:api_latency:bad_ratio_rate1h
+        expr: 1 - (sum(rate(http_request_duration_seconds_bucket{job="api",route!="/api/v1/ai/chat",le="0.5"}[1h])) / sum(rate(http_request_duration_seconds_count{job="api",route!="/api/v1/ai/chat"}[1h])))
+      - record: slo:api_latency:bad_ratio_rate2h
+        expr: 1 - (sum(rate(http_request_duration_seconds_bucket{job="api",route!="/api/v1/ai/chat",le="0.5"}[2h])) / sum(rate(http_request_duration_seconds_count{job="api",route!="/api/v1/ai/chat"}[2h])))
+      - record: slo:api_latency:bad_ratio_rate6h
+        expr: 1 - (sum(rate(http_request_duration_seconds_bucket{job="api",route!="/api/v1/ai/chat",le="0.5"}[6h])) / sum(rate(http_request_duration_seconds_count{job="api",route!="/api/v1/ai/chat"}[6h])))
+      - record: slo:api_latency:bad_ratio_rate1d
+        expr: 1 - (sum(rate(http_request_duration_seconds_bucket{job="api",route!="/api/v1/ai/chat",le="0.5"}[1d])) / sum(rate(http_request_duration_seconds_count{job="api",route!="/api/v1/ai/chat"}[1d])))
+      - record: slo:api_latency:bad_ratio_rate3d
+        expr: 1 - (sum(rate(http_request_duration_seconds_bucket{job="api",route!="/api/v1/ai/chat",le="0.5"}[3d])) / sum(rate(http_request_duration_seconds_count{job="api",route!="/api/v1/ai/chat"}[3d])))
+      - alert: ApiLatencyBurnRateFast
+        expr: slo:api_latency:bad_ratio_rate1h > 0.72 and slo:api_latency:bad_ratio_rate5m > 0.72
+        labels: { severity: page, slo: api_latency }
+        annotations:
+          summary: 'API latency: share of requests slower than 500 ms (the chat stream is its own SLO): burning the error budget 14.4x too fast (1h and 5m windows)'
+          runbook: 'docs/slo.md#responding-to-an-alert'
+      - alert: ApiLatencyBurnRateSlow
+        expr: slo:api_latency:bad_ratio_rate6h > 0.3 and slo:api_latency:bad_ratio_rate30m > 0.3
+        labels: { severity: page, slo: api_latency }
+        annotations:
+          summary: 'API latency: share of requests slower than 500 ms (the chat stream is its own SLO): burning the error budget 6x too fast (6h and 30m windows)'
+          runbook: 'docs/slo.md#responding-to-an-alert'
+      - alert: ApiLatencyBurnRateTicket1d
+        expr: slo:api_latency:bad_ratio_rate1d > 0.15 and slo:api_latency:bad_ratio_rate2h > 0.15
+        labels: { severity: ticket, slo: api_latency }
+        annotations:
+          summary: 'API latency: share of requests slower than 500 ms (the chat stream is its own SLO): burning the error budget 3x too fast (1d and 2h windows)'
+          runbook: 'docs/slo.md#responding-to-an-alert'
+      - alert: ApiLatencyBurnRateTicket3d
+        expr: slo:api_latency:bad_ratio_rate3d > 0.05 and slo:api_latency:bad_ratio_rate6h > 0.05
+        labels: { severity: ticket, slo: api_latency }
+        annotations:
+          summary: 'API latency: share of requests slower than 500 ms (the chat stream is its own SLO): burning the error budget 1x too fast (3d and 6h windows)'
+          runbook: 'docs/slo.md#responding-to-an-alert'
+  - name: slo_job_completion
+    rules:
+      - record: slo:job_completion:bad_ratio_rate5m
+        expr: 1 - (sum(rate(ai_job_duration_seconds_bucket{outcome="done",le="120"}[5m])) / sum(rate(ai_job_duration_seconds_count{outcome=~"done|failed"}[5m])))
+      - record: slo:job_completion:bad_ratio_rate30m
+        expr: 1 - (sum(rate(ai_job_duration_seconds_bucket{outcome="done",le="120"}[30m])) / sum(rate(ai_job_duration_seconds_count{outcome=~"done|failed"}[30m])))
+      - record: slo:job_completion:bad_ratio_rate1h
+        expr: 1 - (sum(rate(ai_job_duration_seconds_bucket{outcome="done",le="120"}[1h])) / sum(rate(ai_job_duration_seconds_count{outcome=~"done|failed"}[1h])))
+      - record: slo:job_completion:bad_ratio_rate2h
+        expr: 1 - (sum(rate(ai_job_duration_seconds_bucket{outcome="done",le="120"}[2h])) / sum(rate(ai_job_duration_seconds_count{outcome=~"done|failed"}[2h])))
+      - record: slo:job_completion:bad_ratio_rate6h
+        expr: 1 - (sum(rate(ai_job_duration_seconds_bucket{outcome="done",le="120"}[6h])) / sum(rate(ai_job_duration_seconds_count{outcome=~"done|failed"}[6h])))
+      - record: slo:job_completion:bad_ratio_rate1d
+        expr: 1 - (sum(rate(ai_job_duration_seconds_bucket{outcome="done",le="120"}[1d])) / sum(rate(ai_job_duration_seconds_count{outcome=~"done|failed"}[1d])))
+      - record: slo:job_completion:bad_ratio_rate3d
+        expr: 1 - (sum(rate(ai_job_duration_seconds_bucket{outcome="done",le="120"}[3d])) / sum(rate(ai_job_duration_seconds_count{outcome=~"done|failed"}[3d])))
+      - alert: JobCompletionBurnRateFast
+        expr: slo:job_completion:bad_ratio_rate1h > 0.72 and slo:job_completion:bad_ratio_rate5m > 0.72
+        labels: { severity: page, slo: job_completion }
+        annotations:
+          summary: 'Lead-brief jobs: share not done within 120 s of being queued: burning the error budget 14.4x too fast (1h and 5m windows)'
+          runbook: 'docs/slo.md#responding-to-an-alert'
+      - alert: JobCompletionBurnRateSlow
+        expr: slo:job_completion:bad_ratio_rate6h > 0.3 and slo:job_completion:bad_ratio_rate30m > 0.3
+        labels: { severity: page, slo: job_completion }
+        annotations:
+          summary: 'Lead-brief jobs: share not done within 120 s of being queued: burning the error budget 6x too fast (6h and 30m windows)'
+          runbook: 'docs/slo.md#responding-to-an-alert'
+      - alert: JobCompletionBurnRateTicket1d
+        expr: slo:job_completion:bad_ratio_rate1d > 0.15 and slo:job_completion:bad_ratio_rate2h > 0.15
+        labels: { severity: ticket, slo: job_completion }
+        annotations:
+          summary: 'Lead-brief jobs: share not done within 120 s of being queued: burning the error budget 3x too fast (1d and 2h windows)'
+          runbook: 'docs/slo.md#responding-to-an-alert'
+      - alert: JobCompletionBurnRateTicket3d
+        expr: slo:job_completion:bad_ratio_rate3d > 0.05 and slo:job_completion:bad_ratio_rate6h > 0.05
+        labels: { severity: ticket, slo: job_completion }
+        annotations:
+          summary: 'Lead-brief jobs: share not done within 120 s of being queued: burning the error budget 1x too fast (3d and 6h windows)'
+          runbook: 'docs/slo.md#responding-to-an-alert'
+  - name: slo_chat_ttft
+    rules:
+      - record: slo:chat_ttft:bad_ratio_rate5m
+        expr: 1 - (sum(rate(chat_first_token_seconds_bucket{le="5"}[5m])) / sum(rate(chat_first_token_seconds_count[5m])))
+      - record: slo:chat_ttft:bad_ratio_rate30m
+        expr: 1 - (sum(rate(chat_first_token_seconds_bucket{le="5"}[30m])) / sum(rate(chat_first_token_seconds_count[30m])))
+      - record: slo:chat_ttft:bad_ratio_rate1h
+        expr: 1 - (sum(rate(chat_first_token_seconds_bucket{le="5"}[1h])) / sum(rate(chat_first_token_seconds_count[1h])))
+      - record: slo:chat_ttft:bad_ratio_rate2h
+        expr: 1 - (sum(rate(chat_first_token_seconds_bucket{le="5"}[2h])) / sum(rate(chat_first_token_seconds_count[2h])))
+      - record: slo:chat_ttft:bad_ratio_rate6h
+        expr: 1 - (sum(rate(chat_first_token_seconds_bucket{le="5"}[6h])) / sum(rate(chat_first_token_seconds_count[6h])))
+      - record: slo:chat_ttft:bad_ratio_rate1d
+        expr: 1 - (sum(rate(chat_first_token_seconds_bucket{le="5"}[1d])) / sum(rate(chat_first_token_seconds_count[1d])))
+      - record: slo:chat_ttft:bad_ratio_rate3d
+        expr: 1 - (sum(rate(chat_first_token_seconds_bucket{le="5"}[3d])) / sum(rate(chat_first_token_seconds_count[3d])))
+      - alert: ChatTtftBurnRateFast
+        expr: slo:chat_ttft:bad_ratio_rate1h > 0.72 and slo:chat_ttft:bad_ratio_rate5m > 0.72
+        labels: { severity: page, slo: chat_ttft }
+        annotations:
+          summary: 'Chat: share of answers whose first token took longer than 5 s: burning the error budget 14.4x too fast (1h and 5m windows)'
+          runbook: 'docs/slo.md#responding-to-an-alert'
+      - alert: ChatTtftBurnRateSlow
+        expr: slo:chat_ttft:bad_ratio_rate6h > 0.3 and slo:chat_ttft:bad_ratio_rate30m > 0.3
+        labels: { severity: page, slo: chat_ttft }
+        annotations:
+          summary: 'Chat: share of answers whose first token took longer than 5 s: burning the error budget 6x too fast (6h and 30m windows)'
+          runbook: 'docs/slo.md#responding-to-an-alert'
+      - alert: ChatTtftBurnRateTicket1d
+        expr: slo:chat_ttft:bad_ratio_rate1d > 0.15 and slo:chat_ttft:bad_ratio_rate2h > 0.15
+        labels: { severity: ticket, slo: chat_ttft }
+        annotations:
+          summary: 'Chat: share of answers whose first token took longer than 5 s: burning the error budget 3x too fast (1d and 2h windows)'
+          runbook: 'docs/slo.md#responding-to-an-alert'
+      - alert: ChatTtftBurnRateTicket3d
+        expr: slo:chat_ttft:bad_ratio_rate3d > 0.05 and slo:chat_ttft:bad_ratio_rate6h > 0.05
+        labels: { severity: ticket, slo: chat_ttft }
+        annotations:
+          summary: 'Chat: share of answers whose first token took longer than 5 s: burning the error budget 1x too fast (3d and 6h windows)'
+          runbook: 'docs/slo.md#responding-to-an-alert'
+  - name: operations
+    rules:
+      - alert: TargetDown
+        expr: up == 0
+        for: 3m
+        labels: { severity: page }
+        annotations:
+          { summary: '{{ $labels.job }} is not being scraped', runbook: 'docs/slo.md#responding-to-an-alert' }
+      - alert: BriefQueueStuck
+        expr: max(ai_job_oldest_queued_age_seconds{queue="brief"}) > 300
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          {
+            summary: 'The oldest waiting brief job is over 5 minutes old: no worker is taking jobs',
+            runbook: 'docs/slo.md#responding-to-an-alert',
+          }
+      - alert: JobLeasesExpiring
+        expr: sum(increase(ai_job_lease_expiries_total[15m])) > 3
+        labels: { severity: ticket }
+        annotations:
+          {
+            summary: 'Workers keep losing job leases (slow AI calls or dying workers)',
+            runbook: 'docs/slo.md#responding-to-an-alert',
+          }
+      - alert: StageCounterDrift
+        expr: sum(increase(deal_stage_counter_drift_total[1h])) > 0
+        labels: { severity: ticket }
+        annotations:
+          {
+            summary: 'A negative deal stage counter was read: run scripts/reconcile-stage-totals.js --apply',
+            runbook: 'docs/slo.md#responding-to-an-alert',
+          }
+      - alert: LoginThrottleSpike
+        expr: sum(increase(login_throttled_total[10m])) > 50
+        labels: { severity: ticket }
+        annotations:
+          {
+            summary: 'Many sign-ins answered 429: a credential-stuffing attempt, or a client in a retry loop',
+            runbook: 'docs/slo.md#responding-to-an-alert',
+          }

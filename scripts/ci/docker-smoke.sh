@@ -88,6 +88,18 @@ leadStatus=$(json "${auth[@]}" "$API/api/v1/leads/$lead" | jq -r '.data.status')
 echo "deal $deal convertedFromLeadId=$fromLead; lead status=$leadStatus"
 [ "$fromLead" = "$lead" ] && [ "$leadStatus" = "converted" ] || { echo "conversion not recorded"; exit 1; }
 
+echo "== /metrics is not reachable from outside: not through nginx, not on the api port, the internal ports are not published"
+for url in "$CLIENT/metrics" "$CLIENT/api/metrics" "$API/metrics" "$API/api/v1/metrics"; do
+  code=$(curl -s -o /tmp/metrics-body -w '%{http_code}' "$url")
+  echo "GET $url -> $code"
+  [ "$code" = "404" ] && ! grep -q http_requests_total /tmp/metrics-body || { echo "$url served something"; exit 1; }
+done
+for port in 9464 9465 9466; do
+  if curl -s --max-time 3 -o /dev/null "http://127.0.0.1:$port/metrics"; then echo "metrics port $port is published"; exit 1; fi
+done
+echo "== the api's own metrics saw the smoke traffic (read inside the network)"
+docker compose exec -T api node -e "fetch('http://127.0.0.1:9464/metrics').then(r=>r.text()).then(t=>{if(!/http_requests_total\{[^}]*route=\"\/api\/v1\/leads\"/.test(t)){console.error('no leads route in metrics');process.exit(1)}})"
+
 echo "== scripts/smoke.mjs, through nginx (same origin, as a browser)"
 node scripts/smoke.mjs "$CLIENT"
 

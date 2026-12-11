@@ -1,0 +1,147 @@
+# promtool unit tests for rules.yml: `promtool test rules observability/prometheus/rules_test.yml` (CI job `repo`).
+# A series' values are counter totals sampled every minute ('0+54x130' = +54 a minute for 130 minutes).
+rule_files:
+  - rules.yml
+evaluation_interval: 1m
+
+tests:
+  - interval: 1m
+    name: availability - 10% 5xx for two hours is a fast burn (20x the 0.5% budget); the page fires
+    input_series:
+      - series: 'http_requests_total{job="api",method="GET",route="/api/v1/leads",status="200"}'
+        values: '0+54x130'
+      - series: 'http_requests_total{job="api",method="GET",route="/api/v1/leads",status="500"}'
+        values: '0+6x130'
+    alert_rule_test:
+      - eval_time: 125m
+        alertname: ApiAvailabilityBurnRateFast
+        exp_alerts:
+          - exp_labels: { severity: page, slo: api_availability }
+            exp_annotations:
+              summary: 'API availability: share of requests not answered 5xx: burning the error budget 14.4x too fast (1h and 5m windows)'
+              runbook: 'docs/slo.md#responding-to-an-alert'
+
+  - interval: 1m
+    name: availability - errors exactly at the budget (0.5%) burn at 1x and page nobody
+    input_series:
+      - series: 'http_requests_total{job="api",method="GET",route="/api/v1/leads",status="200"}'
+        values: '0+59.7x400'
+      - series: 'http_requests_total{job="api",method="GET",route="/api/v1/leads",status="500"}'
+        values: '0+0.3x400'
+    alert_rule_test:
+      - eval_time: 390m
+        alertname: ApiAvailabilityBurnRateFast
+        exp_alerts: []
+      - eval_time: 390m
+        alertname: ApiAvailabilityBurnRateSlow
+        exp_alerts: []
+
+  - interval: 1m
+    name: availability - a short blip (10 minutes of 50% errors) does not page, because the 1h window stays under 14.4x
+    input_series:
+      - series: 'http_requests_total{job="api",method="GET",route="/api/v1/leads",status="200"}'
+        values: '0+60x50 3000+30x10 3300+60x80'
+      - series: 'http_requests_total{job="api",method="GET",route="/api/v1/leads",status="500"}'
+        values: '0x50 0+30x10 300x80'
+    alert_rule_test:
+      - eval_time: 60m
+        alertname: ApiAvailabilityBurnRateFast
+        exp_alerts: []
+
+  - interval: 1m
+    name: latency - 30% of requests over 500 ms for two hours fires the fast burn; the chat stream is not counted
+    input_series:
+      - series: 'http_request_duration_seconds_bucket{job="api",route="/api/v1/leads",status="200",le="0.5"}'
+        values: '0+42x130'
+      - series: 'http_request_duration_seconds_count{job="api",route="/api/v1/leads",status="200"}'
+        values: '0+60x130'
+      - series: 'http_request_duration_seconds_bucket{job="api",route="/api/v1/ai/chat",status="200",le="0.5"}'
+        values: '0x130'
+      - series: 'http_request_duration_seconds_count{job="api",route="/api/v1/ai/chat",status="200"}'
+        values: '0+600x130'
+    alert_rule_test:
+      - eval_time: 125m
+        alertname: ApiLatencyBurnRateFast
+        exp_alerts:
+          - exp_labels: { severity: page, slo: api_latency }
+            exp_annotations:
+              summary: 'API latency: share of requests slower than 500 ms (the chat stream is its own SLO): burning the error budget 14.4x too fast (1h and 5m windows)'
+              runbook: 'docs/slo.md#responding-to-an-alert'
+
+  - interval: 1m
+    name: job completion - jobs that fail or finish slower than 120 s burn the budget
+    input_series:
+      - series: 'ai_job_duration_seconds_bucket{outcome="done",le="120"}'
+        values: '0+3x130'
+      - series: 'ai_job_duration_seconds_count{outcome="done"}'
+        values: '0+4x130'
+      - series: 'ai_job_duration_seconds_count{outcome="failed"}'
+        values: '0+2x130'
+    alert_rule_test:
+      - eval_time: 125m
+        alertname: JobCompletionBurnRateFast
+        exp_alerts:
+          - exp_labels: { severity: page, slo: job_completion }
+            exp_annotations:
+              summary: 'Lead-brief jobs: share not done within 120 s of being queued: burning the error budget 14.4x too fast (1h and 5m windows)'
+              runbook: 'docs/slo.md#responding-to-an-alert'
+
+  - interval: 1m
+    name: chat time to first token - answers slower than 5 s burn the budget
+    input_series:
+      - series: 'chat_first_token_seconds_bucket{le="5"}'
+        values: '0+5x130'
+      - series: 'chat_first_token_seconds_count'
+        values: '0+10x130'
+    alert_rule_test:
+      - eval_time: 125m
+        alertname: ChatTtftBurnRateFast
+        exp_alerts:
+          - exp_labels: { severity: page, slo: chat_ttft }
+            exp_annotations:
+              summary: 'Chat: share of answers whose first token took longer than 5 s: burning the error budget 14.4x too fast (1h and 5m windows)'
+              runbook: 'docs/slo.md#responding-to-an-alert'
+
+  - interval: 1m
+    name: chat time to first token - answers all under 5 s stay quiet
+    input_series:
+      - series: 'chat_first_token_seconds_bucket{le="5"}'
+        values: '0+10x130'
+      - series: 'chat_first_token_seconds_count'
+        values: '0+10x130'
+    alert_rule_test:
+      - eval_time: 125m
+        alertname: ChatTtftBurnRateFast
+        exp_alerts: []
+
+  - interval: 1m
+    name: operations - a stuck queue, a down target and stage drift
+    input_series:
+      - series: 'ai_job_oldest_queued_age_seconds{queue="brief"}'
+        values: '0x5 400+60x20'
+      - series: 'up{job="worker"}'
+        values: '1x5 0x20'
+      - series: 'deal_stage_counter_drift_total'
+        values: '0x5 1x20'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: BriefQueueStuck
+        exp_alerts:
+          - exp_labels: { severity: page }
+            exp_annotations:
+              summary: 'The oldest waiting brief job is over 5 minutes old: no worker is taking jobs'
+              runbook: 'docs/slo.md#responding-to-an-alert'
+      - eval_time: 20m
+        alertname: TargetDown
+        exp_alerts:
+          - exp_labels: { severity: page, job: worker }
+            exp_annotations:
+              summary: 'worker is not being scraped'
+              runbook: 'docs/slo.md#responding-to-an-alert'
+      - eval_time: 20m
+        alertname: StageCounterDrift
+        exp_alerts:
+          - exp_labels: { severity: ticket }
+            exp_annotations:
+              summary: 'A negative deal stage counter was read: run scripts/reconcile-stage-totals.js --apply'
+              runbook: 'docs/slo.md#responding-to-an-alert'
