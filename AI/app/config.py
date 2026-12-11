@@ -41,6 +41,14 @@ class Settings(BaseSettings):
     # AI/notebooks/01_rag.ipynb; tests/test_rag_eval.py fails if the notebook's numbers and this value part.
     rag_min_score: float = Field(default=0.2, ge=0, le=1)
 
+    # Observability (docs/DESIGN.md#observability). Traces are off unless OTEL_ENABLED=true; the metrics listener is a
+    # port of its own (never 8000), 0 turns it off, and the host is loopback unless compose sets 0.0.0.0.
+    otel_enabled: bool = False
+    otel_exporter_otlp_endpoint: str = "http://localhost:4318"
+    otel_traces_sampler_arg: float = Field(default=1.0, ge=0, le=1)
+    ai_metrics_port: int = Field(default=9466, ge=0, le=65535)
+    ai_metrics_host: str = "127.0.0.1"
+
     ai_max_output_tokens: int = Field(default=800, ge=128, le=8000)
     # One attempt gets this whole budget; Express aborts a little later (its AI_TIMEOUT_MS plus a margin). 90 s: the
     # measured p95 of llama3.2:3b on a CPU is 52,277 ms, its slowest brief 56,331 ms (docs/ai.md#results).

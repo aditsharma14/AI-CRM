@@ -6,11 +6,13 @@ never echo the request body (FastAPI's default 422 would)."""
 import hmac
 import logging
 import time
+from collections.abc import AsyncIterator
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
+from opentelemetry import trace
 
 from app.config import Settings, get_settings
 from app.lead_brief.models import LeadBriefRequest
@@ -26,6 +28,7 @@ from app.rag.rerank import Reranker, make_reranker
 from app.rag.retrieve import retrieve
 from app.rag.store import Store
 from app.rag.text import chunk
+from app.telemetry import AiMetrics, setup_tracing, start_metrics_server
 
 STATUS = {"BAD_OUTPUT": 502, "TIMEOUT": 504, "RATE_LIMITED": 429, "PROVIDER_ERROR": 503}
 
@@ -48,10 +51,30 @@ def create_app(
     store = store or Store(settings.qdrant_url, embedder.id, embedder.dim)
     reranker = reranker or make_reranker(settings)
     metrics = Metrics()
+    ai_metrics = AiMetrics()
     logging.getLogger("app").setLevel(logging.INFO)
     app = FastAPI(title="Nimbus CRM AI service", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings, app.state.provider, app.state.metrics = settings, provider, metrics
-    app.state.store, app.state.embedder = store, embedder
+    app.state.store, app.state.embedder, app.state.ai_metrics = store, embedder, ai_metrics
+
+    @app.middleware("http")
+    async def red_metrics(request: Request, call_next):  # type: ignore[no-untyped-def]
+        # RED per route template (never the URL): a request no route matched is "unmatched".
+        started = time.perf_counter()
+        status = 500
+        try:
+            response = await call_next(request)
+            status = response.status_code
+            return response
+        finally:
+            route = request.scope.get("route")
+            labels = (request.method, getattr(route, "path", "unmatched"), str(status))
+            ai_metrics.requests.labels(*labels).inc()
+            ai_metrics.request_seconds.labels(*labels).observe(time.perf_counter() - started)
+
+    tracing = setup_tracing(app, settings)
+    app.state.tracing = tracing
+    tracer = (tracing or trace.NoOpTracerProvider()).get_tracer("nimbus-ai")
     expected = settings.ai_internal_token.get_secret_value().encode()
 
     def require_token(x_internal_token: str | None = Header(default=None)) -> None:
@@ -92,7 +115,8 @@ def create_app(
     ) -> JSONResponse:
         deadline = None if x_deadline_ms is None else time.monotonic() + x_deadline_ms / 1000
         try:
-            brief, meta = await generate(body, provider, settings, metrics, deadline=deadline)
+            with ai_metrics.operation("lead_brief"):
+                brief, meta = await generate(body, provider, settings, metrics, deadline=deadline)
         except BriefError as err:
             return error(STATUS[err.code], err.code, str(err), meta=err.meta.as_json())
         return JSONResponse({"brief": brief.model_dump(by_alias=True, mode="json"), "meta": meta.as_json()})
@@ -101,42 +125,50 @@ def create_app(
     async def index_record(body: IndexRequest) -> JSONResponse:
         pieces = chunk(body.text) or [body.title or body.record_type]
         try:
-            vectors = await embedder.embed([f"{body.title}\n{p}" for p in pieces])
+            with ai_metrics.operation("embed"), tracer.start_as_current_span("ai.embed"):
+                vectors = await embedder.embed([f"{body.title}\n{p}" for p in pieces])
         except EmbedError as err:
             return error(503, "PROVIDER_ERROR", str(err))
-        stored = await store.upsert_record(
-            org_id=body.org_id,
-            record_type=body.record_type,
-            record_id=body.record_id,
-            version=body.version,
-            title=body.title,
-            chunks=pieces,
-            vectors=vectors,
-        )
+        with ai_metrics.operation("index"), tracer.start_as_current_span("ai.index.upsert"):
+            stored = await store.upsert_record(
+                org_id=body.org_id,
+                record_type=body.record_type,
+                record_id=body.record_id,
+                version=body.version,
+                title=body.title,
+                chunks=pieces,
+                vectors=vectors,
+            )
         return JSONResponse({"indexed": stored, "chunks": len(pieces) if stored else 0})
 
     @app.post("/v1/index/delete", dependencies=[Depends(require_token)])
     async def delete_record(body: DeleteRequest) -> JSONResponse:
-        await store.delete_record(
-            org_id=body.org_id, record_type=body.record_type, record_id=body.record_id, version=body.version
-        )
+        with ai_metrics.operation("index_delete"), tracer.start_as_current_span("ai.index.delete"):
+            await store.delete_record(
+                org_id=body.org_id, record_type=body.record_type, record_id=body.record_id, version=body.version
+            )
         return JSONResponse({"deleted": True})
 
     @app.post("/v1/chat", dependencies=[Depends(require_token)], response_model=None)
     async def chat(body: ChatRequest) -> StreamingResponse | JSONResponse:
         # Retrieval first, so an embedder failure is a plain 503 and not a broken stream.
         try:
-            sources = await retrieve(
-                store=store,
-                embedder=embedder,
-                reranker=reranker,
-                org_id=body.org_id,
-                query=body.question,
-                candidates=settings.rag_candidates,
-                top_k=settings.rag_top_k,
-            )
+            with ai_metrics.operation("retrieve"), tracer.start_as_current_span("ai.retrieve"):
+                sources = await retrieve(
+                    store=store,
+                    embedder=embedder,
+                    reranker=reranker,
+                    org_id=body.org_id,
+                    query=body.question,
+                    candidates=settings.rag_candidates,
+                    top_k=settings.rag_top_k,
+                )
         except EmbedError as err:
             return error(503, "PROVIDER_ERROR", str(err))
+        best = sources[0].score if sources else 0.0
+        ai_metrics.top_score.observe(max(0.0, min(1.0, best)))
+        refused = best < settings.rag_min_score
+        ai_metrics.chat_answers.labels("refused" if refused else "answered").inc()
         frames = answer_stream(
             provider=provider,
             question=body.question,
@@ -145,8 +177,14 @@ def create_app(
             min_score=settings.rag_min_score,
             timeout_ms=settings.ai_timeout_ms,
         )
+
+        async def timed() -> AsyncIterator[str]:
+            with ai_metrics.operation("chat_stream"):
+                async for frame in frames:
+                    yield frame
+
         return StreamingResponse(
-            frames, media_type="text/event-stream", headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"}
+            timed(), media_type="text/event-stream", headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"}
         )
 
     return app
@@ -155,5 +193,7 @@ def create_app(
 def __getattr__(name: str) -> FastAPI:
     # `uvicorn app.main:app` builds the app on first access, so importing this module (tests) needs no environment.
     if name == "app":
-        return create_app()
+        app = create_app()
+        start_metrics_server(app.state.ai_metrics, app.state.settings)
+        return app
     raise AttributeError(name)
