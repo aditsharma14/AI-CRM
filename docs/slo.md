@@ -38,7 +38,8 @@ windows are over the threshold: the long window shows the burn is real, the shor
 | `…BurnRateTicket3d` | 3 d and 6 h | 1 | 10% in 3 days | ticket |
 
 Thresholds are the burn rate times the budget: 0.072 for availability (14.4 × 0.005), 0.72 for the other three (14.4 × 0.05)
-on the fast alert, and so on down the table. Alerts that are about the system rather than a target:
+on the fast alert, and so on down the table. The 95% targets have a loose budget, so their fast page needs 72% of events bad (14.4 × 5%); the slower pairs are what catch a
+milder, longer problem. Alerts that are about the system rather than a target:
 
 | Alert | Fires when |
 |---|---|

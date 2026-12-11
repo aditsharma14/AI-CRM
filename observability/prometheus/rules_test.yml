@@ -44,15 +44,15 @@ tests:
       - series: 'http_requests_total{job="api",method="GET",route="/api/v1/leads",status="500"}'
         values: '0x50 0+30x10 300x80'
     alert_rule_test:
-      - eval_time: 60m
+      - eval_time: 75m
         alertname: ApiAvailabilityBurnRateFast
         exp_alerts: []
 
   - interval: 1m
-    name: latency - 30% of requests over 500 ms for two hours fires the fast burn; the chat stream is not counted
+    name: latency - 90% of requests over 500 ms for two hours fires the fast burn (14.4x a 5% budget is 72%); the chat stream is not counted
     input_series:
       - series: 'http_request_duration_seconds_bucket{job="api",route="/api/v1/leads",status="200",le="0.5"}'
-        values: '0+42x130'
+        values: '0+6x130'
       - series: 'http_request_duration_seconds_count{job="api",route="/api/v1/leads",status="200"}'
         values: '0+60x130'
       - series: 'http_request_duration_seconds_bucket{job="api",route="/api/v1/ai/chat",status="200",le="0.5"}'
@@ -69,14 +69,14 @@ tests:
               runbook: 'docs/slo.md#responding-to-an-alert'
 
   - interval: 1m
-    name: job completion - jobs that fail or finish slower than 120 s burn the budget
+    name: job completion - 90% of jobs failing or finishing slower than 120 s burn the budget
     input_series:
       - series: 'ai_job_duration_seconds_bucket{outcome="done",le="120"}'
-        values: '0+3x130'
+        values: '0+1x130'
       - series: 'ai_job_duration_seconds_count{outcome="done"}'
-        values: '0+4x130'
-      - series: 'ai_job_duration_seconds_count{outcome="failed"}'
         values: '0+2x130'
+      - series: 'ai_job_duration_seconds_count{outcome="failed"}'
+        values: '0+8x130'
     alert_rule_test:
       - eval_time: 125m
         alertname: JobCompletionBurnRateFast
@@ -87,10 +87,10 @@ tests:
               runbook: 'docs/slo.md#responding-to-an-alert'
 
   - interval: 1m
-    name: chat time to first token - answers slower than 5 s burn the budget
+    name: chat time to first token - 90% of answers slower than 5 s burn the budget
     input_series:
       - series: 'chat_first_token_seconds_bucket{le="5"}'
-        values: '0+5x130'
+        values: '0+1x130'
       - series: 'chat_first_token_seconds_count'
         values: '0+10x130'
     alert_rule_test:
