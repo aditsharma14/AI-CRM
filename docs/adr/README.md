@@ -32,3 +32,6 @@ table below ([checker](../../scripts/ci/check-doc-links.mjs)). The system as a w
 | [0019](0019-chat-ui-reads-the-stream-with-fetch.md) | The chat UI reads the stream with fetch, not EventSource (phase 5) | Frontend, AI |
 | [0020](0020-chat-feedback-is-an-eval-case-that-dies-with-its-thread.md) | Chat feedback is stored as an eval case, and goes with its thread (phase 5) | AI, Data |
 | [0021](0021-telemetry-is-opt-in-allowlisted-and-internal.md) | Telemetry is opt-in, allowlisted at the exporter, and internal; SLO burn-rate alerts (phase 6) | Ops, Security |
+| [0022](0022-transactional-outbox-and-the-webhook-relay.md) | A transactional outbox and an ordered, leased webhook relay (phase 7) | Data, API |
+| [0023](0023-webhook-signing-secrets-and-the-ssrf-guard.md) | Signed webhooks, sealed secrets, an SSRF guard at save and at connect (phase 7) | Security, API |
+| [0024](0024-csv-import-as-a-batched-job-and-a-streamed-export.md) | CSV import as a batched, importer-owned job; a streamed export with formula escaping (phase 7) | API, Data |

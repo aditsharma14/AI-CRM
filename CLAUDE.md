@@ -34,7 +34,7 @@ Read this before changing anything. Overview: [readme.md](readme.md). History: [
 | [backend/src/config/](backend/src/config/) | Env loading, fail-fast check of required vars, `connectDB()`, the pino `logger` |
 | [backend/src/middleware/](backend/src/middleware/) | `auth` (JWT → `req.user`), `guards` (`requirePermission`, `validate`), `errorHandler`, `observability`, `idempotency` (Idempotency-Key, [conventions](docs/conventions.md#idempotency)) |
 | [backend/src/routes/](backend/src/routes/) | HTTP wiring: permission → validation → service → `apiResponse` |
-| [backend/src/services/](backend/src/services/) | Business logic. `crudService` factory, `activityLogService` (sole writer of audit log + notifications) |
+| [backend/src/services/](backend/src/services/) | Business logic. `crudService` factory, `activityLogService` (sole writer of audit log + notifications, and, through `outboxService`, of the outbox events: [ADR 0022](docs/adr/0022-transactional-outbox-and-the-webhook-relay.md)), `webhookService` / `webhookRelayService` (endpoints; fan-out, leases, backoff), `importService` (CSV import job, streamed export) |
 | [backend/src/policies/](backend/src/policies/) | `ownership.js` (which records) and `membership.js` (which members), §5. Pure rules + a 403/404 helper each |
 | [docs/adr/](docs/adr/README.md) | One ADR per architecture decision (context, decision, alternatives rejected, consequences, proof). A new decision gets the next number in its commit; [DESIGN.md](docs/DESIGN.md) is the overview. Cite code as `` `path::symbol` `` and tests as `` `path::"title"` `` so the docs check keeps them true |
 | [backend/tests/](backend/tests/) | Vitest + supertest + in-memory Mongo. `helpers.js` seeds orgs/records; `factories.js` (typed) does auth fixtures |
@@ -112,12 +112,12 @@ The client reads `response.data.data`. `useList` in [hooks.js](frontend/src/hook
 The role → resource → action table lives in [permissions.js](backend/src/utils/permissions.js) and is mirrored
 in [constants.js](frontend/src/lib/constants.js). The two copies are identical as of 2026-10-29.
 
-| Role | org | members | pipeline | crm | reports | ai |
-|---|---|---|---|---|---|---|
-| owner | manage | manage | configure | read, write, delete | view | use |
-| admin | — | manage | configure | read, write, delete | view | use |
-| manager | — | — | — | read, write, delete | view | use |
-| member | — | — | — | read, write | view | use |
+| Role | org | members | pipeline | crm | reports | ai | integrations |
+|---|---|---|---|---|---|---|---|
+| owner | manage | manage | configure | read, write, delete | view | use | manage |
+| admin | — | manage | configure | read, write, delete | view | use | manage |
+| manager | — | — | — | read, write, delete | view | use | — |
+| member | — | — | — | read, write | view | use | — |
 
 - **Any change updates both files in the same commit.**
 - The backend is the authority (`requirePermission(resource, action)` on routes). The frontend copy only hides UI through
@@ -199,6 +199,8 @@ docker compose up --build                     # client, api, worker, ai, mongo; 
 | `LOGIN_THROTTLE_KEY` | backend | production: yes (32+ characters, not a placeholder, not the JWT secret); else a dev default | yes (keys the login throttle's account hash) |
 | `CLIENT_ORIGIN` | backend | yes | yes (CORS) |
 | `AI_ENABLED`, `AI_SERVICE_URL`, `AI_INTERNAL_TOKEN`, `AI_TIMEOUT_MS`, `AI_JOB_LEASE_MS`, `AI_WORKER_POLL_MS` | backend | token: when AI is on | yes (kill switch, default off; compose on; the worker's lease and poll: [docs/ai.md](docs/ai.md#configuration)) |
+| `WEBHOOK_SECRET_KEY`, `WEBHOOK_SECRET_KEY_ID`, `WEBHOOK_SECRET_KEY_PREVIOUS` (+ `_ID`) | backend, worker | `WEBHOOK_SECRET_KEY`: production yes (64 hex characters); else a dev default | yes (seals webhook secrets, [ADR 0023](docs/adr/0023-webhook-signing-secrets-and-the-ssrf-guard.md); a malformed key is refused everywhere) |
+| `WEBHOOK_ALLOW_PRIVATE`, `WEBHOOK_MAX_ATTEMPTS`, `WEBHOOK_DISABLE_AFTER`, `WEBHOOK_TIMEOUT_MS`, `WEBHOOK_BACKOFF_BASE_MS` | backend, worker | no (`false`, 6, 10, 10000, 30000) | yes (`WEBHOOK_ALLOW_PRIVATE` is refused in production; the worker also runs the relay and import loops) |
 | `OTEL_ENABLED`, `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_TRACES_SAMPLER_ARG` | backend, worker, AI | no (`false`, `http://localhost:4318`, `1`) | yes (tracing is off unless `OTEL_ENABLED=true`; the backend's `register.js` reads them before config loads; [DESIGN](docs/DESIGN.md#observability)) |
 | `METRICS_HOST`, `METRICS_PORT`, `WORKER_METRICS_PORT`; AI: `AI_METRICS_HOST`, `AI_METRICS_PORT` | backend, worker, AI | no (`127.0.0.1`, `9464`, `9465`; `9466`; `0` = off) | yes (the internal `/metrics` listeners; compose binds `0.0.0.0` and publishes none) |
 | `GRAFANA_ADMIN_PASSWORD` | compose profile `observability` | profile only: yes (12+ characters, never `admin`) | yes (Grafana refuses to start without it) |

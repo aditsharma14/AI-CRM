@@ -175,6 +175,27 @@ sequenceDiagram
 A write queues at most one waiting job per record; a record that is gone has its vectors deleted. If the browser leaves,
 Express aborts the call to the AI service and saves the partial answer as `aborted`.
 
+### Webhooks and CSV import ([ADR 0022](adr/0022-transactional-outbox-and-the-webhook-relay.md), [ADR 0023](adr/0023-webhook-signing-secrets-and-the-ssrf-guard.md), [ADR 0024](adr/0024-csv-import-as-a-batched-job-and-a-streamed-export.md))
+
+A write and its audit entry also write an `OutboxEvent` in one transaction. The worker's relay fans each event out to the
+org's subscribed endpoints, posts it signed through the SSRF guard, retries with backoff, and keeps dead letters. An import
+is a job the same worker runs in transactional batches of 100 rows through the CRUD services, so each imported record is
+audited and emits its own event.
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant A as API
+    participant M as MongoDB
+    participant W as Worker (relay, import)
+    participant R as Receiver
+    U->>A: write (or import apply)
+    A->>M: record + audit entry + OutboxEvent (one transaction)
+    W->>M: fan out events to deliveries, claim by lease, per-record order
+    W->>R: POST, signed, after the guard resolved a public address
+    R-->>W: 2xx (done) or failure (backoff, then dead letter)
+```
+
 ## Observability
 
 ([ADR 0021](adr/0021-telemetry-is-opt-in-allowlisted-and-internal.md); targets and alerts: [slo.md](slo.md).)
@@ -225,6 +246,9 @@ Express aborts the call to the AI service and saves the partial answer as `abort
 | AI | Hybrid retrieval, rerank, pinned "I don't know" threshold (phase 4) | [0017](adr/0017-hybrid-retrieval-with-rerank-and-a-pinned-threshold.md) |
 | AI, API | Chat streams from Express; worker still the only caller for jobs (phase 4) | [0018](adr/0018-chat-streams-from-express-to-the-ai-service.md) |
 | Ops, Security | Telemetry opt-in, allowlisted at the exporter, internal ports; SLO alerts (phase 6) | [0021](adr/0021-telemetry-is-opt-in-allowlisted-and-internal.md) |
+| Data, API | Transactional outbox, ordered leased webhook relay (phase 7) | [0022](adr/0022-transactional-outbox-and-the-webhook-relay.md) |
+| Security | Signed webhooks, sealed secrets, SSRF guard at save and connect (phase 7) | [0023](adr/0023-webhook-signing-secrets-and-the-ssrf-guard.md) |
+| API | CSV import as a batched job, streamed export, formula escape (phase 7) | [0024](adr/0024-csv-import-as-a-batched-job-and-a-streamed-export.md) |
 
 ## Limits
 

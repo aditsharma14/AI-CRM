@@ -1011,3 +1011,40 @@ is not met; explained in bench/tracing.md. Tracing stays off by default.
 
 **Next:** decide whether the lead list's 8 ms is worth trimming (turn the Express layer spans off, or sample at the collector);
 wire an alert receiver (alerts fire in Prometheus only); phase 7.
+
+---
+
+## 2026-12-12 · Phase 7: Outbox, webhooks, CSV import and export
+
+**Goal:** let customers hear about changes (signed webhooks from a transactional outbox) and bring spreadsheets in and out
+(CSV), without a way to reach our network or to inject formulas. Decisions: [ADR 0022](docs/adr/0022-transactional-outbox-and-the-webhook-relay.md),
+[ADR 0023](docs/adr/0023-webhook-signing-secrets-and-the-ssrf-guard.md), [ADR 0024](docs/adr/0024-csv-import-as-a-batched-job-and-a-streamed-export.md).
+Approved along the way: `node:https` with a guarded lookup plus a literal-IP check instead of undici; `WEBHOOK_SECRET_KEY`
+required in production; pre-existing records start at version 1.
+
+**Changed**
+- Outbox: `logActivity` writes the event in the write's transaction; the version is the write's own `$inc` (a first design
+  that read it first was replaced); relay in the worker (fan-out, leases, per-record order, backoff, dead letters,
+  auto-disable, 30-day TTL, metrics and spans).
+- Webhooks: endpoints API on `integrations:manage` (owner, admin), sealed secrets shown once, rotation overlap, SSRF guard
+  at save and at connect.
+- CSV: upload, mapping, preview, dry run, batched importer-owned job, streamed export with formula escape; the job's row
+  errors live in `rowErrors` (`errors` is a reserved Mongoose path).
+- Frontend: Settings → Import / Export and Integrations (hidden without the permission), shared schemas with parity rows,
+  demo handlers and contract entries on both sides; e2e for the import and for the SSRF refusal.
+
+**Bench** ([bench/outbox.md](bench/outbox.md)), 100k leads, 10 connections, same session: write path A (before) p50/p95 13/29 ms,
+645 req/s; C (now) 13/26 ms, 639 req/s (about -1%, within noise); the 25% line was not approached. First design (extra read)
+cost about 40% and was dropped.
+
+**Not red first** (code and tests written together, or tests that passed on arrival): `webhook-crypto.test.js`,
+`webhook-relay.test.js`, the WEBHOOK cases in `config-secrets.test.js`, the version refactor (existing outbox tests stayed
+green), the webhook and mapping rows in `parity.test.js`, the "tab hidden for manager and member" cases in the Integrations
+tests, two of three permission cases, the demo's `integrations.test.js` and the new e2e spec (both passed on first run).
+Everything else was shown failing first, by name and count.
+
+**Found by a test:** Node never calls `lookup` for a host that is already an IP, so a saved `http://127.0.0.1` would have
+bypassed the connect-time guard; `assertNotPrivateLiteral` closes it.
+
+**Next:** webhook delivery attempts are not in the audit log (only the endpoint changes are); an import's per-row report is
+kept 7 days; a receiver-side verification snippet for the docs.

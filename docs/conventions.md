@@ -264,6 +264,19 @@ return Model.db.transaction(async (session) => {
   make `logActivity` throw, expect a 500 and the record unchanged, and expect exactly one entry when nothing fails.
 - **Cost:** none measurable on the bench; numbers in [WORKLOG.md](../WORKLOG.md).
 
+## Every write path emits an outbox event
+
+`logActivity` also writes the `OutboxEvent` ([ADR 0022](adr/0022-transactional-outbox-and-the-webhook-relay.md)), in the
+write's session, so the rule above is the rule for events too. What a write path adds:
+
+- Pass the record the write left (as it was, for a delete) as `record`; the event's payload and version come from it.
+- A model that emits events has a `version` (default 1) and the write's **own** update does `$inc: { version: 1 }`;
+  never read the version first (it cost about 40% of write throughput).
+- A new event type goes in `backend/src/utils/webhookEvents.js` and in `WEBHOOK_EVENTS` in
+  [constants.js](../frontend/src/lib/constants.js); [parity.test.js](../frontend/src/schemas/parity.test.js) fails if
+  the two lists differ.
+- [outbox.test.js](../backend/tests/outbox.test.js) lists the CRM write routes and fails for one it does not know.
+
 ## Derived counters: `DealStageTotal`
 
 The board and the Dashboard's deals per stage read [DealStageTotal](../backend/src/models/DealStageTotal.js), one row
