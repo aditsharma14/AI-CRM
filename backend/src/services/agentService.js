@@ -115,7 +115,11 @@ export async function* runAgent(actor, { question, history, signal, threadId, lo
     }
     tokens += plan.usage.inputTokens + plan.usage.outputTokens
     if (plan.kind === 'answer' && step === 1 && observations.length === 0) return yield { event: 'fallback', data: {} }
-    if (step === 1) yield { event: 'meta', data: { answered: true, agent: true, model: plan.model } }
+    if (step === 1)
+      yield {
+        event: 'meta',
+        data: { answered: true, agent: true, promptVersion: plan.promptVersion ?? 'agent/1', model: plan.model },
+      }
 
     if (plan.kind === 'answer') {
       yield* answer(plan.text, refs)

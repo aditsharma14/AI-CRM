@@ -15,7 +15,7 @@ import Organization from '../src/models/Organization.js'
 import WebhookDelivery from '../src/models/WebhookDelivery.js'
 import { resetAiBriefState } from '../src/services/aiBriefService.js'
 import { drain } from '../src/services/aiJobService.js'
-import { startAiStub } from './aiStub.js'
+import { answerStep, startAiStub, toolCalls } from './aiStub.js'
 import { asRefreshCookie, createUserWithPassword, refreshCookieFrom } from './factories.js'
 
 const CONTRACT = new URL('../../contracts/api-shapes.json', import.meta.url)
@@ -381,6 +381,30 @@ beforeAll(async () => {
     ['token', { text: 'Starting' }],
     ['error', { code: 'X', message: 'x' }],
   ])
+  // ---- the agent: tool steps and a proposed change in the stream, then confirm and reject
+  env.agentEnabled = true
+  const proposeMove = async (stage) => {
+    stub.state.agentBodies = []
+    const plan = [
+      toolCalls([['search_records', { query: deal.title, types: ['deal'] }]]),
+      toolCalls([['move_deal_stage', { ref: 1, stage }]], 2),
+      answerStep('I have prepared that change [1].'),
+    ]
+    stub.state.agentReply = (_body, n) => plan[Math.min(n, plan.length) - 1]
+    const frames = await chat({ message: `Move deal ${deal.title} to ${stage}` }, [])
+    return frames.find(([event]) => event === 'proposal')[1].id
+  }
+  const toConfirm = await proposeMove('qualified')
+  const toReject = await proposeMove('proposal')
+  await hit('POST /ai/agent/actions/:id/confirm', 200, {
+    path: `/ai/agent/actions/${toConfirm}/confirm`,
+    method: 'POST',
+  })
+  await hit('POST /ai/agent/actions/:id/reject', 200, {
+    path: `/ai/agent/actions/${toReject}/reject`,
+    method: 'POST',
+  })
+  env.agentEnabled = false
   const threadId = answered[0][1].threadId
   await hit('GET /ai/chat/threads', 200, { query: { limit: 2 } })
   const thread = await dataOf('GET /ai/chat/threads/:id', 200, { path: `/ai/chat/threads/${threadId}` })

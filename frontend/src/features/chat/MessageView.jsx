@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 
 import { Button } from '../../components/ui/Button.jsx'
 import { cn } from '../../lib/utils.js'
+import { AgentSteps, Proposals } from './AgentParts.jsx'
 import { Citations } from './Citations.jsx'
 import { Feedback } from './Feedback.jsx'
 
@@ -55,7 +56,7 @@ function CopyButton({ text }) {
   )
 }
 
-export function MessageView({ message, isLast, onRetry, onFeedback }) {
+export function MessageView({ message, isLast, onRetry, onFeedback, onProposal }) {
   if (message.role === 'user') {
     return (
       <div className="flex justify-end">
@@ -85,6 +86,7 @@ export function MessageView({ message, isLast, onRetry, onFeedback }) {
           Not found in your records
         </p>
       )}
+      <AgentSteps steps={message.steps} />
       <p className={cn('whitespace-pre-wrap break-words', refusal && 'italic')}>
         {message.content}
         {streaming && (
@@ -108,6 +110,7 @@ export function MessageView({ message, isLast, onRetry, onFeedback }) {
       )}
 
       <Citations citations={message.citations} />
+      <Proposals proposals={message.proposals} onChange={onProposal} />
 
       {isLast && (message.status === 'error' || message.status === 'aborted') && (
         <div className="mt-3">

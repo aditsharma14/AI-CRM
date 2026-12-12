@@ -134,6 +134,7 @@ export default function ChatPage() {
                 isLast={i === chat.messages.length - 1}
                 onRetry={chat.retry}
                 onFeedback={chat.setFeedback}
+                onProposal={chat.setProposal}
               />
             ))}
             <div ref={endRef} />

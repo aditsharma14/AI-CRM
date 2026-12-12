@@ -26,7 +26,14 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 /**
  * @param {{ db: any, now: () => Date, newId: () => string, errors: { badRequest: Function, notFound: Function }, delayMs?: number }} options
  */
-export function createDemoChat({ db, now, newId, errors: { badRequest, notFound }, delayMs = 25 }) {
+export function createDemoChat({
+  db,
+  now,
+  newId,
+  errors: { badRequest, notFound, conflict, expired },
+  delayMs = 25,
+  deals: dealOps,
+}) {
   /** userId -> threads, each { _id, title, updatedAt, messages: [] } (private to the user, as in the real API) */
   const threadsOf = new Map()
   const mine = (userId) => threadsOf.get(userId) ?? threadsOf.set(userId, []).get(userId)
@@ -85,6 +92,100 @@ export function createDemoChat({ db, now, newId, errors: { badRequest, notFound 
       c.recordType
     ]?.some((r) => r._id === c.recordId) ?? false
 
+  // ---- the agent: one scripted move ("move deal <title> to <stage>") that becomes a confirm card, like the API's
+
+  /** actionId -> { _id, userId, tool, summary, dealId, stageKey, state, expiresAt, result? } */
+  const actions = new Map()
+  const MOVE = /\bmove (?:the )?deal (.+?) to ([\w -]+?)\s*[.!?]?$/i
+
+  /** The plan for a question the agent handles, or null (then the answer comes from the records). */
+  function plan(actor, message) {
+    const m = MOVE.exec(message)
+    if (!m) return null
+    const wanted = m[1].trim().toLowerCase()
+    const deal = db.deals.find((d) => d.title.toLowerCase().includes(wanted))
+    const stage = dealOps.stageByName(m[2])
+    if (!deal || !stage) {
+      return {
+        steps: [{ name: 'search_records', status: deal ? 'ok' : 'error' }],
+        text: deal
+          ? `"${m[2].trim()}" is not a stage. The stages are: ${dealOps.stageLabels().join(', ')}.`
+          : `I could not find a deal like "${m[1].trim()}".`,
+        proposal: null,
+      }
+    }
+    if (!dealOps.canMove(actor, deal)) {
+      return {
+        steps: [
+          { name: 'search_records', status: 'ok' },
+          { name: 'move_deal_stage', status: 'error', message: 'You can only change records you own.' },
+        ],
+        text: `I cannot move "${deal.title}": it is not yours.`,
+        proposal: null,
+      }
+    }
+    const action = {
+      _id: newId(),
+      userId: actor.id,
+      tool: 'move_deal_stage',
+      summary: `Move deal "${deal.title}" to ${stage.label}`,
+      dealId: deal._id,
+      stageKey: stage.key,
+      state: 'pending',
+      expiresAt: new Date(now().getTime() + 15 * 60_000).toISOString(),
+    }
+    actions.set(action._id, action)
+    return {
+      steps: [
+        { name: 'search_records', status: 'ok' },
+        { name: 'move_deal_stage', status: 'proposed' },
+      ],
+      text: `I have prepared this change: ${action.summary}. Nothing happens until you confirm it on the card.`,
+      proposal: action,
+    }
+  }
+
+  const actionView = (a) => ({
+    id: a._id,
+    tool: a.tool,
+    summary: a.summary,
+    state: a.state === 'pending' && new Date(a.expiresAt) <= now() ? 'expired' : a.state,
+    expiresAt: a.expiresAt,
+  })
+
+  /** The action of this user, in a state that can still be answered; else the API's 404, 409 or 410. */
+  function pendingAction(actor, id) {
+    const a = actions.get(id)
+    if (!a || a.userId !== actor.id) throw notFound('Action not found.')
+    if (a.state !== 'pending')
+      throw conflict(
+        `This change was already ${a.state === 'rejected' ? 'rejected' : 'handled'}.`,
+        'ACTION_NOT_PENDING',
+      )
+    if (new Date(a.expiresAt) <= now()) throw expired('This change expired. Ask again to get a new one.')
+    return a
+  }
+
+  function confirm(actor, id) {
+    const a = pendingAction(actor, id)
+    a.state = 'confirming'
+    try {
+      const deal = dealOps.move(actor, a.dealId, a.stageKey)
+      a.state = 'done'
+      a.result = { recordType: 'deal', recordId: deal._id }
+    } catch (err) {
+      a.state = 'failed'
+      throw err
+    }
+    return { ...actionView(a), result: a.result, error: null }
+  }
+
+  function reject(actor, id) {
+    const a = pendingAction(actor, id)
+    a.state = 'rejected'
+    return { ...actionView(a), result: null, error: null }
+  }
+
   /** The streamed POST /ai/chat answer. Throws ApiError-shaped errors before the first byte. */
   function stream(actor, body, signal) {
     const keys = Object.keys(body ?? {})
@@ -119,7 +220,8 @@ export function createDemoChat({ db, now, newId, errors: { badRequest, notFound 
         answered: true,
         createdAt: at,
       })
-    const reply = compose(message)
+    const agentPlan = plan(actor, message)
+    const reply = agentPlan ? { answered: true, text: agentPlan.text, citations: [] } : compose(message)
     const words = reply.text.split(/(?<=\s)/)
     const enc = new TextEncoder()
 
@@ -136,6 +238,14 @@ export function createDemoChat({ db, now, newId, errors: { badRequest, notFound 
               promptVersion: 'rag/1',
               ...(reply.answered ? { model: 'fake' } : {}),
             })
+            for (const s of agentPlan?.steps ?? []) {
+              send('step', { id: `s-${s.name}`, name: s.name, status: 'running' })
+              send('step', { id: `s-${s.name}`, ...s })
+            }
+            if (agentPlan?.proposal) {
+              const { _id, tool, summary, state, expiresAt } = agentPlan.proposal
+              send('proposal', { id: _id, tool, summary, state, expiresAt })
+            }
             for (const word of words) {
               if (signal.aborted) return
               if (delayMs) await sleep(delayMs)
@@ -156,6 +266,10 @@ export function createDemoChat({ db, now, newId, errors: { badRequest, notFound 
               answered: status === 'complete' && reply.answered,
               createdAt: now().toISOString(),
               feedback: null,
+              ...(agentPlan
+                ? { steps: agentPlan.steps.map((st) => ({ name: st.name, ok: st.status !== 'error' })) }
+                : {}),
+              ...(agentPlan?.proposal ? { proposals: [agentPlan.proposal._id] } : {}),
             })
             target.updatedAt = now().toISOString()
             if (status === 'complete') {
@@ -192,9 +306,10 @@ export function createDemoChat({ db, now, newId, errors: { badRequest, notFound 
     return {
       thread: { _id: thread._id, title: thread.title, updatedAt: thread.updatedAt },
       messages: thread.messages.map((m) => {
-        const { feedback, ...rest } = m
+        const { feedback, proposals, ...rest } = m
         return {
           ...rest,
+          ...(proposals?.length ? { actions: proposals.map((p) => actionView(actions.get(p))) } : {}),
           citations: m.citations.map((c) => ({ ...c, gone: !exists(c) })),
           ...(feedback ? { feedback } : {}),
         }
@@ -233,5 +348,5 @@ export function createDemoChat({ db, now, newId, errors: { badRequest, notFound 
     ownAnswer(actor, messageId).feedback = null
   }
 
-  return { stream, list, read, remove, rate, unrate }
+  return { stream, list, read, remove, rate, unrate, confirm, reject }
 }

@@ -66,6 +66,43 @@ describe('ChatPage', () => {
     expect(screen.getByRole('textbox', { name: 'Message' })).toHaveValue('')
   })
 
+  it("shows the agent's steps and a confirm card; Confirm answers it, and a reload shows its state", async () => {
+    const confirmed = []
+    server.use(
+      http.post(`${API}/ai/agent/actions/act-1/confirm`, () => {
+        confirmed.push(true)
+        return ok({ id: 'act-1', state: 'done' })
+      }),
+    )
+    serve({
+      chat: () =>
+        streamOf([
+          frame('thread', { threadId: 't1' }),
+          frame('step', { id: 's1c1', name: 'search_records', status: 'ok' }),
+          frame('step', { id: 's2c1', name: 'move_deal_stage', status: 'proposed' }),
+          frame('proposal', {
+            id: 'act-1',
+            tool: 'move_deal_stage',
+            summary: 'Move deal "Big" to Won',
+            state: 'pending',
+          }),
+          frame('token', { text: 'Prepared.' }),
+          frame('done', { messageId: 'm-1', answered: true }),
+        ]),
+    })
+    const user = renderChat()
+    await ask(user, 'move deal Big to won')
+    const reply = await screen.findByRole('article', { name: 'Assistant answer' })
+    expect(await within(reply).findByText('Searched your records')).toBeInTheDocument()
+    expect(within(reply).getByText('Prepared a stage change')).toBeInTheDocument()
+    expect(within(reply).getByText('Move deal "Big" to Won')).toBeInTheDocument()
+    expect(confirmed).toEqual([])
+    await user.click(within(reply).getByRole('button', { name: 'Confirm' }))
+    expect(await within(reply).findByText('Done')).toBeInTheDocument()
+    expect(within(reply).queryByRole('button', { name: 'Confirm' })).toBeNull()
+    expect(confirmed).toHaveLength(1)
+  })
+
   it('announces politely once, not per token: the live region holds status, then the finished answer', async () => {
     let release
     const gate = new Promise((resolve) => (release = resolve))

@@ -194,6 +194,14 @@ beforeAll(async () => {
   const answered = await ask('What is the status of Sahyadri?')
   await ask('What is the weather forecast tomorrow?')
   await ask('Anything on Sahyadri again?') // a third thread, so the page of two has a cursor
+  // the agent: a scripted move becomes a confirm card; one is confirmed, one rejected (the manager owns the demo deals)
+  const dealTitle = demo.db().deals.find((d) => d.ownerId === manager.user.id)?.title
+  const moveTo = async (stage) =>
+    (await ask(`Move deal ${dealTitle} to ${stage}`)).find(([event]) => event === 'proposal')[1].id
+  const toConfirm = await moveTo('Qualified')
+  const toReject = await moveTo('Proposal')
+  await call('POST /ai/agent/actions/:id/confirm', { path: `/ai/agent/actions/${toConfirm}/confirm` })
+  await call('POST /ai/agent/actions/:id/reject', { path: `/ai/agent/actions/${toReject}/reject` })
   const chatThreadId = answered[0][1].threadId
   await call('GET /ai/chat/threads', { params: { limit: 2 } })
   const chatThread = await call('GET /ai/chat/threads/:id', { path: `/ai/chat/threads/${chatThreadId}` })

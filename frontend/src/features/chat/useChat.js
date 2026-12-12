@@ -20,6 +20,8 @@ export function fromServer(m) {
     answered: m.answered !== false,
     error: null,
     feedback: m.feedback ?? null,
+    steps: (m.steps ?? []).map((st) => ({ name: st.name, ok: st.ok })),
+    proposals: m.actions ?? [],
   }
 }
 
@@ -33,6 +35,8 @@ const placeholder = () => ({
   answered: true,
   error: null,
   feedback: null,
+  steps: [],
+  proposals: [],
 })
 
 /** Why a send failed, in words. A 429 carries the wait the server asked for. */
@@ -85,6 +89,20 @@ export function useChat({ onThread, onSettled } = {}) {
           } else if (event === 'token') {
             setMessages((list) =>
               list.map((m, i) => (i === list.length - 1 ? { ...m, content: m.content + data.text } : m)),
+            )
+          } else if (event === 'step') {
+            setMessages((list) =>
+              list.map((m, i) => {
+                if (i !== list.length - 1) return m
+                const steps = m.steps ?? []
+                const at = steps.findIndex((st) => st.id === data.id)
+                const next = { id: data.id, name: data.name, status: data.status, message: data.message }
+                return { ...m, steps: at < 0 ? [...steps, next] : steps.map((st, n) => (n === at ? next : st)) }
+              }),
+            )
+          } else if (event === 'proposal') {
+            setMessages((list) =>
+              list.map((m, i) => (i === list.length - 1 ? { ...m, proposals: [...(m.proposals ?? []), data] } : m)),
             )
           } else if (event === 'citations') {
             patchLast({ citations: data.citations ?? [] })
@@ -142,8 +160,19 @@ export function useChat({ onThread, onSettled } = {}) {
     setMessages((list) => list.map((m) => (m.key === key ? { ...m, feedback } : m)))
   }, [])
 
+  /** A card's new state (confirmed, rejected, expired, failed), so it shows without reloading the thread. */
+  const setProposal = useCallback((id, patch) => {
+    setMessages((list) =>
+      list.map((m) =>
+        m.proposals?.some((p) => p.id === id)
+          ? { ...m, proposals: m.proposals.map((p) => (p.id === id ? { ...p, ...patch } : p)) }
+          : m,
+      ),
+    )
+  }, [])
+
   // Route change or unmount: stop reading. The server keeps what had arrived, marked aborted.
   useEffect(() => () => abortRef.current?.abort(), [])
 
-  return { threadId, messages, streaming, send, stop, retry, open, setFeedback }
+  return { threadId, messages, streaming, send, stop, retry, open, setFeedback, setProposal }
 }

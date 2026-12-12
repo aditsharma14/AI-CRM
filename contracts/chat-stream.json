@@ -20,7 +20,20 @@
   "meta": {
     "answered": "boolean",
     "promptVersion": "string",
-    "model?": "string"
+    "model?": "string",
+    "agent?": "boolean"
+  },
+  "proposal": {
+    "id": "id",
+    "tool": "string",
+    "summary": "string",
+    "state": "string",
+    "expiresAt": "date"
+  },
+  "step": {
+    "id": "string",
+    "name": "string",
+    "status": "string"
   },
   "thread": {
     "threadId": "id"

@@ -201,7 +201,6 @@ export function createDemoApi({ now = () => new Date(), chatDelayMs = 25 } = {})
     generatedAt: entry.generatedAt,
   })
   const newId = () => oid('2a', ++sequence)
-  const chat = createDemoChat({ db, now, newId, errors: { badRequest, notFound }, delayMs: chatDelayMs })
   const userById = (userId) => db.users.find((u) => u._id === String(userId))
   const stages = () => [...db.org.pipelineStages].sort((a, b) => a.order - b.order)
 
@@ -563,6 +562,28 @@ export function createDemoApi({ now = () => new Date(), chatDelayMs = 25 } = {})
     if (spec.logged) log(actor, 'delete', spec.logged, record, `Deleted ${noun(spec, record)}`)
   }
 
+  // ---- the chat (after the deal rules it moves a deal with)
+  const chat = createDemoChat({
+    db,
+    now,
+    newId,
+    errors: { badRequest, notFound, conflict, expired: (message) => new ApiError(410, 'ACTION_EXPIRED', message) },
+    delayMs: chatDelayMs,
+    deals: {
+      stageByName: (name) => {
+        const wanted = String(name).trim().toLowerCase()
+        return db.org.pipelineStages.find((s) => s.key.toLowerCase() === wanted || s.label.toLowerCase() === wanted)
+      },
+      stageLabels: () => stages().map((s) => s.label),
+      canMove: (actor, deal) => canModifyRecord({ id: actor.id, role: actor.role }, deal, RESOURCES.deals.owner),
+      move: (actor, dealId, stageKey) => {
+        const deal = findWritable('deals', actor, dealId)
+        if (deal.stageKey !== stageKey) applyStage(deal, deal.stageKey, stageIn(stageKey), actor, undefined)
+        return deal
+      },
+    },
+  })
+
   // ---- routing
   /**
    * Wraps a resolver: ApiErrors become the error envelope; `auth` resolvers get the actor. `idempotent` routes honour
@@ -863,6 +884,19 @@ export function createDemoApi({ now = () => new Date(), chatDelayMs = 25 } = {})
       requirePermission(actor, 'ai', 'use')
       chat.remove(actor, params.id)
       return [{ deleted: true }]
+    }),
+    route(
+      'post',
+      '/ai/agent/actions/:id/confirm',
+      ({ actor, params }) => {
+        requirePermission(actor, 'ai', 'use')
+        return [chat.confirm(actor, params.id)]
+      },
+      { idempotent: true },
+    ),
+    route('post', '/ai/agent/actions/:id/reject', ({ actor, params }) => {
+      requirePermission(actor, 'ai', 'use')
+      return [chat.reject(actor, params.id)]
     }),
     route('post', '/ai/chat/messages/:id/feedback', ({ actor, params, body }) => {
       requirePermission(actor, 'ai', 'use')

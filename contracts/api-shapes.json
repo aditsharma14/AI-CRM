@@ -1070,6 +1070,37 @@
     "error": "null",
     "meta": "null"
   },
+  "POST /ai/agent/actions/:id/confirm": {
+    "success": "boolean",
+    "data": {
+      "id": "id",
+      "tool": "string",
+      "summary": "string",
+      "state": "string",
+      "expiresAt": "date",
+      "result": {
+        "recordType": "string",
+        "recordId": "id"
+      },
+      "error": "null"
+    },
+    "error": "null",
+    "meta": "null"
+  },
+  "POST /ai/agent/actions/:id/reject": {
+    "success": "boolean",
+    "data": {
+      "id": "id",
+      "tool": "string",
+      "summary": "string",
+      "state": "string",
+      "expiresAt": "date",
+      "result": "null",
+      "error": "null"
+    },
+    "error": "null",
+    "meta": "null"
+  },
   "POST /ai/chat/messages/:id/feedback": {
     "success": "boolean",
     "data": {
