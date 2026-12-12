@@ -141,6 +141,11 @@ describe('guardedLookup (at connect)', () => {
     expect(await run(lookup, 'hooks.example.com')).toMatchObject({ err: null, address: '93.184.216.34', family: 4 })
   })
 
+  it('with the system resolver, a name that resolves to loopback is refused', async () => {
+    const { err } = await run(guardedLookup(), 'localhost')
+    expect(err).toMatchObject({ code: 'UNSAFE_URL' })
+  })
+
   it('returns every address when asked for all of them', async () => {
     const lookup = guardedLookup({ resolve: resolverOf({ 'hooks.example.com': ['93.184.216.34', '2606:4700::1'] }) })
     const { address } = await run(lookup, 'hooks.example.com', { all: true })

@@ -4,7 +4,7 @@
 import http from 'node:http'
 
 import request from 'supertest'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import app from '../src/app.js'
 import { env } from '../src/config/index.js'
@@ -12,7 +12,15 @@ import { Notification } from '../src/models/Logs.js'
 import OutboxEvent from '../src/models/OutboxEvent.js'
 import WebhookDelivery from '../src/models/WebhookDelivery.js'
 import WebhookEndpoint from '../src/models/WebhookEndpoint.js'
-import { backoffMs, claimNext, deliver, drain, fanOut, reapExpired } from '../src/services/webhookRelayService.js'
+import {
+  backoffMs,
+  claimNext,
+  deliver,
+  drain,
+  fanOut,
+  reapExpired,
+  startRelay,
+} from '../src/services/webhookRelayService.js'
 import { registry } from '../src/telemetry/metrics.js'
 import { newSecret, seal, verifySignature } from '../src/utils/webhookCrypto.js'
 import { bearer, seedOrg } from './helpers.js'
@@ -386,5 +394,61 @@ describe('metrics', () => {
     expect(text).toMatch(/webhook_deliveries_total\{outcome="delivered"\} [1-9]/)
     expect(text).toMatch(/outbox_events_relayed_total [1-9]/)
     expect(text).toContain('webhook_delivery_duration_seconds_bucket')
+  })
+})
+
+describe('the relay loop and edge cases', () => {
+  const waitFor = async (check, ms = 5000) => {
+    for (let t = 0; t < ms; t += 25) {
+      if (await check()) return true
+      await new Promise((r) => setTimeout(r, 25))
+    }
+    return false
+  }
+
+  it('the loop relays, delivers, beats and stops cleanly', async () => {
+    await makeEndpoint()
+    await createLead('Looped')
+    const onBeat = vi.fn()
+    const relay = startRelay({ pollMs: 20, log: { error: vi.fn() }, onBeat, ...opts })
+    expect(await waitFor(() => received.length === 1)).toBe(true)
+    await relay.stop()
+    expect(onBeat).toHaveBeenCalled()
+    expect(await WebhookDelivery.countDocuments({ state: 'done' })).toBe(1)
+  })
+
+  it('a failing tick is logged and the loop carries on', async () => {
+    const error = vi.fn()
+    vi.spyOn(WebhookDelivery, 'updateMany').mockRejectedValueOnce(new Error('mongo blip'))
+    const relay = startRelay({ pollMs: 20, log: { error }, ...opts })
+    expect(await waitFor(() => error.mock.calls.length === 1)).toBe(true)
+    await relay.stop()
+    vi.restoreAllMocks()
+  })
+
+  it('a delivery whose endpoint was deleted fails without sending anything', async () => {
+    const { endpoint } = await makeEndpoint()
+    await createLead()
+    await fanOut(opts)
+    await WebhookEndpoint.deleteOne({ _id: endpoint._id })
+    await drain({ ...opts, maxAttempts: 1 })
+    expect(received).toHaveLength(0)
+    const [d] = await WebhookDelivery.find({}).lean()
+    expect(d.state).toBe('dead')
+    expect(d.lastError).toMatch(/deleted/)
+  })
+
+  it('a slow receiver keeps its lease: the heartbeat renews it while the request is open', async () => {
+    await makeEndpoint()
+    await createLead()
+    behave = (_req, res) => setTimeout(() => res.writeHead(200).end(), 400)
+    await fanOut(opts)
+    const before = Date.now()
+    const claimed = await claimNext('w-slow', { leaseMs: 150 })
+    const running = deliver(claimed, { workerId: 'w-slow', leaseMs: 150, ...opts })
+    await new Promise((r) => setTimeout(r, 300))
+    const mid = await WebhookDelivery.findById(claimed._id).lean()
+    expect(mid.lockedUntil.getTime()).toBeGreaterThan(before + 150)
+    await running
   })
 })

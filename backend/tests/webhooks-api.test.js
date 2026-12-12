@@ -193,6 +193,19 @@ describe('managing endpoints', () => {
   })
 })
 
+describe('changing the URL', () => {
+  it('a new public URL is saved; the secret and the subscription stay', async () => {
+    const made = (await create()).body.data
+    const res = await request(app)
+      .patch(`${api}/${made._id}`)
+      .set(as('owner'))
+      .send({ url: 'https://93.184.216.35/other' })
+    expect(res.status).toBe(200)
+    expect(res.body.data).toMatchObject({ url: 'https://93.184.216.35/other', events: ['lead.created'] })
+    expect(res.body.data.secretHint).toBe(made.secretHint)
+  })
+})
+
 describe('another org', () => {
   it('cannot see or touch an endpoint: 404 on every :id route, and it is not listed', async () => {
     const { _id } = (await create()).body.data

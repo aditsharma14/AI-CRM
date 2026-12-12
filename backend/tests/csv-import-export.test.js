@@ -9,7 +9,7 @@ import ImportJob from '../src/models/ImportJob.js'
 import { ActivityLog } from '../src/models/Logs.js'
 import OutboxEvent from '../src/models/OutboxEvent.js'
 import RagIndexJob from '../src/models/RagIndexJob.js'
-import { drain, limits } from '../src/services/importService.js'
+import { drain, limits, startImportWorker } from '../src/services/importService.js'
 import { bearer, seedOrg } from './helpers.js'
 
 let ctx
@@ -385,5 +385,44 @@ describe('export', () => {
     await apply(up.body.data._id, mapping, {}, 'owner', other)
     await drain({ workerId: 'w' })
     expect(await Lead.findOne({ orgId: other.org._id, email: 'rt@x.test' })).toMatchObject({ name: 'Round Trip' })
+  })
+})
+
+describe('gaps found by the coverage run', () => {
+  it('a mapping to a field the resource does not have is a 400 BAD_MAPPING', async () => {
+    const a = await upload(csv(['A,a@x.test'], 'Name,Email,Site'))
+    const res = await preview(a.body.data._id, { name: 'Name', domain: 'Site' })
+    expect(res.status).toBe(400)
+    expect(res.body.error.code).toBe('BAD_MAPPING')
+  })
+
+  it('a storage error while queueing is a 500, not an "import in progress"', async () => {
+    const a = await upload(csv(['A,a@x.test']))
+    vi.spyOn(ImportJob, 'findOneAndUpdate').mockRejectedValueOnce(new Error('disk full'))
+    const res = await apply(a.body.data._id)
+    expect(res.status).toBe(500)
+    expect(await ImportJob.countDocuments({ state: 'queued' })).toBe(0)
+  })
+
+  it('the worker loop runs a queued import, beats, and stops cleanly', async () => {
+    const a = await upload(csv(['Loop Lead,loop@x.test']))
+    expect((await apply(a.body.data._id)).status).toBe(202)
+    const onBeat = vi.fn()
+    const worker = startImportWorker({ pollMs: 20, log: { error: vi.fn() }, onBeat })
+    for (let i = 0; i < 200 && !(await Lead.exists({ email: 'loop@x.test' })); i++) {
+      await new Promise((r) => setTimeout(r, 25))
+    }
+    await worker.stop()
+    expect(await Lead.exists({ email: 'loop@x.test' })).toBeTruthy()
+    expect(onBeat).toHaveBeenCalled()
+  })
+
+  it('a failing tick is logged and the loop carries on', async () => {
+    const error = vi.fn()
+    vi.spyOn(ImportJob, 'updateMany').mockRejectedValueOnce(new Error('mongo blip'))
+    const worker = startImportWorker({ pollMs: 20, log: { error } })
+    for (let i = 0; i < 100 && !error.mock.calls.length; i++) await new Promise((r) => setTimeout(r, 20))
+    await worker.stop()
+    expect(error).toHaveBeenCalledTimes(1)
   })
 })
