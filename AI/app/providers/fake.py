@@ -74,6 +74,15 @@ class FakeProvider:
         # Rough token counts (4 characters a token), so the log and metrics plumbing sees realistic numbers.
         return Completion(text, prompt_chars // 4, len(text) // 4, self.model, first_token_ms=0)
 
+    async def agent_step(
+        self, *, request: Any, system: str, messages: list[dict[str, str]], timeout_ms: int
+    ) -> Completion:
+        from app.agent.service import fake_text  # local: the agent package imports the provider types
+
+        text = fake_text(request)
+        prompt_chars = len(system) + sum(len(m["content"]) for m in messages)
+        return Completion(text, prompt_chars // 4, len(text) // 4, self.model, first_token_ms=0)
+
     async def stream_chat(self, *, system: str, messages: list[dict[str, str]], timeout_ms: int) -> AsyncIterator[str]:
         """Extractive and deterministic: quotes the first sentence of the top record and cites it. It reads the prompt
         like a model would, but it can never be talked into anything: nothing in a record changes what it does."""

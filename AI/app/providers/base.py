@@ -43,3 +43,9 @@ class Provider(Protocol):
     ) -> Completion:
         """`timeout_ms`: this attempt's limit (the per-attempt limit, or less near the caller's deadline)."""
         ...
+
+    async def agent_step(
+        self, *, request: Any, system: str, messages: list[dict[str, str]], timeout_ms: int
+    ) -> Completion:
+        """One agent planning step: JSON text, tool calls or an answer (app/agent/models.py::ModelOutput)."""
+        ...

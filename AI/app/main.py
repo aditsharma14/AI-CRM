@@ -14,13 +14,16 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
 from opentelemetry import trace
 
+from app.agent.models import StepRequest
+from app.agent.service import AgentOutputError
+from app.agent.service import step as plan_step
 from app.config import Settings, get_settings
 from app.lead_brief.models import LeadBriefRequest
 from app.lead_brief.prompt import PROMPT_VERSION
 from app.lead_brief.service import BriefError, generate
 from app.metrics import Metrics
 from app.providers import make_provider
-from app.providers.base import Provider
+from app.providers.base import Provider, ProviderError, ProviderRateLimitedError, ProviderTimeoutError
 from app.rag.chat import Turn, answer_stream
 from app.rag.embeddings import Embedder, EmbedError, make_embedder
 from app.rag.models import ChatRequest, DeleteRequest, IndexRequest
@@ -120,6 +123,22 @@ def create_app(
         except BriefError as err:
             return error(STATUS[err.code], err.code, str(err), meta=err.meta.as_json())
         return JSONResponse({"brief": brief.model_dump(by_alias=True, mode="json"), "meta": meta.as_json()})
+
+    @app.post("/v1/agent/step", dependencies=[Depends(require_token)])
+    async def agent_step(body: StepRequest) -> JSONResponse:
+        # One planning step. Express runs the tools and calls again; this service keeps no state between steps.
+        try:
+            with ai_metrics.operation("agent_step"), tracer.start_as_current_span("ai.agent.step"):
+                result = await plan_step(body, provider, timeout_ms=settings.ai_timeout_ms)
+        except AgentOutputError as err:
+            return error(502, "BAD_OUTPUT", str(err))
+        except ProviderTimeoutError:
+            return error(504, "TIMEOUT", "The AI model did not answer in time.")
+        except ProviderRateLimitedError:
+            return error(429, "RATE_LIMITED", "The AI model is busy.")
+        except ProviderError as err:
+            return error(503, "PROVIDER_ERROR", str(err))
+        return JSONResponse(result.as_json())
 
     @app.post("/v1/index", dependencies=[Depends(require_token)])
     async def index_record(body: IndexRequest) -> JSONResponse:

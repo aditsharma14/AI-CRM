@@ -75,6 +75,14 @@ class OllamaProvider:
             first_token_ms=load_and_prompt_ns // NS_PER_MS,
         )
 
+    async def agent_step(
+        self, *, request: Any, system: str, messages: list[dict[str, str]], timeout_ms: int
+    ) -> Completion:
+        """A planning step: the same call as `complete`, with JSON mode (the shape is checked by app/agent)."""
+        return await self.complete(
+            request=request, system=system, messages=messages, schema={"type": "object"}, timeout_ms=timeout_ms
+        )
+
     async def stream_chat(self, *, system: str, messages: list[dict[str, str]], timeout_ms: int) -> AsyncIterator[str]:
         s = self._settings
         body = {
