@@ -118,6 +118,7 @@ export const env = {
   clientOrigin: process.env.CLIENT_ORIGIN,
   rateLimitWindowMs: Number(process.env.RATE_LIMIT_WINDOW_MS) || 60_000,
   rateLimitMax: Number(process.env.RATE_LIMIT_MAX) || 100,
+  rateLimitMaxTracked: Number(process.env.RATE_LIMIT_MAX_TRACKED) || 10_000,
   trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
   emailEnabled: parseBoolean('EMAIL_ENABLED', process.env.EMAIL_ENABLED),
   // The AI lead brief (docs/ai.md). Off unless AI_ENABLED=true; then the internal service's URL and shared token.

@@ -8,7 +8,8 @@ const { Schema } = mongoose
 
 const rateLimitCounterSchema = new Schema(
   {
-    key: { type: String, required: true, unique: true },
+    // The key IS the _id ('u:<userId>:<window>'): the _id index is the only one the upsert needs besides the TTL.
+    _id: { type: String, required: true },
     count: { type: Number, required: true, default: 0 },
     // The end of the window plus a minute of slack for the TTL monitor (it runs about once a minute).
     expiresAt: { type: Date, required: true },
