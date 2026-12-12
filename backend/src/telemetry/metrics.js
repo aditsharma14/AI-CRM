@@ -118,3 +118,8 @@ export const webhookDeadDeliveries = new Gauge({
   help: 'Dead-lettered deliveries waiting to be redelivered or purged.',
   registers: [registry],
 })
+export const rateLimitFailOpen = new Counter({
+  name: 'api_rate_limit_fail_open_total',
+  help: 'Requests let through because the rate limiter could not reach MongoDB.',
+  registers: [registry],
+})
