@@ -31,6 +31,8 @@ from app.rag.rerank import Reranker, make_reranker
 from app.rag.retrieve import retrieve
 from app.rag.store import Store
 from app.rag.text import chunk
+from app.scoring.features import ScoreFeatures
+from app.scoring.model import LeadScoreModel, ModelError, load_model
 from app.telemetry import AiMetrics, setup_tracing, start_metrics_server
 
 STATUS = {"BAD_OUTPUT": 502, "TIMEOUT": 504, "RATE_LIMITED": 429, "PROVIDER_ERROR": 503}
@@ -46,6 +48,7 @@ def create_app(
     embedder: Embedder | None = None,
     store: Store | None = None,
     reranker: Reranker | None = None,
+    score_model: LeadScoreModel | None = None,
 ) -> FastAPI:
     """Builds the app; tests pass their own settings and provider instead of reading the environment."""
     settings = settings or get_settings()
@@ -139,6 +142,33 @@ def create_app(
         except ProviderError as err:
             return error(503, "PROVIDER_ERROR", str(err))
         return JSONResponse(result.as_json())
+
+    # The score model is a small JSON file read once; a bad file turns /v1/score off (503) and leaves the rest running.
+    loaded: dict[str, LeadScoreModel | str] = {}
+    try:
+        loaded["model"] = score_model or load_model()
+    except ModelError as err:
+        loaded["error"] = str(err)
+        logging.getLogger("app").error("score model not loaded: %s", err)
+
+    @app.post("/v1/score", dependencies=[Depends(require_token)])
+    def score(body: ScoreFeatures) -> JSONResponse:
+        # Pure arithmetic on counts and ages: no provider, no store, no record text. Express keeps the result.
+        model = loaded.get("model")
+        if not isinstance(model, LeadScoreModel):
+            return error(503, "MODEL_UNAVAILABLE", "The score model is not available.")
+        with ai_metrics.operation("score"), tracer.start_as_current_span("ai.score"):
+            prediction = model.predict(body)
+        return JSONResponse(
+            {
+                "probability": prediction.probability,
+                "reasons": [
+                    {"feature": r.feature, "label": r.label, "direction": r.direction} for r in prediction.reasons
+                ],
+                "model": prediction.model,
+                "sha256": model.sha256,
+            }
+        )
 
     @app.post("/v1/index", dependencies=[Depends(require_token)])
     async def index_record(body: IndexRequest) -> JSONResponse:

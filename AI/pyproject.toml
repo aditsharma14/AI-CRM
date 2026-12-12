@@ -11,6 +11,10 @@ extend-exclude = ["notebooks"]
 # pycodestyle, pyflakes, isort, bugbear, pyupgrade, simplify, naming.
 select = ["E", "W", "F", "I", "B", "UP", "SIM", "N"]
 
+[tool.ruff.lint.per-file-ignores]
+# X is the matrix in scikit-learn's own convention.
+"scoring/*" = ["N803", "N806"]
+
 [tool.ruff.format]
 quote-style = "double"
 
