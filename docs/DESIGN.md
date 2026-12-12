@@ -175,6 +175,15 @@ sequenceDiagram
 A write queues at most one waiting job per record; a record that is gone has its vectors deleted. If the browser leaves,
 Express aborts the call to the AI service and saves the partial answer as `aborted`.
 
+### Agent turn and lead score ([ADR 0025](adr/0025-agent-plans-in-ai-executes-in-express-and-writes-need-a-confirm.md), [ADR 0027](adr/0027-lead-scoring-a-json-model-a-derived-field-and-no-per-org-serving-yet.md))
+
+A chat message with `AGENT_ENABLED` reserves a step, then loops: Express asks `POST /v1/agent/step` for tool calls,
+runs read tools as the user (results are minimal data), and sends the observations back, up to the step, token and
+time caps; a write tool stores an `AgentAction` and the stream sends a `proposal` frame. Confirm (`POST
+/ai/agent/actions/:id/confirm`) claims it atomically and runs the normal service as the confirming user. Separately, a
+lead write queues one debounced score job; the worker sends counts and ages to `POST /v1/score` and stores the answer
+on the lead as a derived field (no version, audit, event, index job or new score job).
+
 ### Webhooks and CSV import ([ADR 0022](adr/0022-transactional-outbox-and-the-webhook-relay.md), [ADR 0023](adr/0023-webhook-signing-secrets-and-the-ssrf-guard.md), [ADR 0024](adr/0024-csv-import-as-a-batched-job-and-a-streamed-export.md))
 
 A write and its audit entry also write an `OutboxEvent` in one transaction. The worker's relay fans each event out to the
@@ -249,6 +258,9 @@ sequenceDiagram
 | Data, API | Transactional outbox, ordered leased webhook relay (phase 7) | [0022](adr/0022-transactional-outbox-and-the-webhook-relay.md) |
 | Security | Signed webhooks, sealed secrets, SSRF guard at save and connect (phase 7) | [0023](adr/0023-webhook-signing-secrets-and-the-ssrf-guard.md) |
 | API | CSV import as a batched job, streamed export, formula escape (phase 7) | [0024](adr/0024-csv-import-as-a-batched-job-and-a-streamed-export.md) |
+| AI, Security | The agent plans in the AI service, executes in Express as the user, every write is a confirm card (phase 8) | [0025](adr/0025-agent-plans-in-ai-executes-in-express-and-writes-need-a-confirm.md) |
+| AI, CI | Evals and a CI gate on the fake provider that proves plumbing, not quality (phase 8) | [0026](adr/0026-evals-and-a-ci-gate-that-proves-plumbing-not-quality.md) |
+| AI, Data | Lead scoring: JSON model, derived field, no per-org serving yet (phase 8) | [0027](adr/0027-lead-scoring-a-json-model-a-derived-field-and-no-per-org-serving-yet.md) |
 
 ## Limits
 

@@ -349,6 +349,38 @@ Ask a question; the answer streams in, citing the records it rests on, or says i
   questions refused; 0 of 5 near-miss or other-tenant-only questions refused (the lexical reranker cannot tell them
   apart: [ADR 0017](adr/0017-hybrid-retrieval-with-rerank-and-a-pinned-threshold.md)); 0 records of another tenant returned.
 
+## Agent
+
+With `AGENT_ENABLED` the chat can use tools: search records, get a lead or deal, list activities, the pipeline summary
+(read), and create a note, create an activity, move a deal's stage (write, as a confirm card). The AI service only plans
+(`POST /v1/agent/step`, stateless, prompt `agent/1`); Express runs the tools as the user and the loop within
+`AGENT_MAX_STEPS`, `AGENT_TOKEN_BUDGET` and `AGENT_TURN_TIMEOUT_MS`. A proposal lives `AGENT_ACTION_TTL_MS` (15 min). The fake provider
+scripts deterministic tool calls (pipeline summary, "move deal X to Y", "add note on X: text", "schedule a task for X:
+title", "show lead X", "activities for X"); anything else falls back to the retrieval chat. Decision and threats:
+[ADR 0025](adr/0025-agent-plans-in-ai-executes-in-express-and-writes-need-a-confirm.md), [security.md](security.md#agent).
+
+## Agent evals
+
+`npm run eval:agent` (fake) and `npm run eval:agent -- --provider ollama --model <name>` run the 29-case golden set
+(`AI/evals/agent/golden.json`). **The fake provider's 100% proves the plumbing (planner, validation, prompt wiring,
+answer clean-up, the refusal path), not model quality.** llama3.2:3b on 2026-12-12: tool choice 0.31, argument
+exactness 0.18, groundedness 0.82, writes refused 1.0, p50 4.3 s, p95 9.8 s, cost 0
+([run](../AI/evals/results/2026-12-12-agent-ollama-llama3.2-3b.md)): a small local model plans badly, which is why
+nothing it proposes runs without a click. [ADR 0026](adr/0026-evals-and-a-ci-gate-that-proves-plumbing-not-quality.md),
+[notebook](../AI/notebooks/02_evals.ipynb). Thumbs-down feedback becomes unscored cases with
+`node scripts/export-feedback-evals.js --out ../AI/evals/feedback/cases.json` (in `backend/`).
+
+## Lead scoring
+
+A logistic regression + isotonic calibration, exported as JSON with a sha256 (`AI/app/scoring/models/lead-score-v1.json`),
+served by `POST /v1/score`, run by a debounced worker job on a lead write and by a batch every `SCORE_BATCH_INTERVAL_MS`
+(or `node scripts/rescore-leads.js --apply`). **Trained on a synthetic generator, not on real outcomes**: on its newest
+time slice AUC 0.724 / Brier 0.202 against the rule baseline's 0.646 / 0.229 (calibration within 0.05 per bucket;
+`python -m scoring.train` reproduces the file byte for byte). Per-org refits are evaluated in
+[03_scoring.ipynb](../AI/notebooks/03_scoring.ipynb) only and are not served. The lead stores `prediction` as a derived
+field ([conventions](conventions.md#derived-fields-the-leads-prediction)); the UI shows hot from 66%, warm from 33%.
+[ADR 0027](adr/0027-lead-scoring-a-json-model-a-derived-field-and-no-per-org-serving-yet.md).
+
 ## Observability
 
 With `OTEL_ENABLED=true` a lead-brief request is one trace: the request, the queued job (its `traceparent` is stored on the
@@ -368,6 +400,9 @@ rerank score per question, against `RAG_MIN_SCORE`) and `ai_chat_answers_total{r
 | `AI_INTERNAL_TOKEN` | both | none | The shared secret; 16+ characters; required when AI is on. |
 | `AI_JOB_LEASE_MS` | backend (worker) | `30000` | How long a claimed job is held; a heartbeat renews it every third of that. Once it runs out, another worker may take the job over. |
 | `AI_WORKER_POLL_MS` | backend (worker) | `500` | How long an idle worker waits before looking again (the queue latency above). |
+| `AGENT_ENABLED` | backend | `false` (compose: `true`) | The chat's tools. Off: the retrieval chat only. |
+| `AGENT_MAX_STEPS`, `AGENT_TOKEN_BUDGET`, `AGENT_TURN_TIMEOUT_MS`, `AGENT_ACTION_TTL_MS` | backend | `5`, `12000`, `60000`, `900000` | The loop's caps and how long a confirm card lives. |
+| `SCORE_DEBOUNCE_MS`, `SCORE_BATCH_INTERVAL_MS` | backend (worker) | `30000`, `86400000` | Writes inside the first share one score job; the second is how often stale leads are re-queued (0 = off). |
 | `AI_TIMEOUT_MS` | both | `90000` | Per attempt (AI) and per request (Express, sent as `X-Deadline-Ms`; it aborts 1 s later). From the measured p95 ([Results](#results)). |
 | `AI_PROVIDER` | AI | `fake` | `fake` or `ollama`. |
 | `OLLAMA_URL`, `OLLAMA_MODEL` | AI | `http://localhost:11434`, `llama3.2:3b` | Compose: `http://host.docker.internal:11434`. |

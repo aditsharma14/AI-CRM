@@ -289,6 +289,17 @@ write-conflict rerun re-applies only its own. A new deal write path must call `t
 deals and is the drift guard. A one-owner board still groups that owner's deals. `stage-totals.test.js` runs random
 sequences of every write and asserts the counters equal the grouping.
 
+## Derived fields: the lead's prediction
+
+`Lead.prediction` (win probability, top reasons, model version, time) is written by the worker alone
+([leadScoreService.js](../backend/src/services/leadScoreService.js)) and is the one lead field that is **not** a change
+of the lead: the write uses `timestamps: false` and no `$inc: { version }`, writes no audit entry, queues no outbox event
+(so no webhook), no search-index job and no score job. Without the last the score would queue itself forever; without
+the others every re-score would look like an edit to integrations and the audit trail. Request schemas drop the field,
+so no client can set it. A new derived field of this kind needs the same list of exceptions in its ADR and a test that
+the write causes none of them ([ADR 0027](adr/0027-lead-scoring-a-json-model-a-derived-field-and-no-per-org-serving-yet.md);
+the counters above are the other derived data).
+
 ## Money is never summed across currencies
 
 A deal has its own `currency`. Anything that adds deals up groups by it and returns one total per currency

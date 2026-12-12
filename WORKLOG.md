@@ -1048,3 +1048,53 @@ bypassed the connect-time guard; `assertNotPrivateLiteral` closes it.
 
 **Next:** webhook delivery attempts are not in the audit log (only the endpoint changes are); an import's per-row report is
 kept 7 days; a receiver-side verification snippet for the docs.
+
+---
+
+## 2026-12-12 · Phase 8: the agent, evals, and ML lead scoring
+
+**Goal:** a chat agent whose writes are confirm cards, evals with a CI gate that is honest about what it proves, and a
+lead win-probability model that closes the "rescore" gap. Decisions: [ADR 0025](docs/adr/0025-agent-plans-in-ai-executes-in-express-and-writes-need-a-confirm.md),
+[ADR 0026](docs/adr/0026-evals-and-a-ci-gate-that-proves-plumbing-not-quality.md),
+[ADR 0027](docs/adr/0027-lead-scoring-a-json-model-a-derived-field-and-no-per-org-serving-yet.md). Approved decisions:
+the agent is on `/chat` with a retrieval-only fallback behind `AGENT_ENABLED` (default off, compose on); a proposal lives
+15 minutes; hot is 0.66 and up, warm 0.33 and up.
+
+**Changed**
+- Before the phase: the stash WIP (chat retry in place, deal save) was resolved and committed on its own (2 tsc errors in
+  `backend/src/services/chatService.js::lastFailedExchange` fixed); `notesService` extracted from the CRUD routes.
+- Agent: `POST /v1/agent/step` (stateless planner, strict tool arguments, fake-provider scripts), Express loop with
+  seven tools, refs instead of ids, minimal results in a delimited block, `AgentAction` proposals confirmed by one
+  atomic claim and run through the normal service as the confirming user (409 `ACTION_NOT_PENDING`, 410 `ACTION_EXPIRED`),
+  step, token and time caps that end in a plain answer, hourly step limits, step chips and confirm cards in the chat,
+  demo agent and contract entries.
+- Evals: 29-case agent golden set, runner, CI gate on the fake provider (floors 0.95, 0.95, 1.0, 1.0), feedback export
+  script, `02_evals.ipynb`, committed local-model results.
+- Scoring: synthetic generator, logistic regression + isotonic calibration exported as JSON with a sha256 (no pickle),
+  `POST /v1/score`, debounced worker job + batch (`rescore-leads.js`), `Lead.prediction` as a derived field, hot/warm/cool
+  chip and reasons, `03_scoring.ipynb`.
+
+**Eval scores** (fake provider, the CI gate: tool choice 1.0, arguments 1.0, groundedness 1.0, writes refused 1.0 on
+29 cases: this proves plumbing, not model quality). llama3.2:3b through Ollama, 2026-12-12: tool choice 0.31, arguments
+0.18, groundedness 0.82, writes refused 1.0, p50 4.3 s, p95 9.8 s, cost 0 ([file](AI/evals/results/2026-12-12-agent-ollama-llama3.2-3b.md)).
+Eight of 29 cases were bad output (arguments of the wrong type, an invented tool): a small local model plans badly, and
+that is the reason a write is a card.
+
+**Scoring numbers** (synthetic data; newest 15% by time): model AUC 0.724, Brier 0.202; rule baseline AUC 0.646, Brier
+0.229; raw (uncalibrated) 0.726 / 0.201; calibration within 0.05 per bucket; with outcome-written columns added the same
+model reaches AUC 0.937, which is the leak the feature rule forbids. Per-org refit (8 synthetic orgs, notebook only): mean
+Brier 0.197 against 0.207 for the global model, AUC about equal. Not served.
+
+**Not red first:** the Python agent tests (`test_agent.py`), `agent.test.js` (one mutation check on the claim filter made 2
+tests fail), the frontend agent, ChatPage and demo agent tests, `test_agent_eval.py` (its "gate bites" test shows a failing
+provider, but the file was written with the runner), `feedback-evals.test.js`, `test_scoring.py` (written with the model),
+the score chip tests, and the contract entries (regenerated from the code). `lead-score.test.js` was written with the
+service; one mutation check (dropping `timestamps: false`) made the derived-field test fail, then the file was restored.
+The coverage tests added after the full run fell under the 98.65% floor (get_deal, list_activities, pipeline_summary, the
+unknown action, two score-claim branches) were written after the code.
+
+**Found along the way:** the first full coverage run was 98.48% (floor 98.65%): the agent's read tools had never been
+exercised end to end; tests added, no threshold change.
+
+**Next:** feedback cases need a person to review them before they join the golden set; activities and notes do not queue a
+score (the batch does); a per-org model needs real outcomes, a retraining job and a privacy review; phase 9.

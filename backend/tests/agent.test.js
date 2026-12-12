@@ -7,6 +7,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 
 import app from '../src/app.js'
 import { env } from '../src/config/index.js'
+import Activity from '../src/models/Activity.js'
 import AgentAction from '../src/models/AgentAction.js'
 import { AgentCall, ChatCall, ChatMessage, ChatThread } from '../src/models/Chat.js'
 import { Lead } from '../src/models/CRM.js'
@@ -15,6 +16,7 @@ import { ActivityLog } from '../src/models/Logs.js'
 import Note from '../src/models/Note.js'
 import OutboxEvent from '../src/models/OutboxEvent.js'
 import { AGENT_STEPS_PER_USER_HOUR } from '../src/services/agentService.js'
+import { executeAction } from '../src/services/agentToolsService.js'
 import { answerStep, startAiStub, toolCalls } from './aiStub.js'
 import { bearer, seedOrg } from './helpers.js'
 
@@ -209,6 +211,52 @@ describe('the loop', () => {
         .map((f) => f.data.text)
         .join(''),
     ).toMatch(/could not finish/)
+  })
+})
+
+describe('the other read tools', () => {
+  it('get_deal, list_activities and pipeline_summary return minimal shapes', async () => {
+    const deal = await makeDeal(ctx, 'owner', 'Big Rollout')
+    await Activity.create({
+      orgId: ctx.org._id,
+      type: 'task',
+      title: 'Send quote',
+      assigneeId: ctx.users.owner._id,
+      dueDate: new Date('2026-11-07T10:00:00Z'),
+      linkedTo: { entityType: 'deal', entityId: deal._id },
+    })
+    script(
+      toolCalls([['search_records', { query: 'Rollout' }]]),
+      toolCalls(
+        [
+          ['get_deal', { ref: 1 }],
+          ['list_activities', { ref: 1 }],
+          ['pipeline_summary', {}],
+        ],
+        2,
+      ),
+      answerStep('Big Rollout is open [1].'),
+    )
+    const got = await ask(ctx, 'owner', 'show deal Rollout')
+    expect(got.filter((f) => f.event === 'step' && f.data.status === 'ok').map((f) => f.data.name)).toEqual([
+      'search_records',
+      'get_deal',
+      'list_activities',
+      'pipeline_summary',
+    ])
+    const [, dealResult, activities, pipeline] = stub.state.agentBodies[2].observations
+    expect(Object.keys(dealResult.result).sort()).toEqual(
+      ['createdAt', 'currency', 'ref', 'stage', 'status', 'title', 'type', 'value'].sort(),
+    )
+    expect(activities.result).toEqual([{ type: 'task', title: 'Send quote', status: 'open', due: '2026-11-07' }])
+    const first = pipeline.result.stages.find((s) => s.key === 'new')
+    expect(first).toMatchObject({ count: 1, value: [{ currency: expect.any(String), total: 1000 }] })
+    expect(Object.keys(first).sort()).toEqual(['count', 'key', 'name', 'value'])
+  })
+
+  it('an action naming no known tool is refused by the executor, not run', async () => {
+    const actor = { id: String(ctx.users.owner._id), orgId: String(ctx.org._id), role: 'owner' }
+    await expect(executeAction(actor, { tool: 'drop_database', args: {} })).rejects.toMatchObject({ status: 400 })
   })
 })
 

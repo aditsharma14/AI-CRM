@@ -322,6 +322,44 @@ describe('when the AI service fails', () => {
     expect(await runScoreJob(job, { workerId: 'w1', log: quiet })).toBe('lost')
   })
 
+  it('a claim that hits a running job for the same lead moves on, and any other claim error is thrown', async () => {
+    const id = await newLead()
+    await dueNow()
+    await LeadScoreJob.create({
+      orgId: ctx.org._id,
+      leadId: id,
+      state: 'running',
+      lockedBy: 'w0',
+      lockedUntil: new Date(Date.now() + 60_000),
+    })
+    expect(await claimNextScore('w1')).toBeNull() // the queued one would duplicate the running one: left for later
+    const original = LeadScoreJob.findOneAndUpdate
+    LeadScoreJob.findOneAndUpdate = () => ({ lean: () => Promise.reject(new Error('disk on fire')) })
+    try {
+      await LeadScoreJob.deleteMany({ state: 'running' })
+      await dueNow()
+      await expect(claimNextScore('w1')).rejects.toThrow('disk on fire')
+    } finally {
+      LeadScoreJob.findOneAndUpdate = original
+    }
+  })
+
+  it('a retry that collides with a newer queued job for the lead ends instead of failing', async () => {
+    const id = await newLead()
+    stub.state.scoreStatus = 503
+    await dueNow()
+    const job = await claimNextScore('w')
+    // While it runs a write queues the next job for this lead; the retry would be a second queued job.
+    await LeadScoreJob.create({
+      orgId: ctx.org._id,
+      leadId: id,
+      state: 'queued',
+      runAfter: new Date(Date.now() + 30_000),
+    })
+    expect(await runScoreJob(job, { workerId: 'w', log: quiet })).toBe('requeued')
+    expect((await LeadScoreJob.findById(job._id).lean()).state).toBe('done')
+  })
+
   it('two workers never run one lead at once', async () => {
     await newLead()
     await dueNow()

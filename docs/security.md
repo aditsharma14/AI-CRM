@@ -55,6 +55,20 @@ without a test or job says so under [Gaps](#gaps); nothing here is claimed on tr
 | **E**levation of privilege | A member acting as admin; admins granting admin; self-promotion | `requirePermission`, membership policy (owner-managed admins, nobody acts on themselves) | [org-admin.test.js](../backend/tests/org-admin.test.js), [membership.unit.test.js](../backend/tests/membership.unit.test.js) |
 | | A process escaping its container as root | Every image runs a non-root user; npm and pip removed from runtime images | CI job `docker`: the smoke test checks the real uid of PID 1 in each container |
 
+### Agent
+
+The chat's tools and confirm cards ([ADR 0025](adr/0025-agent-plans-in-ai-executes-in-express-and-writes-need-a-confirm.md)).
+
+| Threat | Mitigation | Proof |
+|---|---|---|
+| Instructions in a record or a tool result make the model write | A write is only ever a stored proposal; nothing runs until the user confirms; results are delimited data with a random per-request tag | [agent.test.js](../backend/tests/agent.test.js) ("prompt injection in a record cannot write…"), [test_agent.py](../AI/tests/test_agent.py), [test_agent_eval.py](../AI/tests/test_agent_eval.py) (the gate bites) |
+| A tool reads or names another org's record | Refs are per request and built from the user's own results; every tool query is scoped by `orgId` and the ownership policy; an unknown ref is "not found" | [agent.test.js](../backend/tests/agent.test.js) ("a ref the user never got is \"not found\"…", "an action that points into another org is a 404 on confirm…") |
+| A member moves a colleague's deal through the agent | Refused at proposal (the model reads the refusal) and again at confirm by the normal service | [agent.test.js](../backend/tests/agent.test.js) ("a member cannot even propose…", "the owner changed since the proposal…", "the role changed since the proposal…") |
+| A proposal confirmed by someone else, twice, or late | One atomic claim scoped to org and proposer: stranger 404, second 409 `ACTION_NOT_PENDING`, expired 410 `ACTION_EXPIRED`; Idempotency-Key replays | [agent.test.js](../backend/tests/agent.test.js) ("the proposer only…", "a second confirm is a 409…", "an expired proposal is a 410…", "an Idempotency-Key replays…") |
+| A runaway loop or cost abuse | Step cap, token budget and turn timeout end in a plain answer; every step counts against hourly limits | [agent.test.js](../backend/tests/agent.test.js) ("the step cap ends…", "every step counts against the hourly step limit…") |
+| Personal data in what the model sees | Tool results are titles, statuses, values and refs: no emails, phones, user names or ids | [agent.test.js](../backend/tests/agent.test.js) ("a tool result goes to the AI service as the minimal bundle…") |
+| A tampered or leaking lead-score model | JSON with a sha256, refused on mismatch; features are counts and ages, an outcome column is refused by the request model and the loader | [test_scoring.py](../AI/tests/test_scoring.py), [lead-score.test.js](../backend/tests/lead-score.test.js) |
+
 ## Supply chain and CI scans
 
 The decisions behind this section: [ADR 0010](adr/0010-hardening-and-security-scans.md); all ADRs: [index](adr/README.md).

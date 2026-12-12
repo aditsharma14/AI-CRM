@@ -35,3 +35,6 @@ table below ([checker](../../scripts/ci/check-doc-links.mjs)). The system as a w
 | [0022](0022-transactional-outbox-and-the-webhook-relay.md) | A transactional outbox and an ordered, leased webhook relay (phase 7) | Data, API |
 | [0023](0023-webhook-signing-secrets-and-the-ssrf-guard.md) | Signed webhooks, sealed secrets, an SSRF guard at save and at connect (phase 7) | Security, API |
 | [0024](0024-csv-import-as-a-batched-job-and-a-streamed-export.md) | CSV import as a batched, importer-owned job; a streamed export with formula escaping (phase 7) | API, Data |
+| [0025](0025-agent-plans-in-ai-executes-in-express-and-writes-need-a-confirm.md) | The agent plans in the AI service, executes in Express as the user, and every write waits for a confirm (phase 8) | AI, Security |
+| [0026](0026-evals-and-a-ci-gate-that-proves-plumbing-not-quality.md) | Evals, and a CI gate on the fake provider that proves plumbing, not model quality (phase 8) | AI, CI |
+| [0027](0027-lead-scoring-a-json-model-a-derived-field-and-no-per-org-serving-yet.md) | Lead scoring: a JSON model, a derived field, no per-org serving yet (phase 8) | AI, Data |

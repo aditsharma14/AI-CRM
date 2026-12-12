@@ -121,7 +121,8 @@ export async function enqueueScore(orgId, leadId, { session, delayMs = env.score
 export async function claimNextScore(workerId, { leaseMs = env.aiJobLeaseMs } = {}) {
   /** @type {mongoose.Types.ObjectId[]} */
   const skipped = []
-  for (let tries = 0; tries < 25; tries++) {
+  // Ends when no due job is left that has not been skipped: every pass skips one more, so it is finite.
+  for (;;) {
     const now = new Date()
     /** @type {import('mongoose').QueryFilter<any>} */
     const due = {
@@ -149,7 +150,6 @@ export async function claimNextScore(workerId, { leaseMs = env.aiJobLeaseMs } = 
     }
     skipped.push(next._id)
   }
-  return null
 }
 
 /**

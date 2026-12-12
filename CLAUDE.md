@@ -18,7 +18,7 @@ Read this before changing anything. Overview: [readme.md](readme.md). History: [
 - **The browser only calls same-origin `/api/v1`.** [client.js](frontend/src/api/client.js) hardcodes
   `baseURL: '/api/v1'`. [vite.config.js](frontend/vite.config.js) proxies it in dev and
   [nginx.conf](frontend/nginx.conf) proxies it in Docker. Never put an API host in the client.
-- **For jobs the worker is the only caller of the AI service; the one exception is the chat, which Express streams ([ADR 0018](docs/adr/0018-chat-streams-from-express-to-the-ai-service.md)). The frontend never talks to FastAPI.** The lead brief is a job ([docs/ai.md](docs/ai.md#the-job-queue)):
+- **For jobs the worker is the only caller of the AI service; the one exception is the chat, which Express streams ([ADR 0018](docs/adr/0018-chat-streams-from-express-to-the-ai-service.md)), including the agent's planning steps ([ADR 0025](docs/adr/0025-agent-plans-in-ai-executes-in-express-and-writes-need-a-confirm.md): the AI service plans, Express runs the tools as the user, writes wait for a confirm). Lead scores are worker jobs too ([leadScoreService.js](backend/src/services/leadScoreService.js)). The frontend never talks to FastAPI.** The lead brief is a job ([docs/ai.md](docs/ai.md#the-job-queue)):
   the API queues it and answers 202 ([aiBriefService.js](backend/src/services/aiBriefService.js)), a worker process runs it ([aiJobService.js](backend/src/services/aiJobService.js)
   → [aiProxyService.js](backend/src/services/aiProxyService.js)). Queue, single-flight, AI limits and cache are in Mongo; only the `/api` limiter is per process.
 - **The AI service never touches MongoDB.** Its only store is Qdrant, whose every search carries the org filter ([ADR 0016](docs/adr/0016-qdrant-search-index-with-mandatory-org-filter.md)). Express loads the data (org-scoped), sends a minimal bundle (no emails,
@@ -57,7 +57,7 @@ Read this before changing anything. Overview: [readme.md](readme.md). History: [
 | [frontend/src/lib/](frontend/src/lib/) | `constants.js` (enums + permission mirror), `queryClient.js`, `utils.js` |
 | [frontend/src/layouts/](frontend/src/layouts/) | `AppLayout` (shell, nav, guest banner), `AuthLayout` |
 | [frontend/src/demo/](frontend/src/demo/) | Pages demo only (MSW handlers + seed); never in a normal build ([check-no-demo.mjs](frontend/scripts/check-no-demo.mjs)) |
-| [AI/app/](AI/app/) | FastAPI service: `lead_brief/` (models, prompt, validation, retry), `providers/` (fake, ollama); evals in [AI/evals/](AI/evals/) |
+| [AI/app/](AI/app/) | FastAPI service: `lead_brief/` (models, prompt, validation, retry), `agent/` (planning step, strict tool arguments, fake policy), `scoring/` (JSON model loader, features), `providers/` (fake, ollama); evals in [AI/evals/](AI/evals/); training and notebooks in [AI/scoring/](AI/scoring/) and [AI/notebooks/](AI/notebooks/) |
 
 ## 3. API contract
 
@@ -86,6 +86,7 @@ Error: `GET /api/v1/leads/<unknown id>` → 404 (thrown by `getById` in [crudSer
 | 404 | `NOT_FOUND` | services; unknown routes (but an unknown path under a resource, e.g. `/leads/x/y`, is 401 for a guest: that router authenticates first) |
 | 409 | `DUPLICATE_KEY`, `IDEMPOTENCY_IN_PROGRESS`, `CONFLICT` (a lost race: the record changed since it was read; an Idempotency-Key stores and replays it) | Mongo error 11000, [idempotency.js](backend/src/middleware/idempotency.js), `moveStage` in [dealsService.js](backend/src/services/dealsService.js) |
 | 422 | `IDEMPOTENCY_KEY_REUSED` | an Idempotency-Key sent with another body or path |
+| 409, 410 | `ACTION_NOT_PENDING` (an agent proposal already confirmed, rejected or being run: 409), `ACTION_EXPIRED` (past its 15 minutes: 410) | `confirm` / `reject` in [agentService.js](backend/src/services/agentService.js) |
 | 413, 429 | `PAYLOAD_TOO_LARGE` (body over 100 kB), `RATE_LIMITED`, `LOGIN_RATE_LIMITED` (with `Retry-After`), `AI_RATE_LIMITED` | `express.json()`, the `/api` rate limiter, the login throttle, the AI limits |
 | 502, 503 | `AI_BAD_OUTPUT`, `AI_UNAVAILABLE` (AI off, down or too slow) | [aiProxyService.js](backend/src/services/aiProxyService.js) |
 | 500 | `INTERNAL_ERROR` | anything else, logged with the request id |
@@ -210,6 +211,8 @@ docker compose up --build                     # client, api, worker, ai, mongo; 
 | `RATE_LIMIT_WINDOW_MS`, `RATE_LIMIT_MAX` | backend | no | yes |
 | `TRUST_PROXY`, `EMAIL_ENABLED` | backend | no (`0`, `false`; checked at boot) | yes (proxy hops: compose sets `1`; reset/invite UI) |
 | `GIT_COMMIT` | backend | no (`dev`) | yes (`/api/v1/health`; CI sets it to the commit under test) |
+| `AGENT_ENABLED`, `AGENT_MAX_STEPS`, `AGENT_TOKEN_BUDGET`, `AGENT_TURN_TIMEOUT_MS`, `AGENT_ACTION_TTL_MS` | backend | no (`false`, 5, 12000, 60000, 900000; compose turns `AGENT_ENABLED` on) | yes (the chat's tools; off = the retrieval chat only: [ADR 0025](docs/adr/0025-agent-plans-in-ai-executes-in-express-and-writes-need-a-confirm.md)) |
+| `SCORE_DEBOUNCE_MS`, `SCORE_BATCH_INTERVAL_MS` | backend, worker | no (30000, 86400000; 0 turns the batch off) | yes (lead score jobs: [ADR 0027](docs/adr/0027-lead-scoring-a-json-model-a-derived-field-and-no-per-org-serving-yet.md)) |
 | `AI_INTERNAL_TOKEN`, `AI_PROVIDER`, `OLLAMA_URL`, `OLLAMA_MODEL`, `AI_TIMEOUT_MS`, `AI_PRICE_*` | AI | token: yes | yes ([docs/ai.md](docs/ai.md)) |
 
 Read in [backend/src/config/index.js](backend/src/config/index.js) (`GIT_COMMIT`: [app.js](backend/src/app.js)); listed in [backend/.env.example](backend/.env.example) and [AI/.env.example](AI/.env.example). The frontend reads none.
@@ -291,4 +294,4 @@ Open gaps only. Smaller findings, open questions and everything resolved (with d
 
 1. **No email verification.** All users are created with `isEmailVerified: true`. (Reset works end to end since S1.7.)
 2. **No email sending** (`EMAIL_ENABLED=false`): no reset offered; the inviting admin copies the invite link. Dev logs the links.
-3. **Two AI features** (the lead brief; the chat, with its page at `/chat`). The rescore promised in [leadsService.js](backend/src/services/leadsService.js) doesn't exist.
+3. **AI features:** the lead brief, the chat (page `/chat`; with `AGENT_ENABLED` it can use tools, and every write is a confirm card), and the lead win-probability score. The score closes the old "rescore" gap, with limits: the model is trained on a synthetic generator, not real outcomes, and per-org history is evaluated in a notebook only, not served ([ADR 0027](docs/adr/0027-lead-scoring-a-json-model-a-derived-field-and-no-per-org-serving-yet.md)). The agent eval gate on the fake provider proves plumbing, not model quality ([ADR 0026](docs/adr/0026-evals-and-a-ci-gate-that-proves-plumbing-not-quality.md)).
