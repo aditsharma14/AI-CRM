@@ -7,3 +7,9 @@ description = "Made-up throttle keys the test assigns to env to prove the HMAC k
 paths = ['''backend/tests/login-throttle\.test\.js''']
 regexTarget = "line"
 regexes = ['''loginThrottleKey = ''']
+
+[[allowlists]]
+description = "A made-up webhook secret in a test fixture of one commit (whsec_ plus a word); replaced by an obviously fake one in the next commit. History stays as it is"
+condition = "AND"
+commits = ['''f2e73aacc3f75ba5a5bf07a9425a311638a7921f''']
+paths = ['''frontend/src/features/settings/IntegrationsTab\.test\.jsx''']
