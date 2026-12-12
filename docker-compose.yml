@@ -37,6 +37,8 @@ services:
       AI_SERVICE_URL: http://ai:8000
       AI_INTERNAL_TOKEN: ${AI_INTERNAL_TOKEN:-dev-only-compose-ai-token-change-me}
       AI_TIMEOUT_MS: ${AI_TIMEOUT_MS:-90000}
+      # The chat agent (ADR 0025): tools run as the user, writes wait for a confirm. Needs AI_ENABLED.
+      AGENT_ENABLED: ${AGENT_ENABLED:-true}
       # Observability (docs/DESIGN.md#observability). The /metrics listeners (api 9464, worker 9465, ai 9466) bind inside
       # the compose network and publish nothing; tracing is off unless OTEL_ENABLED=true and the `observability`
       # profile is up (see the profile's comment below).

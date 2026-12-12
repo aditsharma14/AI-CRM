@@ -5,6 +5,7 @@
 // aborted (the user left) or error (the AI failed or ran out of time). Citations are re-checked against the org's own
 // records before anyone sees them: the AI service's word that a record exists is not enough.
 import { env } from '../config/index.js'
+import AgentAction from '../models/AgentAction.js'
 import { ChatCall, ChatMessage, ChatThread } from '../models/Chat.js'
 import { ChatFeedback } from '../models/ChatFeedback.js'
 import { RAG_TYPES } from '../models/RagIndexJob.js'
@@ -12,6 +13,7 @@ import { chatAnswers, chatFirstToken } from '../telemetry/metrics.js'
 import { orgLabel, startSpan } from '../telemetry/tracing.js'
 import { notFound } from '../utils/http.js'
 import { cursorPaginate } from '../utils/queryBuilder.js'
+import { actionsByIds, reserveStep, runAgent } from './agentService.js'
 import * as aiProxy from './aiProxyService.js'
 import { loadRecordDoc } from './ragIndexService.js'
 
@@ -180,7 +182,14 @@ export async function startChat(actor, body, { signal, log }) {
         .reverse()
         .map((m) => ({ role: m.role, content: m.content }))
     : []
-  const upstream = await aiProxy.chatStream({ orgId: String(actor.orgId), question: body.message, history }, signal)
+  const useAgent = env.agentEnabled
+  // The agent plans first; its first planning step is counted (and refused with a 429) before the stream begins, so a
+  // limit is an ordinary enveloped error. Without the agent, the retrieval answer is opened right here.
+  if (useAgent && !(await reserveStep(actor)))
+    throw aiProxy.aiRateLimited("You have reached this hour's limit of AI steps. Try again later.", null, 600)
+  const upstream = useAgent
+    ? null
+    : await aiProxy.chatStream({ orgId: String(actor.orgId), question: body.message, history }, signal)
   const live = thread ?? (await ChatThread.create({ ...scope, title: threadTitle(body.message) }))
   if (retried) {
     // After the AI answered the call, so a refusal (429, 503) leaves the failed answer where it was.
@@ -193,7 +202,26 @@ export async function startChat(actor, body, { signal, log }) {
   }
   const span = startSpan('chat.stream', { 'nimbus.org': orgLabel(actor.orgId) })
   let firstTokenSeen = false
-  const upstreamBody = /** @type {ReadableStream<Uint8Array>} */ (upstream.body)
+  /** @returns {AsyncGenerator<Frame>} What the AI side sent: retrieval frames, or the agent's (then the same frames). */
+  async function* source() {
+    if (!useAgent) {
+      yield* parseSse(/** @type {ReadableStream<Uint8Array>} */ (/** @type {Response} */ (upstream).body))
+      return
+    }
+    for await (const frame of runAgent(actor, { question: body.message, history, signal, threadId: live._id, log })) {
+      if (frame.event !== 'fallback') {
+        yield frame
+        continue
+      }
+      // No tool needed (or the agent could not plan): answer from the records, as the chat always did.
+      const retrieval = await aiProxy.chatStream(
+        { orgId: String(actor.orgId), question: body.message, history },
+        signal,
+      )
+      yield* parseSse(/** @type {ReadableStream<Uint8Array>} */ (retrieval.body))
+      return
+    }
+  }
 
   /** @returns {AsyncGenerator<Frame>} */
   async function* frames() {
@@ -203,10 +231,29 @@ export async function startChat(actor, body, { signal, log }) {
     let answered = false
     /** @type {{ n: number, recordType: string, recordId: string, title: string }[]} */
     let citations = []
+    /** @type {{ name: string, ok: boolean, summary?: string }[]} */
+    const steps = []
+    /** @type {string[]} */
+    const proposals = []
     try {
       yield { event: 'thread', data: { threadId: String(live._id) } }
-      for await (const frame of parseSse(upstreamBody)) {
-        if (frame.event === 'token' && typeof frame.data.text === 'string') {
+      for await (const frame of source()) {
+        if (frame.event === 'step') {
+          const { status, name, message } = /** @type {{ status?: string, name?: string, message?: string }} */ (
+            frame.data
+          )
+          if (status && status !== 'running') {
+            steps.push({
+              name: String(name),
+              ok: status !== 'error',
+              ...(message ? { summary: String(message).slice(0, 200) } : {}),
+            })
+          }
+          yield frame
+        } else if (frame.event === 'proposal') {
+          proposals.push(String(frame.data.id))
+          yield frame
+        } else if (frame.event === 'token' && typeof frame.data.text === 'string') {
           if (!firstTokenSeen) {
             firstTokenSeen = true
             const ttft = performance.now() - startedAt
@@ -251,10 +298,16 @@ export async function startChat(actor, body, { signal, log }) {
         citations,
         status,
         answered: status === 'complete' && answered,
+        ...(steps.length ? { steps } : {}),
+        ...(proposals.length ? { proposals } : {}),
       }).catch((err) => {
         log.error({ err }, 'chat: could not save the answer')
         return null
       })
+      if (saved && proposals.length)
+        await AgentAction.updateMany({ _id: { $in: proposals }, ...scope }, { $set: { messageId: saved._id } }).catch(
+          () => null,
+        )
       await ChatThread.updateOne({ _id: live._id, ...scope }, { $set: { updatedAt: new Date() } }).catch(() => null)
       const refused = status === 'complete' && !answered
       chatAnswers.inc({ status, refused: String(refused) })
@@ -309,7 +362,7 @@ export async function getThread(actor, id) {
   if (!thread) throw notFound('Thread not found.')
   const messages = await ChatMessage.find({ ...scope, threadId: thread._id })
     .sort({ createdAt: 1 })
-    .select('role content citations status answered createdAt')
+    .select('role content citations status answered createdAt steps proposals')
     .lean()
   const rated = await ChatFeedback.find({ ...scope, threadId: thread._id })
     .select('messageId rating note')
@@ -332,10 +385,19 @@ export async function getThread(actor, id) {
       }),
     ),
   )
+  const actions = new Map(
+    (
+      await actionsByIds(
+        actor,
+        messages.flatMap((m) => m.proposals ?? []),
+      )
+    ).map((a) => [a.id, a]),
+  )
   return {
     thread,
-    messages: messages.map((m) => ({
+    messages: messages.map(({ proposals, ...m }) => ({
       ...m,
+      ...(proposals?.length ? { actions: proposals.flatMap((p) => actions.get(String(p)) ?? []) } : {}),
       // A record may be deleted after it was cited: the stored citation stays, marked so the UI can say so.
       ...(m.citations?.length
         ? { citations: m.citations.map((c) => ({ ...c, gone: !alive.get(`${c.recordType}/${c.recordId}`) })) }
@@ -359,6 +421,7 @@ export async function deleteThread(actor, id) {
     if (!gone) throw notFound('Thread not found.')
     await ChatMessage.deleteMany({ ...scope, threadId: gone._id }, { session })
     await ChatFeedback.deleteMany({ ...scope, threadId: gone._id }, { session })
+    await AgentAction.deleteMany({ ...scope, threadId: gone._id }, { session })
   })
 }
 

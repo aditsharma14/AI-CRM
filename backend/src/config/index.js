@@ -127,6 +127,14 @@ export const env = {
   // What the AI service gets per brief (it uses the same value); Express gives up a little later.
   aiTimeoutMs: parseTimeoutMs(process.env.AI_TIMEOUT_MS),
   aiJobLeaseMs: parseMs('AI_JOB_LEASE_MS', process.env.AI_JOB_LEASE_MS, 30_000, 1000, 600_000),
+  // The chat agent (docs/adr/0025): the AI service plans, Express runs the tools as the user. Off unless AGENT_ENABLED=true
+  // (and AI_ENABLED); then the chat tries tools first and falls back to retrieval-only answers.
+  agentEnabled: parseBoolean('AGENT_ENABLED', process.env.AGENT_ENABLED),
+  agentMaxSteps: parseCount('AGENT_MAX_STEPS', process.env.AGENT_MAX_STEPS, 5, 1, 10),
+  agentTokenBudget: parseCount('AGENT_TOKEN_BUDGET', process.env.AGENT_TOKEN_BUDGET, 12_000, 500, 200_000),
+  agentTurnTimeoutMs: parseMs('AGENT_TURN_TIMEOUT_MS', process.env.AGENT_TURN_TIMEOUT_MS, 60_000, 2000, 600_000),
+  // A proposed change that is not confirmed in this time expires (410).
+  agentActionTtlMs: parseMs('AGENT_ACTION_TTL_MS', process.env.AGENT_ACTION_TTL_MS, 900_000, 1000, 86_400_000),
   aiWorkerPollMs: parseMs('AI_WORKER_POLL_MS', process.env.AI_WORKER_POLL_MS, 500, 20, 60_000),
   // Touched by the worker on every tick; scripts/worker-health.js (the compose healthcheck) judges it by age.
   workerHeartbeatFile: process.env.WORKER_HEARTBEAT_FILE || join(tmpdir(), 'nimbus-worker-heartbeat'),

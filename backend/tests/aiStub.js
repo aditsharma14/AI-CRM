@@ -15,6 +15,8 @@ export function startAiStub() {
     chatStatus: 200,
     chatGapMs: 0,
     chatClosed: 0,
+    agentBodies: [],
+    agentReply: null,
     calls: 0,
     bodies: [],
     headers: [],
@@ -60,6 +62,13 @@ export function startAiStub() {
         }
         res.writeHead(200, { 'content-type': 'application/json' })
         return res.end(JSON.stringify(req.url === '/v1/index' ? { indexed, chunks: 1 } : { deleted: true }))
+      }
+      if (req.url === '/v1/agent/step') {
+        const doc = JSON.parse(raw)
+        state.agentBodies.push(doc)
+        const [status, payload] = (state.agentReply ?? defaultAgent)(doc, state.agentBodies.length)
+        res.writeHead(status, { 'content-type': 'application/json' })
+        return res.end(JSON.stringify(payload))
       }
       if (req.url === '/v1/chat') {
         const doc = JSON.parse(raw)
@@ -123,3 +132,25 @@ export function defaultChat() {
     ['done', { answered: true, text: 'Acme wants a pilot [1].', dropped: 0 }],
   ]
 }
+
+const USAGE = { inputTokens: 10, outputTokens: 5 }
+
+/** The agent step the AI service answers: the model asks for these tools (`calls`), run as the next step's ids. */
+export const toolCalls = (calls, step = 1, usage = USAGE) => [
+  200,
+  {
+    kind: 'tool_calls',
+    calls: calls.map(([name, args], i) => ({ id: `s${step}c${i + 1}`, name, args })),
+    text: '',
+    dropped: 0,
+    usage,
+    model: 'fake',
+  },
+]
+/** The agent step that ends the turn with an answer. */
+export const answerStep = (text, usage = USAGE) => [
+  200,
+  { kind: 'answer', calls: [], text, dropped: 0, usage, model: 'fake' },
+]
+/** No tool needed: the answer comes from retrieval. */
+export const defaultAgent = () => answerStep('I will look that up in your records.')

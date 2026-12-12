@@ -7,6 +7,7 @@ import { requirePermission, validate } from '../middleware/guards.js'
 import { idempotent } from '../middleware/idempotency.js'
 import { chatBody, feedbackBody, jobIdParam, leadBriefBody, threadIdParam, threadListQuery } from '../schemas/ai.js'
 import { idParam } from '../schemas/common.js'
+import * as agent from '../services/agentService.js'
 import { requestLeadBrief } from '../services/aiBriefService.js'
 import { getJob, queueStats } from '../services/aiJobService.js'
 import * as chat from '../services/chatService.js'
@@ -123,6 +124,27 @@ router.delete(
   asyncHandler(async (req, res) => {
     await chat.deleteThread(req.user, req.params.id)
     apiResponse(res, { deleted: true })
+  }),
+)
+
+// A change the agent proposed in the chat. Only its proposer may answer it. The confirm runs the write through the normal
+// services as the confirming user, and takes an Idempotency-Key like the other writes a client may retry.
+router.post(
+  '/agent/actions/:id/confirm',
+  requirePermission('ai', 'use'),
+  validate({ params: idParam }),
+  idempotent(),
+  asyncHandler(async (req, res) => {
+    apiResponse(res, await agent.confirm(req.user, req.params.id))
+  }),
+)
+
+router.post(
+  '/agent/actions/:id/reject',
+  requirePermission('ai', 'use'),
+  validate({ params: idParam }),
+  asyncHandler(async (req, res) => {
+    apiResponse(res, await agent.reject(req.user, req.params.id))
   }),
 )
 

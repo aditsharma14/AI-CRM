@@ -8,7 +8,8 @@
     "POST /deals",
     "POST /leads/:id/convert",
     "PATCH /deals/:id/move-stage",
-    "POST /ai/leads/:id/brief"
+    "POST /ai/leads/:id/brief",
+    "POST /ai/agent/actions/:id/confirm"
   ],
   "errors": {
     "IDEMPOTENCY_IN_PROGRESS": { "status": 409, "demo": false },

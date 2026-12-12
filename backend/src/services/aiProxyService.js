@@ -72,6 +72,7 @@ const OPERATIONS = /** @type {Record<string, string>} */ ({
   '/v1/index': 'index',
   '/v1/index/delete': 'index_delete',
   '/v1/chat': 'chat',
+  '/v1/agent/step': 'agent_step',
 })
 
 /**
@@ -210,5 +211,27 @@ export async function chatStream(body, signal) {
   const json = /** @type {{ error?: { code?: string } } | null} */ (await jsonOf(res))
   if (res.status === 429 || json?.error?.code === 'RATE_LIMITED')
     throw aiRateLimited('The AI model is busy. Try again in a minute.')
+  throw aiUnavailable(DOWN)
+}
+
+/**
+ * One agent planning step. The AI service keeps no state: everything it needs is in `body` (the minimal bundle:
+ * question, short history, the results of the tools run so far).
+ * @param {Record<string, unknown>} body
+ * @param {AbortSignal} [signal]
+ * @returns {Promise<unknown>} The unvalidated JSON (the caller parses it with schemas/agent.js).
+ * @throws {AiError} when the service is unreachable, refuses, or its answer is not JSON
+ */
+export async function agentStep(body, signal) {
+  const res = await call(
+    '/v1/agent/step',
+    { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) },
+    signal,
+  )
+  const json = await jsonOf(res)
+  if (res.ok && json) return json
+  const code = /** @type {{ error?: { code?: string } } | null} */ (json)?.error?.code
+  if (res.status === 429 || code === 'RATE_LIMITED') throw aiRateLimited('The AI model is busy. Try again in a minute.')
+  if (res.status === 502 || code === 'BAD_OUTPUT') throw aiBadOutput('The AI gave an answer we could not use.')
   throw aiUnavailable(DOWN)
 }

@@ -49,7 +49,7 @@ const warnedUnflagged = new Set()
  * @returns {Promise<{ stages: Stage[], currency: string }>}
  * @throws {import('../utils/http.js').AppError} 404 when the org document is gone
  */
-async function pipelineOf(orgId) {
+export async function pipelineOf(orgId) {
   const org = await Organization.findById(orgId).select('pipelineStages currency')
   if (!org) throw notFound('Organization not found.')
   // The one place a stage's `closes` is read (utils/pipeline.js): the rest of this file sees it settled.
