@@ -12,6 +12,7 @@ import { PageSkeleton } from '../../components/ui/Skeleton.jsx'
 import { formatDate } from '../../lib/utils.js'
 import { LeadBriefCard } from '../ai/LeadBriefCard.jsx'
 import { historyOf } from './history.js'
+import { ScoreChip, ScoreReasons } from './ScoreChip.jsx'
 
 const STATUS_VARIANT = { qualified: 'success', converted: 'success', unqualified: 'danger', contacted: 'warning' }
 const ICON = { call: Phone, meeting: Users, task: CalendarClock, event: CalendarClock, note: MessageSquareText }
@@ -61,6 +62,7 @@ export default function LeadDetailPage() {
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="min-w-0 break-words font-serif text-lg font-semibold">{l.name}</h1>
           <Badge variant={STATUS_VARIANT[l.status]}>{l.status}</Badge>
+          <ScoreChip prediction={l.prediction} />
         </div>
         <p className="mt-1 break-words text-sm text-muted">
           {[l.companyId?.name, l.email, l.phone, l.source && `from ${l.source}`, `score ${l.score ?? 0}`]
@@ -70,8 +72,11 @@ export default function LeadDetailPage() {
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-        {/* key: a different lead starts with no brief on screen */}
-        <LeadBriefCard key={id} leadId={id} history={history} />
+        <div>
+          <ScoreReasons prediction={l.prediction} />
+          {/* key: a different lead starts with no brief on screen */}
+          <LeadBriefCard key={id} leadId={id} history={history} />
+        </div>
 
         <section aria-labelledby="history-heading">
           <h2 id="history-heading" className="mb-3 font-serif text-lg font-semibold">

@@ -615,7 +615,19 @@
         "convertedToDealId?": "id",
         "email?": "string",
         "phone?": "string",
-        "source?": "string"
+        "source?": "string",
+        "prediction?": {
+          "probability": "number",
+          "reasons": [
+            {
+              "feature": "string",
+              "label": "string",
+              "direction": "string"
+            }
+          ],
+          "model": "string",
+          "scoredAt": "date"
+        }
       }
     ],
     "error": "null",
@@ -644,7 +656,19 @@
       "ownerId": "id",
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number"
+      "__v": "number",
+      "prediction?": {
+        "probability": "number",
+        "reasons": [
+          {
+            "feature": "string",
+            "label": "string",
+            "direction": "string"
+          }
+        ],
+        "model": "string",
+        "scoredAt": "date"
+      }
     },
     "error": "null",
     "meta": "null"
@@ -997,7 +1021,19 @@
       "ownerId": "id",
       "createdAt": "date",
       "updatedAt": "date",
-      "__v": "number"
+      "__v": "number",
+      "prediction?": {
+        "probability": "number",
+        "reasons": [
+          {
+            "feature": "string",
+            "label": "string",
+            "direction": "string"
+          }
+        ],
+        "model": "string",
+        "scoredAt": "date"
+      }
     },
     "error": "null",
     "meta": "null"

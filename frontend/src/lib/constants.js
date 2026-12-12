@@ -116,6 +116,10 @@ export function canManageMember(user, member) {
 // An org's currency (Settings → Organization). Mirrors backend/src/utils/currencies.js, which refuses anything else.
 export const CURRENCIES = ['INR', 'USD', 'EUR', 'GBP']
 
+// The win-probability bands of a lead's score chip: hot from 66%, warm from 33%, otherwise cool.
+export const SCORE_HOT = 0.66
+export const SCORE_WARM = 0.33
+
 export const LEAD_STATUSES = ['new', 'contacted', 'qualified', 'unqualified', 'converted']
 
 // Webhook event types (the backend's utils/webhookEvents.js; parity.test.js compares the two lists) and the columns a CSV

@@ -19,6 +19,7 @@ import { canModifyRecord, LEAD_STATUSES } from '../../lib/constants.js'
 import { formatDate } from '../../lib/utils.js'
 import { leadSchema } from '../../schemas/leads.js'
 import NotesPanel from '../notes/NotesPanel.jsx'
+import { ScoreChip } from './ScoreChip.jsx'
 
 const STATUS_VARIANT = {
   new: 'default',
@@ -118,7 +119,7 @@ export default function LeadsPage() {
       header: 'Status',
       render: (row) => <Badge variant={STATUS_VARIANT[row.status]}>{row.status}</Badge>,
     },
-    { key: 'score', header: 'Score' },
+    { key: 'score', header: 'Win chance', render: (row) => <ScoreChip prediction={row.prediction} /> },
     { key: 'createdAt', header: 'Created', render: (row) => formatDate(row.createdAt) },
   ]
 

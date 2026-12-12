@@ -1,6 +1,8 @@
 // The demo's starting data: a fictional Pune office-supplies distributor, its sales manager and one rep, INR deals in
 // every stage, and 60 days of tasks, meetings, notes and history. Dates are relative to `now`, so it never goes stale.
 
+import { demoPrediction } from './score.js'
+
 const DAY = 24 * 60 * 60 * 1000
 
 /**
@@ -417,6 +419,8 @@ export function createSeed(now = new Date()) {
     const deal = dealFromLead.get(lead._id)
     if (deal)
       Object.assign(lead, { convertedToDealId: deal._id, convertedAt: deal.createdAt, updatedAt: deal.createdAt })
+    // Open leads carry a score, as the real worker would have stored one (a converted or unqualified lead has none).
+    if (['new', 'contacted', 'qualified'].includes(status)) lead.prediction = demoPrediction(lead, now)
     return lead
   })
 

@@ -15,6 +15,7 @@ import Organization from '../src/models/Organization.js'
 import WebhookDelivery from '../src/models/WebhookDelivery.js'
 import { resetAiBriefState } from '../src/services/aiBriefService.js'
 import { drain } from '../src/services/aiJobService.js'
+import { drainScores, enqueueScore } from '../src/services/leadScoreService.js'
 import { answerStep, startAiStub, toolCalls } from './aiStub.js'
 import { asRefreshCookie, createUserWithPassword, refreshCookieFrom } from './factories.js'
 
@@ -322,6 +323,12 @@ beforeAll(async () => {
   })
   resetAiBriefState()
   const quiet = { info: () => {}, warn: () => {}, error: () => {} }
+  // The win-probability score is stored by the worker on the lead, as a derived field: the lead then carries it.
+  await enqueueScore(orgId, lead._id, { delayMs: 0 })
+  await drainScores({ log: quiet })
+  await hit('GET /leads/:id', 200, { path: `/leads/${lead._id}` })
+  await hit('GET /leads', 200)
+  await hit('PATCH /leads/:id', 200, { path: `/leads/${lead._id}`, body: { status: 'qualified' } })
   const briefOf = (id) => `/ai/leads/${id}/brief`
   const poll = (jobId) => hit('GET /ai/jobs/:jobId', 200, { path: `/ai/jobs/${jobId}` })
   await hit('POST /notes', 201, { body: { entityType: 'lead', entityId: lead._id, body: 'Asked for a quote.' } })
