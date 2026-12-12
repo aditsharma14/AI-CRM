@@ -203,3 +203,80 @@ def test_settings_carry_no_paid_provider(settings) -> None:
     assert settings.ai_provider in ("fake", "ollama")
     assert (settings.ai_price_input_per_mtok, settings.ai_price_output_per_mtok) == (0.0, 0.0)
     assert Settings(ai_internal_token=TOKEN, _env_file=None).ollama_url == "http://localhost:11434"  # type: ignore[call-arg]
+
+
+# ---- the agent's plan step is schema-constrained on Ollama
+
+
+def plan_request(**over):
+    from app.agent.models import StepRequest
+
+    return StepRequest.model_validate({"orgId": "a" * 24, "question": "move Acme to won", **over})
+
+
+def sent_format(settings: Settings, req) -> dict:
+    seen: dict = {}
+
+    def handler(r: httpx.Request) -> httpx.Response:
+        seen.update(json.loads(r.content))
+        return httpx.Response(200, json={"message": {"content": '{"answer": "ok"}'}, "model": "m"})
+
+    asyncio.run(ollama(settings, handler).agent_step(request=req, system="s", messages=MESSAGES, timeout_ms=5000))
+    return seen["format"]
+
+
+def names_in(fmt: dict) -> set[str]:
+    variants = fmt["properties"]["tool_calls"]["items"]["anyOf"]
+    return {v["properties"]["name"]["const"] for v in variants}
+
+
+def test_the_plan_step_sends_a_schema_with_one_variant_per_tool_and_the_exact_argument_names(settings) -> None:
+    fmt = sent_format(settings, plan_request())
+    assert fmt != {"type": "object"}  # not bare JSON mode
+    assert names_in(fmt) == {
+        "search_records",
+        "get_lead",
+        "get_deal",
+        "list_activities",
+        "pipeline_summary",
+        "create_note",
+        "create_activity",
+        "move_deal_stage",
+    }
+    move = next(
+        v
+        for v in fmt["properties"]["tool_calls"]["items"]["anyOf"]
+        if v["properties"]["name"]["const"] == "move_deal_stage"
+    )
+    assert set(move["properties"]["args"]["properties"]) == {"ref", "stage"}
+    assert move["properties"]["args"]["required"] == ["ref", "stage"]
+    assert fmt["properties"]["tool_calls"]["maxItems"] == 3
+    assert "answer" in fmt["properties"]
+
+
+def test_a_user_who_cannot_write_gets_a_schema_without_the_write_tools(settings) -> None:
+    fmt = sent_format(settings, plan_request(canWrite=False))
+    assert names_in(fmt).isdisjoint({"create_note", "create_activity", "move_deal_stage"})
+
+
+def test_a_forced_answer_gets_a_schema_that_has_no_tool_calls(settings) -> None:
+    fmt = sent_format(settings, plan_request(mustAnswer=True))
+    assert "tool_calls" not in fmt["properties"]
+    assert fmt["required"] == ["answer"]
+
+
+def test_the_agent_uses_its_own_model_and_the_brief_keeps_the_brief_model(settings) -> None:
+    models: list[str] = []
+
+    def handler(r: httpx.Request) -> httpx.Response:
+        models.append(json.loads(r.content)["model"])
+        return httpx.Response(200, json={"message": {"content": '{"answer": "ok"}'}, "model": models[-1]})
+
+    provider = ollama(settings, handler)
+    asyncio.run(provider.agent_step(request=plan_request(), system="s", messages=MESSAGES, timeout_ms=5000))
+    asyncio.run(provider.agent_step(request=plan_request(), system="s", messages=MESSAGES, timeout_ms=5000))
+    run(provider)
+    assert models == ["llama3.1:8b", "llama3.1:8b", "llama3.2:3b"]
+    custom = ollama(settings.model_copy(update={"ollama_agent_model": "qwen2.5:7b-instruct"}), handler)
+    asyncio.run(custom.agent_step(request=plan_request(), system="s", messages=MESSAGES, timeout_ms=5000))
+    assert models[-1] == "qwen2.5:7b-instruct"

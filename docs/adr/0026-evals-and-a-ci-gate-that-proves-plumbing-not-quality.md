@@ -35,7 +35,8 @@ number is a lie.
 
 ## Consequences
 
-The first real run (llama3.2:3b) scored tool choice 0.31 and argument exactness 0.18, with every write refused where it
+The first real run (llama3.2:3b, JSON in the prompt) scored tool choice 0.31 and argument exactness 0.18; with a
+schema-constrained plan step the best free model measured (llama3.1:8b) reaches 0.41 and 0.73, with every write refused where it
 should be: the gate's floors are about the code, and the model's score is the gap that makes confirm cards necessary
 ([results](../../AI/evals/results/README.md)). Golden sets are small and written by us; the feedback export is how they grow.
 

@@ -133,7 +133,7 @@ def main() -> None:
     args = parser.parse_args()
     kwargs: dict[str, Any] = {"ai_internal_token": "x" * 20, "ai_provider": args.provider, "_env_file": None}
     if args.model:
-        kwargs["ollama_model"] = args.model
+        kwargs["ollama_model"] = kwargs["ollama_agent_model"] = args.model
     settings = Settings(**kwargs)
     provider = make_provider(settings)
     result = asyncio.run(evaluate(provider, settings.ai_timeout_ms))

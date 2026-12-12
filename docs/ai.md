@@ -363,10 +363,25 @@ title", "show lead X", "activities for X"); anything else falls back to the retr
 
 `npm run eval:agent` (fake) and `npm run eval:agent -- --provider ollama --model <name>` run the 29-case golden set
 (`AI/evals/agent/golden.json`). **The fake provider's 100% proves the plumbing (planner, validation, prompt wiring,
-answer clean-up, the refusal path), not model quality.** llama3.2:3b on 2026-12-12: tool choice 0.31, argument
-exactness 0.18, groundedness 0.82, writes refused 1.0, p50 4.3 s, p95 9.8 s, cost 0
-([run](../AI/evals/results/2026-12-12-agent-ollama-llama3.2-3b.md)): a small local model plans badly, which is why
-nothing it proposes runs without a click. [ADR 0026](adr/0026-evals-and-a-ci-gate-that-proves-plumbing-not-quality.md),
+answer clean-up, the refusal path), not model quality.** On Ollama the plan step is constrained with `format` set to a
+JSON schema built from the tool argument models (`AI/app/agent/schema.py::plan_schema`: one variant per tool with its
+exact argument names, no write tools for a user who cannot write, answer only when the step is forced), instead of
+asking for JSON in the prompt. Before and after, same 29 cases, 2026-12-12:
+
+| | bad output (of 29) | tool choice | arguments | groundedness | p50 / p95 |
+|---|---|---|---|---|---|
+| `llama3.2:3b`, JSON in the prompt | 8 | 0.31 | 0.18 | 0.82 | 4.3 s / 9.8 s |
+| `llama3.2:3b`, schema | 1 | 0.38 | 0.20 | 0.91 | 4.3 s / 14.6 s |
+| `llama3.1:8b`, schema | 1 | 0.41 | 0.73 | 1.00 | 9.6 s / 21.8 s |
+
+The schema removed the invented tools and wrong argument types (8 bad outputs to 1 each). What is left is judgement:
+the models call another tool where the golden case wants an answer, and both still refuse every write they should
+(`write refused` 1.0). `llama3.1:8b` is the best free model measured and the agent's default (`OLLAMA_AGENT_MODEL`,
+`ollama pull llama3.1:8b`); the lead brief keeps `llama3.2:3b`, because the 8B model generates 4 tokens/s on the dev
+CPU and a brief would not fit the time limit. `qwen2.5:7b-instruct` was not run (not installed; the 8B Llama was
+enough to pick). Even the best score is far from the fake provider's 1.0, which is why a write is a card
+([run 3B](../AI/evals/results/2026-12-12-agent-ollama-llama3.2-3b.md), [run 8B](../AI/evals/results/2026-12-12-agent-ollama-llama3.1-8b.md)).
+[ADR 0026](adr/0026-evals-and-a-ci-gate-that-proves-plumbing-not-quality.md),
 [notebook](../AI/notebooks/02_evals.ipynb). Thumbs-down feedback becomes unscored cases with
 `node scripts/export-feedback-evals.js --out ../AI/evals/feedback/cases.json` (in `backend/`).
 
@@ -405,6 +420,7 @@ rerank score per question, against `RAG_MIN_SCORE`) and `ai_chat_answers_total{r
 | `SCORE_DEBOUNCE_MS`, `SCORE_BATCH_INTERVAL_MS` | backend (worker) | `30000`, `86400000` | Writes inside the first share one score job; the second is how often stale leads are re-queued (0 = off). |
 | `AI_TIMEOUT_MS` | both | `90000` | Per attempt (AI) and per request (Express, sent as `X-Deadline-Ms`; it aborts 1 s later). From the measured p95 ([Results](#results)). |
 | `AI_PROVIDER` | AI | `fake` | `fake` or `ollama`. |
+| `OLLAMA_AGENT_MODEL` | AI | `llama3.1:8b` | The model that plans the chat agent's steps (the brief and the chat answer use `OLLAMA_MODEL`). |
 | `OLLAMA_URL`, `OLLAMA_MODEL` | AI | `http://localhost:11434`, `llama3.2:3b` | Compose: `http://host.docker.internal:11434`. |
 | `QDRANT_URL` | AI | empty (in-process store) | The Qdrant server (compose: `http://qdrant:6333`). |
 | `AI_EMBEDDER` | AI | `fake` | `fake` or `ollama` (`OLLAMA_EMBED_MODEL`, default `nomic-embed-text`). |

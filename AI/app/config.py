@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     ollama_url: str = "http://localhost:11434"
     # Picked for a CPU-only laptop (docs/ai.md): 2 GB, Hindi among its official languages.
     ollama_model: str = "llama3.2:3b"
+    # The chat agent's planner: tool choice and arguments need more than the 3B model has (docs/ai.md, agent evals).
+    ollama_agent_model: str = "llama3.1:8b"
     # Context window to request; must hold the whole prompt (Express caps the history at about 12,000 characters).
     ollama_num_ctx: int = Field(default=8192, ge=2048, le=131072)
     ollama_keep_alive: str = "30m"

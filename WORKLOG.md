@@ -1098,3 +1098,15 @@ exercised end to end; tests added, no threshold change.
 
 **Next:** feedback cases need a person to review them before they join the golden set; activities and notes do not queue a
 score (the batch does); a per-org model needs real outcomes, a retraining job and a privacy review; phase 9.
+
+---
+
+## 2026-12-12 · Agent planning on Ollama: schema-constrained, and a model for it
+
+Visual job red on `6e0a10c` (the chip changed the Leads and lead-page screenshots, drawer too): baselines refreshed from the
+`visual-baselines` run, pushed as `75ec74f`. CI's other jobs, Security and Pages were green.
+The plan step now sends Ollama `format` = a schema from the tool argument models (`AI/app/agent/schema.py::plan_schema`);
+`OLLAMA_AGENT_MODEL` (default `llama3.1:8b`) picks the planner, the brief keeps `llama3.2:3b`. Red first: 4 tests in
+`AI/tests/test_providers.py` (3 schema shape, 1 model choice) failed before the code. Results are in [docs/ai.md](docs/ai.md#agent):
+8B tool choice 0.41, arguments 0.73, groundedness 1.0, p50 9.6 s, p95 21.8 s; 3B 0.38 / 0.20 / 0.91, 4.3 s / 14.6 s; bad outputs 8 to 1 each.
+`qwen2.5:7b-instruct` not run.

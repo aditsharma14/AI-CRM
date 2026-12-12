@@ -31,10 +31,12 @@ class OllamaProvider:
         messages: list[dict[str, str]],
         schema: dict[str, Any],
         timeout_ms: int,
+        model: str | None = None,
     ) -> Completion:
         s = self._settings
+        model = model or self.model
         body = {
-            "model": self.model,
+            "model": model,
             "stream": False,
             "format": schema,
             "messages": [{"role": "system", "content": system}, *messages],
@@ -56,7 +58,7 @@ class OllamaProvider:
         if res.status_code == 429:
             raise ProviderRateLimitedError("Ollama is busy")
         if res.status_code == 404:
-            raise ProviderError(f"model {self.model} is not installed in Ollama (run: ollama pull {self.model})")
+            raise ProviderError(f"model {model} is not installed in Ollama (run: ollama pull {model})")
         if res.status_code >= 400:
             raise ProviderError(f"Ollama returned {res.status_code}")
         try:
@@ -71,16 +73,24 @@ class OllamaProvider:
             text=text,
             input_tokens=input_tokens,
             output_tokens=int(data.get("eval_count", 0)),
-            model=str(data.get("model", self.model)),
+            model=str(data.get("model", model)),
             first_token_ms=load_and_prompt_ns // NS_PER_MS,
         )
 
     async def agent_step(
         self, *, request: Any, system: str, messages: list[dict[str, str]], timeout_ms: int
     ) -> Completion:
-        """A planning step: the same call as `complete`, with JSON mode (the shape is checked by app/agent)."""
+        """A planning step: the same call as `complete`, with `format` set to the plan schema (tool names, argument
+        names and types), so a small model cannot invent a tool or a field. app/agent still validates the result."""
+        from app.agent.schema import plan_schema  # local: the agent package imports the provider types
+
         return await self.complete(
-            request=request, system=system, messages=messages, schema={"type": "object"}, timeout_ms=timeout_ms
+            request=request,
+            system=system,
+            messages=messages,
+            schema=plan_schema(request),
+            timeout_ms=timeout_ms,
+            model=self._settings.ollama_agent_model,
         )
 
     async def stream_chat(self, *, system: str, messages: list[dict[str, str]], timeout_ms: int) -> AsyncIterator[str]:
