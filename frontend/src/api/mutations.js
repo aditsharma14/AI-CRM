@@ -7,9 +7,13 @@ export async function convertLead(id) {
   return (await idempotent((config) => api.post(`/leads/${id}/convert`, undefined, config))).data.data
 }
 
-/** @returns {Promise<unknown>} The moved deal. */
-export async function moveStage({ id, stageKey }) {
-  return (await idempotent((config) => api.patch(`/deals/${id}/move-stage`, { stageKey }, config))).data.data
+/**
+ * `fields` (the dialog's other edits, without the stage) are saved in the same transaction as the move.
+ * @returns {Promise<unknown>} The moved deal.
+ */
+export async function moveStage({ id, stageKey, fields }) {
+  const body = fields ? { stageKey, fields } : { stageKey }
+  return (await idempotent((config) => api.patch(`/deals/${id}/move-stage`, body, config))).data.data
 }
 
 /** The whole response: 200 carries a cached brief, 202 a jobId to poll. */

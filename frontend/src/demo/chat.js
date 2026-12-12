@@ -88,7 +88,7 @@ export function createDemoChat({ db, now, newId, errors: { badRequest, notFound 
   /** The streamed POST /ai/chat answer. Throws ApiError-shaped errors before the first byte. */
   function stream(actor, body, signal) {
     const keys = Object.keys(body ?? {})
-    const extra = keys.find((k) => k !== 'message' && k !== 'threadId')
+    const extra = keys.find((k) => k !== 'message' && k !== 'threadId' && k !== 'retry')
     if (extra) throw badRequest(`Unrecognized key: "${extra}"`)
     const message = typeof body?.message === 'string' ? body.message.trim() : ''
     if (!message || message.length > 2000) throw badRequest('message: must be 1 to 2000 characters')
@@ -100,15 +100,25 @@ export function createDemoChat({ db, now, newId, errors: { badRequest, notFound 
     }
     const target = thread
     const at = now().toISOString()
-    target.messages.push({
-      _id: newId(),
-      role: 'user',
-      content: message,
-      citations: [],
-      status: 'complete',
-      answered: true,
-      createdAt: at,
-    })
+    // A retry of the last question (its answer failed or was stopped): the question stays, the failed answer goes.
+    const [last, asked] = target.messages.slice(-2).reverse()
+    const retried =
+      body.retry === true &&
+      last?.role === 'assistant' &&
+      last.status !== 'complete' &&
+      asked?.role === 'user' &&
+      asked.content === message
+    if (retried) target.messages.pop()
+    else
+      target.messages.push({
+        _id: newId(),
+        role: 'user',
+        content: message,
+        citations: [],
+        status: 'complete',
+        answered: true,
+        createdAt: at,
+      })
     const reply = compose(message)
     const words = reply.text.split(/(?<=\s)/)
     const enc = new TextEncoder()

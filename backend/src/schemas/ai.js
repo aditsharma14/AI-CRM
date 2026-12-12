@@ -45,7 +45,12 @@ export const aiInfo = z.object({ provider: z.string(), model: z.string(), prompt
 
 /** POST /api/v1/ai/chat: a question, in a new thread or an existing one of the caller's. */
 export const chatBody = z
-  .object({ threadId: objectId.optional(), message: z.string().trim().min(1).max(2000) })
+  .object({
+    threadId: objectId.optional(),
+    message: z.string().trim().min(1).max(2000),
+    // Set by "Try again": asks the thread's last question again, replacing its failed or stopped answer.
+    retry: z.literal(true).optional(),
+  })
   .strict()
 
 /** /api/v1/ai/chat/threads/:id */

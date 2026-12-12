@@ -70,8 +70,8 @@ router.patch(
   validate({ params: idParam, body: dealMoveStage }),
   idempotent(),
   asyncHandler(async (req, res) => {
-    const { stageKey, wonLostReason } = req.body
-    apiResponse(res, await dealsService.moveStage(req.user, req.params.id, stageKey, wonLostReason))
+    const { stageKey, wonLostReason, fields } = req.body
+    apiResponse(res, await dealsService.moveStage(req.user, req.params.id, stageKey, wonLostReason, fields))
   }),
 )
 

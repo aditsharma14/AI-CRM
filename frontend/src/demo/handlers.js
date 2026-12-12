@@ -738,8 +738,14 @@ export function createDemoApi({ now = () => new Date(), chatDelayMs = 25 } = {})
         if (typeof body?.stageKey !== 'string' || !body.stageKey.trim()) throw badRequest('stageKey: is required')
         const deal = findWritable('deals', actor, params.id)
         const toStage = stageIn(body.stageKey.trim())
-        if (deal.stageKey === toStage.key) return [deal] // already there: nothing changes, nothing is logged
-        applyStage(deal, deal.stageKey, toStage, actor, body.wonLostReason?.trim() || undefined)
+        // `fields` are checked before anything is written, so a refused one leaves the stage alone (the API's one transaction).
+        if (body.fields !== undefined && body.fields?.stageKey !== undefined)
+          throw badRequest('fields: unrecognized key stageKey')
+        if (body.fields !== undefined) cleanBody('deals', actor, body.fields, { isCreate: false })
+        if (deal.stageKey !== toStage.key) {
+          applyStage(deal, deal.stageKey, toStage, actor, body.wonLostReason?.trim() || undefined)
+        } // already there: the stage is untouched and nothing is logged for it
+        if (body.fields !== undefined) update('deals', actor, params.id, body.fields)
         return [deal]
       },
       { idempotent: true },

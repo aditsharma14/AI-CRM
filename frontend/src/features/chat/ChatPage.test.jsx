@@ -154,6 +154,9 @@ describe('ChatPage', () => {
     expect(screen.queryByRole('alert')).toBeNull()
     expect(bodies.map((b) => b.message)).toEqual(['Tell me', 'Tell me'])
     expect(bodies[1].threadId).toBe('t1')
+    // Tells the server this is the same question again, so it is not saved (or sent as history) twice.
+    expect(bodies[0]).not.toHaveProperty('retry')
+    expect(bodies[1].retry).toBe(true)
     expect(screen.getAllByText('Tell me')).toHaveLength(1)
   })
 

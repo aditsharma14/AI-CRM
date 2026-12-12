@@ -248,14 +248,17 @@ export async function update(actor, id, body) {
  * One conditional write: the deal changes only while it is still in the stage this request read it in, and its audit
  * entry and notification are written in the same transaction. Of two moves at once, one wins; the other finds the
  * deal moved and gets 409 CONFLICT, having written nothing. A move to the stage the deal is already in does nothing.
+ * With `fields` the deal's other fields are updated in the same transaction (the edit dialog's one save): if either
+ * half fails, neither is kept.
  * @param {AuthUser} actor
  * @param {string} dealId
  * @param {string} stageKey Must be one of the org's pipeline stage keys.
  * @param {string} [wonLostReason] Kept only when moving to a closing stage.
+ * @param {Record<string, unknown>} [fields] A validated update body without `stageKey`.
  * @returns {Promise<import('mongoose').HydratedDocument<import('../models/Deal.js').DealRecord>>}
  * @throws {import('../utils/http.js').AppError} 400 VALIDATION_ERROR, 403, 404, 409 CONFLICT
  */
-export async function moveStage(actor, dealId, stageKey, wonLostReason) {
+export async function moveStage(actor, dealId, stageKey, wonLostReason, fields) {
   const { orgId } = actor
   const scope = { orgId, ...scopeFor(actor, 'deal', 'write') }
   // Access first, so a 403/404 never depends on what stage was asked for.
@@ -263,7 +266,7 @@ export async function moveStage(actor, dealId, stageKey, wonLostReason) {
   if (!deal) throw await missOrForbidden(Deal, actor, dealId)
 
   const toStage = stageIn((await pipelineOf(orgId)).stages, stageKey)
-  if (deal.stageKey === toStage.key) return deal
+  if (deal.stageKey === toStage.key) return fields ? crud.update(actor, dealId, fields) : deal
 
   // Mongoose reruns the callback on a transient error (a write conflict with a parallel move); the rerun's filter
   // then misses, and that is the 409 below.
@@ -286,7 +289,7 @@ export async function moveStage(actor, dealId, stageKey, wonLostReason) {
     // claimed in and enters the new one.
     await trackDeal(orgId, { stageKey: deal.stageKey, currency: moved.currency, value: moved.value }, moved, session)
     await recordStage(moved, toStage, actor, { isCreate: false, session })
-    return moved
+    return fields ? crud.update(actor, dealId, fields, { session }) : moved
   })
 }
 

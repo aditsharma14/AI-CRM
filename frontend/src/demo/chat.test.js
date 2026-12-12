@@ -83,6 +83,30 @@ describe('demo chat', () => {
     expect(saved.content.length).toBeGreaterThan(0)
   })
 
+  it('a retry of a stopped answer keeps one copy of the question and replaces the answer', async () => {
+    demo = createDemoApi({ chatDelayMs: 5 })
+    server.use(...demo.handlers)
+    await login('manager')
+    const controller = new AbortController()
+    let threadId
+    await expect(
+      (async () => {
+        for await (const f of streamChat({ message: 'Tell me about Sahyadri', signal: controller.signal })) {
+          if (f.event === 'thread') threadId = f.data.threadId
+          if (f.event === 'token') controller.abort()
+        }
+      })(),
+    ).rejects.toMatchObject({ name: 'AbortError' })
+    await new Promise((resolve) => setTimeout(resolve, 50))
+
+    await collect('Tell me about Sahyadri', { threadId, retry: true })
+    const messages = (await get(`/ai/chat/threads/${threadId}`)).data.data.messages
+    expect(messages.map((m) => [m.role, m.status])).toEqual([
+      ['user', 'complete'],
+      ['assistant', 'complete'],
+    ])
+  })
+
   it('a citation to a record deleted since is marked gone', async () => {
     const frames = await collect('Tell me about Sahyadri')
     const cited = frames.find((f) => f.event === 'citations').data.citations[0]

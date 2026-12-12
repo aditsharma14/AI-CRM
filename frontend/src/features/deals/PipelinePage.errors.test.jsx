@@ -103,15 +103,21 @@ describe.each(FAILURES)('Pipeline when the API answers %i', (status, code, serve
   })
 })
 
-describe('Pipeline partial failure', () => {
-  it('stage moved but the details save failed: the error shows and the table refetches the moved stage', async () => {
+describe('Pipeline stage and details in one save', () => {
+  it('a stage change with edited details is ONE request (move-stage with the fields), never two', async () => {
     const state = serveDeals()
+    const bodies = []
+    let plainPatches = 0
     server.use(
-      http.patch(`${API}/deals/:id/move-stage`, () => {
-        state.rows = [{ ...DEAL, stageKey: 'qualified' }] // the server really moved it
+      http.patch(`${API}/deals/:id/move-stage`, async ({ request }) => {
+        bodies.push(await request.json())
+        state.rows = [{ ...DEAL, title: 'Renamed too', stageKey: 'qualified' }]
         return ok(state.rows[0])
       }),
-      http.patch(`${API}/deals/:id`, () => fail(500, 'INTERNAL_ERROR', 'Internal server error')),
+      http.patch(`${API}/deals/:id`, () => {
+        plainPatches += 1
+        return ok(DEAL)
+      }),
     )
     const user = await setup()
     const dialog = await openDeal(user)
@@ -121,35 +127,54 @@ describe('Pipeline partial failure', () => {
     await user.type(dialog.getByLabelText('Title'), 'Renamed too')
     await user.click(dialog.getByRole('button', { name: 'Save' }))
 
-    expect(await dialog.findByRole('alert')).toHaveTextContent("Your changes weren't saved")
-    await waitFor(() => expect(rowOf('Big deal')).toHaveTextContent('Qualified'))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(plainPatches).toBe(0)
+    expect(bodies).toHaveLength(1)
+    expect(bodies[0]).toMatchObject({ stageKey: 'qualified', fields: { title: 'Renamed too' } })
+    expect(bodies[0].fields).not.toHaveProperty('stageKey')
   })
 
-  it('retrying after a partial failure resends only the details, not the stage move', async () => {
+  it('a failed save changes nothing: the error shows, the dialog stays, the table keeps the old stage, and a retry resends the same single request', async () => {
     const state = serveDeals()
-    let moves = 0
-    let patchOk = false
+    let calls = 0
     server.use(
       http.patch(`${API}/deals/:id/move-stage`, () => {
-        moves += 1
+        calls += 1
+        if (calls === 1) return fail(500, 'INTERNAL_ERROR', 'Internal server error')
         state.rows = [{ ...DEAL, stageKey: 'qualified' }]
         return ok(state.rows[0])
       }),
-      http.patch(`${API}/deals/:id`, () =>
-        patchOk ? ok(state.rows[0]) : fail(500, 'INTERNAL_ERROR', 'Internal server error'),
-      ),
     )
     const user = await setup()
     const dialog = await openDeal(user)
     await user.selectOptions(dialog.getByLabelText('Stage'), 'qualified')
     await user.click(dialog.getByRole('button', { name: 'Save' }))
-    await dialog.findByRole('alert')
 
-    patchOk = true
+    expect(await dialog.findByRole('alert')).toHaveTextContent("Your changes weren't saved")
+    expect(rowOf('Big deal')).toHaveTextContent('New')
+
+    await user.click(dialog.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(calls).toBe(2)
+  })
+
+  it('editing details without a stage change still uses the plain update', async () => {
+    serveDeals()
+    let moves = 0
+    server.use(
+      http.patch(`${API}/deals/:id/move-stage`, () => {
+        moves += 1
+        return ok(DEAL)
+      }),
+      http.patch(`${API}/deals/:id`, () => ok({ ...DEAL, title: 'Only renamed' })),
+    )
+    const user = await setup()
+    const dialog = await openDeal(user)
+    await user.clear(dialog.getByLabelText('Title'))
+    await user.type(dialog.getByLabelText('Title'), 'Only renamed')
     await user.click(dialog.getByRole('button', { name: 'Save' }))
 
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-    // A second move would log and notify the stage change twice.
-    expect(moves).toBe(1)
+    expect(moves).toBe(0)
   })
 })

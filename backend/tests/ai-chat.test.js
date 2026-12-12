@@ -458,3 +458,64 @@ describe('a chat 429 says how long to wait', () => {
     expect(wait).toBeLessThanOrEqual(1800)
   })
 })
+
+describe('a retry after a failed answer', () => {
+  const failThenAnswer = async (question) => {
+    stub.state.chatFrames = () => [
+      ['token', { text: 'half' }],
+      ['error', { code: 'TIMEOUT', message: 'x' }],
+    ]
+    const first = await send(ctx, 'member', { message: question })
+    const threadId = frames(first.body)[0].data.threadId
+    stub.state.chatFrames = null
+    return threadId
+  }
+  const thread = (threadId) => ChatMessage.find({ threadId }).sort({ createdAt: 1 }).lean()
+
+  it('replaces the failed answer and keeps ONE copy of the question', async () => {
+    const threadId = await failThenAnswer('Who is Acme?')
+    const res = await send(ctx, 'member', { message: 'Who is Acme?', threadId, retry: true })
+
+    expect(res.status).toBe(200)
+    expect(frames(res.body).at(-1).event).toBe('done')
+    expect((await thread(threadId)).map((m) => [m.role, m.status])).toEqual([
+      ['user', 'complete'],
+      ['assistant', 'complete'],
+    ])
+  })
+
+  it('does not send the retried question to the model as history, as it is also the question', async () => {
+    const threadId = await failThenAnswer('Who is Acme?')
+    stub.state.chatBodies = []
+    await send(ctx, 'member', { message: 'Who is Acme?', threadId, retry: true })
+
+    expect(stub.state.chatBodies).toHaveLength(1)
+    expect(stub.state.chatBodies[0].history).toEqual([])
+    expect(stub.state.chatBodies[0].question).toBe('Who is Acme?')
+  })
+
+  it('without the flag a repeat is a new question, as before', async () => {
+    const threadId = await failThenAnswer('Who is Acme?')
+    await send(ctx, 'member', { message: 'Who is Acme?', threadId })
+
+    expect((await thread(threadId)).filter((m) => m.role === 'user')).toHaveLength(2)
+  })
+
+  it('is ignored when the last answer was complete: a different question is never merged away', async () => {
+    const first = await send(ctx, 'member', { message: 'First?' })
+    const threadId = frames(first.body)[0].data.threadId
+    await send(ctx, 'member', { message: 'Second?', threadId, retry: true })
+
+    expect((await thread(threadId)).map((m) => [m.role, m.content === 'First?' || m.content === 'Second?'])).toEqual(
+      expect.arrayContaining([['user', true]]),
+    )
+    expect((await thread(threadId)).filter((m) => m.role === 'user')).toHaveLength(2)
+  })
+
+  it('cannot reach another user thread', async () => {
+    const threadId = await failThenAnswer('Mine?')
+    const res = await send(ctx, 'manager', { message: 'Mine?', threadId, retry: true })
+
+    expect(res.status).toBe(404)
+  })
+})

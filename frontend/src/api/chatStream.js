@@ -50,12 +50,13 @@ async function failure(res) {
 /**
  * Sends one message and yields the server's frames as they arrive: `{ event, data }` for thread, meta, token,
  * citations, done and error. Aborting `signal` ends the read with an AbortError.
- * @param {{ message: string, threadId?: string, signal?: AbortSignal }} options
+ * @param {{ message: string, threadId?: string, retry?: boolean, signal?: AbortSignal }} options `retry`: the same question
+ *   again, replacing the thread's failed or stopped answer.
  * @returns {AsyncGenerator<{ event: string, data: Record<string, unknown> }>}
  * @throws {ChatStreamError} before the first frame; AbortError when aborted
  */
-export async function* streamChat({ message, threadId, signal }) {
-  const body = { message, ...(threadId ? { threadId } : {}) }
+export async function* streamChat({ message, threadId, retry, signal }) {
+  const body = { message, ...(threadId ? { threadId } : {}), ...(retry && threadId ? { retry: true } : {}) }
   let res = await open(body, signal)
   if (res.status === 401 && getAccessToken()) {
     await refreshAccessToken() // logs out on failure and throws

@@ -106,6 +106,20 @@ describe('every retryable write sends a key', () => {
     expect(keys[1]).toBe(keys[0])
   })
 
+  it('move-stage sends the dialog fields alongside the stage, in one request', async () => {
+    let sent
+    server.use(
+      http.patch(`${API}/deals/d1/move-stage`, async ({ request }) => {
+        sent = await request.json()
+        return ok({})
+      }),
+    )
+    await moveStage({ id: 'd1', stageKey: 'won', fields: { title: 'T', value: 5 } })
+    expect(sent).toEqual({ stageKey: 'won', fields: { title: 'T', value: 5 } })
+    await moveStage({ id: 'd1', stageKey: 'won' })
+    expect(sent).toEqual({ stageKey: 'won' })
+  })
+
   it('a create on a resource without server-side keys sends none and is never retried', async () => {
     const keys = endpoint('post', '/contacts', dropped)
     await expect(createRecord('contacts', { name: 'x' })).rejects.toThrow()

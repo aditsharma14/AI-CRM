@@ -23,6 +23,9 @@ export const dealUpdate = dealCreate.partial()
 export const dealMoveStage = z.object({
   stageKey: z.string().trim().min(1),
   wonLostReason: z.string().trim().optional(),
+  // The edit dialog's other fields, saved in the same transaction as the move. Strict: the stage is set by `stageKey`
+  // above and nowhere else.
+  fields: dealUpdate.omit({ stageKey: true }).strict().optional(),
 })
 
 /** @typedef {z.infer<typeof dealCreate>} DealCreateInput */

@@ -23,6 +23,21 @@ const logged = (id) =>
     .map((l) => [l.action, l.message])
 
 describe('demo audit log', () => {
+  it('deal: move-stage with fields moves and updates in one call, and a refused field changes nothing', async () => {
+    const { _id } = (await api.post('/deals', { title: 'Pilot', value: 10 })).data.data
+    const stages = (await api.get('/org/pipeline-stages')).data.data
+    const to = stages[1].key
+    const bad = await api
+      .patch(`/deals/${_id}/move-stage`, { stageKey: to, fields: { value: -1 } })
+      .catch((e) => e.response)
+    expect(bad.status).toBe(400)
+    expect((await api.get(`/deals/${_id}`)).data.data.stageKey).toBe(stages[0].key)
+
+    const res = await api.patch(`/deals/${_id}/move-stage`, { stageKey: to, fields: { title: 'Pilot 2', value: 20 } })
+    expect(res.data.data).toMatchObject({ title: 'Pilot 2', value: 20, stageKey: to })
+    expect(logged(_id).map(([action]) => action)).toEqual(['create', 'move-stage', 'update'])
+  })
+
   it('activity: create, update, toggle, reopen and delete are each logged once', async () => {
     const { _id } = (await api.post('/activities', { type: 'task', title: 'Call back' })).data.data
     await api.patch(`/activities/${_id}`, { title: 'Call back today' })

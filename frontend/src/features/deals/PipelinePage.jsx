@@ -126,23 +126,19 @@ export default function PipelinePage() {
 
     try {
       if (editing?._id) {
-        // Stage changes and everything-else changes are two different
-        // endpoints on the backend — send each field set where it belongs.
+        // A stage change and the other edits are one request (one transaction on the backend), so a failure
+        // leaves the deal untouched and a retry resends the same save. Without a stage change it is a plain update.
         if (stageKey !== editing.stageKey) {
-          await moveStage.mutateAsync({ id: editing._id, stageKey })
-          // The move is saved even if the PATCH below fails; a retry must
-          // only resend the PATCH, not move (and log, and notify) again.
-          setEditing((prev) => ({ ...prev, stageKey }))
+          await moveStage.mutateAsync({ id: editing._id, stageKey, fields: rest })
+        } else {
+          await updateDeal.mutateAsync({ id: editing._id, ...rest })
         }
-        await updateDeal.mutateAsync({ id: editing._id, ...rest })
       } else {
         await createDeal.mutateAsync(values)
       }
       close()
     } catch {
-      // Shown via dialogError; the dialog keeps what the user typed. If the
-      // move succeeded and the PATCH failed, useMoveStage's onSuccess has
-      // already refetched the list, so the table shows the real stage.
+      // Shown via dialogError; the dialog keeps what the user typed, and nothing was saved.
     }
   }
 

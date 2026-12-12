@@ -63,9 +63,9 @@ export function useChat({ onThread, onSettled } = {}) {
     setMessages((list) => list.map((m, i) => (i === list.length - 1 ? { ...m, ...patch } : m)))
   }, [])
 
-  /** Streams `text` into the last (placeholder) message. */
+  /** Streams `text` into the last (placeholder) message; `retry` asks it again in the same thread. */
   const run = useCallback(
-    async (text) => {
+    async (text, { retry = false } = {}) => {
       const controller = new AbortController()
       abortRef.current = controller
       let ended = false
@@ -73,6 +73,7 @@ export function useChat({ onThread, onSettled } = {}) {
         for await (const { event, data } of streamChat({
           message: text,
           threadId: threadRef.current ?? undefined,
+          retry,
           signal: controller.signal,
         })) {
           if (event === 'thread') {
@@ -123,7 +124,7 @@ export function useChat({ onThread, onSettled } = {}) {
     const question = [...messages].reverse().find((m) => m.role === 'user')
     if (!question || messages.at(-1)?.role !== 'assistant') return
     setMessages((list) => [...list.slice(0, -1), placeholder()])
-    void run(question.content)
+    void run(question.content, { retry: true })
   }, [messages, run])
 
   const stop = useCallback(() => abortRef.current?.abort(), [])

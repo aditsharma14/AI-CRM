@@ -131,6 +131,22 @@ export function threadTitle(message) {
 }
 
 /**
+ * The thread's last two messages when they are `question` and an answer that did not complete.
+ * @param {{ orgId: string, userId: string }} scope
+ * @param {import('mongoose').Types.ObjectId} threadId
+ * @param {string} question
+ * @returns {Promise<{ asked: import('mongoose').Types.ObjectId, failed: import('mongoose').Types.ObjectId } | null>}
+ */
+async function lastFailedExchange(scope, threadId, question) {
+  const [last, asked] = await ChatMessage.find({ ...scope, threadId })
+    .sort({ createdAt: -1, _id: -1 })
+    .limit(2)
+    .lean()
+  const failed = last?.role === 'assistant' && last.status !== 'complete'
+  return failed && asked?.role === 'user' && asked.content === question ? { asked: asked._id, failed: last._id } : null
+}
+
+/**
  * Everything before the first byte of the stream: AI on, limits, the caller's thread, the saved question and the
  * open call to the AI service. Any failure here is an ordinary enveloped error, because no stream has started.
  * @param {AuthUser} actor
@@ -146,9 +162,17 @@ export async function startChat(actor, body, { signal, log }) {
   const thread = body.threadId ? await ChatThread.findOne({ _id: body.threadId, ...scope }) : null
   if (body.threadId && !thread) throw notFound('Thread not found.')
   await countMessage(actor)
+  // A retry of the thread's last question (its answer failed or was stopped): that question is already saved, so it
+  // is not saved or sent as history a second time, and the failed answer is replaced. Anything else is a new question.
+  const retried = body.retry && thread ? await lastFailedExchange(scope, thread._id, body.message) : null
   const history = thread
     ? (
-        await ChatMessage.find({ ...scope, threadId: thread._id, status: 'complete' })
+        await ChatMessage.find({
+          ...scope,
+          threadId: thread._id,
+          status: 'complete',
+          ...(retried ? { _id: { $ne: retried.asked } } : {}),
+        })
           .sort({ createdAt: -1 })
           .limit(HISTORY_TURNS)
           .lean()
@@ -158,7 +182,15 @@ export async function startChat(actor, body, { signal, log }) {
     : []
   const upstream = await aiProxy.chatStream({ orgId: String(actor.orgId), question: body.message, history }, signal)
   const live = thread ?? (await ChatThread.create({ ...scope, title: threadTitle(body.message) }))
-  await ChatMessage.create({ ...scope, threadId: live._id, role: 'user', content: body.message })
+  if (retried) {
+    // After the AI answered the call, so a refusal (429, 503) leaves the failed answer where it was.
+    await Promise.all([
+      ChatMessage.deleteOne({ _id: retried.failed, ...scope }),
+      ChatFeedback.deleteMany({ ...scope, messageId: retried.failed }),
+    ])
+  } else {
+    await ChatMessage.create({ ...scope, threadId: live._id, role: 'user', content: body.message })
+  }
   const span = startSpan('chat.stream', { 'nimbus.org': orgLabel(actor.orgId) })
   let firstTokenSeen = false
   const upstreamBody = /** @type {ReadableStream<Uint8Array>} */ (upstream.body)

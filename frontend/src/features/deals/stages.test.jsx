@@ -72,16 +72,17 @@ describe('Pipeline with an org that has custom stages', () => {
     await user.selectOptions(dialog.getByLabelText('Stage'), 'Product demo')
     await user.click(dialog.getByRole('button', { name: 'Save' }))
 
-    await waitFor(() => expect(moves).toEqual([{ stageKey: 'demo' }]))
+    await waitFor(() => expect(moves).toHaveLength(1))
+    expect(moves[0]).toMatchObject({ stageKey: 'demo', fields: { title: 'Alpha' } })
   })
 
   // The API refuses stageKey on PATCH /deals/:id (stage changes must go through
-  // move-stage for status, closedAt, the log and the notification).
+  // move-stage for status, closedAt, the log and the notification); move-stage also saves the other fields.
   it.each([
     ['with a stage change', 'Product demo'],
     ['without one', null],
   ])('never sends stageKey in PATCH /deals/:id when saving %s', async (_label, newStage) => {
-    serve()
+    const { moves } = serve()
     const patches = []
     server.use(
       http.patch(`${API}/deals/:id`, async ({ request }) => {
@@ -98,8 +99,15 @@ describe('Pipeline with an org that has custom stages', () => {
     if (newStage) await user.selectOptions(dialog.getByLabelText('Stage'), newStage)
     await user.click(dialog.getByRole('button', { name: 'Save' }))
 
-    await waitFor(() => expect(patches).toHaveLength(1))
-    expect(patches[0]).not.toHaveProperty('stageKey')
+    // With a stage change the one save is move-stage (its `fields` never carry the stage); without, the plain PATCH.
+    if (newStage) {
+      await waitFor(() => expect(moves).toHaveLength(1))
+      expect(patches).toHaveLength(0)
+      expect(moves[0].fields).not.toHaveProperty('stageKey')
+    } else {
+      await waitFor(() => expect(patches).toHaveLength(1))
+      expect(patches[0]).not.toHaveProperty('stageKey')
+    }
   })
 
   it("starts a new deal in the org's first stage", async () => {
