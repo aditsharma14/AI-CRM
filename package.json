@@ -9,6 +9,7 @@
     "typecheck": "npm --prefix backend run typecheck && npm --prefix frontend run typecheck",
     "prepare": "husky",
     "eval": "node scripts/eval.mjs",
+    "eval:agent": "node scripts/eval.mjs --agent",
     "docs:check": "node scripts/ci/check-doc-links.mjs",
     "docs:test": "node --test scripts/ci/check-doc-links.test.mjs",
     "isolation:test": "node --test scripts/ci/ai-isolation.test.mjs"
