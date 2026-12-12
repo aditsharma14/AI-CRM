@@ -15,6 +15,7 @@ import { contextFromTraceparent, orgLabel, withSpan } from '../telemetry/tracing
 import { notFound } from '../utils/http.js'
 import { generateFromBundle, present } from './aiBriefService.js'
 import { AiError } from './aiProxyService.js'
+import { claimNextScore, maybeQueueScoreBatch, runScoreJob } from './leadScoreService.js'
 import { claimNextIndex, runIndexJob } from './ragIndexService.js'
 
 /** @typedef {import('../types/index.js').AuthUser} AuthUser */
@@ -276,6 +277,12 @@ export function startWorker({
           await runIndexJob(indexJob, { workerId, leaseMs, log })
           continue
         }
+        const scoreJob = await claimNextScore(workerId, { leaseMs })
+        if (scoreJob) {
+          await runScoreJob(scoreJob, { workerId, leaseMs, log })
+          continue
+        }
+        await maybeQueueScoreBatch(log)
       } catch (err) {
         log.error({ err, workerId }, 'ai worker: tick failed')
       } finally {

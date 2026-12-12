@@ -54,6 +54,33 @@ const leadSchema = new Schema(
       default: 'new',
     },
     score: { type: Number, default: 0, min: 0, max: 100 },
+    // The win-probability model's answer (leadScoreService). A DERIVED field, like DealStageTotal: written by the worker
+    // alone, never by a request (the Zod schemas drop it), and its write is not a change of the lead: no version, no
+    // updatedAt, no audit entry, no outbox event, no index job, no new score job (ADR 0027).
+    prediction: {
+      type: new Schema(
+        {
+          probability: { type: Number, min: 0, max: 1, required: true },
+          reasons: {
+            type: [
+              new Schema(
+                {
+                  feature: { type: String, required: true },
+                  label: { type: String, required: true },
+                  direction: { type: String, enum: ['up', 'down'], required: true },
+                },
+                { _id: false },
+              ),
+            ],
+            default: [],
+          },
+          model: { type: String, required: true },
+          scoredAt: { type: Date, required: true },
+        },
+        { _id: false },
+      ),
+      default: undefined,
+    },
     companyId: { type: Schema.Types.ObjectId, ref: 'Company' },
     ownerId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     convertedToDealId: { type: Schema.Types.ObjectId, ref: 'Deal' },

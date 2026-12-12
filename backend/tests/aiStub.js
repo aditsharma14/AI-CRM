@@ -16,6 +16,9 @@ export function startAiStub() {
     chatGapMs: 0,
     chatClosed: 0,
     agentBodies: [],
+    scoreBodies: [],
+    scoreStatus: 200,
+    scoreReply: null,
     agentReply: null,
     calls: 0,
     bodies: [],
@@ -38,6 +41,15 @@ export function startAiStub() {
         if (state.infoDelayMs) await new Promise((resolve) => setTimeout(resolve, state.infoDelayMs))
         res.writeHead(200, { 'content-type': 'application/json' })
         return res.end(JSON.stringify({ provider: 'fake', model: 'fake', promptVersion: 'lead-brief/1' }))
+      }
+      if (req.url === '/v1/score') {
+        state.scoreBodies.push(JSON.parse(raw))
+        if (state.scoreStatus !== 200) {
+          res.writeHead(state.scoreStatus, { 'content-type': 'application/json' })
+          return res.end('{}')
+        }
+        res.writeHead(200, { 'content-type': 'application/json' })
+        return res.end(JSON.stringify(state.scoreReply ?? defaultScore()))
       }
       if (req.url === '/v1/index' || req.url === '/v1/index/delete') {
         const doc = JSON.parse(raw)
@@ -154,3 +166,13 @@ export const answerStep = (text, usage = USAGE) => [
 ]
 /** No tool needed: the answer comes from retrieval. */
 export const defaultAgent = () => answerStep('I will look that up in your records.')
+
+export const defaultScore = () => ({
+  probability: 0.72,
+  reasons: [
+    { feature: 'source_referral', label: 'Came from a referral', direction: 'up' },
+    { feature: 'days_since_touch', label: 'Days since the last activity or note', direction: 'down' },
+  ],
+  model: 'lead-score-v1',
+  sha256: 'a'.repeat(64),
+})

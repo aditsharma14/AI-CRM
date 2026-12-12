@@ -1,5 +1,5 @@
 // @ts-check
-// Lead CRUD plus convert-to-deal (one transaction, via dealsService.create). The AI rescore is promised, not built.
+// Lead CRUD plus convert-to-deal (one transaction, via dealsService.create). Each write queues a debounced win-probability score (leadScoreService).
 import AiBrief from '../models/AiBrief.js'
 import AiJob, { ACTIVE_STATES } from '../models/AiJob.js'
 import { Company, Lead } from '../models/CRM.js'
@@ -9,6 +9,7 @@ import { badRequest } from '../utils/http.js'
 import { labelFor, logActivity, notify } from './activityLogService.js'
 import { createCrudService } from './crudService.js'
 import * as dealsService from './dealsService.js'
+import { enqueueScore } from './leadScoreService.js'
 import { enqueueIndex } from './ragIndexService.js'
 
 export const crud = createCrudService(Lead, {
@@ -18,6 +19,10 @@ export const crud = createCrudService(Lead, {
   populate: { path: 'companyId', select: 'name' },
   activityLabel: 'Lead',
   indexAs: 'lead',
+  // A new or edited lead is scored again a little later (debounced); a deleted one has nothing to score.
+  onChange: async (orgId, _before, after, session) => {
+    if (after) await enqueueScore(/** @type {string} */ (orgId), after._id, { session })
+  },
   references: (body) => [{ field: 'companyId', model: Company, ids: body.companyId }],
 })
 

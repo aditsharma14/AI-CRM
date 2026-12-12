@@ -135,6 +135,15 @@ export const env = {
   agentTurnTimeoutMs: parseMs('AGENT_TURN_TIMEOUT_MS', process.env.AGENT_TURN_TIMEOUT_MS, 60_000, 2000, 600_000),
   // A proposed change that is not confirmed in this time expires (410).
   agentActionTtlMs: parseMs('AGENT_ACTION_TTL_MS', process.env.AGENT_ACTION_TTL_MS, 900_000, 1000, 86_400_000),
+  // Lead scoring: writes within this window share one scoring job; the batch re-scores leads older than the interval.
+  scoreDebounceMs: parseMs('SCORE_DEBOUNCE_MS', process.env.SCORE_DEBOUNCE_MS, 30_000, 0, 3_600_000),
+  scoreBatchIntervalMs: parseMs(
+    'SCORE_BATCH_INTERVAL_MS',
+    process.env.SCORE_BATCH_INTERVAL_MS,
+    86_400_000,
+    0,
+    604_800_000,
+  ),
   aiWorkerPollMs: parseMs('AI_WORKER_POLL_MS', process.env.AI_WORKER_POLL_MS, 500, 20, 60_000),
   // Touched by the worker on every tick; scripts/worker-health.js (the compose healthcheck) judges it by age.
   workerHeartbeatFile: process.env.WORKER_HEARTBEAT_FILE || join(tmpdir(), 'nimbus-worker-heartbeat'),

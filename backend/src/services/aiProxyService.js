@@ -3,6 +3,7 @@
 // failures turned into our three error codes (AI_UNAVAILABLE 503, AI_RATE_LIMITED 429, AI_BAD_OUTPUT 502).
 import { env } from '../config/index.js'
 import { aiInfo, leadBriefAnswer } from '../schemas/ai.js'
+import { scoreResponse } from '../schemas/score.js'
 import { aiCallDuration } from '../telemetry/metrics.js'
 import { AppError } from '../utils/http.js'
 
@@ -73,6 +74,7 @@ const OPERATIONS = /** @type {Record<string, string>} */ ({
   '/v1/index/delete': 'index_delete',
   '/v1/chat': 'chat',
   '/v1/agent/step': 'agent_step',
+  '/v1/score': 'score',
 })
 
 /**
@@ -175,6 +177,24 @@ export async function indexRecord(doc, signal) {
   const json = /** @type {{ indexed?: boolean } | null} */ (await jsonOf(res))
   if (!res.ok || typeof json?.indexed !== 'boolean') throw aiUnavailable(DOWN)
   return json.indexed
+}
+
+/**
+ * One lead's win probability and its top reasons. The body is counts, ages and buckets only (leadScoreService.featuresFor).
+ * @param {Record<string, unknown>} features
+ * @param {AbortSignal} [signal]
+ * @returns {Promise<import('../schemas/score.js').ScoreResponse>}
+ * @throws {AiError} AI_UNAVAILABLE when the service is down, refuses, or answers something that is not a score
+ */
+export async function scoreLead(features, signal) {
+  const res = await call(
+    '/v1/score',
+    { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(features) },
+    signal,
+  )
+  const parsed = scoreResponse.safeParse(res.ok ? await jsonOf(res) : null)
+  if (!parsed.success) throw aiUnavailable(DOWN)
+  return parsed.data
 }
 
 /**
