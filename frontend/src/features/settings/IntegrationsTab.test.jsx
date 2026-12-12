@@ -79,18 +79,18 @@ describe('endpoints', () => {
     server.use(
       http.post(`${API}/integrations/webhooks`, async ({ request }) => {
         sent = await request.json()
-        return ok({ ...endpoint({ _id: 'hook-9' }), secret: 'whsec_SHOWN-ONCE-1234' }, null, 201)
+        return ok({ ...endpoint({ _id: 'hook-9' }), secret: 'test-secret-shown' }, null, 201)
       }),
     )
     const user = await openTab('owner', [])
     await user.type(await screen.findByLabelText('Endpoint URL'), 'https://hooks.acme.test/in')
     await user.type(screen.getByLabelText('Description'), 'CRM sync')
     await user.click(screen.getByRole('button', { name: 'Add endpoint' }))
-    expect(await screen.findByText('whsec_SHOWN-ONCE-1234')).toBeInTheDocument()
+    expect(await screen.findByText('test-secret-shown')).toBeInTheDocument()
     expect(screen.getByText(/will not be shown again/i)).toBeInTheDocument()
     expect(sent).toEqual({ url: 'https://hooks.acme.test/in', events: ['*'], description: 'CRM sync' })
     await user.click(screen.getByRole('button', { name: 'I have saved it' }))
-    expect(screen.queryByText('whsec_SHOWN-ONCE-1234')).not.toBeInTheDocument()
+    expect(screen.queryByText('test-secret-shown')).not.toBeInTheDocument()
   })
 
   it('checks the form before sending: a URL and at least one event', async () => {
@@ -123,13 +123,13 @@ describe('endpoints', () => {
   it('rotating the secret asks first, then shows the new secret once', async () => {
     server.use(
       http.post(`${API}/integrations/webhooks/hook-1/rotate-secret`, () =>
-        ok({ ...endpoint(), secret: 'whsec_ROTATED-5678', previousSecretExpiresAt: '2026-11-03T00:00:00.000Z' }),
+        ok({ ...endpoint(), secret: 'test-secret-rotated', previousSecretExpiresAt: '2026-11-03T00:00:00.000Z' }),
       ),
     )
     const user = await openTab()
     await user.click(await screen.findByRole('button', { name: 'Rotate secret for https://hooks.acme.test/nimbus' }))
     await user.click(await screen.findByRole('button', { name: 'Rotate' }))
-    expect(await screen.findByText('whsec_ROTATED-5678')).toBeInTheDocument()
+    expect(await screen.findByText('test-secret-rotated')).toBeInTheDocument()
   })
 
   it('a switched-off endpoint shows why, and can be switched back on', async () => {
