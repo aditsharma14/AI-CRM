@@ -3,8 +3,6 @@ import { Router } from 'express'
 
 import { auth } from '../middleware/auth.js'
 import { requirePermission, validate } from '../middleware/guards.js'
-import Note from '../models/Note.js'
-import { entityModel } from '../policies/references.js'
 import { idParam } from '../schemas/common.js'
 import {
   companyCreate,
@@ -14,13 +12,12 @@ import {
   contactListQuery,
   contactUpdate,
   noteCreate,
-  noteList,
   noteListQuery,
   noteUpdate,
 } from '../schemas/crm.js'
 import { crud as companiesCrud } from '../services/companiesService.js'
 import { crud as contactsCrud } from '../services/contactsService.js'
-import { createCrudService } from '../services/crudService.js'
+import { crud as notesCrud } from '../services/notesService.js'
 import { apiResponse, asyncHandler } from '../utils/http.js'
 
 /** The five REST endpoints for one resource, behind auth, for app.js to mount at the resource's path. */
@@ -86,21 +83,8 @@ export const companiesRoutes = crudRouter(companiesCrud, {
   listSchema: companyListQuery,
 })
 
-export const notesRoutes = crudRouter(
-  createCrudService(Note, {
-    // authorId is the note's owner field: set to the writer on create, never reassignable.
-    resource: 'note',
-    list: noteList,
-    populate: { path: 'authorId', select: 'name avatarUrl' },
-    activityLabel: 'Note',
-    indexAs: 'note',
-    // "Created note "Called, will ring back" on a lead": the first 40 characters, and what it is attached to.
-    describe: (doc) => `note "${doc.body.length > 40 ? `${doc.body.slice(0, 40)}…` : doc.body}" on a ${doc.entityType}`,
-    // What a note is attached to is fixed after create, so only a create body carries entityId.
-    references: (body) =>
-      body.entityId === undefined
-        ? []
-        : [{ field: 'entityId', model: entityModel('entityType', body.entityType), ids: body.entityId }],
-  }),
-  { createSchema: noteCreate, updateSchema: noteUpdate, listSchema: noteListQuery },
-)
+export const notesRoutes = crudRouter(notesCrud, {
+  createSchema: noteCreate,
+  updateSchema: noteUpdate,
+  listSchema: noteListQuery,
+})
