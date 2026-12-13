@@ -11,6 +11,8 @@
     "eval": "node scripts/eval.mjs",
     "eval:agent": "node scripts/eval.mjs --agent",
     "docs:check": "node scripts/ci/check-doc-links.mjs",
+    "licenses": "node scripts/ci/check-licenses.mjs",
+    "actions:pinned": "node scripts/ci/check-actions-pinned.mjs",
     "docs:test": "node --test scripts/ci/check-doc-links.test.mjs",
     "isolation:test": "node --test scripts/ci/ai-isolation.test.mjs"
   },
