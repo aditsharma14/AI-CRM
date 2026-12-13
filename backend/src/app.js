@@ -5,6 +5,7 @@ import express from 'express'
 import helmet from 'helmet'
 
 import { env } from './config/index.js'
+import { validContentType } from './middleware/contentType.js'
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js'
 import { httpMetrics, requestLogger } from './middleware/observability.js'
 import { apiRateLimiter } from './middleware/rateLimit.js'
@@ -25,6 +26,7 @@ app.use('/api', (req, res, next) => {
   res.set('Cache-Control', 'no-store')
   next()
 })
+app.use(validContentType)
 app.use(express.json())
 app.use(cookieParser())
 

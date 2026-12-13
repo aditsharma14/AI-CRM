@@ -41,7 +41,7 @@ export async function markRead(actor, id) {
   const doc = await Notification.findOneAndUpdate(
     { _id: id, orgId: actor.orgId, userId: actor.id },
     { read: true },
-    { new: true },
+    { returnDocument: 'after' },
   )
   if (!doc) throw notFound('Notification not found.')
   return doc

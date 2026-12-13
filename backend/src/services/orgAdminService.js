@@ -44,7 +44,7 @@ export async function getOrg(orgId) {
 export async function updateOrgProfile(orgId, { name, currency }) {
   // Only what was sent: a currency-only update must not blank the name.
   const set = Object.fromEntries(Object.entries({ name, currency }).filter(([, v]) => v !== undefined))
-  const org = await Organization.findByIdAndUpdate(orgId, set, { new: true, runValidators: true })
+  const org = await Organization.findByIdAndUpdate(orgId, set, { returnDocument: 'after', runValidators: true })
   if (!org) throw notFound('Organization not found.')
   return org
 }
@@ -115,7 +115,7 @@ export async function updateMemberRole(actor, userId, role) {
   const user = await User.findOneAndUpdate(
     { _id: userId, orgId: actor.orgId, role: { $in: manageableRoles(actor) } },
     { role },
-    { new: true },
+    { returnDocument: 'after' },
   ).select('name email role')
   if (!user) throw await memberMissOrForbidden(User, actor, userId)
   return user
@@ -157,7 +157,11 @@ export async function listTeams(orgId) {
  * @throws {AppError} 404
  */
 export async function createTeam(orgId, name) {
-  const org = await Organization.findByIdAndUpdate(orgId, { $push: { teams: { name, memberIds: [] } } }, { new: true })
+  const org = await Organization.findByIdAndUpdate(
+    orgId,
+    { $push: { teams: { name, memberIds: [] } } },
+    { returnDocument: 'after' },
+  )
   if (!org) throw notFound('Organization not found.')
   return org.teams.at(-1)
 }
@@ -288,7 +292,11 @@ export async function listEmailTemplates(orgId) {
  * @throws {AppError} 404
  */
 export async function createEmailTemplate(orgId, template) {
-  const org = await Organization.findByIdAndUpdate(orgId, { $push: { emailTemplates: template } }, { new: true })
+  const org = await Organization.findByIdAndUpdate(
+    orgId,
+    { $push: { emailTemplates: template } },
+    { returnDocument: 'after' },
+  )
   if (!org) throw notFound('Organization not found.')
   return org.emailTemplates.at(-1)
 }
@@ -335,7 +343,11 @@ export async function deleteEmailTemplate(orgId, templateId) {
  * @throws {AppError} 404
  */
 export async function updateProfile(userId, { name, avatarUrl }) {
-  const user = await User.findByIdAndUpdate(userId, { name, avatarUrl }, { new: true, runValidators: true })
+  const user = await User.findByIdAndUpdate(
+    userId,
+    { name, avatarUrl },
+    { returnDocument: 'after', runValidators: true },
+  )
   if (!user) throw notFound('Account not found.')
   return user
 }

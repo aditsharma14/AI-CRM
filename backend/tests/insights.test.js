@@ -1,6 +1,6 @@
 // Dashboards and search against a fixture with known numbers, plus a second org that must never leak in.
 import request from 'supertest'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 import app from '../src/app.js'
 import { Company, Contact, Lead } from '../src/models/CRM.js'
@@ -129,6 +129,26 @@ describe('GET /search', () => {
     expect(contacts.map((r) => r.name)).toEqual(['Zephyr Contact'])
     expect(companies.map((r) => r.name)).toEqual(['Zephyr Co'])
     expect(deals.map((r) => r.title)).toEqual(['Zephyr Deal'])
+  })
+
+  it.each(['\u2028', '\u2029', 'a\nb\rc\u0085d', '\\u', '[(*+?^${}|'])(
+    'answers a query with line terminators or regex characters in it, never a 500 (found by Schemathesis: %j)',
+    async (q) => {
+      const res = await request(app)
+        .get('/api/v1/search')
+        .query({ q: `Zephyr ${q}` })
+        .set(bearer(a.tokens.member))
+      expect(res.status).toBe(200)
+    },
+  )
+
+  it("builds the deal title filter as a $regex string, not a JS RegExp (a RegExp's source turns U+2028 into \\u2028, which MongoDB's PCRE refuses on some versions)", async () => {
+    const find = vi.spyOn(Deal, 'find')
+    await request(app).get('/api/v1/search').query({ q: 'Zephyr\u2028x' }).set(bearer(a.tokens.member))
+    const filter = find.mock.calls[0][0]
+    find.mockRestore()
+    expect(filter.title).not.toBeInstanceOf(RegExp)
+    expect(filter.title).toEqual({ $regex: 'Zephyr\u2028x', $options: 'i' })
   })
 
   it('rejects an empty query', async () => {

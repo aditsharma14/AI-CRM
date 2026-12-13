@@ -40,7 +40,8 @@ export async function search(orgId, q, limit = 5) {
   if (!q?.trim()) return { leads: [], contacts: [], companies: [], deals: [] }
 
   const textFilter = { orgId, $text: { $search: q } }
-  const dealFilter = { orgId, title: new RegExp(escapeRegex(q), 'i') } // Deal has no text index
+  // Deal has no text index. A $regex string, not a JS RegExp: a RegExp's source writes U+2028/2029 as \u2028, which MongoDB's PCRE refuses.
+  const dealFilter = { orgId, title: { $regex: escapeRegex(q), $options: 'i' } }
 
   // The search palette shows a name (or a deal's title) and links by _id; that's all it gets. Lean: read-only rows.
   const [leads, contacts, companies, deals] = await Promise.all([
