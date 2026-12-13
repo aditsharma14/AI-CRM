@@ -107,7 +107,29 @@ describe('rules', () => {
       expect(alerts.filter((a) => a.labels.slo === slo).length, slo).toBe(4)
     }
   })
-  it('every alert points at the runbook section', () => {
-    for (const a of alerts) expect(a.annotations.runbook, a.alert).toBe('docs/slo.md#responding-to-an-alert')
+  it('every alert points at a runbook that exists (a page under docs/runbooks, or a section of slo.md that does)', () => {
+    for (const a of alerts) {
+      const [file, anchor] = a.annotations.runbook.split('#')
+      expect(file, a.alert).toMatch(/^docs\/(runbooks\/[a-z-]+|slo)\.md$/)
+      const text = read(file)
+      if (anchor) expect(text.toLowerCase(), a.alert).toContain(`## ${anchor.replaceAll('-', ' ')}`)
+    }
+  })
+  it('the SLO alerts and the worker alerts each have their own runbook, not the general routine', () => {
+    const page = (name) => alerts.find((a) => a.alert === name).annotations.runbook
+    expect(page('ApiAvailabilityBurnRateFast')).toBe('docs/runbooks/api-down.md')
+    expect(page('JobCompletionBurnRateFast')).toBe('docs/runbooks/queue-backlog.md')
+    expect(page('ChatTtftBurnRateFast')).toBe('docs/runbooks/ai-down.md')
+    expect(page('BriefQueueStuck')).toBe('docs/runbooks/worker-stuck.md')
+  })
+})
+
+describe('default trace sampling', () => {
+  // Added after a mutation check (docs/testing.md): changing the default from 0.1 to 1 failed no test. HTTP instrumentation at
+  // full sampling cost more than 10% of throughput (bench/tracing.md), so the default is 0.1 in both places that read it.
+  it('is one trace in ten when OTEL_TRACES_SAMPLER_ARG is unset, in the config and in the preloaded register.js', () => {
+    expect(process.env.OTEL_TRACES_SAMPLER_ARG).toBeUndefined()
+    expect(env.otelSampleRatio).toBe(0.1)
+    expect(read('backend/src/telemetry/register.js')).toMatch(/OTEL_TRACES_SAMPLER_ARG \?\? 0\.1\)/)
   })
 })
