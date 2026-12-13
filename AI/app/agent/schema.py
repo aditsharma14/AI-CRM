@@ -15,7 +15,12 @@ def _inline(node: Any, defs: dict[str, Any]) -> Any:
     if isinstance(node, dict):
         if "$ref" in node:
             return _inline(defs[node["$ref"].rsplit("/", 1)[-1]], defs)
-        return {k: _inline(v, defs) for k, v in node.items() if k not in ("title", "default", "$defs")}
+        # `properties` maps argument NAMES to schemas: a property called "title" is data, not the keyword to drop.
+        return {
+            k: ({name: _inline(sub, defs) for name, sub in v.items()} if k == "properties" else _inline(v, defs))
+            for k, v in node.items()
+            if k not in ("title", "default", "$defs")
+        }
     if isinstance(node, list):
         return [_inline(v, defs) for v in node]
     return node
