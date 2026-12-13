@@ -19,6 +19,13 @@ Raw: `bench/results/lim-b-*.json` (step 1) and `lim-c-*.json` (step 2). Step 1 w
 the bench database still held the previous version's unique `key_1` index; the collection was dropped and the run repeated.
 The limiter was never released, so there is nothing to migrate.)
 
+**Re-measured in phase 10** with `scripts/bench/limiter-ab.mjs` (the no-op patch is in the script, applied and removed by it; 3 interleaved
+pairs, AC power, CPU 90% of nominal): deal board p95 187 → 178 ms and 66 → 66 req/s (the +87% of step 1 is gone); lead list
+p95 20 → 23 ms (+15%) and 669 → 563 req/s (−16%), with overlapping spreads (limiter on: p95 20–34, req/s 365–660). Phase 9's pairs
+had the lead list level (32 → 31 ms), so the true cost on the lead list at saturation is somewhere between zero and about 15%:
+a Node request that takes 14 ms feels a fraction of a millisecond of work (the token is verified once here and once by `auth`).
+No change made; it stays on the list if a lead-list SLO ever binds. Raw: `bench/results/p10-limiter-*.json`.
+
 ## Decision
 
 - **The visitor** is the signed-in user when the access token verifies (`u:<sub>`), else the address (`ip:<req.ip>`, which
