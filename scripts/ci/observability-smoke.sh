@@ -9,6 +9,8 @@ API=${API:-http://localhost:5000}
 GRAFANA=${GRAFANA:-http://127.0.0.1:3000}
 : "${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD}"
 [ "${OTEL_ENABLED:-}" = "true" ] || { echo "set OTEL_ENABLED=true"; exit 1; }
+# The smoke sends one request and expects its trace: sample everything (the default is 0.1, bench/tracing.md).
+export OTEL_TRACES_SAMPLER_ARG=1
 
 # retry <seconds> <description> <command...>: runs the command until it succeeds.
 retry() {
