@@ -137,7 +137,9 @@ export default function Board({ board, ownerId, onOpen, onNotice }) {
   const sensors = useSensors(
     // A few pixels before a drag starts, so a click is still a click.
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: columnCoordinates }),
+    // Instant scrolling: with the default smooth scroll a quick second arrow press is computed from a mid-scroll rect and
+    // can skip or repeat a column (the CI flake, ~2% in 100 local runs).
+    useSensor(KeyboardSensor, { coordinateGetter: columnCoordinates, scrollBehavior: 'auto' }),
   )
 
   const labels = Object.fromEntries([...board.stages.map((s) => [s.key, s.label]), [ORPHANS, 'Unknown stage']])
