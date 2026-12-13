@@ -3,17 +3,19 @@ import { badRequest, forbidden, zodIssuesMessage } from '../utils/http.js'
 import { hasPermission } from '../utils/permissions.js'
 
 export function requirePermission(resource, action) {
-  return (req, res, next) => {
+  const check = (req, res, next) => {
     if (!hasPermission(req.user.role, resource, action)) {
       return next(forbidden(`Your role cannot ${action} ${resource}.`))
     }
     next()
   }
+  // Read by the OpenAPI generator (src/openapi.js), so the spec says who may call what.
+  return Object.assign(check, { permission: { resource, action } })
 }
 
 /** validate({ body, query, params }) — each key is an optional Zod schema. */
 export function validate(schemas) {
-  return (req, res, next) => {
+  const check = (req, res, next) => {
     for (const key of ['body', 'query', 'params']) {
       const schema = schemas[key]
       if (!schema) continue
@@ -38,4 +40,6 @@ export function validate(schemas) {
     }
     next()
   }
+  // Read by the OpenAPI generator (src/openapi.js): the schemas ARE the spec.
+  return Object.assign(check, { schemas })
 }

@@ -8,17 +8,7 @@ import { env } from './config/index.js'
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js'
 import { httpMetrics, requestLogger } from './middleware/observability.js'
 import { apiRateLimiter } from './middleware/rateLimit.js'
-import activitiesRoutes from './routes/activities.routes.js'
-import aiRoutes from './routes/ai.routes.js'
-import authRoutes from './routes/auth.routes.js'
-import { companiesRoutes, contactsRoutes, notesRoutes } from './routes/crud.routes.js'
-import dealsRoutes from './routes/deals.routes.js'
-import { exportsRoutes, importsRoutes } from './routes/imports.routes.js'
-import { dashboardRoutes, searchRoutes } from './routes/insights.routes.js'
-import integrationsRoutes from './routes/integrations.routes.js'
-import leadsRoutes from './routes/leads.routes.js'
-import notificationsRoutes from './routes/notifications.routes.js'
-import orgAdminRoutes from './routes/orgAdmin.routes.js'
+import { mounts } from './routes/index.js'
 import { apiResponse } from './utils/http.js'
 
 const app = express()
@@ -48,21 +38,7 @@ app.use('/api', apiRateLimiter)
 // Public: what the frontend may offer before anyone signs in (e.g. no "Forgot password?" without email).
 app.get('/api/v1/config', (req, res) => apiResponse(res, { emailEnabled: env.emailEnabled, aiEnabled: env.aiEnabled }))
 
-app.use('/api/v1/auth', authRoutes)
-app.use('/api/v1/org', orgAdminRoutes)
-app.use('/api/v1/leads', leadsRoutes)
-app.use('/api/v1/deals', dealsRoutes)
-app.use('/api/v1/activities', activitiesRoutes)
-app.use('/api/v1/contacts', contactsRoutes)
-app.use('/api/v1/companies', companiesRoutes)
-app.use('/api/v1/notes', notesRoutes)
-app.use('/api/v1/notifications', notificationsRoutes)
-app.use('/api/v1/search', searchRoutes)
-app.use('/api/v1/dashboard', dashboardRoutes)
-app.use('/api/v1/ai', aiRoutes)
-app.use('/api/v1/integrations', integrationsRoutes)
-app.use('/api/v1/imports', importsRoutes)
-app.use('/api/v1/exports', exportsRoutes)
+for (const [path, router] of mounts) app.use(path, router)
 
 app.use(notFoundHandler)
 app.use(errorHandler)

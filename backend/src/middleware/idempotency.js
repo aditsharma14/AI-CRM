@@ -26,7 +26,7 @@ function replayHeaders(res) {
 const isRetryable = (status) => status >= 500 || status === 429
 
 export function idempotent() {
-  return asyncHandler(async (req, res, next) => {
+  const handler = asyncHandler(async (req, res, next) => {
     const header = req.get('Idempotency-Key')
     if (header === undefined) return next()
     const parsed = idempotencyHeader.safeParse({ 'idempotency-key': header })
@@ -76,4 +76,6 @@ export function idempotent() {
     }
     next()
   })
+  // Read by the OpenAPI generator (src/openapi.js): the operation takes an Idempotency-Key header.
+  return Object.assign(handler, { idempotent: true })
 }
