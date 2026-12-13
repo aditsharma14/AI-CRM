@@ -145,7 +145,8 @@ services:
       start_period: 10s
 
   # ---- profile `observability`:
-  #   OTEL_ENABLED=true GRAFANA_ADMIN_PASSWORD=<12+ characters> docker compose --profile observability up
+  #   OTEL_ENABLED=true OTEL_TRACES_SAMPLER_ARG=1 GRAFANA_ADMIN_PASSWORD=<12+ characters> docker compose --profile observability up
+  # (sampler 1: the services send every trace and the collector keeps errors, traces over 500 ms and 10% of the rest)
   # Nothing below starts by default, so the default stack and the CI `docker` job are unchanged. Only Grafana publishes a
   # port (loopback, behind its login); the collector, Jaeger and Prometheus are reachable on the compose network only.
   otel-collector:

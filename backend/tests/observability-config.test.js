@@ -133,3 +133,25 @@ describe('default trace sampling', () => {
     expect(read('backend/src/telemetry/register.js')).toMatch(/OTEL_TRACES_SAMPLER_ARG \?\? 0\.1\)/)
   })
 })
+
+describe('collector tail sampling', () => {
+  const collector = YAML.parse(read('observability/otel-collector.yml'))
+  const policies = Object.fromEntries(collector.processors.tail_sampling.policies.map((p) => [p.type, p]))
+
+  it('keeps every error, every trace over 500 ms and 10% of the rest', () => {
+    expect(Object.keys(policies).sort()).toEqual(['latency', 'probabilistic', 'status_code'])
+    expect(policies.status_code.status_code.status_codes).toEqual(['ERROR'])
+    expect(policies.latency.latency.threshold_ms).toBe(500) // the latency SLO's threshold (docs/slo.md)
+    expect(policies.probabilistic.probabilistic.sampling_percentage).toBe(10)
+  })
+
+  it('decides after sanitising and before batching, in the traces pipeline', () => {
+    expect(collector.service.pipelines.traces.processors).toEqual(['transform/sanitize', 'tail_sampling', 'batch'])
+  })
+
+  it('the services stay at the default head sampler of 0.1 unless the operator sets it (the profile is run with 1)', () => {
+    for (const name of ['api', 'worker']) {
+      expect(compose.services[name].environment.OTEL_TRACES_SAMPLER_ARG, name).toBe('${OTEL_TRACES_SAMPLER_ARG:-0.1}')
+    }
+  })
+})

@@ -9,7 +9,8 @@ API=${API:-http://localhost:5000}
 GRAFANA=${GRAFANA:-http://127.0.0.1:3000}
 : "${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD}"
 [ "${OTEL_ENABLED:-}" = "true" ] || { echo "set OTEL_ENABLED=true"; exit 1; }
-# The smoke sends one request and expects its trace: sample everything (the default is 0.1, bench/tracing.md).
+# With the collector the services send EVERYTHING (head sampler 1) and the collector's tail sampler decides: every error, every
+# trace over 500 ms and 10% of the rest (observability/otel-collector.yml). Without the collector the default is 0.1.
 export OTEL_TRACES_SAMPLER_ARG=1
 
 # retry <seconds> <description> <command...>: runs the command until it succeeds.
@@ -32,8 +33,9 @@ cid=$(docker compose ps -q otel-collector)
 [ -n "$cid" ] && [ "$(docker inspect -f '{{.State.Running}}' "$cid")" = "true" ] || { echo "collector not running"; exit 1; }
 echo "ok: otel-collector running"
 
-echo "== one API request becomes a trace in Jaeger, without its query string"
-curl -fsS "$API/api/v1/health?q=leak.check@example.com" >/dev/null
+echo "== API requests become traces in Jaeger, without their query string"
+# The tail sampler keeps 10% of ordinary traces, so send enough that one is kept (0.9^150 is about 1 in 7 million).
+for _ in $(seq 1 150); do curl -fsS "$API/api/v1/health?q=leak.check@example.com" >/dev/null; done
 jaeger() { docker compose exec -T jaeger wget -qO- "http://localhost:16686/api/traces?service=nimbus-api&limit=20"; }
 has_trace() { jaeger | jq -e '.data | length > 0' >/dev/null; }
 retry 90 "a nimbus-api trace is queryable in Jaeger" has_trace
@@ -42,6 +44,22 @@ echo "$traces" | jq -e '[.data[].spans[].tags[] | select(.key == "http.route")] 
   || { echo "no span carries http.route"; exit 1; }
 if echo "$traces" | grep -q 'leak.check'; then echo "the query string reached Jaeger"; exit 1; fi
 echo "ok: http.route present, query string absent"
+
+echo "== tail sampling keeps every error and every slow trace, and about 10% of the rest"
+net=$(docker inspect -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}}{{end}}' "$(docker compose ps -q otel-collector)")
+probe=$(docker run --rm --network "$net" -v "$PWD/scripts/ci/tail-sampling-probe.mjs:/probe.mjs:ro" \
+  --entrypoint node "$(docker compose images -q api | head -1)" /probe.mjs http://otel-collector:4318/v1/traces 400)
+echo "probe: $probe"
+error_id=$(echo "$probe" | jq -r .errorTraceId)
+slow_id=$(echo "$probe" | jq -r .slowTraceId)
+tail_traces() { docker compose exec -T jaeger wget -qO- "http://localhost:16686/api/traces?service=tail-smoke&limit=1000"; }
+has_kept() { tail_traces | jq -e --arg e "$error_id" --arg s "$slow_id" '[.data[].traceID] | (index($e) != null and index($s) != null)' >/dev/null; }
+retry 60 "the error trace and the slow trace were both kept" has_kept
+kept=$(tail_traces | jq '[.data[] | select(.spans[0].operationName == "probe quick")] | length')
+echo "quick traces kept: $kept of 400 (expected about 40)"
+# Binomial(400, 0.1): mean 40, sd 6. The bounds are 4 sd away, so a healthy sampler fails this about 1 run in 50,000.
+[ "$kept" -ge 15 ] && [ "$kept" -le 70 ] || { echo "the 10% policy kept $kept of 400"; exit 1; }
+echo "ok: errors and slow traces always kept; ordinary ones sampled at about 10%"
 
 echo "== Prometheus scrapes api, worker and ai"
 targets() { docker compose exec -T prometheus wget -qO- http://localhost:9090/api/v1/targets; }

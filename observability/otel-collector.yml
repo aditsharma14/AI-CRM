@@ -24,6 +24,18 @@ processors:
       - context: spanevent
         statements:
           - 'keep_matching_keys(attributes, "^exception\\.type$")'
+  # Tail sampling: the decision is made when a trace is complete, so an error or a slow request is never lost to chance.
+  # Keep every trace with an error span, every trace slower than 500 ms (the latency SLO's threshold), and 10% of the rest.
+  # This only works if the services send everything: run the profile with OTEL_TRACES_SAMPLER_ARG=1 (docs/slo.md#cost). Without
+  # the collector the services' own head sampler (default 0.1) applies instead. One collector sees every span of a trace,
+  # which tail sampling needs; scaling the collector out would need a load-balancing exporter keyed on the trace id.
+  tail_sampling:
+    decision_wait: 5s
+    num_traces: 20000
+    policies:
+      - { name: errors, type: status_code, status_code: { status_codes: [ERROR] } }
+      - { name: slow, type: latency, latency: { threshold_ms: 500 } }
+      - { name: ten-percent-of-the-rest, type: probabilistic, probabilistic: { sampling_percentage: 10 } }
   batch: {}
 
 exporters:
@@ -36,5 +48,5 @@ service:
   pipelines:
     traces:
       receivers: [otlp]
-      processors: [transform/sanitize, batch]
+      processors: [transform/sanitize, tail_sampling, batch]
       exporters: [otlp/jaeger]

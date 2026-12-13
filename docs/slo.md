@@ -92,3 +92,19 @@ Each alert links to its runbook in [docs/runbooks/](runbooks/README.md); the ste
 
 Tracing has a cost, and it is measured, not assumed: [bench/tracing.md](../bench/tracing.md) compares the lead list and the
 board with tracing off, on at sampler 1.0 and on at 0.1.
+
+**Which traces are kept.** Two modes, on purpose:
+
+- **With the `observability` profile** the services send every trace (`OTEL_TRACES_SAMPLER_ARG=1`) and the collector's tail
+  sampler decides once a trace is complete ([otel-collector.yml](../observability/otel-collector.yml)): every trace with an
+  error span, every trace slower than 500 ms (the latency SLO's threshold) and 10% of the rest. A failing or slow request is
+  therefore never lost to chance. The price is the HTTP instrumentation at full sampling in every service (more than 10% of
+  throughput in the bench above); run the profile for investigation, not as the always-on default.
+- **Without the collector** (the default stack) tracing is off; when `OTEL_ENABLED=true` the head sampler keeps 1 in 10
+  (`OTEL_TRACES_SAMPLER_ARG`, default 0.1), blind to errors and slow requests.
+
+Which of these a production deployment runs is decided in phase 11, with real traffic and a real backend; this page and
+the testing-strategy ADR (0030) record only what the stack does today.
+[observability-smoke.sh](../scripts/ci/observability-smoke.sh) proves the policies in CI by sending a known error trace, a
+known 800 ms trace and 400 quick ones to the collector: both special ones must arrive, and about 10% of the quick ones.
+
