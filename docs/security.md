@@ -76,6 +76,8 @@ The decisions behind this section: [ADR 0010](adr/0010-hardening-and-security-sc
 [security.yml](../.github/workflows/security.yml) runs on every push to `main`, on pull requests (Dependabot's
 included) and weekly. Details and the suppression rules: [docs/ci.md](ci.md#security-scans).
 
+- **Phase 10 additions:** licences are checked (`npm run licenses`: GPL, AGPL and SSPL are denied) and an SBOM is produced per run; every workflow action is pinned to a commit SHA (`npm run actions:pinned`); the SSRF guard now has an 80% mutation score ([testing.md](testing.md#mutation-testing)); backups take their URI from the environment only and redact it from every message ([backup.md](backup.md)); a malformed Content-Type is a 415, not a 500; axe finds no violation on any main page ([testing.md](testing.md#accessibility)).
+
 ## Gaps
 
 Open, deliberately not hidden (also in [known-issues](known-issues.md)):

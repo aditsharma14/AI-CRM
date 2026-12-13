@@ -69,6 +69,8 @@ advisories appear without a push. It is **not a required check yet**; it becomes
 | `audit` | `npm audit --omit=dev --audit-level=high` in `backend/` and `frontend/`, `pip-audit -r AI/requirements.txt --strict` |
 | `trivy` | Builds the three images and scans them (HIGH and CRITICAL, only findings with a fixed version) |
 | `gitleaks` | The whole git history, output redacted; reviewed false positives in [.gitleaks.toml](../.gitleaks.toml) |
+| `licenses` | `npm run licenses`: backend, frontend and AI licences; GPL, AGPL, SSPL denied |
+| `sbom` | CycloneDX SBOMs for the npm and Python dependencies, uploaded as an artifact |
 
 **Fix first, suppress last.** A finding with a fixed version gets the fix (the images run `apk upgrade` or
 `apt-get upgrade` at build time; the runtime images carry no npm or pip). One with no fix goes in
@@ -78,6 +80,8 @@ syntax: if one is ever needed it goes in the workflow with a dated comment.
 
 The `docker` job runs with `COMPOSE_FILE=docker-compose.yml` (no dev override), waits for every service to be healthy,
 checks the real uid of PID 1 in each container is not 0, and that Mongo publishes no host port.
+
+[weekly.yml](../.github/workflows/weekly.yml) runs a backup round trip (dump, restore into a scratch database, compare counts) every week; the `docker` job's observability smoke also checks tail sampling (a known error and a known slow trace are kept, 400 quick ones are cut to about 10%). Actions are pinned to SHAs.
 
 ## Visual regression
 

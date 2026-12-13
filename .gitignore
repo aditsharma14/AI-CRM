@@ -30,3 +30,6 @@ mongo-data/
 # Root tooling (prettier, husky, lint-staged)
 /node_modules
 AI/evals/feedback/
+
+# Schemathesis cache
+.schemathesis/

@@ -251,6 +251,7 @@ describe('details the mutation run found untested', () => {
   it('a limit under 20 counts exactly: one update per request', async () => {
     const app = await instance({ max: 19 }) // batch = 1
     await hit(app)
+    await app.flushLimiter() // the first request's own write must be over before we start counting
     const sent = await updatesDuring(async () => {
       await hit(app)
       await hit(app)

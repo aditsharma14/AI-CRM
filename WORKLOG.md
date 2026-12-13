@@ -1137,3 +1137,26 @@ change has no new test (the existing config tests cover parsing). The bench scri
 16%, was discarded), so only paired, interleaved comparisons are claimed. The M0 transaction and TTL support is unverified.
 
 **Next:** phase 11 (the demo on Atlas M0: verify transactions and TTL there); webhook delivery throughput (15 to 23/s) if anyone needs it.
+
+## 2026-12-13 · Phase 10: rigor (property tests, mutation runs, API fuzzing, chaos, drills, backups, supply chain, a11y)
+
+**Goal:** find what example tests miss, and prove the operations story by running it. Decision record: [ADR 0030](docs/adr/0030-testing-strategy-property-mutation-fuzz-and-chaos.md); guide: [docs/testing.md](docs/testing.md).
+
+**Changed (bugs found per technique)**
+- Webhook fan-out batched (profiled first): 1/2/4 workers 26/70/121 deliveries per s (phase 9: 15/20/23). Limiter A/B on the deal board: no cost beyond noise.
+- fast-check: a CSV file whose first cell began with U+FEFF was read back without it (fixed). Hypothesis: a tool argument named `title` was stripped from the agent's plan schema (fixed, 2 tests red first).
+- Schemathesis (5,817 cases against a local bench DB): a malformed Content-Type gave a 500 on 57 operations (now 415 `UNSUPPORTED_MEDIA_TYPE`); U+2028 in a search gave a 500 (now a `$regex` string). OpenAPI is generated from the Zod schemas and a test fails if `docs/openapi.json` is stale.
+- Stryker (sandboxed, incremental, not a CI gate): policies 83.3 to 91.7, limiter 61.8 to 97.7, ssrf 51.2 to 80.4, webhook signing 80.5 to 93.9, idempotency 84.8, outbox 66.7 (static tables, checked by hand). It exposed an untested default sampler (pinned), an alert-to-runbook link with no guard (added) and an unchecked cross-tenant exists-check in `missOrForbidden` (tested).
+- Chaos in CI: primary step-down during 80 writes on a 3-node replica set (lead, audit entry, outbox event stay in step; an Idempotency-Key retry leaves one lead); a real worker SIGKILLed mid-lease and a second real worker finishes the job once. Local: `scripts/chaos/drill.mjs`, three drills really run (worker down, AI service down, receiver hangs), each with a postmortem; runbooks corrected after them (brief is refused 503 at once when the AI is down; TargetDown vs BriefQueueStuck timing).
+- Backups: `backend/scripts/backup.js` (URI from env only and redacted; refuses a non-empty target without `--force`); measured dump 0.8 s, restore 10.9 s for 214,263 docs. My own bug found by the round-trip test: mongorestore ignored the dump when the URI named a database.
+- Tail sampling in the collector (every error, every trace over 500 ms, 10% of the rest; default stack still 0.1).
+- Supply chain: licence check, SBOM job, every workflow action pinned to a SHA. a11y: axe on every main page plus a keyboard-only path; it found tabs pointing `aria-controls` at nothing (critical) and links in text without an underline (serious); both fixed, 0 violations now. Keyboard drag flake fixed (smooth scroll in the KeyboardSensor): 0 failures in 272 runs, before 1 in 100.
+- Seven runbooks with an alert link each; weekly workflow (backup round trip).
+
+**Verified:** lint, typecheck, format:check, docs:check clean; backend 1560 passed (2 skipped), `src/services` lines 99.41%; frontend 1017; AI 235; e2e 49 (incl. the new a11y spec; the e2e server now runs `AGENT_ENABLED=true`); isolation 4. Two tests were flaky under load in the first full run (the step-down could re-elect the same node; a late limiter write was counted) and were fixed (the step-down is retried until the primary changes; the limiter flushes before counting), 3 clean reruns.
+
+**Red-first, honestly:** red first: CSV BOM, 415, search U+2028, plan-schema `title` (2), Tabs `aria-controls`, relay batch test. Verified by mutation instead: worker-kill (`lockedUntil` mutated), tail-sampling threshold, default sampler. **Not red-first:** the strengthening tests written after Stryker survivors, the limiter property and OpenAPI generator tests, the insights `it.each` cases, the stepdown test (a characterization), the backup refusal tests and the bench scripts (no tests). Phase 6 to 9 tests were mutation-checked through the Stryker run (limiter 97.7%).
+
+**Honest limits / not done:** no Docker here, so the tail-sampling smoke, the `licenses`/`sbom` jobs and `weekly.yml` have CI as their first run. Alert timing was not observed in drills (no Prometheus). Login/register visual baselines need the `visual-baselines` workflow. Production sampling is decided in phase 11.
+
+**Next:** phase 11 (the demo on Atlas M0), the open drill actions in [known-issues](docs/known-issues.md).

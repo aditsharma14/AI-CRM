@@ -103,6 +103,11 @@ describe('the primary steps down during writes', () => {
     await wave(10, 60) // during: the election takes a second or two
     await stepping
     await waitForPrimary()
+    // Under load the first step-down can be refused or lose the race; ask again (a few times) until the primary has changed.
+    for (let attempt = 0; attempt < 3 && (await primary()) === before; attempt++) {
+      await stepDown()
+      await waitForPrimary()
+    }
     expect(await primary(), 'a new primary was elected: the step-down really happened').not.toBe(before)
     await wave(70, 10) // after
     client.off('commandFailed', onFailed)

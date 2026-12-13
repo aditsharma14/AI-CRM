@@ -138,6 +138,15 @@ plus a record of what has been resolved. Newest resolutions first.
   (`useSession`) and `NotificationsPanel.jsx`. They only cost Fast Refresh a full reload of those modules; no bug hides
   behind them. Left as they are.
 
+## Phase 10 findings (2026-12-13)
+
+- **Drill actions open:** Prometheus alert timing was not observed in any drill (no Prometheus run locally); a hung (not dead) AI service, recovery with no restart and Qdrant down were not drilled. See [drills](runbooks/drills/README.md).
+- **No alert for dead webhook deliveries**; the runbook says to look at the endpoint list.
+- **Visual baselines for login and register need a refresh** (links in text are now underlined): run the `visual-baselines` workflow after the push.
+- **Tail sampling and the weekly backup job were never run in a real Docker/Actions environment** (no Docker locally); CI is their first run.
+- **Stryker reports module-level tables as survivors** (static mutants); the accepted ones are listed in [testing.md](testing.md#mutation-testing). Outbox event-type score stays at 66.7% for that reason.
+- **Production trace sampling is undecided** (phase 11).
+
 ## Open questions
 - What exactly happens if a token lacked `orgId`? Mongoose likely casts it to `null` and matches nothing. (A token whose
   org *document* is gone gets a 404; see [missing-org.test.js](../backend/tests/missing-org.test.js).) Not tested.

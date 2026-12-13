@@ -10,3 +10,6 @@ AI/.venv
 
 # Prose is wrapped by hand (and CLAUDE.md has a line budget).
 *.md
+backend/reports
+backend/.stryker-tmp
+.schemathesis
