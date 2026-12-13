@@ -1,0 +1,30 @@
+# Checks that are too slow, too fragile or too destructive for every push: they run weekly and on demand (Actions →
+# Weekly and manual → Run workflow). Not in main's required checks. What each one proves, and which checks run in CI instead:
+# docs/testing.md.
+name: Weekly and manual
+
+on:
+  schedule:
+    - cron: '43 3 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # A real mongodump and mongorestore round trip (the CI backend job skips it: the tools are not on its runner).
+  backup-roundtrip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+      - run: npm ci
+        working-directory: backend
+      - name: Install MongoDB Database Tools
+        run: |
+          curl -fsSL https://fastdl.mongodb.org/tools/db/mongodb-database-tools-ubuntu2204-x86_64-100.10.0.tgz | tar xz -C "$RUNNER_TEMP"
+          echo "MONGO_TOOLS_DIR=$RUNNER_TEMP/mongodb-database-tools-ubuntu2204-x86_64-100.10.0/bin" >> "$GITHUB_ENV"
+      - run: npx vitest run tests/backup.test.js
+        working-directory: backend
