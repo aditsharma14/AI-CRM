@@ -14,6 +14,9 @@ export function Tabs({ tabs, active, onChange, className }) {
           <RadixTabs.Trigger
             key={tab.key}
             value={tab.key}
+            // Radix always sets aria-controls to its panel's id; with no panel here (the caller renders it) that id is not in the
+            // page, which axe reports as aria-valid-attr-value (critical). Passing undefined drops the attribute.
+            {...(!tab.content && { 'aria-controls': undefined })}
             className={cn(
               '-mb-px min-h-touch shrink-0 border-b-2 px-4 py-2.5 text-sm md:min-h-0 font-medium transition-colors duration-fast',
               active === tab.key ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-text',

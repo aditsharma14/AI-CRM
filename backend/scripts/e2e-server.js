@@ -33,6 +33,8 @@ Object.assign(process.env, {
   AI_TIMEOUT_MS: '15000',
   // A queued brief is picked up within 100 ms (compose: 500).
   AI_WORKER_POLL_MS: '100',
+  // The chat's tools (the keyboard-only spec confirms a proposed change); the fake provider plans them deterministically.
+  AGENT_ENABLED: 'true',
 })
 
 // The worker: a separate process, like compose's `worker` service. Stopped with this script.

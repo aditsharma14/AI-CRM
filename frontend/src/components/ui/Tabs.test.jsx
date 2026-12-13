@@ -47,4 +47,25 @@ describe('Tabs', () => {
     await userEvent.click(screen.getByRole('tab', { name: 'Pipeline' }))
     expect(screen.getByRole('tabpanel')).toHaveTextContent('pipeline panel')
   })
+
+  // Found by the axe scan in e2e/accessibility.spec.js: aria-valid-attr-value (critical) on a tab whose panel was not in the page.
+  it('never points aria-controls at a panel that is not in the page', () => {
+    const { rerender } = render(<Harness />)
+    for (const tab of screen.getAllByRole('tab')) {
+      const id = tab.getAttribute('aria-controls')
+      if (id) expect(document.getElementById(id), `${tab.textContent} -> ${id}`).not.toBeNull()
+    }
+    // Without `content` the caller renders the panel itself: nothing here can be controlled.
+    rerender(
+      <Tabs
+        active="a"
+        onChange={() => {}}
+        tabs={[
+          { key: 'a', label: 'Overview' },
+          { key: 'b', label: 'Other' },
+        ]}
+      />,
+    )
+    for (const tab of screen.getAllByRole('tab')) expect(tab, tab.textContent).not.toHaveAttribute('aria-controls')
+  })
 })

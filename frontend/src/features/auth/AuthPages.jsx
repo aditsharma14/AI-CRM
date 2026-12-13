@@ -74,7 +74,7 @@ export function LoginPage() {
       <Toast message={notice} onDismiss={dismissNotice} />
       <p className="mt-4 text-center text-sm text-muted">
         New organization?{' '}
-        <Link to="/register" className="text-primary">
+        <Link to="/register" className="text-primary underline underline-offset-2">
           Create one
         </Link>
       </p>
@@ -122,7 +122,7 @@ export function RegisterOrgPage() {
       </Button>
       <p className="mt-4 text-center text-sm text-muted">
         Already have an account?{' '}
-        <Link to="/login" className="text-primary">
+        <Link to="/login" className="text-primary underline underline-offset-2">
           Sign in
         </Link>
       </p>
