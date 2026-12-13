@@ -1,0 +1,78 @@
+{
+  "label": "wh-before",
+  "at": "2026-12-12T19:06:29.379Z",
+  "machine": {
+    "power": "AC 94%",
+    "powerPlan": "(Balanced)",
+    "cpuPerformancePercent": "76",
+    "cpu": "AMD Ryzen 7 8840HS w/ Radeon 780M Graphics",
+    "threads": 16,
+    "ramGb": 31,
+    "freeRamGb": 12,
+    "os": "Windows_NT 10.0.26300",
+    "node": "v24.16.0"
+  },
+  "runs": 3,
+  "work": {
+    "webhookEvents": 600,
+    "importRows": 16000,
+    "importOrgs": 8,
+    "scoreJobs": 3000
+  },
+  "results": {
+    "webhooks1@1": {
+      "kind": "webhooks1",
+      "workers": 1,
+      "perSec": {
+        "median": 26.08582235554976,
+        "min": 15.301438335203509,
+        "max": 27.94076557697681
+      }
+    },
+    "webhooks1@2": {
+      "kind": "webhooks1",
+      "workers": 2,
+      "perSec": {
+        "median": 42.00798151648814,
+        "min": 39.60134644577916,
+        "max": 42.02563563773902
+      }
+    },
+    "webhooks1@4": {
+      "kind": "webhooks1",
+      "workers": 4,
+      "perSec": {
+        "median": 72.28915662650601,
+        "min": 64.1573994867408,
+        "max": 85.17887563884157
+      }
+    },
+    "webhooks8@1": {
+      "kind": "webhooks8",
+      "workers": 1,
+      "perSec": {
+        "median": 27.977245173925205,
+        "min": 26.243275160740062,
+        "max": 28.99251026818072
+      }
+    },
+    "webhooks8@2": {
+      "kind": "webhooks8",
+      "workers": 2,
+      "perSec": {
+        "median": 37.87878787878788,
+        "min": 37.12871287128713,
+        "max": 46.798221667576634
+      }
+    },
+    "webhooks8@4": {
+      "kind": "webhooks8",
+      "workers": 4,
+      "perSec": {
+        "median": 58.145169105533476,
+        "min": 57.78676683039584,
+        "max": 60.9508329947176
+      }
+    }
+  }
+}

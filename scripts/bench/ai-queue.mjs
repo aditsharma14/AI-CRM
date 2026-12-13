@@ -13,6 +13,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import os from 'node:os'
 import { fileURLToPath } from 'node:url'
+import { machineState } from './machine.mjs'
 
 const backend = createRequire(new URL('../../backend/package.json', import.meta.url))
 const { MongoMemoryReplSet } = backend('mongodb-memory-server')
@@ -40,6 +41,7 @@ const env = {
   MONGO_URI: uri,
   JWT_ACCESS_SECRET: randomBytes(32).toString('hex'),
   LOGIN_THROTTLE_KEY: randomBytes(32).toString('hex'), // production boots refuse a missing one
+  WEBHOOK_SECRET_KEY: randomBytes(32).toString('hex'), // production boots refuse a missing one
   CLIENT_ORIGIN: 'http://localhost:5173',
   RATE_LIMIT_MAX: '1000000000',
   LOG_LEVEL: 'silent',
@@ -166,12 +168,7 @@ try {
   const result = {
     label,
     date: new Date().toISOString(),
-    machine: {
-      cpu: os.cpus()[0]?.model,
-      cores: os.cpus().length,
-      os: `${os.type()} ${os.release()}`,
-      node: process.version,
-    },
+    machine: machineState(),
     settings: { workers: WORKERS, briefs: JOBS, warmUp: 1, ratePerSecond: RATE, pollMs: 500, provider: 'fake' },
     counts,
     queueMs: { p50: pct(queue, 50), p95: pct(queue, 95), max: Math.max(...queue) },

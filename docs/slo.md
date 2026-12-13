@@ -18,6 +18,22 @@ What each SLI does not see, on purpose: a chat that fails before its first token
 ends in an `error` frame was still answered 200, so neither shows in availability; `chat_answers_total{status="error"}` counts
 them (graph it in Explore). A job that is never claimed is not finished yet, and `BriefQueueStuck` pages for it.
 
+## Measured against the objectives
+
+Phase 9 ran the objectives' numbers on the bench machine ([bench/k6.md](../bench/k6.md), [capacity.md](capacity.md)). **No target was
+changed to fit a result.**
+
+| SLO | Measured | Reading |
+|---|---|---|
+| API p95 under 500 ms | one API process, p95 at 10 concurrent users: lead list 52 ms, search 70 ms, board 176 ms, dashboard 151 ms, lead create 49 ms, update 50 ms; mixed run: writes 105 to 112 ms, board 199 ms | **holds up to about 10 concurrent users per process** |
+| | at 50 users: board p95 869 to 939 ms, dashboard 716 to 973 ms, mixed writes 596 to 713 ms, login 1.2 s | **does not hold at 50 on one process** (flat throughput, growing queue); the answer is replicas, and the SLO stays at 500 ms |
+| API availability | 0.00% failed requests in every k6 run (14 scenario and level combinations, 3 runs each) | no 5xx at these loads |
+| Job completion within 120 s | brief jobs: queue p95 about 0.5 s on the fake provider ([ai.md](ai.md#the-job-queue)); score jobs 23/s per worker | far inside the target on the fake provider; the local-model numbers are in [ai.md](ai.md#results) |
+| Chat first token within 5 s | chat start on the fake provider: p95 80 ms (1 VU), 109 ms (10 VUs) | plumbing only; a real model is the unknown, as before |
+
+The bench database has 100,000 leads in its big org; the machine's CPU was at 60 to 110% of nominal depending on the run, which is
+why each result file records it.
+
 ## Error budgets
 
 A 99.5% target over 30 days is 3 h 36 min of total outage, or any mix of errors using up 0.5% of requests. The budget is

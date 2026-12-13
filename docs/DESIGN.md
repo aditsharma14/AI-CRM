@@ -261,6 +261,8 @@ sequenceDiagram
 | AI, Security | The agent plans in the AI service, executes in Express as the user, every write is a confirm card (phase 8) | [0025](adr/0025-agent-plans-in-ai-executes-in-express-and-writes-need-a-confirm.md) |
 | AI, CI | Evals and a CI gate on the fake provider that proves plumbing, not quality (phase 8) | [0026](adr/0026-evals-and-a-ci-gate-that-proves-plumbing-not-quality.md) |
 | AI, Data | Lead scoring: JSON model, derived field, no per-org serving yet (phase 8) | [0027](adr/0027-lead-scoring-a-json-model-a-derived-field-and-no-per-org-serving-yet.md) |
+| API, Operations | A shared `/api` limiter counted in process and flushed in batches (phase 9) | [0028](adr/0028-a-shared-api-rate-limiter-counted-in-process-and-flushed-in-batches.md) |
+| Operations | A capacity model: measured per tier, the machine recorded with every number (phase 9) | [0029](adr/0029-a-capacity-model-measured-per-tier-with-the-machine-recorded.md) |
 
 ## Limits
 
@@ -279,7 +281,7 @@ sources hold the method, spread and query plans. A budget missed or met is state
 | AI queue wait (fake provider, 500 ms poll) | p50 about 250-270 ms, p95 about 500 ms, 200 of 200 briefs done with 1 or 2 workers | [docs/ai.md](ai.md#the-job-queue) |
 | Frontend first load | initial JS within 407.8 kB raw and 130.5 kB gzip, entry chunk 31.8 kB, enforced in CI | [bundle-budget.json](../frontend/bundle-budget.json), [bench/frontend.md](../bench/frontend.md) |
 | Request body | 100 kB, else 413 | [ADR 0003](adr/0003-response-envelope-and-error-codes.md) |
-| `/api` rate limit | 100 requests per 60 s per visitor (`RATE_LIMIT_*`), per process | [config](../backend/src/config/index.js) |
+| `/api` rate limit | 100 requests per 60 s per visitor (`RATE_LIMIT_*`), shared through MongoDB and approximate ([ADR 0028](adr/0028-a-shared-api-rate-limiter-counted-in-process-and-flushed-in-batches.md)) | [config](../backend/src/config/index.js) |
 | Login | 5 per (account, IP), 20 per account, 50 per IP, per 15 min | [ADR 0007](adr/0007-login-throttle-in-mongodb.md) |
 | Tokens | access 15 min, refresh 7 d, at most 10 families per user, 10 s reuse grace | [ADR 0008](adr/0008-refresh-token-families.md) |
 | AI | 20 briefs per org per hour, 5 refreshes per lead per hour, history 20 items and 12,000 characters, 2 attempts per job, 30 s lease | [ADR 0006](adr/0006-ai-job-queue-with-lease.md), [docs/ai.md](ai.md) |
@@ -300,7 +302,7 @@ reasoning from the code and is marked so. Nothing here has been run at that size
 | Deal moves within one org | Every create and move writes the one `Organization` document (`pipelineRev`) and a hot `DealStageTotal` row, so they serialise: a retry now and then at CRM volume, a queue under a bulk move | reasoned ([ADR 0012](adr/0012-refuse-stage-removal-with-pipelinerev.md), [ADR 0013](adr/0013-per-stage-counters-with-stagetotalsready.md)); not measured | Measure with concurrent moves in one org; if it hurts, shard the counter row or move the rev check |
 | Whole-org board and dashboard | Constant: they read a few counter rows | measured at 100k | None needed |
 | One owner's board | Groups that owner's deals: 154 ms at 100k with about 5% of the deals; grows with an owner's share | measured at 100k | Per-owner counters |
-| `/api` rate limiter | Per process: N API replicas allow N× the limit | by design ([ADR 0006](adr/0006-ai-job-queue-with-lease.md)) | A Mongo store cost 14 to 27% of lead-list p95, so decide per limit |
+| `/api` rate limiter | Shared, approximate: N API replicas overshoot by up to N × limit/10 per window | measured, no cost within noise ([ADR 0028](adr/0028-a-shared-api-rate-limiter-counted-in-process-and-flushed-in-batches.md)) | Exact counting for limits under 20 already; a smaller batch trades overshoot for writes |
 | Login | CPU-bound: each bcrypt compare is 1.3 to 1.7 s under 50 simultaneous logins | measured | More API replicas; the throttle already caps per-IP attempts |
 | AI | The queue is not the limit; the model is. Throughput is workers × calls per model, and Ollama on one machine serialises | measured for the queue (fake provider only) | More workers cost nothing but need a model that serves them |
 | Mongo | One replica set, no sharding; every index starts with `orgId`, which makes it the natural shard-key prefix | reasoned, untested | Atlas, vertical first |

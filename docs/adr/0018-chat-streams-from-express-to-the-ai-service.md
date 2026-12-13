@@ -38,7 +38,7 @@ cannot be streamed.
 ## Consequences
 
 - The API process now holds a connection per open chat; nginx has a no-buffering location for the route
-  ([nginx.conf](../../frontend/nginx.conf)). The `/api` limiter is per process, as before; the chat limits are in MongoDB.
+  ([nginx.conf](../../frontend/nginx.conf)). The `/api` limiter was per process when this was written (shared since [ADR 0028](0028-a-shared-api-rate-limiter-counted-in-process-and-flushed-in-batches.md)); the chat limits are in MongoDB.
 - The AI service has two kinds of caller: the worker (jobs) and the API (chat). Both use the one token.
 - The chat route is the one that does not answer with the JSON envelope once it has started
   ([ADR 0003](0003-response-envelope-and-error-codes.md)).

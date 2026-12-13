@@ -1,0 +1,132 @@
+{
+  "label": "phase9",
+  "at": "2026-12-12T19:20:00.735Z",
+  "machine": {
+    "power": "AC 98%",
+    "powerPlan": "(Balanced)",
+    "cpuPerformancePercent": "81",
+    "cpu": "AMD Ryzen 7 8840HS w/ Radeon 780M Graphics",
+    "threads": 16,
+    "ramGb": 31,
+    "freeRamGb": 12,
+    "os": "Windows_NT 10.0.26300",
+    "node": "v24.16.0"
+  },
+  "runs": 3,
+  "work": {
+    "webhookEvents": 1200,
+    "importRows": 16000,
+    "importOrgs": 8,
+    "scoreJobs": 2000
+  },
+  "results": {
+    "webhooks1@1": {
+      "kind": "webhooks1",
+      "workers": 1,
+      "perSec": {
+        "median": 15.310223401676469,
+        "min": 15.229779295115048,
+        "max": 15.426147319706901
+      }
+    },
+    "webhooks1@2": {
+      "kind": "webhooks1",
+      "workers": 2,
+      "perSec": {
+        "median": 20.206782743407537,
+        "min": 19.557670681421843,
+        "max": 20.3683272511245
+      }
+    },
+    "webhooks1@4": {
+      "kind": "webhooks1",
+      "workers": 4,
+      "perSec": {
+        "median": 22.952450174056082,
+        "min": 22.496344344044093,
+        "max": 22.986744310780782
+      }
+    },
+    "webhooks8@1": {
+      "kind": "webhooks8",
+      "workers": 1,
+      "perSec": {
+        "median": 15.255336189471276,
+        "min": 15.186413222303779,
+        "max": 15.274365795603527
+      }
+    },
+    "webhooks8@2": {
+      "kind": "webhooks8",
+      "workers": 2,
+      "perSec": {
+        "median": 19.558308206340154,
+        "min": 19.239402295902007,
+        "max": 20.260345438889733
+      }
+    },
+    "webhooks8@4": {
+      "kind": "webhooks8",
+      "workers": 4,
+      "perSec": {
+        "median": 21.863897239682974,
+        "min": 21.192052980132452,
+        "max": 21.94345902059028
+      }
+    },
+    "imports@1": {
+      "kind": "imports",
+      "workers": 1,
+      "perSec": {
+        "median": 399.43081109419074,
+        "min": 395.8926141284177,
+        "max": 407.2593987833126
+      }
+    },
+    "imports@2": {
+      "kind": "imports",
+      "workers": 2,
+      "perSec": {
+        "median": 728.3652751855055,
+        "min": 725.1302968502152,
+        "max": 738.3820203978033
+      }
+    },
+    "imports@4": {
+      "kind": "imports",
+      "workers": 4,
+      "perSec": {
+        "median": 1169.505153132081,
+        "min": 1152.4886551898005,
+        "max": 1180.724669766069
+      }
+    },
+    "scores@1": {
+      "kind": "scores",
+      "workers": 1,
+      "perSec": {
+        "median": 22.562413275723973,
+        "min": 19.071049193771398,
+        "max": 23.80640630393639
+      }
+    },
+    "scores@2": {
+      "kind": "scores",
+      "workers": 2,
+      "perSec": {
+        "median": 52.18798110795084,
+        "min": 49.36565137976995,
+        "max": 91.28251939753537
+      }
+    },
+    "scores@4": {
+      "kind": "scores",
+      "workers": 4,
+      "perSec": {
+        "median": 103.92309690828786,
+        "min": 81.6259897151253,
+        "max": 121.34449702705983
+      }
+    }
+  }
+}

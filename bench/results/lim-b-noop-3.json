@@ -1,0 +1,273 @@
+{
+  "label": "lim-b-noop-3",
+  "date": "2026-12-12T18:14:57.709Z",
+  "machine": {
+    "power": "AC 49%",
+    "powerPlan": "(Balanced)",
+    "cpuPerformancePercent": "107",
+    "cpu": "AMD Ryzen 7 8840HS w/ Radeon 780M Graphics",
+    "threads": 16,
+    "ramGb": 31,
+    "freeRamGb": 11,
+    "os": "Windows_NT 10.0.26300",
+    "node": "v24.16.0",
+    "mongo": "7.0.24"
+  },
+  "method": {
+    "warmupSeconds": 5,
+    "runs": 3,
+    "runSeconds": 10,
+    "connections": 10
+  },
+  "results": [
+    {
+      "name": "lead list (default sort)",
+      "path": "/leads?limit=20",
+      "runs": [
+        {
+          "p50": 12,
+          "p95": 18,
+          "reqPerSec": 775
+        },
+        {
+          "p50": 12,
+          "p95": 16,
+          "reqPerSec": 799
+        },
+        {
+          "p50": 12,
+          "p95": 19,
+          "reqPerSec": 743
+        }
+      ],
+      "p50": 12,
+      "p95": 18,
+      "reqPerSec": 775,
+      "spread": {
+        "p50": "12-12",
+        "p95": "16-19",
+        "reqPerSec": "743-799"
+      },
+      "queries": [
+        {
+          "collection": "leads",
+          "kind": "find",
+          "plan": "LIMIT > FETCH > IXSCAN {orgId_1_createdAt_-1__id_-1}",
+          "collscan": false,
+          "inMemorySort": false,
+          "keysExamined": 21,
+          "docsExamined": 21,
+          "returned": 21,
+          "millis": 1
+        },
+        {
+          "collection": "companies",
+          "kind": "find",
+          "plan": "PROJECTION_SIMPLE > FETCH > IXSCAN {_id_}",
+          "collscan": false,
+          "inMemorySort": false,
+          "keysExamined": 28,
+          "docsExamined": 14,
+          "returned": 14,
+          "millis": 1
+        }
+      ]
+    },
+    {
+      "name": "deal board",
+      "path": "/deals/board",
+      "runs": [
+        {
+          "p50": 83,
+          "p95": 128,
+          "reqPerSec": 103
+        },
+        {
+          "p50": 82,
+          "p95": 98,
+          "reqPerSec": 119
+        },
+        {
+          "p50": 82,
+          "p95": 98,
+          "reqPerSec": 119
+        }
+      ],
+      "p50": 82,
+      "p95": 98,
+      "reqPerSec": 119,
+      "spread": {
+        "p50": "82-83",
+        "p95": "98-128",
+        "reqPerSec": "103-119"
+      },
+      "queries": [
+        {
+          "collection": "organizations",
+          "kind": "find",
+          "plan": "PROJECTION_SIMPLE > IDHACK",
+          "collscan": false,
+          "inMemorySort": false,
+          "keysExamined": 1,
+          "docsExamined": 1,
+          "returned": 1,
+          "millis": 0
+        },
+        {
+          "collection": "organizations",
+          "kind": "find",
+          "plan": "PROJECTION_SIMPLE > IDHACK",
+          "collscan": false,
+          "inMemorySort": false,
+          "keysExamined": 1,
+          "docsExamined": 1,
+          "returned": 1,
+          "millis": 0
+        },
+        {
+          "collection": "deals",
+          "kind": "aggregate",
+          "plan": "PROJECTION_COVERED > IXSCAN {orgId_1_stageKey_1_currency_1_value_1}",
+          "collscan": false,
+          "inMemorySort": false,
+          "keysExamined": 20000,
+          "docsExamined": 0,
+          "returned": 20000,
+          "millis": 48
+        },
+        {
+          "collection": "deals",
+          "kind": "find",
+          "plan": "LIMIT > FETCH > IXSCAN {orgId_1_stageKey_1_createdAt_-1__id_-1}",
+          "collscan": false,
+          "inMemorySort": false,
+          "keysExamined": 20,
+          "docsExamined": 20,
+          "returned": 20,
+          "millis": 1
+        },
+        {
+          "collection": "deals",
+          "kind": "find",
+          "plan": "LIMIT > FETCH > IXSCAN {orgId_1_stageKey_1_createdAt_-1__id_-1}",
+          "collscan": false,
+          "inMemorySort": false,
+          "keysExamined": 20,
+          "docsExamined": 20,
+          "returned": 20,
+          "millis": 1
+        },
+        {
+          "collection": "deals",
+          "kind": "find",
+          "plan": "LIMIT > FETCH > IXSCAN {orgId_1_stageKey_1_createdAt_-1__id_-1}",
+          "collscan": false,
+          "inMemorySort": false,
+          "keysExamined": 20,
+          "docsExamined": 20,
+          "returned": 20,
+          "millis": 1
+        },
+        {
+          "collection": "deals",
+          "kind": "find",
+          "plan": "LIMIT > FETCH > IXSCAN {orgId_1_stageKey_1_createdAt_-1__id_-1}",
+          "collscan": false,
+          "inMemorySort": false,
+          "keysExamined": 20,
+          "docsExamined": 20,
+          "returned": 20,
+          "millis": 1
+        },
+        {
+          "collection": "deals",
+          "kind": "find",
+          "plan": "LIMIT > FETCH > IXSCAN {orgId_1_stageKey_1_createdAt_-1__id_-1}",
+          "collscan": false,
+          "inMemorySort": false,
+          "keysExamined": 20,
+          "docsExamined": 20,
+          "returned": 20,
+          "millis": 1
+        },
+        {
+          "collection": "deals",
+          "kind": "find",
+          "plan": "LIMIT > FETCH > IXSCAN {orgId_1_stageKey_1_createdAt_-1__id_-1}",
+          "collscan": false,
+          "inMemorySort": false,
+          "keysExamined": 20,
+          "docsExamined": 20,
+          "returned": 20,
+          "millis": 1
+        },
+        {
+          "collection": "companies",
+          "kind": "find",
+          "plan": "PROJECTION_SIMPLE > FETCH > IXSCAN {_id_}",
+          "collscan": false,
+          "inMemorySort": false,
+          "keysExamined": 40,
+          "docsExamined": 20,
+          "returned": 20,
+          "millis": 0
+        },
+        {
+          "collection": "companies",
+          "kind": "find",
+          "plan": "PROJECTION_SIMPLE > FETCH > IXSCAN {_id_}",
+          "collscan": false,
+          "inMemorySort": false,
+          "keysExamined": 40,
+          "docsExamined": 20,
+          "returned": 20,
+          "millis": 0
+        },
+        {
+          "collection": "companies",
+          "kind": "find",
+          "plan": "PROJECTION_SIMPLE > FETCH > IXSCAN {_id_}",
+          "collscan": false,
+          "inMemorySort": false,
+          "keysExamined": 40,
+          "docsExamined": 20,
+          "returned": 20,
+          "millis": 0
+        },
+        {
+          "collection": "companies",
+          "kind": "find",
+          "plan": "PROJECTION_SIMPLE > FETCH > IXSCAN {_id_}",
+          "collscan": false,
+          "inMemorySort": false,
+          "keysExamined": 40,
+          "docsExamined": 20,
+          "returned": 20,
+          "millis": 0
+        },
+        {
+          "collection": "companies",
+          "kind": "find",
+          "plan": "PROJECTION_SIMPLE > FETCH > IXSCAN {_id_}",
+          "collscan": false,
+          "inMemorySort": false,
+          "keysExamined": 40,
+          "docsExamined": 20,
+          "returned": 20,
+          "millis": 0
+        },
+        {
+          "collection": "companies",
+          "kind": "find",
+          "plan": "PROJECTION_SIMPLE > FETCH > IXSCAN {_id_}",
+          "collscan": false,
+          "inMemorySort": false,
+          "keysExamined": 40,
+          "docsExamined": 20,
+          "returned": 20,
+          "millis": 0
+        }
+      ]
+    }
+  ]
+}

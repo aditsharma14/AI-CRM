@@ -122,7 +122,7 @@ sequenceDiagram
 
 | State | Where | Why it may stay |
 |---|---|---|
-| The `/api` rate limiter's counts | `apiRateLimiter` in [observability.js](../backend/src/middleware/observability.js) (express-rate-limit's MemoryStore) | A MongoDB store added 14–27% to the filtered lead list's p95 in two runs ([memory](../bench/results/s2-1-limiter-memory.json), [Mongo](../bench/results/s2-1-limiter-mongo.json)), over the 10% allowed. Compose runs one api; with N, a client gets up to N times the limit. A shared store waits for Redis (S2.5). |
+| The `/api` rate limiter's in-process counts | `apiRateLimiter` in [rateLimit.js](../backend/src/middleware/rateLimit.js) | Only the part not yet flushed: each process counts requests in memory and adds them to the shared MongoDB counter in batches, so the budget is shared and the overshoot is bounded ([ADR 0028](adr/0028-a-shared-api-rate-limiter-counted-in-process-and-flushed-in-batches.md)). A first MongoDB store, one write per request, had added 14–27% to the lead list's p95 ([memory](../bench/results/s2-1-limiter-memory.json), [Mongo](../bench/results/s2-1-limiter-mongo.json)). |
 | The AI service's `/v1/info` (5 min) | `infoCache` in [aiProxyService.js](../backend/src/services/aiProxyService.js) | A cache of a value that changes only when the AI service is redeployed. Each process fetching its own copy is correct; two disagreeing for up to 5 minutes can generate one brief twice, nothing worse. |
 | The AI service's metrics counters | [AI/app/metrics.py](../AI/app/metrics.py) | Per instance by design: each instance is scraped on its own. |
 
@@ -425,7 +425,7 @@ rerank score per question, against `RAG_MIN_SCORE`) and `ai_chat_answers_total{r
 | `QDRANT_URL` | AI | empty (in-process store) | The Qdrant server (compose: `http://qdrant:6333`). |
 | `AI_EMBEDDER` | AI | `fake` | `fake` or `ollama` (`OLLAMA_EMBED_MODEL`, default `nomic-embed-text`). |
 | `RAG_RERANKER`, `RAG_MIN_SCORE`, `RAG_TOP_K`, `RAG_CANDIDATES` | AI | `lexical`, `0.2`, `5`, `20` | Rerank, the "I don't know" cut (pinned from the notebook), sources per answer, candidates searched. |
-| `OTEL_ENABLED`, `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_TRACES_SAMPLER_ARG` | backend, worker, AI | `false`, `http://localhost:4318`, `1` | Tracing on or off, where spans go, the share of new traces kept ([Observability](#observability)). |
+| `OTEL_ENABLED`, `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_TRACES_SAMPLER_ARG` | backend, worker, AI | `false`, `http://localhost:4318`, `0.1` | Tracing on or off, where spans go, the share of new traces kept ([Observability](#observability)). |
 | `METRICS_HOST`, `METRICS_PORT`, `WORKER_METRICS_PORT`, `AI_METRICS_PORT` | backend, worker, AI | `127.0.0.1`, `9464`, `9465`, `9466` | The internal Prometheus listeners (0 = off). Compose binds `0.0.0.0` and publishes none. |
 | `OLLAMA_THINK` | AI | unset | `false` turns a thinking model's thinking off (`qwen3`); unset sends nothing. |
 | `AI_PRICE_INPUT_PER_MTOK`, `AI_PRICE_OUTPUT_PER_MTOK` | AI | `0`, `0` | USD per million tokens, for the cost in logs and evals. |

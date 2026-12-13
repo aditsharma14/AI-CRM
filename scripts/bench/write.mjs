@@ -11,6 +11,7 @@ import { createRequire } from 'node:module'
 import os from 'node:os'
 
 import { assertBenchUri, BENCH_EMAIL, BENCH_PASSWORD, BENCH_URI } from './seed.mjs'
+import { machineState } from './machine.mjs'
 
 const require = createRequire(import.meta.url)
 const autocannon = require('autocannon')
@@ -54,6 +55,7 @@ const api = spawn(process.execPath, ['src/server.js'], {
     MONGO_URI: BENCH_URI,
     JWT_ACCESS_SECRET: randomBytes(32).toString('hex'), // per run; never written anywhere
     LOGIN_THROTTLE_KEY: randomBytes(32).toString('hex'), // production boots refuse a missing one
+    WEBHOOK_SECRET_KEY: randomBytes(32).toString('hex'), // production boots refuse a missing one
     ACCESS_TOKEN_TTL: '2h',
     CLIENT_ORIGIN: 'http://localhost:5173',
     RATE_LIMIT_MAX: '1000000000',
@@ -142,11 +144,7 @@ for (const connections of CONNECTIONS) {
 }
 
 const machine = {
-  cpu: os.cpus()[0].model.trim(),
-  threads: os.cpus().length,
-  ramGb: Math.round(os.totalmem() / 2 ** 30),
-  os: `${os.type()} ${os.release()}`,
-  node: process.version,
+  ...machineState(),
   mongo: (await db.admin().serverInfo()).version,
 }
 const method = { warmupSeconds: WARMUP_S, runs: RUNS, runSeconds: RUN_S, leads: ids.length }

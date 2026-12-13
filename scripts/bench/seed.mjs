@@ -283,7 +283,8 @@ async function main(uri = BENCH_URI) {
 
   // BENCH_DEALS=100000 for the Kanban board's 100k-deal run (bench/sde1-baseline.md); the default is the S1.9 size.
   const big = {
-    users: 20,
+    // BENCH_USERS=500 for the k6 runs: enough accounts that the login throttle (20 attempts per account per 15 min) holds.
+    users: Number(process.env.BENCH_USERS) || 20,
     companies: 2000,
     leads: 100_000,
     deals: Number(process.env.BENCH_DEALS) || 10_000,

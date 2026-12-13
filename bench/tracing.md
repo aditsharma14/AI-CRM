@@ -29,3 +29,32 @@ local sink that accepts and drops them, so this is the cost of making and export
 - **What to do with it:** tracing is off by default. Turn it on where a request taking 7 ms longer is acceptable, or keep it
   on and drop the detail with `OTEL_NODE_DISABLED_INSTRUMENTATIONS=express,mongodb` (HTTP and fetch spans only). The metrics
   need none of this: the counters were recorded in every variant above, including "off".
+
+## Per instrumentation (phase 9)
+
+`TRACING_VARIANTS=… node scripts/bench/tracing.mjs`: tracing off, then one instrumentation on (the others disabled with
+`OTEL_NODE_DISABLED_INSTRUMENTATIONS`) at sampler 1.0, each bracketed by off runs, 3 runs of 10 s per variant, median
+(min–max). Seed: 110,000 leads. Raw: `bench/results/tracing-p9-*.json`, `tracing-p9s-*.json` (each file records the machine:
+AC power, Balanced plan; **CPU performance ranged 62–96% between runs**, so compare each variant with the off runs next to it,
+not with the first one).
+
+| Variant | Lead list p95 ms | req/s | Board p95 ms | req/s |
+|---|---|---|---|---|
+| off (1) | 38 (35–69) | 352 | 302 | 50 |
+| HTTP only | **50** (41–59) | 305 | 286 | 46 |
+| off (2) | 32 (28–33) | 523 | 338 | 46 |
+| Express only | 36 (33–42) | 362 | 314 | 38 |
+| off (3) | 34 (31–35) | 379 | 245 | 52 |
+| MongoDB only | 34 (33–45) | 370 | 266 | 50 |
+| off (4) | 34 (33–34) | 378 | 253 | 51 |
+| all three | **47** (47–48) | 306 | 241 | 50 |
+| off (5) | 34 (31–46) | 379 | 204 | 56 |
+
+Second set (lead list only): off 37, **HTTP only at sampler 0.1: 34**, off 34, Express + MongoDB at 1.0 (HTTP off): 34, off 33
+(p95 ms; req/s 351, 366, 412, 374, 389).
+
+- **HTTP is the cost** (+40% p95 and −20% throughput at sampler 1.0, over the 10% line); Express and MongoDB are inside the noise.
+  This corrects the phase 6 note that could not isolate it.
+- **Decision:** sample. The default `OTEL_TRACES_SAMPLER_ARG` is now 0.1, where HTTP alone measured level with off. Phase 6
+  had seen 0.1 cost +25%; the machine drifted between those runs, so read "level with off" as "not distinguishable from noise".
+  Recorded in [known-issues](../docs/known-issues.md).

@@ -4,12 +4,22 @@ Everything known to be wrong, missing or unverified that isn't a top-level gap i
 plus a record of what has been resolved. Newest resolutions first.
 
 ## Open findings (verified 2026-10-29, updated 2026-11-03; GitHub issue numbers in brackets)
-- **Tracing costs about 9 ms on the lead list** (phase 6, [bench/tracing.md](../bench/tracing.md)): p95 25.5 ms off, 34 ms
-  at sampler 1.0 (+33%), 32 ms at 0.1 (+25%); req/s down 14 to 20%. The board is within noise. Sampling barely helps, because
-  the instrumentations wrap every request and query whether or not the trace is kept. Accepted: tracing is off by default and
-  the list stays far under the 200 ms budget. Workaround: `OTEL_NODE_DISABLED_INSTRUMENTATIONS=express,mongodb` keeps HTTP
-  and fetch spans only. Which instrumentation costs most was not isolated (the runs were too noisy); that moves to phase 9
-  (k6, more runs).
+- **Webhook delivery is slow and barely scales with workers** (phase 9, [docs/capacity.md](capacity.md#worker)): 15 deliveries/s from one
+  worker and 23/s from four with 1,200 queued events, one endpoint or eight; faster with a smaller backlog (26 to 28/s at one
+  worker for 600 events). A batched fan-out (one insert and one update per tick instead of two journalled writes per event)
+  was built, measured and dropped: no gain (1 worker 26 → 23/s, 28 → 21/s; [before](../bench/results/workers-wh-fanout-batching-before.json),
+  [after](../bench/results/workers-wh-fanout-batching-after.json)). Suspects, unproven: every worker fans out the same oldest
+  100 events, and the claim and result of each delivery are journalled writes. Fine for a CRM's event volume; revisit before
+  any customer needs hundreds of events a second.
+- **Tracing costs time at full sampling, and the HTTP instrumentation is where it comes from** (phase 9, per instrumentation,
+  [bench/tracing.md](../bench/tracing.md)). On the lead list at 10 connections, each run bracketed by tracing-off runs and the
+  3-run median taken: HTTP alone p95 50 ms against 32–38 ms off (+40% or more, throughput −20%); Express alone +3 to 6%;
+  MongoDB alone 0 to 3%; all together 47 ms against 34 (+38%, −19%). The board is within noise in every variant. Over the
+  10% line, so the default sampler is now **0.1** (`OTEL_TRACES_SAMPLER_ARG`, was 1): HTTP alone at 0.1 measured 34 ms against
+  33–37 off, and Express + MongoDB at 1.0 (HTTP off) 34 ms. Caveat: phase 6 had measured 0.1 at +25% and the machine's CPU
+  drifts 60–110% between runs, so the sampled result is within noise, not proven free. Tracing stays off unless
+  `OTEL_ENABLED=true`. A full-sampling run for debugging is one env var away; `OTEL_NODE_DISABLED_INSTRUMENTATIONS=http` drops
+  the root spans and incoming trace context (Express and MongoDB spans remain).
 - **After a password reset, a tab that is already open keeps working for up to 15 minutes.** The reset revokes every
   refresh token, but an access token already in a tab's memory stays valid until it expires (same as role changes, §5).
   The next refresh or reload signs the tab out (the e2e checks this).
@@ -61,12 +71,9 @@ plus a record of what has been resolved. Newest resolutions first.
   are counted too, but cannot extend a window. A crash between counting an attempt and the password check counts it as a
   failure.
 - **`POST /auth/register-org`, invite acceptance and password reset are not throttled per account**, and the first two
-  still answer `EMAIL_TAKEN`, which reveals that an email is registered. Only `/api`'s general limit (per process)
+  still answer `EMAIL_TAKEN`, which reveals that an email is registered. Only `/api`'s general limit (shared, approximate)
   applies to them.
-- **The `/api` rate limiter counts per API process** (express-rate-limit's MemoryStore). Compose runs one api; with
-  N replicas a client gets up to N times `RATE_LIMIT_MAX`. A MongoDB store was built and measured in S2.1 (#58): it
-  added 14–27% to the filtered lead list's p95, over the 10% allowed, so it was not kept. A shared store waits for
-  Redis (S2.5). The AI limits are shared (in MongoDB, [docs/ai.md](ai.md#the-job-queue)).
+- **The `/api` rate limiter is approximate.** It is shared through MongoDB (every API process adds its count to one counter), but a process counts in memory and flushes in batches of limit/10 (or once a second), so with N processes a visitor can pass up to about N × limit/10 requests over the limit in a window. Limits under 20 are counted exactly, one write per request. If MongoDB is unreachable the limiter lets requests through (warning, `api_rate_limit_fail_open_total`). [ADR 0028](adr/0028-a-shared-api-rate-limiter-counted-in-process-and-flushed-in-batches.md).
 - **A stack with no worker leaves briefs queued.** The API only queues; if no `worker` runs (an old compose file, a
   worker crash loop), jobs stay `queued` and the card keeps polling every 5 s. The owners' `GET /ai/queue/stats`
   shows it (the oldest queued job's age); alerting on it is S2.6.

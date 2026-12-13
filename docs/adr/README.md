@@ -38,3 +38,5 @@ table below ([checker](../../scripts/ci/check-doc-links.mjs)). The system as a w
 | [0025](0025-agent-plans-in-ai-executes-in-express-and-writes-need-a-confirm.md) | The agent plans in the AI service, executes in Express as the user, and every write waits for a confirm (phase 8) | AI, Security |
 | [0026](0026-evals-and-a-ci-gate-that-proves-plumbing-not-quality.md) | Evals, and a CI gate on the fake provider that proves plumbing, not model quality (phase 8) | AI, CI |
 | [0027](0027-lead-scoring-a-json-model-a-derived-field-and-no-per-org-serving-yet.md) | Lead scoring: a JSON model, a derived field, no per-org serving yet (phase 8) | AI, Data |
+| [0028](0028-a-shared-api-rate-limiter-counted-in-process-and-flushed-in-batches.md) | A shared `/api` rate limiter counted in process and flushed in batches (phase 9) | API, Operations |
+| [0029](0029-a-capacity-model-measured-per-tier-with-the-machine-recorded.md) | A capacity model: measured per tier, the machine recorded with every number (phase 9) | Operations |

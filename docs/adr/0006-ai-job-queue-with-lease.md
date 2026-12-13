@@ -37,7 +37,7 @@ duplicates and floods matter.
 - Latency includes the idle poll (`AI_WORKER_POLL_MS`): queue p95 about 0.5 s at 500 ms poll on the fake provider
   ([docs/ai.md](../ai.md#the-job-queue)).
 - Shutdown finishes the job in hand, then exits; compose gives the worker a 100 s grace.
-- The `/api` rate limiter stays per process, by measurement (a Mongo store added 14 to 27% to the lead list's p95).
+- The `/api` rate limiter stayed per process when this was written, by measurement (a Mongo store added 14 to 27% to the lead list's p95). [ADR 0028](0028-a-shared-api-rate-limiter-counted-in-process-and-flushed-in-batches.md) replaced it with a shared one that costs nothing measurable.
 
 ## Proof
 

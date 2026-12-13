@@ -1110,3 +1110,30 @@ The plan step now sends Ollama `format` = a schema from the tool argument models
 `AI/tests/test_providers.py` (3 schema shape, 1 model choice) failed before the code. Results are in [docs/ai.md](docs/ai.md#agent):
 8B tool choice 0.41, arguments 0.73, groundedness 1.0, p50 9.6 s, p95 21.8 s; 3B 0.38 / 0.20 / 0.91, 4.3 s / 14.6 s; bad outputs 8 to 1 each.
 `qwen2.5:7b-instruct` not run.
+
+---
+
+## 2026-12-13 · Phase 9: a shared limiter, a capacity model, tracing per instrumentation
+
+**Goal:** share the `/api` rate limit between API processes without the cost that rejected it in S2.1; measure the API (k6),
+the worker tier, MongoDB and the AI service; size Atlas M0 from `dbStats`; find what each tracing instrumentation costs.
+
+**Changed**
+- The shared limiter ([ADR 0028](docs/adr/0028-a-shared-api-rate-limiter-counted-in-process-and-flushed-in-batches.md)): "shared limiter in MongoDB" then "counts in process and flushes in batches". `express-rate-limit` is gone.
+  Each step measured against a no-op limiter, interleaved, 3 runs: step 1 (one upsert per request) +22% lead-list p95 and −25% req/s;
+  step 2 (batches) 32 → 31 ms and 398 → 401 req/s, inside the noise. It is approximate (bounded overshoot) and fails open.
+- Tracing: only the HTTP instrumentation at full sampling is over 10% (+40% p95); the default sampler is now 0.1 (was 1).
+- Benches: `scripts/bench/k6.mjs` + `bench/k6/scenarios.js`, `workers.mjs` + `receiver.mjs`, `machine.mjs` (machine state at the top of every
+  result file), `m0-size.mjs`. Reports: `bench/k6.md`, `bench/m0-sizing.md`, `bench/tracing.md`; docs: `docs/capacity.md`, ADRs 0028 and 0029,
+  `docs/slo.md` (measured numbers, no target changed), known-issues (limiter approximation, tracing, webhook delivery rate).
+- Not kept: batched webhook fan-out (no gain: 1 worker 26 → 23/s, 28 → 21/s), reverted with its test; results kept in `bench/results/`.
+
+**Verified:** see the commit's gate output below. Red-first: 5 of the 6 first limiter tests failed before the code (the window-rollover
+test passed trivially against the old memory store, so it was **not** red-first); of the 5 batching tests 3 failed first and the
+bounded-overshoot and max-tracked tests passed trivially against the exact limiter (**not** red-first). The tracing default
+change has no new test (the existing config tests cover parsing). The bench scripts have no tests.
+
+**Honest limits:** the bench machine's CPU drifted 60 to 118% of nominal between runs (Balanced plan; the first attempt, on battery at
+16%, was discarded), so only paired, interleaved comparisons are claimed. The M0 transaction and TTL support is unverified.
+
+**Next:** phase 11 (the demo on Atlas M0: verify transactions and TTL there); webhook delivery throughput (15 to 23/s) if anyone needs it.

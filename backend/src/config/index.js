@@ -152,7 +152,7 @@ export const env = {
   // listener of its own, never the public port. The hosts default to loopback; compose sets 0.0.0.0 (no host port).
   otelEnabled: parseBoolean('OTEL_ENABLED', process.env.OTEL_ENABLED),
   otelEndpoint: process.env.OTEL_EXPORTER_OTLP_ENDPOINT || 'http://localhost:4318',
-  otelSampleRatio: parseRatio('OTEL_TRACES_SAMPLER_ARG', process.env.OTEL_TRACES_SAMPLER_ARG, 1),
+  otelSampleRatio: parseRatio('OTEL_TRACES_SAMPLER_ARG', process.env.OTEL_TRACES_SAMPLER_ARG, 0.1),
   metricsHost: process.env.METRICS_HOST || '127.0.0.1',
   metricsPort: parsePort('METRICS_PORT', process.env.METRICS_PORT, 9464),
   workerMetricsPort: parsePort('WORKER_METRICS_PORT', process.env.WORKER_METRICS_PORT, 9465),
