@@ -76,7 +76,7 @@ export function csvLine(values) {
     values
       .map((v) => {
         const cell = escapeCell(v)
-        return /[",\n\r]/.test(cell) ? `"${cell.replaceAll('"', '""')}"` : cell
+        return /[",\n\r]|^\uFEFF/.test(cell) ? `"${cell.replaceAll('"', '""')}"` : cell
       })
       .join(',') + '\r\n'
   )

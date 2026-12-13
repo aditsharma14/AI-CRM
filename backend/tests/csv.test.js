@@ -62,3 +62,13 @@ describe('escapeCell: formula injection', () => {
     expect(escapeCell(['a', 'b'])).toBe('a;b')
   })
 })
+
+describe('csvLine and parseCsv: a cell that starts with U+FEFF', () => {
+  it('survives a round trip as the first cell of a file (found by the property test: it was read back as a byte order mark and dropped)', () => {
+    const text = csvLine(['﻿name', 'x']) + csvLine(['a', 'b'])
+    expect(parseCsv(text)).toEqual([
+      ['﻿name', 'x'],
+      ['a', 'b'],
+    ])
+  })
+})
