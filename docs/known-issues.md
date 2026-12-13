@@ -4,13 +4,10 @@ Everything known to be wrong, missing or unverified that isn't a top-level gap i
 plus a record of what has been resolved. Newest resolutions first.
 
 ## Open findings (verified 2026-10-29, updated 2026-11-03; GitHub issue numbers in brackets)
-- **Webhook delivery is slow and barely scales with workers** (phase 9, [docs/capacity.md](capacity.md#worker)): 15 deliveries/s from one
-  worker and 23/s from four with 1,200 queued events, one endpoint or eight; faster with a smaller backlog (26 to 28/s at one
-  worker for 600 events). A batched fan-out (one insert and one update per tick instead of two journalled writes per event)
-  was built, measured and dropped: no gain (1 worker 26 → 23/s, 28 → 21/s; [before](../bench/results/workers-wh-fanout-batching-before.json),
-  [after](../bench/results/workers-wh-fanout-batching-after.json)). Suspects, unproven: every worker fans out the same oldest
-  100 events, and the claim and result of each delivery are journalled writes. Fine for a CRM's event volume; revisit before
-  any customer needs hundreds of events a second.
+- **Webhook delivery is about ten sequential round trips** (phase 10, [docs/capacity.md](capacity.md#worker)): a worker delivers 26 events a
+  second and four deliver about 120 (1,200 events, on battery power). Fan-out used to be the bottleneck (two journalled
+  writes per event, repeated by every worker) and is batched. What remains per delivery is the claim (three reads and a
+  write), the endpoint read and the result write; a worker does one delivery at a time. Fine for a CRM's event volume.
 - **Tracing costs time at full sampling, and the HTTP instrumentation is where it comes from** (phase 9, per instrumentation,
   [bench/tracing.md](../bench/tracing.md)). On the lead list at 10 connections, each run bracketed by tracing-off runs and the
   3-run median taken: HTTP alone p95 50 ms against 32–38 ms off (+40% or more, throughput −20%); Express alone +3 to 6%;

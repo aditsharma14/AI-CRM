@@ -39,18 +39,18 @@ fake provider for scores.
 |---|---|---|---|
 | CSV import, rows/s (8 orgs × 2,000 rows) | 399 (396–407) | 728 (725–738) | 1,170 (1,152–1,181) |
 | Lead score jobs/s (2,000 jobs) | 23 (19–24) | 52 (49–91) | 104 (82–121) |
-| Webhook deliveries/s, one endpoint (1,200 events) | 15 (15–15) | 20 (20–20) | 23 (22–23) |
-| Webhook deliveries/s, eight endpoints (1,200 events) | 15 (15–15) | 20 (19–20) | 22 (21–22) |
+| Webhook deliveries/s, one endpoint (1,200 events) | 26 (24–34) | 70 (69–75) | 121 (111–128) |
+| Webhook deliveries/s, eight endpoints (1,200 events) | 29 (26–35) | 59 (57–59) | 125 (120–128) |
 
 - **Imports and scores scale with workers** (about 1.8× and 2.9× at four): one import per org at a time, jobs claimed
   atomically.
-- **Webhook delivery does not scale well, and is the slow part.** About 15 deliveries/s from one worker, 23/s from four, for
-  one endpoint or eight. A smaller backlog is faster (600 events: 26 to 28/s at one worker, 58 to 72/s at four), so the rate
-  falls as the outbox backlog grows. Each tick reaps, fans out up to 100 events (about 30 ms each, two journalled writes per
-  event) and delivers one; every worker fans out the same oldest events (idempotent, but duplicated work), which is a
-  likely, unproven reason it does not scale. **A fan-out that writes a batch with one insert and one update was built and
-  measured, and did not help** (1 worker 26 → 23/s and 28 → 21/s, 4 workers 72 → 63 and 58 → 72 on 600 events), so it was
-  not kept ([known-issues](known-issues.md)). The per-delivery claim and result writes are the next suspect.
+- **Webhook delivery scales with workers since phase 10** (it did not in phase 9: 15, 20 and 23 per second). The profile
+  (`scripts/bench/relay-profile.mjs`) showed a delivery is about ten sequential round trips, about 28 ms, and
+  that fan-out cost about 8 ms per event: two journalled writes of about 4 ms each, repeated by every worker, so four workers
+  fanned out as slowly as one. Fan-out now writes a batch with one insert and one update. Back to back on 600 events (old,
+  new, old again): 1 worker 13, 36, 27 per second; 4 workers 24, 95, 27. The 1,200-event table above was run on battery power
+  (the machine's state is in the result file), so compare it with phase 9's 15 / 20 / 23 only as a direction. Phase 9's
+  "batching gave no gain" was wrong: that before/after pair was not interleaved and the machine drifted between runs.
 - Deliveries are ordered per endpoint ([ADR 0022](adr/0022-transactional-outbox-and-the-webhook-relay.md)), so one endpoint is
   serial by design; the eight-endpoint run shows the ordering is not what limits it.
 - Brief jobs: queue p95 about 0.5 s at the 500 ms poll on the fake provider ([ai.md](ai.md#the-job-queue)). Workers cost

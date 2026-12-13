@@ -3,6 +3,7 @@
 // guard at connect time. The receiver is on 127.0.0.1, so most tests pass allowPrivate; the SSRF ones do not.
 import http from 'node:http'
 
+import mongoose from 'mongoose'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -108,6 +109,26 @@ describe('fan-out', () => {
     await OutboxEvent.updateMany({}, { relayed: false }) // as if the worker died before marking it
     await fanOut()
     expect(await WebhookDelivery.countDocuments()).toBe(1)
+  })
+
+  it('relays a batch of events with one insert and one update, not two writes per event', async () => {
+    await makeEndpoint()
+    for (let i = 0; i < 5; i++) await createLead(`Batch ${i}`)
+    const seen = []
+    const client = mongoose.connection.getClient()
+    const on = (e) =>
+      ['webhookdeliveries', 'outboxevents'].includes(e.command[e.commandName]) &&
+      ['insert', 'update'].includes(e.commandName) &&
+      seen.push(`${e.commandName}:${e.command[e.commandName]}`)
+    client.on('commandStarted', on)
+    try {
+      expect(await fanOut()).toBe(5)
+    } finally {
+      client.off('commandStarted', on)
+    }
+    expect(seen.sort()).toEqual(['insert:webhookdeliveries', 'update:outboxevents'])
+    expect(await WebhookDelivery.countDocuments()).toBe(5)
+    expect(await OutboxEvent.countDocuments({ relayed: true })).toBe(5)
   })
 
   it('an event nobody subscribed to is still marked relayed (it does not pile up)', async () => {

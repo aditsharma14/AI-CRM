@@ -173,7 +173,12 @@ const webhookRun = (endpoints) => async () => {
       ),
     )
   }
+  let relayedAt = 0
   for (;;) {
+    if (!relayedAt && (await OutboxEvent.countDocuments({ relayed: false })) === 0) {
+      relayedAt = Date.now() - t0
+      console.error(`    (all ${EVENTS} events fanned out into deliveries after ${(relayedAt / 1000).toFixed(1)} s)`)
+    }
     const { count, last } = await receiverCount()
     if (count - before >= EVENTS) return EVENTS / ((last - t0) / 1000)
     if (Date.now() - t0 > 300_000) throw new Error(`webhooks: only ${count - before} of ${EVENTS} delivered`)

@@ -65,6 +65,8 @@ export async function fanOut({ limit = 100, clock = () => new Date() } = {}) {
   const events = await OutboxEvent.find({ relayed: false }).sort({ createdAt: 1 }).limit(limit).lean()
   /** @type {Map<string, import('mongoose').HydratedDocument<import('../models/WebhookEndpoint.js').WebhookEndpointRecord>[]>} */
   const byOrg = new Map()
+  /** @type {Record<string, unknown>[]} */
+  const deliveries = []
   for (const event of events) {
     await withSpan(
       'outbox.relay',
@@ -82,38 +84,40 @@ export async function fanOut({ limit = 100, clock = () => new Date() } = {}) {
           version: event.version,
           data: event.payload,
         })
-        if (targets.length) {
-          try {
-            await WebhookDelivery.insertMany(
-              targets.map((t) => ({
-                orgId: event.orgId,
-                endpointId: t._id,
-                eventId: event._id,
-                eventType: event.type,
-                aggregateId: event.aggregateId,
-                version: event.version,
-                body,
-                traceparent: event.traceparent ?? undefined,
-              })),
-              { ordered: false },
-            )
-          } catch (err) {
-            // A duplicate is a delivery that already exists: the idempotent consumer. Anything else is real.
-            const errors = /** @type {{ writeErrors?: { code?: number }[], code?: number }} */ (err)
-            const dupOnly = errors.writeErrors
-              ? errors.writeErrors.every((w) => w.code === 11000)
-              : errors.code === 11000
-            if (!dupOnly) throw err
-          }
+        for (const t of targets) {
+          deliveries.push({
+            orgId: event.orgId,
+            endpointId: t._id,
+            eventId: event._id,
+            eventType: event.type,
+            aggregateId: event.aggregateId,
+            version: event.version,
+            body,
+            traceparent: event.traceparent ?? undefined,
+          })
         }
-        await OutboxEvent.updateOne(
-          { _id: event._id, relayed: false },
-          { $set: { relayed: true, expireAt: new Date(clock().getTime() + OUTBOX_TTL_DAYS * DAY_MS) } },
-        )
-        outboxRelayed.inc()
       },
       contextFromTraceparent(event.traceparent),
     )
+  }
+  // One insert and one update for the whole batch, not two journalled writes (about 4 ms each) per event. Nothing is
+  // marked relayed until its deliveries exist, so a crash in between only repeats the (idempotent) insert.
+  if (deliveries.length) {
+    try {
+      await WebhookDelivery.insertMany(deliveries, { ordered: false })
+    } catch (err) {
+      // A duplicate is a delivery that already exists: the idempotent consumer. Anything else is real.
+      const errors = /** @type {{ writeErrors?: { code?: number }[], code?: number }} */ (err)
+      const dupOnly = errors.writeErrors ? errors.writeErrors.every((w) => w.code === 11000) : errors.code === 11000
+      if (!dupOnly) throw err
+    }
+  }
+  if (events.length) {
+    await OutboxEvent.updateMany(
+      { _id: { $in: events.map((e) => e._id) }, relayed: false },
+      { $set: { relayed: true, expireAt: new Date(clock().getTime() + OUTBOX_TTL_DAYS * DAY_MS) } },
+    )
+    outboxRelayed.inc(events.length)
   }
   return events.length
 }

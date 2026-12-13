@@ -1,20 +1,20 @@
 {
-  "label": "wh-before",
-  "at": "2026-12-12T19:06:29.379Z",
+  "label": "p10-wh-1200",
+  "at": "2026-12-13T06:48:33.698Z",
   "machine": {
-    "power": "AC 94%",
+    "power": "battery 45%",
     "powerPlan": "(Balanced)",
-    "cpuPerformancePercent": "76",
+    "cpuPerformancePercent": "77",
     "cpu": "AMD Ryzen 7 8840HS w/ Radeon 780M Graphics",
     "threads": 16,
     "ramGb": 31,
-    "freeRamGb": 12,
+    "freeRamGb": 8,
     "os": "Windows_NT 10.0.26300",
     "node": "v24.16.0"
   },
   "runs": 3,
   "work": {
-    "webhookEvents": 600,
+    "webhookEvents": 1200,
     "importRows": 16000,
     "importOrgs": 8,
     "scoreJobs": 3000
@@ -24,54 +24,54 @@
       "kind": "webhooks1",
       "workers": 1,
       "perSec": {
-        "median": 26.08582235554976,
-        "min": 15.301438335203509,
-        "max": 27.94076557697681
+        "median": 26.380003957000596,
+        "min": 24.017773152132577,
+        "max": 33.59180359992162
       }
     },
     "webhooks1@2": {
       "kind": "webhooks1",
       "workers": 2,
       "perSec": {
-        "median": 42.00798151648814,
-        "min": 39.60134644577916,
-        "max": 42.02563563773902
+        "median": 70.29465174857945,
+        "min": 69.1323885240235,
+        "max": 74.66865783087549
       }
     },
     "webhooks1@4": {
       "kind": "webhooks1",
       "workers": 4,
       "perSec": {
-        "median": 72.28915662650601,
-        "min": 64.1573994867408,
-        "max": 85.17887563884157
+        "median": 120.60301507537689,
+        "min": 111.20378092855157,
+        "max": 127.76831345826236
       }
     },
     "webhooks8@1": {
       "kind": "webhooks8",
       "workers": 1,
       "perSec": {
-        "median": 27.977245173925205,
-        "min": 26.243275160740062,
-        "max": 28.99251026818072
+        "median": 29.136821658370764,
+        "min": 26.236963508756585,
+        "max": 34.58113599031728
       }
     },
     "webhooks8@2": {
       "kind": "webhooks8",
       "workers": 2,
       "perSec": {
-        "median": 37.87878787878788,
-        "min": 37.12871287128713,
-        "max": 46.798221667576634
+        "median": 58.829296989900975,
+        "min": 56.52644966790711,
+        "max": 59.171597633136095
       }
     },
     "webhooks8@4": {
       "kind": "webhooks8",
       "workers": 4,
       "perSec": {
-        "median": 58.145169105533476,
-        "min": 57.78676683039584,
-        "max": 60.9508329947176
+        "median": 124.90892057874467,
+        "min": 120.18027040560843,
+        "max": 128.15036309269541
       }
     }
   }

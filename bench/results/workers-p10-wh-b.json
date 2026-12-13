@@ -1,0 +1,42 @@
+{
+  "label": "p10-wh-b",
+  "at": "2026-12-13T06:44:01.559Z",
+  "machine": {
+    "power": "battery 49%",
+    "powerPlan": "(Balanced)",
+    "cpuPerformancePercent": "63",
+    "cpu": "AMD Ryzen 7 8840HS w/ Radeon 780M Graphics",
+    "threads": 16,
+    "ramGb": 31,
+    "freeRamGb": 9,
+    "os": "Windows_NT 10.0.26300",
+    "node": "v24.16.0"
+  },
+  "runs": 3,
+  "work": {
+    "webhookEvents": 600,
+    "importRows": 16000,
+    "importOrgs": 8,
+    "scoreJobs": 3000
+  },
+  "results": {
+    "webhooks1@1": {
+      "kind": "webhooks1",
+      "workers": 1,
+      "perSec": {
+        "median": 36.34161114476075,
+        "min": 32.492147730965016,
+        "max": 41.05933073290905
+      }
+    },
+    "webhooks1@4": {
+      "kind": "webhooks1",
+      "workers": 4,
+      "perSec": {
+        "median": 94.54774661203908,
+        "min": 79.85094490284801,
+        "max": 99.76720984369804
+      }
+    }
+  }
+}
