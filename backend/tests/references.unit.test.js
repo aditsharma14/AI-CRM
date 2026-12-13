@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { Company, Contact, Lead } from '../src/models/CRM.js'
 import Deal from '../src/models/Deal.js'
-import { assertReferencesInOrg, entityModel } from '../src/policies/references.js'
+import { assertReferencesInOrg, entityModel, scopedPopulate } from '../src/policies/references.js'
 import { makeRecord, seedOrg } from './helpers.js'
 
 let A
@@ -49,6 +49,44 @@ describe('assertReferencesInOrg', () => {
   })
 })
 
+describe('assertReferencesInOrg details', () => {
+  it('treats an empty string like an absent id', async () => {
+    const count = vi.spyOn(Company, 'countDocuments')
+    await assertReferencesInOrg(A.org._id, [{ field: 'companyId', model: Company, ids: '' }])
+    expect(count).not.toHaveBeenCalled()
+    count.mockRestore()
+  })
+
+  it('reads inside the given transaction session', async () => {
+    const session = { id: 'fake-session' }
+    const query = { session: vi.fn().mockResolvedValue(1) }
+    const count = vi.spyOn(Company, 'countDocuments').mockReturnValue(query)
+    await assertReferencesInOrg(A.org._id, [{ field: 'companyId', model: Company, ids: 'abc' }], { session })
+    expect(query.session).toHaveBeenCalledWith(session)
+    count.mockRestore()
+  })
+
+  it('names the field and the lower-cased model in the error', async () => {
+    await expect(
+      assertReferencesInOrg(A.org._id, [
+        { field: 'companyId', model: Company, ids: String(new mongoose.Types.ObjectId()) },
+      ]),
+    ).rejects.toMatchObject({ message: 'companyId: no such company in your organization.' })
+  })
+})
+
+describe('scopedPopulate', () => {
+  it('adds the org match to one option or to each of many, keeping the rest', () => {
+    expect(scopedPopulate({ path: 'companyId', select: 'name' }, 'o1')).toEqual([
+      { path: 'companyId', select: 'name', match: { orgId: 'o1' } },
+    ])
+    expect(scopedPopulate([{ path: 'a' }, { path: 'b' }], 'o1')).toEqual([
+      { path: 'a', match: { orgId: 'o1' } },
+      { path: 'b', match: { orgId: 'o1' } },
+    ])
+  })
+})
+
 describe('entityModel', () => {
   it.each([
     ['lead', Lead],
@@ -66,7 +104,7 @@ describe('entityModel', () => {
         expect.objectContaining({
           status: 400,
           code: 'VALIDATION_ERROR',
-          message: expect.stringMatching(/^linkedTo\.entityType: /),
+          message: 'linkedTo.entityType: must be one of lead, contact, company, deal.',
         }),
       )
     },

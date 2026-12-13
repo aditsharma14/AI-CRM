@@ -86,7 +86,7 @@ describe('sealing', () => {
 
   it('refuses an unknown key id, a wrong key and a tampered ciphertext', () => {
     const sealed = seal('s', { id: 'k1', key })
-    expect(() => open(sealed, [{ id: 'k2', key }])).toThrow(/key/i)
+    expect(() => open(sealed, [{ id: 'k2', key }])).toThrow('No webhook key with id "k1" is configured.')
     expect(() => open(sealed, [{ id: 'k1', key: other }])).toThrow()
     const bytes = Buffer.from(sealed.sealed, 'base64url')
     bytes[bytes.length - 1] ^= 1
@@ -96,5 +96,45 @@ describe('sealing', () => {
   it('a ciphertext sealed for one key id does not open under another key id', () => {
     const sealed = seal('s', { id: 'k1', key })
     expect(() => open({ ...sealed, keyId: 'k2' }, [{ id: 'k2', key }])).toThrow()
+  })
+})
+
+// Written after a Stryker run (docs/testing.md): the edges of the receiver's check.
+describe('verifySignature edges', () => {
+  const secret = newSecret()
+  const header = signatureHeader([secret], NOW, BODY)
+  const verify = (h, extra = {}) => verifySignature({ header: h, body: BODY, secrets: [secret], now: NOW, ...extra })
+
+  it.each([
+    ['no timestamp', header.split(',')[1]],
+    ['a timestamp that is not a number', `t=abc,${header.split(',')[1]}`],
+    ['a timestamp that is not a whole number', `t=1.5,${header.split(',')[1]}`],
+    ['no signature', `t=${NOW}`],
+  ])('%s is a malformed header', (_name, h) => {
+    expect(verify(h)).toEqual({ ok: false, reason: 'malformed header' })
+  })
+
+  it('a timestamp exactly at the tolerance is accepted, one second past it is not', () => {
+    expect(verify(header, { now: NOW + 300 })).toEqual({ ok: true })
+    expect(verify(header, { now: NOW + 301 })).toEqual({ ok: false, reason: 'timestamp outside the replay window' })
+  })
+
+  it('a wrong signature says so, and a signature of the wrong length is a mismatch, not an exception', () => {
+    expect(verify(`t=${NOW},v1=aa`)).toEqual({ ok: false, reason: 'signature mismatch' })
+    expect(verify(header, { secrets: [newSecret()] })).toEqual({ ok: false, reason: 'signature mismatch' })
+  })
+
+  it('accepts when only one of several secrets matches (rotation)', () => {
+    expect(verify(header, { secrets: [newSecret(), secret] })).toEqual({ ok: true })
+  })
+
+  it('reads the timestamp wherever it sits in the header', () => {
+    const [t, v1] = header.split(',')
+    expect(verify(`${v1},${t}`)).toEqual({ ok: true })
+  })
+
+  it('uses the clock when no time is given', () => {
+    const fresh = signatureHeader([secret], Math.floor(Date.now() / 1000), BODY)
+    expect(verifySignature({ header: fresh, body: BODY, secrets: [secret] })).toEqual({ ok: true })
   })
 })

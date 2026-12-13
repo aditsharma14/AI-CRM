@@ -11,7 +11,8 @@
     "dev": "node --watch --import ./src/telemetry/register.js src/server.js | pino-pretty",
     "start": "node --import ./src/telemetry/register.js src/server.js",
     "worker": "node --watch --import ./src/telemetry/register.js src/worker.js | pino-pretty",
-    "openapi": "node scripts/generate-openapi.js"
+    "openapi": "node scripts/generate-openapi.js",
+    "mutation": "stryker run"
   },
   "keywords": [],
   "author": "",
@@ -44,6 +45,8 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
     "@types/bcrypt": "^6.0.0",
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",

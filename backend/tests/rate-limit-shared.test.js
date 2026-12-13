@@ -202,3 +202,132 @@ describe('batched counting (limits of 20 and more)', () => {
     expect(sent).toHaveLength(1)
   })
 })
+
+// Written after a Stryker run (docs/testing.md): each test names the mutants it kills.
+describe('details the mutation run found untested', () => {
+  it('reports the budget in its headers: Limit, then Remaining counting down to 0 and no lower', async () => {
+    const app = await instance({ max: 2 })
+    const seen = []
+    for (let i = 0; i < 3; i++) {
+      const res = await hit(app)
+      seen.push([res.headers['ratelimit-limit'], res.headers['ratelimit-remaining']])
+    }
+    expect(seen).toEqual([
+      ['2', '1'],
+      ['2', '0'],
+      ['2', '0'],
+    ])
+  })
+
+  it('in batched mode the place is shared + in flight + pending, so Remaining counts down request by request', async () => {
+    const app = await instance({ max: 20 }) // batch = 2
+    const remaining = []
+    for (let i = 0; i < 4; i++) remaining.push((await hit(app)).headers['ratelimit-remaining'])
+    expect(remaining).toEqual(['19', '18', '17', '16'])
+  })
+
+  it('flushes when the batch is reached, with the window expiry set on insert and a lean, unjournalled command', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-12T10:00:30.000Z'))
+    const app = await instance({ max: 20 }) // batch = 2
+    await hit(app) // creates the collection
+    await app.flushLimiter()
+    await mongoose.connection.collection('ratelimitcounters').deleteMany({})
+    const sent = await updatesDuring(async () => {
+      await hit(app)
+      await hit(app) // the 2nd reaches the batch of 2: the flush starts now, not at the 3rd
+      await vi.waitFor(() => expect(mongoose.connection.collection('ratelimitcounters')).toBeTruthy())
+      await app.flushLimiter()
+    })
+    expect(sent).toHaveLength(1)
+    const [cmd] = sent
+    expect(cmd.update.$inc.count).toBe(2)
+    const window = Math.floor(Date.now() / 60_000)
+    expect(cmd.update.$setOnInsert.expiresAt).toEqual(new Date((window + 1) * 60_000 + 60_000))
+    expect(cmd.fields).toEqual({ count: 1 })
+    expect(cmd.writeConcern).toMatchObject({ w: 1, j: false })
+  })
+
+  it('a limit under 20 counts exactly: one update per request', async () => {
+    const app = await instance({ max: 19 }) // batch = 1
+    await hit(app)
+    const sent = await updatesDuring(async () => {
+      await hit(app)
+      await hit(app)
+    })
+    expect(sent).toHaveLength(2)
+  })
+
+  it('a signed token without a subject is a guest, counted against the address', async () => {
+    const jwt = (await import('jsonwebtoken')).default
+    const app = await instance({ max: 1 })
+    const token = jwt.sign({ role: 'owner' }, 'test-access-secret')
+    await hit(app, { ...IP, Authorization: `Bearer ${token}` })
+    expect((await hit(app)).status).toBe(429) // the same address bucket, not one called "u:undefined"
+  })
+
+  it('a duplicate-key race on the first insert is retried once; any other error is not', async () => {
+    const app = await instance({ max: 5 })
+    const { default: Counter } = await import('../src/models/RateLimitCounter.js')
+    const spy = vi.spyOn(Counter.collection, 'findOneAndUpdate')
+    spy.mockRejectedValueOnce(Object.assign(new Error('dup'), { code: 11000 })).mockResolvedValueOnce({ count: 1 })
+    const res = await hit(app)
+    expect(spy).toHaveBeenCalledTimes(2)
+    expect(res.headers['ratelimit-remaining']).toBe('4')
+    spy.mockReset()
+    spy.mockRejectedValue(Object.assign(new Error('other'), { code: 50 }))
+    await hit(app, { 'X-Forwarded-For': '203.0.113.9' })
+    expect(spy).toHaveBeenCalledTimes(1)
+  })
+
+  it('a missing document after the upsert falls back to the amount just added, never a crash', async () => {
+    const app = await instance({ max: 5 })
+    const { default: Counter } = await import('../src/models/RateLimitCounter.js')
+    const spy = vi.spyOn(Counter.collection, 'findOneAndUpdate')
+    spy.mockResolvedValueOnce(null)
+    expect((await hit(app)).headers['ratelimit-remaining']).toBe('4')
+    spy.mockRejectedValueOnce(Object.assign(new Error('dup'), { code: 11000 })).mockResolvedValueOnce(null)
+    expect((await hit(app, { 'X-Forwarded-For': '203.0.113.9' })).headers['ratelimit-remaining']).toBe('4')
+  })
+
+  it('a failed flush logs the event and the reason', async () => {
+    const app = await instance({ max: 100 })
+    const { logger } = await import('../src/config/logger.js')
+    const { default: Counter } = await import('../src/models/RateLimitCounter.js')
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+    vi.spyOn(Counter.collection, 'findOneAndUpdate').mockRejectedValue(new Error('mongo is down'))
+    await hit(app)
+    await app.flushLimiter()
+    expect(warn).toHaveBeenCalledWith(
+      expect.objectContaining({ event: 'rate_limit_fail_open', err: expect.any(Error) }),
+      'rate limiter could not reach MongoDB; request let through',
+    )
+  })
+
+  describe('the once-a-second sweep', () => {
+    const tick = (ms) => vi.advanceTimersByTimeAsync(ms)
+    const fake = () => vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] })
+
+    it('flushes what is pending, keeps the count while the window lasts, then forgets the window and stops', async () => {
+      fake()
+      vi.setSystemTime(new Date('2026-12-12T10:00:10.000Z'))
+      const app = await instance({ max: 20 }) // batch = 2: one request stays pending
+      const baseline = vi.getTimerCount() // timers other modules own
+      await hit(app) // collection exists now; this request is pending (1 of 2)
+      const sent = await updatesDuring(async () => {
+        await tick(1000) // the sweep flushes it
+        await tick(1000) // nothing pending: no empty update
+        await tick(1000)
+      })
+      expect(sent).toHaveLength(1)
+      expect(sent[0].update.$inc.count).toBe(1)
+      // Still the same window: the flushed count is remembered, not forgotten.
+      expect((await hit(app)).headers['ratelimit-remaining']).toBe('18')
+      expect(vi.getTimerCount()).toBe(baseline + 1)
+      // The window ends: the sweep drops the visitor and, with nobody left, stops its own timer.
+      vi.setSystemTime(new Date('2026-12-12T10:01:20.000Z'))
+      // The flush of the last pending request is real I/O, so poll (fake time moves on with each check).
+      await vi.waitFor(() => expect(vi.getTimerCount()).toBe(baseline), { timeout: 10_000, interval: 100 })
+    })
+  })
+})

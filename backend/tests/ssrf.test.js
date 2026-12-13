@@ -193,3 +193,308 @@ describe('assertNotPrivateLiteral (at connect, for hosts that are already addres
     expect(() => assertNotPrivateLiteral('https://hooks.example.com/')).not.toThrow()
   })
 })
+
+// Written after a Stryker run (docs/testing.md): the exact rule for every range, its edges, and the odd address forms.
+describe('classifyAddress, range by range', () => {
+  const ip = (n) => [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.')
+  const base = (s) => s.split('.').reduce((acc, p) => acc * 256 + Number(p), 0)
+  // An independent copy of the table in ssrf.js: the test is the oracle, so a changed prefix or reason shows up.
+  const RANGES = [
+    ['0.0.0.0', 8, 'this network'],
+    ['10.0.0.0', 8, 'private (10.0.0.0/8)'],
+    ['100.64.0.0', 10, 'carrier-grade NAT (100.64.0.0/10)'],
+    ['127.0.0.0', 8, 'loopback'],
+    ['169.254.0.0', 16, 'link-local and cloud metadata (169.254.0.0/16)'],
+    ['172.16.0.0', 12, 'private (172.16.0.0/12)'],
+    ['192.0.0.0', 24, 'IETF protocol assignments'],
+    ['192.0.2.0', 24, 'documentation'],
+    ['192.168.0.0', 16, 'private (192.168.0.0/16)'],
+    ['198.18.0.0', 15, 'benchmarking'],
+    ['198.51.100.0', 24, 'documentation'],
+    ['203.0.113.0', 24, 'documentation'],
+    ['224.0.0.0', 4, 'multicast'],
+    ['240.0.0.0', 4, 'reserved and broadcast'],
+  ]
+
+  it.each(RANGES)('%s/%i: first and last address blocked with its reason, the neighbours not', (start, prefix, why) => {
+    const first = base(start)
+    const last = first + 2 ** (32 - prefix) - 1
+    expect(classifyAddress(ip(first))).toBe(why)
+    expect(classifyAddress(ip(last))).toBe(why)
+    const before = first - 1
+    // the address below may belong to the previous block; it must not carry THIS block's reason
+    if (before >= 0) expect(classifyAddress(ip(before))).not.toBe(why)
+    if (last + 1 <= 0xffffffff) expect(classifyAddress(ip(last + 1))).not.toBe(why)
+  })
+
+  it.each([
+    ['::', 'unspecified address'],
+    ['::1', 'loopback'],
+    ['fc00::1', 'unique local (fc00::/7)'],
+    ['fdff::1', 'unique local (fc00::/7)'],
+    ['fe80::1', 'link-local (fe80::/10)'],
+    ['febf:ffff::1', 'link-local (fe80::/10)'],
+    ['fec0::1', 'site-local (fec0::/10)'],
+    ['feff::1', 'site-local (fec0::/10)'],
+    ['ff02::1', 'multicast'],
+    ['2001:db8::1', 'documentation'],
+    ['2001:0:1::1', 'Teredo'],
+  ])('%s is %s', (address, why) => {
+    expect(classifyAddress(address)).toBe(why)
+  })
+
+  it.each(['2001:db9::1', '2001:1::1', '2a00:1450::1', 'fbff::1', 'fe00::1', '1::'])(
+    'does not block the unrelated IPv6 address %s',
+    (address) => {
+      expect(classifyAddress(address)).toBeNull()
+    },
+  )
+
+  it('judges an IPv4 address carried in IPv6 as the IPv4 address it is, in every form', () => {
+    expect(classifyAddress('::ffff:8.8.8.8')).toBeNull()
+    expect(classifyAddress('::ffff:10.0.0.1')).toBe('private (10.0.0.0/8)')
+    expect(classifyAddress('::ffff:a00:1')).toBe('private (10.0.0.0/8)')
+    expect(classifyAddress('64:ff9b::808:808')).toBeNull()
+    expect(classifyAddress('64:ff9b::a00:1')).toBe('private (10.0.0.0/8)')
+    expect(classifyAddress('2002:808:808::1')).toBeNull()
+    expect(classifyAddress('2002:a00:1::1')).toBe('private (10.0.0.0/8)')
+    expect(classifyAddress('::808:808')).toBe('IPv4-compatible address')
+    expect(classifyAddress('::a00:1')).toBe('private (10.0.0.0/8)')
+  })
+
+  it.each([
+    ['0x7f.0.0.1', 'loopback'],
+    ['0X7F000001', 'loopback'],
+    ['017700000001', 'loopback'],
+    ['127.1', 'loopback'],
+    ['127.0.1', 'loopback'],
+    ['10.1', 'private (10.0.0.0/8)'],
+    ['0xa000001', 'private (10.0.0.0/8)'],
+    ['3232235521', 'private (192.168.0.0/16)'],
+    ['134744072', null], // 8.8.8.8 as one decimal number
+    ['8.526344', null], // 8.8.8.8 as a.b
+    ['8.8.2056', null], // 8.8.8.8 as a.b.c
+  ])('%s -> %s', (address, why) => {
+    if (why === null) expect(classifyAddress(address)).toBeNull()
+    else expect(classifyAddress(address)).toBe(why)
+  })
+
+  it.each([
+    '1.2.3.256',
+    '256.1.1.1',
+    '1.2.3.4.5',
+    '1.2.3.',
+    '0xzz',
+    '08.1.1.1',
+    '4294967296',
+    '1.2.65536',
+    '-1',
+    '1..2',
+  ])('a malformed or out-of-range form %s fails closed', (address) => {
+    expect(classifyAddress(address)).toEqual(expect.any(String))
+  })
+
+  it('fails closed on malformed IPv6 too', () => {
+    for (const address of ['1::2::3', '1:2:3:4:5:6:7:8:9', '::g', '1:2:3:4:5:6:7', '[::1]']) {
+      expect(classifyAddress(address)).toEqual(expect.any(String))
+    }
+  })
+})
+
+// Mutation run, second pass: IPv6 internals, the name rules, the messages and the connect-time callbacks.
+describe('classifyAddress, IPv6 details', () => {
+  it.each([
+    ['::ffff:0.0.0.1', 'this network'], // dotted tail, only the last byte set
+    ['::ffff:1.2.3.4', null],
+    ['::ffff:192.168.1.1', 'private (192.168.0.0/16)'],
+    ['::ffff:0:1', 'this network'], // hex tail
+    ['::ffff:c0a8:101', 'private (192.168.0.0/16)'],
+    ['::FFFF:7F00:1', 'loopback'], // upper case
+    ['::1%eth0', 'loopback'], // a zone id is not part of the address
+    ['fe80::1%lo0', 'link-local (fe80::/10)'],
+    ['1:2:3:4:5:6:7:8', null],
+    ['1:2:3:4:5:6:7::', null],
+    ['::2:3:4:5:6:7:8', null],
+    ['1::8', null],
+    ['0:0:0:0:0:0:0:1', 'loopback'],
+    ['0:0:0:0:0:0:0:0', 'unspecified address'],
+    // not IPv4-mapped (the 0xffff marker is missing or misplaced): judged as plain IPv6, so public
+    ['::fffe:7f00:1', null],
+    ['0:0:0:0:1:ffff:7f00:1', null],
+    ['::1:ffff:7f00:1', null],
+    // NAT64 64:ff9b::/96 only with every other group zero
+    ['64:ff9b::7f00:1', 'loopback'],
+    ['64:ff9b::a00:1', 'private (10.0.0.0/8)'],
+    ['64:ff9b:1::7f00:1', null],
+    ['64:ff9a::7f00:1', null],
+    ['63:ff9b::7f00:1', null],
+    ['64:ff9b::1:0:7f00:1', null],
+    ['1:ff9b::7f00:1', null],
+    ['164:ff9b::7f00:1', null],
+    ['64:fe9b::7f00:1', null],
+    // documentation 2001:db8::/32 and Teredo 2001::/32 need all four bytes
+    ['2001:db8::1', 'documentation'],
+    ['2003:db8::1', null],
+    ['2001:1b8::1', null],
+    ['2001:db9::1', null],
+    ['2101:db8::1', null],
+    ['2001:0:1::1', 'Teredo'],
+    ['2003:0:1::1', null],
+    ['2001:1:0::1', null],
+    ['2001:0:1::1%x', 'Teredo'],
+    // link-local needs fe80::/10, site-local fec0::/10
+    ['fe80::1', 'link-local (fe80::/10)'],
+    ['fe40::1', null],
+    ['fec0::1', 'site-local (fec0::/10)'],
+    ['fe00::1', null],
+    ['ff02::1', 'multicast'],
+    ['fb00::1', null],
+    ['fc00::1', 'unique local (fc00::/7)'],
+    ['fe00::', null],
+  ])('%s -> %s', (address, why) => {
+    if (why === null) expect(classifyAddress(address)).toBeNull()
+    else expect(classifyAddress(address)).toBe(why)
+  })
+
+  it('not an address at all says so', () => {
+    expect(classifyAddress('example.com')).toBe('not an IP address')
+    expect(classifyAddress('::ffff:1.2.3')).toBe('not an IP address') // a bad dotted tail
+  })
+})
+
+describe('the name rules', () => {
+  const opts = { production: true, resolve: resolverOf({ 'good.example.com': ['93.184.216.34'] }) }
+  const message = (url) =>
+    assertPublicUrl(url, opts).then(
+      () => 'allowed',
+      (e) => e.message,
+    )
+
+  it.each([
+    'localhost',
+    'LOCALHOST',
+    'localhost.',
+    'metadata',
+    'metadata.google.internal',
+    'instance-data',
+    'a.localhost',
+    'svc.internal',
+    'printer.local',
+    'host.localdomain',
+    'router.home.arpa',
+    'A.B.INTERNAL.',
+  ])('%s is an internal name', async (host) => {
+    expect(await message(`https://${host}/`)).toBe(`The host ${host.toLowerCase()} is not allowed (internal name).`)
+  })
+
+  it('a name that only contains a blocked word is fine', async () => {
+    const resolve = resolverOf({
+      'localhost-fan.example.com': ['93.184.216.34'],
+      'notlocal.com': ['93.184.216.34'],
+      'internal.example.com': ['93.184.216.34'],
+      'metadata.example.com': ['93.184.216.34'],
+    })
+    for (const host of Object.keys({
+      'localhost-fan.example.com': 1,
+      'notlocal.com': 1,
+      'internal.example.com': 1,
+      'metadata.example.com': 1,
+    })) {
+      await expect(assertPublicUrl(`https://${host}/`, { production: true, resolve })).resolves.toBeUndefined()
+    }
+  })
+
+  it('says why, in words', async () => {
+    expect(await message('not a url')).toBe('The URL is not valid.')
+    expect(await message('http://good.example.com/')).toBe('Only https URLs are allowed.')
+    expect(await message('ftp://good.example.com/')).toBe('Only https URLs are allowed.')
+    expect(
+      await assertPublicUrl('ftp://good.example.com/', { ...opts, production: false }).catch((e) => e.message),
+    ).toBe('Only http and https URLs are allowed.')
+    expect(await message('https://u:p@good.example.com/')).toBe('The URL must not contain a user name or password.')
+    expect(await message('https://u@good.example.com/')).toBe('The URL must not contain a user name or password.')
+    expect(await message('https://:p@good.example.com/')).toBe('The URL must not contain a user name or password.')
+    expect(await message('https://[::1]/')).toBe('The address ::1 is not allowed (loopback).')
+    expect(await message('https://10.1.2.3/')).toBe('The address 10.1.2.3 is not allowed (private (10.0.0.0/8)).')
+    expect(await message('https://nowhere.example.com/')).toBe('The host nowhere.example.com could not be resolved.')
+    const resolve = resolverOf({ 'empty.example.com': [], 'mixed.example.com': ['93.184.216.34', '192.168.0.9'] })
+    expect(
+      await assertPublicUrl('https://empty.example.com/', { production: true, resolve }).catch((e) => e.message),
+    ).toBe('The host empty.example.com did not resolve to an address.')
+    expect(
+      await assertPublicUrl('https://mixed.example.com/', { production: true, resolve }).catch((e) => e.message),
+    ).toBe('The host mixed.example.com resolves to a private (192.168.0.0/16) address, which is not allowed.')
+    expect(await message('https://good.example.com/')).toBe('allowed')
+  })
+
+  it('every error is a 400 UNSAFE_URL', async () => {
+    await expect(assertPublicUrl('https://localhost/', opts)).rejects.toMatchObject({ status: 400, code: 'UNSAFE_URL' })
+  })
+})
+
+describe('guardedLookup, at connect', () => {
+  const run = (lookup, host, options = {}) =>
+    new Promise((resolve) => lookup(host, options, (err, address, family) => resolve({ err, address, family })))
+  const lookup = guardedLookup({
+    resolve: resolverOf({
+      'v4.example.com': ['93.184.216.34'],
+      'v6.example.com': ['2606:4700::1111'],
+      'two.example.com': ['93.184.216.34', '1.1.1.1'],
+      'empty.example.com': [],
+    }),
+  })
+
+  it('hands back one address and its family, or all of them', async () => {
+    expect(await run(lookup, 'v4.example.com')).toEqual({ err: null, address: '93.184.216.34', family: 4 })
+    expect(await run(lookup, 'v6.example.com')).toEqual({ err: null, address: '2606:4700::1111', family: 6 })
+    const all = await run(lookup, 'two.example.com', { all: true })
+    expect(all.address).toEqual([
+      { address: '93.184.216.34', family: 4 },
+      { address: '1.1.1.1', family: 4 },
+    ])
+  })
+
+  it('refuses a private answer, an empty answer, and every number form of a private address', async () => {
+    for (const host of [
+      'localhost',
+      '127.0.0.1',
+      '2130706433',
+      '0x7f000001',
+      '0177.0.0.1',
+      '0x7f.1',
+      '127.1',
+      '[::1]',
+      '::1',
+      '10.0.0.1',
+    ]) {
+      expect((await run(lookup, host)).err, host).toMatchObject({ code: 'UNSAFE_URL' })
+    }
+    expect((await run(lookup, 'empty.example.com')).err).toMatchObject({
+      message: expect.stringContaining('did not resolve'),
+    })
+  })
+
+  it('treats a host with a numeric look but a letter in it as a name (resolved, not parsed)', async () => {
+    for (const host of ['1.2.3.4x', '0xg.1', '0x.1', '1..2', '.1', '1.', '1.0x']) {
+      const res = await run(lookup, host)
+      expect(res.err, host).toMatchObject({ message: `The host ${host} could not be resolved.` })
+    }
+  })
+
+  it('a public number form is allowed as the address it means', async () => {
+    expect((await run(lookup, '134744072')).err).toBeNull()
+    expect((await run(lookup, '0x08.0x08.0x08.0x08')).err).toBeNull()
+  })
+})
+
+describe('assertNotPrivateLiteral', () => {
+  it('judges a literal host, brackets included, and leaves names to the lookup', () => {
+    expect(() => assertNotPrivateLiteral('https://[::1]/')).toThrow('The address ::1 is not allowed (loopback).')
+    expect(() => assertNotPrivateLiteral('https://127.0.0.1/')).toThrow(
+      'The address 127.0.0.1 is not allowed (loopback).',
+    )
+    expect(() => assertNotPrivateLiteral('https://[2606:4700::1111]/')).not.toThrow()
+    expect(() => assertNotPrivateLiteral('https://8.8.8.8/')).not.toThrow()
+    expect(() => assertNotPrivateLiteral('https://localhost/')).not.toThrow()
+  })
+})

@@ -1,7 +1,7 @@
 // Pure-function tests for the ownership policy (no DB, no HTTP).
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
-import { canReassign, ownerField, sanitizeWrite, scopeFor } from '../src/policies/ownership.js'
+import { canReassign, missOrForbidden, ownerField, sanitizeWrite, scopeFor } from '../src/policies/ownership.js'
 
 const user = (role) => ({ id: 'u1', orgId: 'o1', role })
 
@@ -16,7 +16,7 @@ describe('ownerField', () => {
   ])('%s -> %s', (resource, field) => expect(ownerField(resource)).toBe(field))
 
   it('throws on an unknown resource rather than silently scoping nothing', () => {
-    expect(() => ownerField('invoice')).toThrow()
+    expect(() => ownerField('invoice')).toThrow('No ownership policy for resource "invoice"')
   })
 })
 
@@ -74,5 +74,21 @@ describe('sanitizeWrite', () => {
     const body = { name: 'x', orgId: 'o2' }
     sanitizeWrite(user('member'), 'lead', body)
     expect(body).toEqual({ name: 'x', orgId: 'o2' })
+  })
+})
+
+describe('missOrForbidden', () => {
+  const model = (found) => ({ modelName: 'Lead', exists: vi.fn().mockResolvedValue(found) })
+
+  it("asks only about the caller's org, so another tenant's id reads as unknown (404), never 403", async () => {
+    const lead = model(null)
+    const error = await missOrForbidden(lead, user('member'), 'id1')
+    expect(lead.exists).toHaveBeenCalledWith({ _id: 'id1', orgId: 'o1' })
+    expect(error).toMatchObject({ status: 404, message: 'Lead not found.' })
+  })
+
+  it("is a 403 only when the record exists in the caller's own org", async () => {
+    const error = await missOrForbidden(model({ _id: 'id1' }), user('member'), 'id1')
+    expect(error).toMatchObject({ status: 403, message: 'You can only change records you own.' })
   })
 })

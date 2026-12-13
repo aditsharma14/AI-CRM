@@ -11,6 +11,7 @@ import { Company, Contact, Lead } from '../src/models/CRM.js'
 import Deal from '../src/models/Deal.js'
 import Organization from '../src/models/Organization.js'
 import OutboxEvent from '../src/models/OutboxEvent.js'
+import { eventType } from '../src/services/outboxService.js'
 import { bearer, seedOrg } from './helpers.js'
 
 const api = '/api/v1'
@@ -228,3 +229,19 @@ describe('the event', () => {
 })
 
 afterAll(() => OutboxEvent.deleteMany({}))
+
+describe('eventType', () => {
+  it.each([
+    ['create', 'lead.created'],
+    ['update', 'lead.updated'],
+    ['delete', 'lead.deleted'],
+    ['convert', 'lead.converted'],
+    ['toggle', 'lead.toggled'],
+    ['close', 'lead.closed'],
+    ['move-stage', 'lead.stage_changed'],
+    ['mark as done!', 'lead.mark_as_done_'],
+    ['a-b', 'lead.a_b'],
+  ])('%s -> %s', (action, expected) => {
+    expect(eventType('lead', action)).toBe(expected)
+  })
+})
