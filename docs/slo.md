@@ -73,6 +73,8 @@ job `repo`: a sustained burn fires the page, a burn at exactly the budget and a 
 
 ## Responding to an alert
 
+Each alert links to its runbook in [docs/runbooks/](runbooks/README.md); the steps below are the general routine.
+
 1. Open the Grafana dashboard named in the alert (**API (RED)**, **jobs and queue**, **AI and chat**). Start the stack with
    `OTEL_ENABLED=true GRAFANA_ADMIN_PASSWORD=<12+ characters> docker compose --profile observability up`; Grafana is at
    `http://127.0.0.1:3000`.

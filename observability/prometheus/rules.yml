@@ -23,25 +23,25 @@ groups:
         labels: { severity: page, slo: api_availability }
         annotations:
           summary: 'API availability: share of requests not answered 5xx: burning the error budget 14.4x too fast (1h and 5m windows)'
-          runbook: 'docs/slo.md#responding-to-an-alert'
+          runbook: 'docs/runbooks/api-down.md'
       - alert: ApiAvailabilityBurnRateSlow
         expr: slo:api_availability:bad_ratio_rate6h > 0.03 and slo:api_availability:bad_ratio_rate30m > 0.03
         labels: { severity: page, slo: api_availability }
         annotations:
           summary: 'API availability: share of requests not answered 5xx: burning the error budget 6x too fast (6h and 30m windows)'
-          runbook: 'docs/slo.md#responding-to-an-alert'
+          runbook: 'docs/runbooks/api-down.md'
       - alert: ApiAvailabilityBurnRateTicket1d
         expr: slo:api_availability:bad_ratio_rate1d > 0.015 and slo:api_availability:bad_ratio_rate2h > 0.015
         labels: { severity: ticket, slo: api_availability }
         annotations:
           summary: 'API availability: share of requests not answered 5xx: burning the error budget 3x too fast (1d and 2h windows)'
-          runbook: 'docs/slo.md#responding-to-an-alert'
+          runbook: 'docs/runbooks/api-down.md'
       - alert: ApiAvailabilityBurnRateTicket3d
         expr: slo:api_availability:bad_ratio_rate3d > 0.005 and slo:api_availability:bad_ratio_rate6h > 0.005
         labels: { severity: ticket, slo: api_availability }
         annotations:
           summary: 'API availability: share of requests not answered 5xx: burning the error budget 1x too fast (3d and 6h windows)'
-          runbook: 'docs/slo.md#responding-to-an-alert'
+          runbook: 'docs/runbooks/api-down.md'
   - name: slo_api_latency
     rules:
       - record: slo:api_latency:bad_ratio_rate5m
@@ -63,25 +63,25 @@ groups:
         labels: { severity: page, slo: api_latency }
         annotations:
           summary: 'API latency: share of requests slower than 500 ms (the chat stream is its own SLO): burning the error budget 14.4x too fast (1h and 5m windows)'
-          runbook: 'docs/slo.md#responding-to-an-alert'
+          runbook: 'docs/runbooks/api-down.md'
       - alert: ApiLatencyBurnRateSlow
         expr: slo:api_latency:bad_ratio_rate6h > 0.3 and slo:api_latency:bad_ratio_rate30m > 0.3
         labels: { severity: page, slo: api_latency }
         annotations:
           summary: 'API latency: share of requests slower than 500 ms (the chat stream is its own SLO): burning the error budget 6x too fast (6h and 30m windows)'
-          runbook: 'docs/slo.md#responding-to-an-alert'
+          runbook: 'docs/runbooks/api-down.md'
       - alert: ApiLatencyBurnRateTicket1d
         expr: slo:api_latency:bad_ratio_rate1d > 0.15 and slo:api_latency:bad_ratio_rate2h > 0.15
         labels: { severity: ticket, slo: api_latency }
         annotations:
           summary: 'API latency: share of requests slower than 500 ms (the chat stream is its own SLO): burning the error budget 3x too fast (1d and 2h windows)'
-          runbook: 'docs/slo.md#responding-to-an-alert'
+          runbook: 'docs/runbooks/api-down.md'
       - alert: ApiLatencyBurnRateTicket3d
         expr: slo:api_latency:bad_ratio_rate3d > 0.05 and slo:api_latency:bad_ratio_rate6h > 0.05
         labels: { severity: ticket, slo: api_latency }
         annotations:
           summary: 'API latency: share of requests slower than 500 ms (the chat stream is its own SLO): burning the error budget 1x too fast (3d and 6h windows)'
-          runbook: 'docs/slo.md#responding-to-an-alert'
+          runbook: 'docs/runbooks/api-down.md'
   - name: slo_job_completion
     rules:
       - record: slo:job_completion:bad_ratio_rate5m
@@ -103,25 +103,25 @@ groups:
         labels: { severity: page, slo: job_completion }
         annotations:
           summary: 'Lead-brief jobs: share not done within 120 s of being queued: burning the error budget 14.4x too fast (1h and 5m windows)'
-          runbook: 'docs/slo.md#responding-to-an-alert'
+          runbook: 'docs/runbooks/queue-backlog.md'
       - alert: JobCompletionBurnRateSlow
         expr: slo:job_completion:bad_ratio_rate6h > 0.3 and slo:job_completion:bad_ratio_rate30m > 0.3
         labels: { severity: page, slo: job_completion }
         annotations:
           summary: 'Lead-brief jobs: share not done within 120 s of being queued: burning the error budget 6x too fast (6h and 30m windows)'
-          runbook: 'docs/slo.md#responding-to-an-alert'
+          runbook: 'docs/runbooks/queue-backlog.md'
       - alert: JobCompletionBurnRateTicket1d
         expr: slo:job_completion:bad_ratio_rate1d > 0.15 and slo:job_completion:bad_ratio_rate2h > 0.15
         labels: { severity: ticket, slo: job_completion }
         annotations:
           summary: 'Lead-brief jobs: share not done within 120 s of being queued: burning the error budget 3x too fast (1d and 2h windows)'
-          runbook: 'docs/slo.md#responding-to-an-alert'
+          runbook: 'docs/runbooks/queue-backlog.md'
       - alert: JobCompletionBurnRateTicket3d
         expr: slo:job_completion:bad_ratio_rate3d > 0.05 and slo:job_completion:bad_ratio_rate6h > 0.05
         labels: { severity: ticket, slo: job_completion }
         annotations:
           summary: 'Lead-brief jobs: share not done within 120 s of being queued: burning the error budget 1x too fast (3d and 6h windows)'
-          runbook: 'docs/slo.md#responding-to-an-alert'
+          runbook: 'docs/runbooks/queue-backlog.md'
   - name: slo_chat_ttft
     rules:
       - record: slo:chat_ttft:bad_ratio_rate5m
@@ -143,33 +143,32 @@ groups:
         labels: { severity: page, slo: chat_ttft }
         annotations:
           summary: 'Chat: share of answers whose first token took longer than 5 s: burning the error budget 14.4x too fast (1h and 5m windows)'
-          runbook: 'docs/slo.md#responding-to-an-alert'
+          runbook: 'docs/runbooks/ai-down.md'
       - alert: ChatTtftBurnRateSlow
         expr: slo:chat_ttft:bad_ratio_rate6h > 0.3 and slo:chat_ttft:bad_ratio_rate30m > 0.3
         labels: { severity: page, slo: chat_ttft }
         annotations:
           summary: 'Chat: share of answers whose first token took longer than 5 s: burning the error budget 6x too fast (6h and 30m windows)'
-          runbook: 'docs/slo.md#responding-to-an-alert'
+          runbook: 'docs/runbooks/ai-down.md'
       - alert: ChatTtftBurnRateTicket1d
         expr: slo:chat_ttft:bad_ratio_rate1d > 0.15 and slo:chat_ttft:bad_ratio_rate2h > 0.15
         labels: { severity: ticket, slo: chat_ttft }
         annotations:
           summary: 'Chat: share of answers whose first token took longer than 5 s: burning the error budget 3x too fast (1d and 2h windows)'
-          runbook: 'docs/slo.md#responding-to-an-alert'
+          runbook: 'docs/runbooks/ai-down.md'
       - alert: ChatTtftBurnRateTicket3d
         expr: slo:chat_ttft:bad_ratio_rate3d > 0.05 and slo:chat_ttft:bad_ratio_rate6h > 0.05
         labels: { severity: ticket, slo: chat_ttft }
         annotations:
           summary: 'Chat: share of answers whose first token took longer than 5 s: burning the error budget 1x too fast (3d and 6h windows)'
-          runbook: 'docs/slo.md#responding-to-an-alert'
+          runbook: 'docs/runbooks/ai-down.md'
   - name: operations
     rules:
       - alert: TargetDown
         expr: up == 0
         for: 3m
         labels: { severity: page }
-        annotations:
-          { summary: '{{ $labels.job }} is not being scraped', runbook: 'docs/slo.md#responding-to-an-alert' }
+        annotations: { summary: '{{ $labels.job }} is not being scraped', runbook: 'docs/runbooks/api-down.md' }
       - alert: BriefQueueStuck
         expr: max(ai_job_oldest_queued_age_seconds{queue="brief"}) > 300
         for: 5m
@@ -177,7 +176,7 @@ groups:
         annotations:
           {
             summary: 'The oldest waiting brief job is over 5 minutes old: no worker is taking jobs',
-            runbook: 'docs/slo.md#responding-to-an-alert',
+            runbook: 'docs/runbooks/worker-stuck.md',
           }
       - alert: JobLeasesExpiring
         expr: sum(increase(ai_job_lease_expiries_total[15m])) > 3
@@ -185,7 +184,7 @@ groups:
         annotations:
           {
             summary: 'Workers keep losing job leases (slow AI calls or dying workers)',
-            runbook: 'docs/slo.md#responding-to-an-alert',
+            runbook: 'docs/runbooks/worker-stuck.md',
           }
       - alert: StageCounterDrift
         expr: sum(increase(deal_stage_counter_drift_total[1h])) > 0
