@@ -40,3 +40,4 @@ table below ([checker](../../scripts/ci/check-doc-links.mjs)). The system as a w
 | [0027](0027-lead-scoring-a-json-model-a-derived-field-and-no-per-org-serving-yet.md) | Lead scoring: a JSON model, a derived field, no per-org serving yet (phase 8) | AI, Data |
 | [0028](0028-a-shared-api-rate-limiter-counted-in-process-and-flushed-in-batches.md) | A shared `/api` rate limiter counted in process and flushed in batches (phase 9) | API, Operations |
 | [0029](0029-a-capacity-model-measured-per-tier-with-the-machine-recorded.md) | A capacity model: measured per tier, the machine recorded with every number (phase 9) | Operations |
+| [0030](0030-testing-strategy-property-mutation-fuzz-and-chaos.md) | Testing beyond examples: property tests, mutation runs, API fuzzing and chaos (phase 10) | Operations |

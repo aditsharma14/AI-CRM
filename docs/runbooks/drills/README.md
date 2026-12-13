@@ -1,3 +1,11 @@
 # Game-day drills
 
-No drill has been run yet. A page appears here only after the drill was actually run, with what happened and what changed.
+Each page is a drill that was actually run, written up without blame: what happened, what held, what did not, and what
+changes. A drill that was not run has no page. The harness is [drill.mjs](../../../scripts/chaos/drill.mjs) (local only: real
+processes over a local MongoDB; see [testing.md](../../testing.md#chaos)).
+
+| Date | Drill | Runbook |
+|---|---|---|
+| 2026-12-13 | [The worker dies and nobody notices](2026-12-13-worker-down.md) | [worker-stuck](../worker-stuck.md) |
+| 2026-12-13 | [The AI service goes away](2026-12-13-ai-service-down.md) | [ai-down](../ai-down.md) |
+| 2026-12-13 | [A webhook receiver hangs](2026-12-13-webhook-receiver-hangs.md) | [webhook-dead-letters](../webhook-dead-letters.md) |

@@ -263,6 +263,7 @@ sequenceDiagram
 | AI, Data | Lead scoring: JSON model, derived field, no per-org serving yet (phase 8) | [0027](adr/0027-lead-scoring-a-json-model-a-derived-field-and-no-per-org-serving-yet.md) |
 | API, Operations | A shared `/api` limiter counted in process and flushed in batches (phase 9) | [0028](adr/0028-a-shared-api-rate-limiter-counted-in-process-and-flushed-in-batches.md) |
 | Operations | A capacity model: measured per tier, the machine recorded with every number (phase 9) | [0029](adr/0029-a-capacity-model-measured-per-tier-with-the-machine-recorded.md) |
+| Operations | Testing beyond examples: property tests, mutation runs, API fuzzing and chaos (phase 10) | [0030](adr/0030-testing-strategy-property-mutation-fuzz-and-chaos.md) |
 
 ## Limits
 

@@ -1,12 +1,14 @@
 # AI service down
 
-**Shows as:** `ChatTtftBurnRate*`, API logs with `AI_UNAVAILABLE` (503) or `AI_BAD_OUTPUT` (502), a brief that stays
-"generating" and then fails, an empty "why this score".
+**Shows as:** `ChatTtftBurnRate*`, API logs with `AI_UNAVAILABLE` (503) or `AI_BAD_OUTPUT` (502), chat and brief requests
+answered 503, an empty "why this score". (A service that is up but slow shows as the first-token alert and briefs that take
+long; one that is gone shows as 503s at once.)
 
 **What degrades, and what does not.** The AI service is optional by design ([ADR 0018](../adr/0018-chat-streams-from-express-to-the-ai-service.md)):
-the CRM itself (leads, deals, board, import, webhooks) does not call it. Chat answers 503 `AI_UNAVAILABLE` in the usual
-envelope and does not hang (the call has a timeout, `AI_TIMEOUT_MS`); briefs fail and can be asked again; lead scores keep their
-last value. The chat's retrieval comes from Qdrant through the AI service, so it has nothing to cite while the service is down.
+the CRM itself (leads, deals, board, import, webhooks) does not call it. With the service gone (drilled, [the postmortem](drills/2026-12-13-ai-service-down.md))
+chat and "generate brief" both answer 503 `AI_UNAVAILABLE` in the usual envelope within tens of milliseconds, and the CRM
+pages answer as before. A service that accepts the connection but never answers is cut off by `AI_TIMEOUT_MS` (not drilled).
+Lead scores keep their last value. The chat's retrieval comes from Qdrant through the AI service, so it has nothing to cite while the service is down.
 
 1. **Which part is down?** `docker compose ps ai qdrant`, `docker compose logs --tail 100 ai`. The AI service's own health
    is `GET :8000/health` from inside the network (no host port is published).

@@ -1,0 +1,147 @@
+# Testing
+
+What each kind of test proves, what it does not, where it runs, and what it has found. The decision and its alternatives are in
+[ADR 0030](adr/0030-testing-strategy-property-mutation-fuzz-and-chaos.md). Rules for writing tests are in
+[CLAUDE.md](../CLAUDE.md#7-coding-rules) (rule 3) and [conventions.md](conventions.md).
+
+## The layers
+
+| Kind | Proves | Does not prove | Runs |
+|---|---|---|---|
+| **Example tests** (Vitest + supertest + in-memory MongoDB; pytest; Vitest + Testing Library + MSW) | the behaviours somebody thought of, through the real app | the ones nobody thought of | CI, every push |
+| **Property tests** (fast-check in `backend/tests/properties/`; Hypothesis in `AI/tests/test_properties.py`) | an invariant holds for generated inputs: cursor round trip, list-query strictness, CSV escape and parse round trip, limiter overshoot bound, stage totals equal the sum of deals after random writes, the agent's plan schema is closed and self-contained, scoring features are finite and bounded | that the invariant is the right one | CI, every push |
+| **Contract and spec checks** ([docs/openapi.json](openapi.json) generated from the routes and their Zod schemas; [contracts/](../contracts/)) | the published spec is exactly what the routes accept; the demo's shapes match the API's | behaviour | CI, every push (`backend/tests/openapi.test.js`) |
+| **API fuzzing** (Schemathesis against the generated spec) | no input the spec allows makes the server answer 5xx or an undeclared shape | business rules | **local**: `node scripts/fuzz/schemathesis.mjs` ([below](#api-fuzzing)) |
+| **Mutation testing** (Stryker) | the tests fail when the code is changed: they would notice a regression | that the code is right | **local / manual**: `npm run mutation` in `backend/`; never a CI gate ([below](#mutation-testing)) |
+| **Chaos in CI** (`backend/tests/chaos/`) | a primary step-down during writes leaves no half-write (lead, audit entry, outbox event in step; an Idempotency-Key retry leaves one lead); a worker process killed mid-lease is replaced by another that finishes the job exactly once | anything about a real network or disk | CI, every push |
+| **Chaos, local-only** (`scripts/chaos/drill.mjs`) | what a person sees when the worker dies, the AI service is gone, a webhook receiver hangs; each run is written up in [docs/runbooks/drills/](runbooks/drills/README.md) | | **local** (real processes over a local MongoDB; needs the AI service's Python environment) |
+| **Backup round trip** (`backend/tests/backup.test.js`) | a dump restores into a scratch database with the same counts, records and indexes; a non-empty target is refused | restore of a production-size database | the refusal in CI every push; the real round trip in [weekly.yml](../.github/workflows/weekly.yml) and locally |
+| **Accessibility** (`frontend/e2e/accessibility.spec.js`, axe) | no serious or critical WCAG 2.0/2.1 A and AA violation on any main page; a path done with the keyboard alone works | everything axe cannot see (reading order, meaning, real screen readers) | CI, in the `e2e` job |
+| **Supply chain** (`scripts/ci/check-actions-pinned.mjs`, `check-licenses.mjs`, SBOM job) | every action is pinned to a commit; no GPL, AGPL or SSPL ships; a CycloneDX SBOM is produced | that a dependency is safe (that is `audit` and Trivy) | CI, the Security workflow |
+| **Tail sampling** (`scripts/ci/observability-smoke.sh`) | the collector keeps every error, every trace over 500 ms and about 10% of the rest | the same on production traffic | CI, the `observability` job (needs Docker: it has run only there) |
+
+## Property tests
+
+fast-check (backend): `tests/properties/{cursor,list-query,csv,limiter,stage-totals}.property.test.js`. Hypothesis (AI):
+`AI/tests/test_properties.py`. A failing property prints the smallest input that fails; keep it as an example test when fixing.
+
+Found by them:
+
+- **CSV export:** a cell starting with U+FEFF was dropped on import (read as a byte order mark). `csvLine` now quotes such a cell.
+- **Agent plan schema:** `plan_schema` stripped every key named `title`, including the *argument* `title` of `create_activity`,
+  so the grammar required an argument it did not define and the closed object could never be satisfied for that tool.
+
+## Mutation testing
+
+Stryker (`backend/stryker.config.mjs`), manual and weekly, **not a CI gate**: a pass takes 5 to 30 minutes and a score is a
+trend, not a pass/fail. It tests a **copy** of `backend/` in `backend/.stryker-tmp/` (git-ignored), never the working tree, and runs only
+the tests that exercise the targets (`vitest.mutation.config.js`). It is incremental: `npm run mutation` re-tests only mutants whose
+code or tests changed (`reports/stryker-incremental.json`, git-ignored). One file: `npm run mutation -- --mutate src/utils/ssrf.js`.
+
+Targets and scores, first run then now (killed or timed out of all mutants):
+
+| File | First | Now | Note |
+|---|---|---|---|
+| `policies/ownership.js` | 77.3% | 88.6% | |
+| `policies/membership.js` | 89.7% | 89.7% | |
+| `policies/references.js` | 83.7% | 95.9% | |
+| **policies/** | 83.3% | **91.7%** | target 80% met |
+| `middleware/rateLimit.js` (the limiter) | 61.8% | **97.7%** | target 80% met |
+| `utils/ssrf.js` | 51.2% | **80.4%** | target 80% met (security code) |
+| `utils/webhookCrypto.js` (signing) | 80.5% | 93.9% | |
+| `middleware/idempotency.js` | 84.8% | 84.8% | |
+| `services/outboxService.js` | 60.0% | 66.7% | below 80%: every survivor is a module-level table, see below |
+
+**Survivors accepted, and why.** Each class below is a reason, not an excuse; the numbers are from the final run.
+
+- **Module-level initialisers (static mutants).** Stryker's Vitest runner cannot switch a mutant that is evaluated when the module is
+  imported, so it reports it as surviving. These were checked **by hand**: applying the equivalent change and running the tests
+  fails them. `V4_BLOCKS` emptied: 74 ssrf tests fail; `BLOCKED_NAMES` and `BLOCKED_SUFFIXES` emptied: 13 fail;
+  `ORG_WIDE_ROLES` cleared: 3 ownership tests fail; the event-type table `PAST` emptied: 29 outbox tests fail. This covers about 50
+  of the 87 ssrf survivors, 5 of ownership's, all 10 of outboxService's, the arrow-function constants (`systemResolver`, `unsafe`,
+  `looksNumeric`, `isRetryable`, `newSecret`, `mac`) and the `idempotent: true` flag read once at route registration.
+- **Equivalent mutants.** `parts.length < 1` in `parseIPv4` (`split` never returns fewer than one part); the branches in
+  `parseIPv6` that reject a malformed address *after* `isIP` has already accepted its shape (`!v4`, `extra !== undefined`,
+  `all.length !== 8`); the `%` zone split (`parseInt` ignores what follows); `Bearer ` prefix test in the limiter (an unprefixed
+  header fails `jwt.verify` and falls back to the address anyway); the limiter's `flushing = true` (pending is moved to in-flight
+  synchronously, so the guard is never reached).
+- **Message text only.** `membership.js` (4: the human-readable 403 texts), the idempotency error-log text, the `JSON_TYPE` default.
+- **Needs a fault inside a transaction.** `idempotency.js`'s `saveInside` guards (`!answer`, `{ session }`, `savedStatus === status`):
+  telling them apart needs the done-record write to fail between two statements of lead conversion.
+- **The system resolver.** `dnsLookup` options (`all`, `verbatim`) in `systemResolver` need a real DNS answer.
+
+**What the first run found missing,** and the tests now added: the exact SSRF reason for every range and its edges, the IPv6 forms
+(mapped, NAT64, 6to4, Teredo, documentation, site-local, zone ids), every blocked name and suffix, the numeric-host forms, the
+messages; `missOrForbidden` asking only about the caller's own org (a cross-tenant 403 leak would have survived); the references
+guards (empty-string ids, the transaction session, `scopedPopulate`); the limiter's headers, batch arithmetic, window expiry, the
+duplicate-key retry, the sweep and its timer; the receiver's edge cases for signatures (header order, tolerance edge, wrong-length
+signature, key id). Two tests that were missing entirely, found by hand-mutating earlier phases' code (below): the default trace
+sampler, and the alert-to-runbook links.
+
+### Red-first debt from phases 6 to 9
+
+Tests written together with their code, so never seen failing, were checked by breaking the code and showing the test fail.
+Results are in the [WORKLOG](../WORKLOG.md) entry for phase 10.
+
+## API fuzzing
+
+[docs/openapi.json](openapi.json) is generated from the routes and their Zod schemas (`z.toJSONSchema`, `io: "input"`) by
+`npm run openapi` in `backend/`, and `tests/openapi.test.js` fails when it is stale, when a mounted route is missing, or when a list
+of schemas that **cannot** be represented changes: `z.date()` bodies (POST `/activities`, PATCH `/activities/{id}`), listed under
+`x-unrepresentable`. Preprocessed optional fields (the `optional*` helpers, `''` read as omitted) are widened to accept `''`.
+
+`node scripts/fuzz/schemathesis.mjs` starts its own API against the local **nimbus-bench** database only, signs in as the bench
+owner and runs Schemathesis (checks `not_a_server_error`, `response_schema_conformance`). The AI chat and brief routes are
+excluded: they answer 503 `AI_UNAVAILABLE` by design with `AI_ENABLED=false`.
+
+Findings, each with a failing test first and then the fix:
+
+1. A malformed `Content-Type` (for example `;`) made the JSON parser throw: 500 on 57 operations. Now 415 `UNSUPPORTED_MEDIA_TYPE`
+   from `middleware/contentType.js` (`tests/content-type.test.js`).
+2. `GET /search?q=` containing U+2028 was a 500: the deal title filter was built with `new RegExp`, whose source writes U+2028 as an
+   escape MongoDB 7.0.24's PCRE refuses. Now a `$regex` string (`tests/insights.test.js`). The end-to-end cases of that test were not
+   red before the fix (the in-memory mongod accepts the pattern); the mechanism test is.
+
+Final run: 89 of 91 operations, **5,817 cases, all passing**. Limits to know about: Schemathesis warns that about 37 operations lack
+test data (a random id is a 404 almost every time), about 52 operations are mostly rejected as invalid (the spec describes an
+ObjectId and refined fields as plain strings), one operation only ever sees 401 or 403, one is rate limited. So the fuzzer
+exercises validation paths far more than business paths.
+
+## Chaos
+
+Two in CI (`backend/tests/chaos/`):
+
+- `stepdown.test.js`: a 3-node replica set; the primary steps down while 80 lead creates are in flight. The test asserts that an
+  election really happened and that commands failed meanwhile (otherwise it proves nothing), that every answer is a 201 or a clean
+  5xx envelope, and that the leads, their audit entries and their outbox events are equal in number. A second test retries with the
+  same Idempotency-Key and ends with exactly one lead per key.
+- `worker-kill.test.js`: a worker process is SIGKILLed while it holds a job's lease; a second worker process finishes the job; one
+  brief, two AI calls (the dead one and the finishing one), attempts 2, and nothing runs it a third time after waiting out several
+  leases. (`ai-jobs.test.js` has a similar test with an in-process second worker; it does not assert the single brief or that
+  nothing runs again, which is why this one was written.)
+
+**Local only**, because they need real processes, the AI service's Python environment and minutes: `scripts/chaos/drill.mjs`
+(`worker-down`, `ai-down`, `webhook-hang`), against a local MongoDB named `nimbus-drill*`. Each run so far has a write-up in
+[docs/runbooks/drills/](runbooks/drills/README.md). Not drilled, and not claimed: a hung (not dead) AI service, Qdrant down on its
+own, a full disk, the observability stack under load.
+
+## Accessibility
+
+`e2e/accessibility.spec.js` scans the dashboard, leads, a lead, contacts, companies, the board, tasks, calendar, chat, settings,
+sign-in, register and forgot-password with axe (WCAG 2.0/2.1 A and AA): **0 violations of any impact** on the final run. It found,
+and the same change fixed: tabs whose panel the caller renders had `aria-controls` pointing at an element that is not in the page
+(critical, `aria-valid-attr-value`; `components/ui/Tabs.jsx`), and the links in the sign-in and register sentences were
+distinguished by colour alone (serious, `link-in-text-block`; now underlined; the Linux visual baselines for those two pages need
+refreshing with the `visual-baselines` workflow). The keyboard-only path (Tab, Enter, Space and arrows; no click and no fill) signs
+in, opens a lead, moves a deal one stage and has the chat add a note and confirm the proposed change.
+
+## Running everything
+
+```bash
+cd backend && npm test && npm run test:coverage   # example, property, contract, chaos, backup refusal
+cd frontend && npm test && npm run e2e            # unit; e2e including the axe scans and the keyboard-only path
+cd AI && pytest                                   # example and Hypothesis tests
+cd backend && npm run mutation                    # manual; minutes
+node scripts/fuzz/schemathesis.mjs                # manual; needs the nimbus-bench database and Schemathesis
+node scripts/chaos/drill.mjs worker-down          # manual; also ai-down, webhook-hang
+```
