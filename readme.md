@@ -44,6 +44,21 @@ apart. The full stack, Express, MongoDB and all, runs locally with Docker:
 docker compose up --build      # then open http://localhost:8080 and create an organization
 ```
 
+### The hosted demo on a real server
+
+A second kind of demo runs the full stack (Express, MongoDB, the worker) on a server started with `DEMO_MODE=true`
+([ADR 0032](docs/adr/0032-a-seeded-demo-mode-read-only-where-it-matters-reset-every-night.md)). It holds two seeded
+organisations with a year of synthetic data, resets itself every night at 03:00 India time, and its sign-in page has
+"Try as Owner / Manager / Member" buttons. Changing passwords, members, settings and webhooks is switched off there, and the
+limits are stricter. **URL: set by the owner after deploying** ([docs/OWNER-TASKS.md](docs/OWNER-TASKS.md)).
+
+| Organisation | Role offered | Email | Password |
+|---|---|---|---|
+| Nimbus Demo Co (INR) | Owner, Manager, Member | `owner@`, `manager@`, `member@nimbus-demo.example.com` | set by the owner (the buttons fill it) |
+
+Seed locally: set `DEMO_MODE=true` and the `DEMO_PASSWORD_*` names from [deploy/.env.production.example](deploy/.env.production.example),
+then `node scripts/seed-demo.js` in `backend/`.
+
 ## Architecture
 
 Four services, wired together in [docker-compose.yml](docker-compose.yml):

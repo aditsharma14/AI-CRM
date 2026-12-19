@@ -11,7 +11,7 @@ import { FormField, inputClasses } from '../../components/FormField.jsx'
 import { Toast } from '../../components/Toast.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { useSession } from '../../context/SessionContext.jsx'
-import { useAppConfig, useMutationError } from '../../hooks.js'
+import { useAppConfig, useDemoAccounts, useMutationError } from '../../hooks.js'
 import { demoUi } from '../../lib/demo.js'
 import { PASSWORD_HINT } from '../../lib/password.js'
 import { apiErrorMessage } from '../../lib/utils.js'
@@ -25,6 +25,7 @@ export function LoginPage() {
   const location = useLocation()
   const { emailEnabled } = useAppConfig()
   const { SignIn: DemoSignIn } = demoUi()
+  const demoAccounts = useDemoAccounts(Boolean(DemoSignIn))
   const [serverError, setServerError] = useState(null)
   // A page that sends the user here (e.g. after a password reset) can pass a one-time notice in router state.
   const [notice, setNotice] = useState(() => location.state?.notice ?? null)
@@ -37,6 +38,7 @@ export function LoginPage() {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(loginSchema) })
 
@@ -53,6 +55,26 @@ export function LoginPage() {
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       {DemoSignIn && <DemoSignIn />}
+      {demoAccounts.length > 0 && (
+        <div className="mb-4" role="group" aria-label="Try the demo">
+          <p className="mb-2 text-sm text-muted">This is a demo with sample data. Fill the form as:</p>
+          <div className="flex gap-2">
+            {demoAccounts.map((a) => (
+              <Button
+                key={a.role}
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  setValue('email', a.email, { shouldValidate: true })
+                  setValue('password', a.password, { shouldValidate: true })
+                }}
+              >
+                Try as {a.label}
+              </Button>
+            ))}
+          </div>
+        </div>
+      )}
       <ErrorAlert message={serverError} />
       <FormField label="Email" htmlFor="email" error={errors.email}>
         <input id="email" type="email" className={inputClasses(errors.email)} {...register('email')} />

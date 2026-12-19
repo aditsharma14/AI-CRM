@@ -2,6 +2,7 @@
 import { Router } from 'express'
 
 import { auth } from '../middleware/auth.js'
+import { blockInDemo } from '../middleware/demo.js'
 import { requirePermission, validate } from '../middleware/guards.js'
 import { idParam } from '../schemas/common.js'
 import {
@@ -31,6 +32,7 @@ router.get(
 
 router.patch(
   '/',
+  blockInDemo('Changing the workspace profile'),
   requirePermission('org', 'manage'),
   validate({ body: orgProfileUpdate }),
   asyncHandler(async (req, res) => apiResponse(res, await orgAdminService.updateOrgProfile(req.user.orgId, req.body))),
@@ -45,6 +47,7 @@ router.get(
 
 router.post(
   '/members/invite',
+  blockInDemo('Inviting people'),
   requirePermission('members', 'manage'),
   validate({ body: memberInvite }),
   asyncHandler(async (req, res) => {
@@ -54,6 +57,7 @@ router.post(
 
 router.patch(
   '/members/:id/role',
+  blockInDemo('Changing a role'),
   requirePermission('members', 'manage'),
   validate({ params: idParam, body: memberRoleUpdate }),
   asyncHandler(async (req, res) => {
@@ -63,6 +67,7 @@ router.patch(
 
 router.delete(
   '/members/:id',
+  blockInDemo('Removing a member'),
   requirePermission('members', 'manage'),
   validate({ params: idParam }),
   asyncHandler(async (req, res) => {
@@ -80,6 +85,7 @@ router.get(
 
 router.post(
   '/teams',
+  blockInDemo('Changing teams'),
   requirePermission('members', 'manage'),
   validate({ body: teamCreate }),
   asyncHandler(async (req, res) =>
@@ -89,6 +95,7 @@ router.post(
 
 router.patch(
   '/teams/:id',
+  blockInDemo('Changing teams'),
   requirePermission('members', 'manage'),
   validate({ params: idParam, body: teamUpdate }),
   asyncHandler(async (req, res) =>
@@ -98,6 +105,7 @@ router.patch(
 
 router.delete(
   '/teams/:id',
+  blockInDemo('Changing teams'),
   requirePermission('members', 'manage'),
   validate({ params: idParam }),
   asyncHandler(async (req, res) => {
@@ -115,6 +123,7 @@ router.get(
 
 router.patch(
   '/pipeline-stages',
+  blockInDemo('Changing the pipeline'),
   requirePermission('pipeline', 'configure'),
   validate({ body: pipelineStagesUpdate }),
   asyncHandler(async (req, res) =>
@@ -131,6 +140,7 @@ router.get(
 
 router.post(
   '/email-templates',
+  blockInDemo('Changing email templates'),
   requirePermission('pipeline', 'configure'),
   validate({ body: emailTemplateCreate }),
   asyncHandler(async (req, res) =>
@@ -140,6 +150,7 @@ router.post(
 
 router.patch(
   '/email-templates/:id',
+  blockInDemo('Changing email templates'),
   requirePermission('pipeline', 'configure'),
   validate({ params: idParam, body: emailTemplateUpdate }),
   asyncHandler(async (req, res) =>
@@ -149,6 +160,7 @@ router.patch(
 
 router.delete(
   '/email-templates/:id',
+  blockInDemo('Changing email templates'),
   requirePermission('pipeline', 'configure'),
   validate({ params: idParam }),
   asyncHandler(async (req, res) => {
@@ -167,6 +179,7 @@ router.patch(
 
 router.patch(
   '/me/password',
+  blockInDemo('Changing a password'),
   validate({ body: passwordChange }),
   asyncHandler(async (req, res) => {
     await orgAdminService.changePassword(req.user.id, req.body)

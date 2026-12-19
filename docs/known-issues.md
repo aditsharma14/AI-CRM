@@ -147,6 +147,7 @@ plus a record of what has been resolved. Newest resolutions first.
 - **Stryker reports module-level tables as survivors** (static mutants); the accepted ones are listed in [testing.md](testing.md#mutation-testing). Outbox event-type score stays at 66.7% for that reason.
 - **Production trace sampling is undecided** (phase 11).
 - **Chaos step-down test flaked once under full-suite load (2026-12-19).** `backend/tests/chaos/stepdown.test.js` ("every answer is a success or a clean error envelope, and lead, audit entry and outbox event stay in step") failed once in a full backend run; the same suite passed on the immediate rerun ([backend-after-phase1.txt](evidence/baseline/backend-after-phase1.txt)) and the file passed 3 of 3 alone. The failure text was not saved, so it is undiagnosed; the JSON reporter output is kept for any later failure.
+- **Vitest sometimes fails with "failed to find the runner" on a single-file run on Windows (seen 2026-12-19, about half of single-file runs).** The same command passes on rerun and a full-suite run is unaffected; no test result is ever wrong, the run just does not start. Run suites one at a time and rerun on this message. Undiagnosed.
 
 ## Open questions
 - What exactly happens if a token lacked `orgId`? Mongoose likely casts it to `null` and matches nothing. (A token whose

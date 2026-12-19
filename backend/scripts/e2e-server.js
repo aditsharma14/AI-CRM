@@ -35,6 +35,16 @@ Object.assign(process.env, {
   AI_WORKER_POLL_MS: '100',
   // The chat's tools (the keyboard-only spec confirms a proposed change); the fake provider plans them deterministically.
   AGENT_ENABLED: 'true',
+  // The demo sign-in (frontend/e2e/demo-login.spec.js): the two demo organisations are seeded below with these throwaway
+  // passwords, which exist only in this script. Other specs register their own organisations and never see them.
+  DEMO_MODE: 'true',
+  DEMO_PASSWORD_OWNER: 'e2e-demo-owner-pw',
+  DEMO_PASSWORD_ADMIN: 'e2e-demo-admin-pw',
+  DEMO_PASSWORD_MANAGER: 'e2e-demo-manager-pw',
+  DEMO_PASSWORD_MEMBER: 'e2e-demo-member-pw',
+  DEMO_PASSWORD_NORTHWIND_OWNER: 'e2e-demo-nw-owner-pw',
+  DEMO_PASSWORD_NORTHWIND_MANAGER: 'e2e-demo-nw-manager-pw',
+  DEMO_PASSWORD_NORTHWIND_MEMBER: 'e2e-demo-nw-member-pw',
 })
 
 // The worker: a separate process, like compose's `worker` service. Stopped with this script.
@@ -59,6 +69,10 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
 }
 
 await import('../src/server.js')
+
+// Small volumes: the spec only signs in.
+const { seedDemo } = await import('../src/services/demoSeedService.js')
+await seedDemo({ counts: { leads: 8, companies: 4, contacts: 6, deals: 6, activities: 6, notes: 4 } })
 
 // The control port: lets a spec plant a reset token the way the backend tests do (hash stored, raw token returned,
 // via tests/factories.js), so no test ever reads the dev-only reset-link log. It exists only in this script, is not

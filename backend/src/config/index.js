@@ -123,6 +123,15 @@ export const env = {
   emailEnabled: parseBoolean('EMAIL_ENABLED', process.env.EMAIL_ENABLED),
   // The AI lead brief (docs/ai.md). Off unless AI_ENABLED=true; then the internal service's URL and shared token.
   aiEnabled: parseBoolean('AI_ENABLED', process.env.AI_ENABLED),
+  // The public demo (docs/adr/0032): organisations flagged `isDemo` are read-only where it matters, with stricter limits.
+  // Read per request (tests flip it), so nothing may copy these at import time.
+  demoMode: parseBoolean('DEMO_MODE', process.env.DEMO_MODE),
+  demoRateLimitMax: parseCount('DEMO_RATE_LIMIT_MAX', process.env.DEMO_RATE_LIMIT_MAX, 40, 1, 100_000),
+  demoChatUserPerHour: parseCount('DEMO_CHAT_USER_PER_HOUR', process.env.DEMO_CHAT_USER_PER_HOUR, 10, 1, 1000),
+  demoChatOrgPerHour: parseCount('DEMO_CHAT_ORG_PER_HOUR', process.env.DEMO_CHAT_ORG_PER_HOUR, 40, 1, 10_000),
+  demoBriefOrgPerHour: parseCount('DEMO_BRIEF_ORG_PER_HOUR', process.env.DEMO_BRIEF_ORG_PER_HOUR, 8, 1, 1000),
+  // The worker's nightly reset of the demo data, at 03:00 India time (21:30 UTC the day before). Only with DEMO_MODE.
+  demoNightlyReset: parseBoolean('DEMO_NIGHTLY_RESET', process.env.DEMO_NIGHTLY_RESET ?? 'true'),
   aiServiceUrl: process.env.AI_SERVICE_URL || 'http://localhost:8000',
   aiInternalToken: process.env.AI_INTERNAL_TOKEN,
   // What the AI service gets per brief (it uses the same value); Express gives up a little later.

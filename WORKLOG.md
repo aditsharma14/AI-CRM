@@ -1192,3 +1192,17 @@ change has no new test (the existing config tests cover parsing). The bench scri
 **Honest limits:** nothing here ran on an Oracle VM, on real ARM hardware, or behind real Caddy (QEMU stands in for ARM; Caddy's header behaviour is asserted from its config and the Express tests, not from a live Caddy). The OCI upload path of `backup.sh` was not run (no bucket); its file target was. The dev override cannot start on this machine while a local mongod holds 27017, so the dev smoke ran on the base file only (the documented deployment shape).
 
 **Next:** Phase 2, the demo database and demo accounts.
+
+---
+
+## 2026-12-19 · 97-98 plan, Phase 2: demo database and accounts
+
+**Goal:** a server that can run as a public demo: seeded data, one-click sign-ins, harmless to publish. Decision: [ADR 0032](docs/adr/0032-a-seeded-demo-mode-read-only-where-it-matters-reset-every-night.md).
+
+**Changed:** `Organization.isDemo`; `DEMO_MODE` config; `backend/src/demo/` and `demoSeedService` (two orgs, 12 months of invented data, accounts from `DEMO_PASSWORD_*`); `scripts/seed-demo.js` (`--reset`); a `demo` claim in the access token and the 403 `DEMO_READ_ONLY` guards (`middleware/demo.js`) on password, member, org-settings and webhook writes and imports over 500 rows; stricter API, chat and brief limits for demo orgs; the worker's nightly reset at 03:00 IST (`demoResetService`, `SystemJob` lease); public `GET /api/v1/auth/demo`; "Try as" buttons on the login page; the e2e server seeds the demo orgs; demo env names in both compose files and `deploy/.env.production.example`.
+
+**Verified:** new backend tests (seed 17, guards 17, reset 6), 2 frontend tests, 3 e2e (one per role). Docker stack seeded for real, twice (second run unchanged); counts, the redacted endpoint answer and a manager login (200) are in [docs/evidence/demo/](docs/evidence/demo/).
+
+**Honest limits:** the hosted URL does not exist until the owner deploys (OWNER-TASKS #10). Old Qdrant vectors of a reset organisation stay unreachable but are not deleted.
+
+**Next:** Phase 3, real AI (Groq, Ollama fallback, local Hugging Face models).

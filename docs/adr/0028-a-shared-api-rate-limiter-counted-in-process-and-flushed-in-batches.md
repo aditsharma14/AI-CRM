@@ -29,7 +29,7 @@ No change made; it stays on the list if a lead-list SLO ever binds. Raw: `bench/
 ## Decision
 
 - **The visitor** is the signed-in user when the access token verifies (`u:<sub>`), else the address (`ip:<req.ip>`, which
-  honours `TRUST_PROXY`): `backend/src/middleware/rateLimit.js::visitorKey`. A forged or expired token is a guest.
+  honours `TRUST_PROXY`): `backend/src/middleware/rateLimit.js::visitor`. A forged or expired token is a guest.
 - **A fixed window** (`RATE_LIMIT_WINDOW_MS`, default 60 s); the window number is part of the key, which is also the document's
   `_id` (`backend/src/models/RateLimitCounter.js`). A new window is a new document; a TTL index removes the old ones.
 - **Limits of 20 and more are counted in process** and added to the shared counter in batches: one atomic `$inc` upsert per

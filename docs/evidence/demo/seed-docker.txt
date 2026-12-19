@@ -1,0 +1,10 @@
+Nimbus Demo Co: created
+Northwind Demo: created
+Nimbus Demo Co (INR): created
+Northwind Demo (USD): created
+exit 0
+Nimbus Demo Co: already there, left as it is
+Northwind Demo: already there, left as it is
+Nimbus Demo Co (INR): unchanged
+Northwind Demo (USD): unchanged
+second run exit 0

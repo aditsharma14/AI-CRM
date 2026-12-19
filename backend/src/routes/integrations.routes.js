@@ -2,6 +2,7 @@
 import { Router } from 'express'
 
 import { auth } from '../middleware/auth.js'
+import { blockWritesInDemo } from '../middleware/demo.js'
 import { requirePermission, validate } from '../middleware/guards.js'
 import {
   deliveryList,
@@ -15,7 +16,8 @@ import * as webhookService from '../services/webhookService.js'
 import { apiResponse, asyncHandler } from '../utils/http.js'
 
 const router = Router()
-router.use(auth, requirePermission('integrations', 'manage'))
+// Reading the endpoints and their deliveries stays on in the demo; every write is off (ADR 0032).
+router.use(auth, blockWritesInDemo('Changing webhooks'), requirePermission('integrations', 'manage'))
 
 router.get(
   '/webhooks',

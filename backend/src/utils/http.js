@@ -75,6 +75,14 @@ export const unauthorized = (message = 'Unauthorized', code = 'UNAUTHORIZED') =>
 export const forbidden = (message = 'Forbidden', code = 'FORBIDDEN') => new AppError(403, code, message)
 
 /**
+ * A demo visitor tried something DEMO_MODE keeps off (ADR 0032).
+ * @param {string} what What they tried, as a short phrase: "Changing a password".
+ * @returns {AppError}
+ */
+export const demoReadOnly = (what) =>
+  new AppError(403, 'DEMO_READ_ONLY', `${what} is turned off in the demo. Try it in your own workspace.`)
+
+/**
  * @param {string} [message]
  * @param {string} [code]
  * @returns {AppError}

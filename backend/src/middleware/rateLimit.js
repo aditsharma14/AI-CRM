@@ -15,21 +15,22 @@ import { AppError } from '../utils/http.js'
 const SLACK_MS = 60_000
 
 /**
- * Who this request is counted against.
+ * Who this request is counted against, and whether they are a demo visitor (the token's `demo` claim) who gets the
+ * stricter limit while DEMO_MODE is on (ADR 0032).
  * @param {import('express').Request} req
- * @returns {string}
+ * @returns {{ key: string, demo: boolean }}
  */
-function visitorKey(req) {
+function visitor(req) {
   const header = req.headers.authorization
   if (header?.startsWith('Bearer ')) {
     try {
-      const payload = /** @type {{ sub?: string }} */ (jwt.verify(header.slice(7), env.jwtAccessSecret))
-      if (payload.sub) return `u:${payload.sub}`
+      const payload = /** @type {{ sub?: string, demo?: boolean }} */ (jwt.verify(header.slice(7), env.jwtAccessSecret))
+      if (payload.sub) return { key: `u:${payload.sub}`, demo: payload.demo === true }
     } catch {
       // An invalid or expired token is a guest here; the auth middleware refuses it later.
     }
   }
-  return `ip:${req.ip}`
+  return { key: `ip:${req.ip}`, demo: false }
 }
 
 /**
@@ -148,13 +149,15 @@ async function used(visitor, window, windowMs, limit) {
 
 /** @type {import('express').RequestHandler} */
 export async function apiRateLimiter(req, res, next) {
-  const { rateLimitWindowMs: windowMs, rateLimitMax: limit } = env
+  const who = visitor(req)
+  const { rateLimitWindowMs: windowMs } = env
+  const limit = env.demoMode && who.demo ? env.demoRateLimitMax : env.rateLimitMax
   const now = Date.now()
   const window = Math.floor(now / windowMs)
   const resetSeconds = Math.max(1, Math.ceil(((window + 1) * windowMs - now) / 1000))
   let place
   try {
-    place = await used(visitorKey(req), window, windowMs, limit)
+    place = await used(who.key, window, windowMs, limit)
   } catch (err) {
     failOpen(err, req.log)
     return next()

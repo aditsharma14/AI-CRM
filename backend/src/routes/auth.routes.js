@@ -5,6 +5,7 @@ import { env } from '../config/index.js'
 import { validate } from '../middleware/guards.js'
 import { acceptInvite, forgotPassword, login, registerOrg, resetPassword } from '../schemas/auth.js'
 import * as authService from '../services/authService.js'
+import { demoLoginHints } from '../services/demoAccountsService.js'
 import { ttlToMs } from '../utils/duration.js'
 import { apiResponse, asyncHandler } from '../utils/http.js'
 
@@ -26,6 +27,9 @@ function sendSession(res, { accessToken, rawRefresh, user }) {
   res.cookie(REFRESH_COOKIE, rawRefresh, cookieOptions())
   return apiResponse(res, { accessToken, user })
 }
+
+// The demo login page's "Try as" buttons (ADR 0032). Public, and `enabled: false` unless DEMO_MODE is on.
+router.get('/demo', (req, res) => apiResponse(res, demoLoginHints()))
 
 router.post(
   '/register-org',

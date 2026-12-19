@@ -201,6 +201,23 @@ export function usePipelineStages() {
  * What the API says this deployment can offer (public GET /config), e.g. whether there is email for password reset
  * (S2.6). Until it answers, email counts as off, so nothing is offered that might not work.
  */
+/**
+ * The sign-in page's "Try as" accounts: `enabled` only on a server started with DEMO_MODE (ADR 0032). Skipped when the
+ * GitHub Pages demo supplies its own buttons.
+ * @param {boolean} [skip]
+ * @returns {{ role: string, label: string, email: string, password: string }[]}
+ */
+export function useDemoAccounts(skip = false) {
+  const { data } = useQuery({
+    queryKey: ['demo-accounts'],
+    enabled: !skip,
+    queryFn: async () => (await api.get('/auth/demo')).data.data,
+    staleTime: Infinity,
+    retry: false,
+  })
+  return data?.enabled ? data.accounts : []
+}
+
 export function useAppConfig() {
   const { data, isLoading } = useQuery({
     queryKey: ['config'],

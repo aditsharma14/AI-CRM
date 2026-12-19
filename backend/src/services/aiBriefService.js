@@ -16,6 +16,7 @@ import Note from '../models/Note.js'
 import { scopeFor } from '../policies/ownership.js'
 import { scopedPopulate } from '../policies/references.js'
 import { currentTraceparent } from '../telemetry/tracing.js'
+import { isDemoActor } from '../utils/demo.js'
 import { notFound } from '../utils/http.js'
 import * as aiProxy from './aiProxyService.js'
 
@@ -67,10 +68,12 @@ const minutesLeft = (oldest, now) =>
  * @param {string} orgId
  * @param {import('mongoose').Types.ObjectId} leadId
  * @param {boolean} refresh
+ * @param {boolean} [demo] A demo visitor's workspace has a lower hourly limit (ADR 0032).
  * @returns {Promise<import('mongoose').Types.ObjectId[]>} The rows written (released again if no job is queued).
  * @throws {aiProxy.AiError} 429 AI_RATE_LIMITED
  */
-async function countCall(orgId, leadId, refresh) {
+async function countCall(orgId, leadId, refresh, demo = false) {
+  const orgCalls = demo ? env.demoBriefOrgPerHour : ORG_CALLS_PER_HOUR
   const now = new Date()
   const since = new Date(now.getTime() - WINDOW_MS)
   /** @type {import('mongoose').Types.ObjectId[]} */
@@ -93,8 +96,8 @@ async function countCall(orgId, leadId, refresh) {
   await take(
     'call',
     { orgId },
-    ORG_CALLS_PER_HOUR,
-    (m) => `Your workspace has used its ${ORG_CALLS_PER_HOUR} AI briefs for this hour. Try again in ${m} minutes.`,
+    orgCalls,
+    (m) => `Your workspace has used its ${orgCalls} AI briefs for this hour. Try again in ${m} minutes.`,
   )
   if (refresh) {
     await take(
@@ -305,7 +308,7 @@ export async function requestLeadBrief(actor, leadId, { refresh = false }, log) 
   if (joined) return queued(joined._id, true)
 
   // The limits guard what costs time or money: jobs that will reach the AI service.
-  const counted = await countCall(actor.orgId, lead._id, refresh)
+  const counted = await countCall(actor.orgId, lead._id, refresh, isDemoActor(actor))
   try {
     const job = await AiJob.create({
       orgId: actor.orgId,

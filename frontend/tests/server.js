@@ -11,7 +11,13 @@ export { fail, ok, page } from '../src/demo/envelope.js'
 /** Same-origin prefix the axios instance in src/api/client.js uses. */
 export const API = '/api/v1'
 
-export const server = setupServer()
+// Every page that signs in asks whether this server is a demo (GET /auth/demo); a plain server says no. A test about the
+// buttons overrides this with server.use.
+export const server = setupServer(
+  http.get('/api/v1/auth/demo', () =>
+    Response.json({ success: true, data: { enabled: false, accounts: [] }, error: null, meta: null }),
+  ),
+)
 
 /**
  * Serves GET `path` with `rows` and records each request's query string, so a

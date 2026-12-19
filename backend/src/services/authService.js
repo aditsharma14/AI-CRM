@@ -36,17 +36,22 @@ import { recordLoginSuccess, reserveLoginAttempt } from './loginThrottleService.
 
 /**
  * @param {UserDoc} user
+ * @param {boolean} [demo] True signs the `demo` claim: the user's org is a demo org and DEMO_MODE is on (ADR 0032).
  * @returns {string}
  */
-function signAccessToken(user) {
+function signAccessToken(user, demo = false) {
   // Boundary cast: config/index.js refuses to boot without JWT_ACCESS_SECRET,
   // but that check lives in unchecked JS, so its type is still string | undefined.
   const secret = /** @type {string} */ (env.jwtAccessSecret)
-  return jwt.sign({ sub: user._id.toString(), orgId: user.orgId.toString(), role: user.role }, secret, {
-    // Boundary cast: the TTL comes from untyped env config (e.g. '15m');
-    // jsonwebtoken types want its own duration-string type.
-    expiresIn: /** @type {import('jsonwebtoken').SignOptions['expiresIn']} */ (env.accessTokenTtl),
-  })
+  return jwt.sign(
+    { sub: user._id.toString(), orgId: user.orgId.toString(), role: user.role, ...(demo ? { demo: true } : {}) },
+    secret,
+    {
+      // Boundary cast: the TTL comes from untyped env config (e.g. '15m');
+      // jsonwebtoken types want its own duration-string type.
+      expiresIn: /** @type {import('jsonwebtoken').SignOptions['expiresIn']} */ (env.accessTokenTtl),
+    },
+  )
 }
 
 /**
@@ -97,9 +102,25 @@ async function issueSession(user, { session, familyId } = {}) {
   await User.updateOne({ _id: user._id }, { $push: { refreshTokens: entry } }, { session })
   // Sign while orgId is still a raw ObjectId — populating first would make
   // `.toString()` below serialize the whole populated document instead.
-  const accessToken = signAccessToken(user)
+  // One small read, only while DEMO_MODE is on: is this a demo organisation? The claim then follows the user into every
+  // request (the guards and the stricter limits read it), and a refresh signs it again from here.
+  const demo = env.demoMode && (await isDemoOrg(user.orgId, session))
+  const accessToken = signAccessToken(user, demo)
   await user.populate('orgId', 'name plan currency')
   return { accessToken, rawRefresh, user: serializeUser(user) }
+}
+
+/**
+ * @param {import('mongoose').Types.ObjectId} orgId
+ * @param {import('mongoose').ClientSession | undefined} [session]
+ * @returns {Promise<boolean>}
+ */
+async function isDemoOrg(orgId, session) {
+  const org = await Organization.findById(orgId)
+    .select('+isDemo')
+    .session(session ?? null)
+    .lean()
+  return org?.isDemo === true
 }
 
 /**
@@ -369,6 +390,8 @@ export async function acceptInvite({ token, name, password }) {
 export async function forgotPassword(email) {
   const user = await User.findOne({ email })
   if (!user) return // never reveal whether an email is registered
+  // A demo account's password stays what the README says: no token, nothing logged, and the answer looks the same.
+  if (env.demoMode && (await isDemoOrg(user.orgId))) return
 
   const rawToken = crypto.randomBytes(32).toString('hex')
   user.passwordResetTokenHash = hashToken(rawToken)

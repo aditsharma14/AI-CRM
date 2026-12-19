@@ -11,6 +11,7 @@ import { ChatFeedback } from '../models/ChatFeedback.js'
 import { RAG_TYPES } from '../models/RagIndexJob.js'
 import { chatAnswers, chatFirstToken } from '../telemetry/metrics.js'
 import { orgLabel, startSpan } from '../telemetry/tracing.js'
+import { isDemoActor } from '../utils/demo.js'
 import { notFound } from '../utils/http.js'
 import { cursorPaginate } from '../utils/queryBuilder.js'
 import { actionsByIds, reserveStep, runAgent } from './agentService.js'
@@ -38,14 +39,18 @@ const MAX_FRAME_BYTES = 256 * 1024
 async function countMessage(actor) {
   const now = new Date()
   const since = new Date(now.getTime() - HOUR_MS)
+  // A demo visitor spends the free AI tier too, so their limits are lower (ADR 0032).
+  const demo = isDemoActor(actor)
+  const userLimit = demo ? env.demoChatUserPerHour : CHAT_USER_PER_HOUR
+  const orgLimit = demo ? env.demoChatOrgPerHour : CHAT_ORG_PER_HOUR
   const row = await ChatCall.create({ orgId: actor.orgId, userId: actor.id, at: now })
   const [user, org] = await Promise.all([
     ChatCall.countDocuments({ orgId: actor.orgId, userId: actor.id, at: { $gt: since } }),
     ChatCall.countDocuments({ orgId: actor.orgId, at: { $gt: since } }),
   ])
-  if (user <= CHAT_USER_PER_HOUR && org <= CHAT_ORG_PER_HOUR) return
+  if (user <= userLimit && org <= orgLimit) return
   await ChatCall.deleteOne({ _id: row._id })
-  const byUser = user > CHAT_USER_PER_HOUR
+  const byUser = user > userLimit
   // The wait ends when the oldest message counted against the exceeded limit leaves the hour.
   const oldest = await ChatCall.findOne({
     orgId: actor.orgId,
@@ -57,8 +62,8 @@ async function countMessage(actor) {
   const wait = Math.max(1, Math.ceil(((oldest?.at ?? now).getTime() + HOUR_MS - now.getTime()) / 1000))
   throw aiProxy.aiRateLimited(
     byUser
-      ? `You have sent ${CHAT_USER_PER_HOUR} chat messages this hour. Try again later.`
-      : `Your workspace has used its ${CHAT_ORG_PER_HOUR} chat messages for this hour. Try again later.`,
+      ? `You have sent ${userLimit} chat messages this hour. Try again later.`
+      : `Your workspace has used its ${orgLimit} chat messages for this hour. Try again later.`,
     null,
     wait,
   )

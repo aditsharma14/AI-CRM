@@ -10,6 +10,7 @@
  * @property {string} id
  * @property {string} orgId
  * @property {Role} role
+ * @property {boolean} [demo] True when the token says the user belongs to a demo organisation (and DEMO_MODE is on).
  */
 
 /**

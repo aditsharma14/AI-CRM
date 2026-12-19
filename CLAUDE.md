@@ -44,6 +44,7 @@ Read this before changing anything. Overview: [readme.md](readme.md). History: [
 | [backend/src/telemetry/](backend/src/telemetry/) | Tracing and metrics: `sdk.js` + `register.js` (started with `node --import`, before Express), `sanitize.js` (the allowlist on the exporter), `tracing.js` (span helpers, `traceparent`), `metrics.js` + `metricsServer.js` (Prometheus on an internal port). [ADR 0021](docs/adr/0021-telemetry-is-opt-in-allowlisted-and-internal.md) |
 | [docker-compose.prod.yml](docker-compose.prod.yml), [deploy/](deploy/) | The production overlay (secrets required, one loopback port, Mongo auth + keyfile, Qdrant key, TRUST_PROXY=2) and what runs on the VM: `Caddyfile`, `mongo-init.js`, `backup.sh`, `restore-drill.sh`, the systemd timer. [docs/deploy.md](docs/deploy.md), [ADR 0031](docs/adr/0031-production-on-one-arm-vm-compose-overlay-caddy-and-secured-datastores.md) |
 | [observability/](observability/) | The compose profile `observability`: collector, Prometheus (`rules.yml`: SLO burn-rate alerts, tested by `rules_test.yml`), Grafana provisioning and 3 dashboards. SLOs: [docs/slo.md](docs/slo.md) |
+| [backend/src/demo/](backend/src/demo/) | The demo's data: seeded PRNG, invented names, the two org specs, the document builder; used by `demoSeedService` and `scripts/seed-demo.js` ([ADR 0032](docs/adr/0032-a-seeded-demo-mode-read-only-where-it-matters-reset-every-night.md)) |
 | [backend/src/utils/](backend/src/utils/) | `http.js` envelope + errors, `validators.js` Zod fragments, `queryBuilder.js`, `permissions.js` |
 | [frontend/src/api/](frontend/src/api/) | Axios instance, in-memory access token, refresh-on-401 |
 | [frontend/src/context/](frontend/src/context/) | `SessionContext`: bootstrap, login/logout, `can()` |
@@ -207,6 +208,7 @@ docker compose up --build                     # client, api, worker, ai, mongo; 
 | `OTEL_ENABLED`, `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_TRACES_SAMPLER_ARG` | backend, worker, AI | no (`false`, `http://localhost:4318`, `0.1`: [bench/tracing.md](bench/tracing.md)) | yes (tracing is off unless `OTEL_ENABLED=true`; the backend's `register.js` reads them before config loads; [DESIGN](docs/DESIGN.md#observability)) |
 | `METRICS_HOST`, `METRICS_PORT`, `WORKER_METRICS_PORT`; AI: `AI_METRICS_HOST`, `AI_METRICS_PORT` | backend, worker, AI | no (`127.0.0.1`, `9464`, `9465`; `9466`; `0` = off) | yes (the internal `/metrics` listeners; compose binds `0.0.0.0` and publishes none) |
 | `GRAFANA_ADMIN_PASSWORD` | compose profile `observability` | profile only: yes (12+ characters, never `admin`) | yes (Grafana refuses to start without it) |
+| `DEMO_MODE`, `DEMO_SEED_ALLOWED`, `DEMO_PASSWORD_OWNER` / `_ADMIN` / `_MANAGER` / `_MEMBER`, `DEMO_PASSWORD_NORTHWIND_OWNER` / `_MANAGER` / `_MEMBER`, `DEMO_RATE_LIMIT_MAX`, `DEMO_NIGHTLY_RESET` | backend, worker | no (`false`; seed needs the passwords, 8+ characters; production also `DEMO_SEED_ALLOWED=true`) | yes (the demo guards, limits, reset and `GET /auth/demo`: [ADR 0032](docs/adr/0032-a-seeded-demo-mode-read-only-where-it-matters-reset-every-night.md)) |
 | `ACCESS_TOKEN_TTL` | backend | no (`15m`) | yes |
 | `REFRESH_TOKEN_TTL` | backend | no (`7d`; `30s`/`15m`/`2h`/`7d` form, checked at boot) | yes (refresh cookie lifetime) |
 | `NODE_ENV`, `PORT`, `LOG_LEVEL` | backend | no (`LOG_LEVEL`: `info`; `silent` under test) | yes |
@@ -221,7 +223,7 @@ docker compose up --build                     # client, api, worker, ai, mongo; 
 
 Read in [backend/src/config/index.js](backend/src/config/index.js) (`GIT_COMMIT`: [app.js](backend/src/app.js)); listed in [backend/.env.example](backend/.env.example) and [AI/.env.example](AI/.env.example). The frontend reads none.
 
-- **Seed data:** none. Register an org at `/register`, and you become its owner.
+- **Seed data:** none by default: register an org at `/register`, and you become its owner. A demo server sets `DEMO_MODE=true` and the `DEMO_PASSWORD_*` variables, then runs `node scripts/seed-demo.js` in `backend/` (`--reset` rebuilds only the `isDemo` organisations; the worker does it at 03:00 IST); demo accounts are guarded (403 `DEMO_READ_ONLY`), and the login page offers "Try as" buttons ([ADR 0032](docs/adr/0032-a-seeded-demo-mode-read-only-where-it-matters-reset-every-night.md)).
 - **Invite and reset links** are printed to the backend console (no email provider).
 - **Tests:** `npm test` in `backend/` (Vitest + supertest + mongodb-memory-server; first run downloads a ~70 MB mongod) and in
   `frontend/` (Vitest + Testing Library + MSW). No `.env` needed. **e2e:** `npm run e2e` in `frontend/` (Playwright; starts its

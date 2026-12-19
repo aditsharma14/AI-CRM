@@ -9,16 +9,16 @@ One box per task of the [plan](plan.md); ticked with the commit subject when fin
 
 ## Phase 2
 
-- [ ] Failing tests first: seed idempotent, --reset isolation, guards, cross-org
-- [ ] Organization demo flag; DEMO_MODE config and refusal rules
-- [ ] seed-demo.js (two orgs, data volumes, accounts from env, 12-month spread, totals reconciled, scores, index, webhooks to a local sink)
-- [ ] DEMO_MODE guards (password, email, role, invites, removal, org delete, webhooks, import over 500 rows, org settings)
-- [ ] Stricter API and AI limits for demo orgs
-- [ ] Nightly worker job at 03:00 IST
-- [ ] Login page Try-as buttons (frontend tests)
-- [ ] e2e: each demo role
-- [ ] Docker stack really seeded; counts saved under docs/evidence/
-- [ ] readme Live demo, ADR 0032, CLAUDE.md section 6, deploy env names, OWNER-TASKS
+- [x] Failing tests first: seed idempotent, --reset isolation, guards, cross-org
+- [x] Organization demo flag; DEMO_MODE config and refusal rules
+- [x] seed-demo.js (two orgs, data volumes, accounts from env, 12-month spread, totals reconciled, scores, index, webhooks to a local sink)
+- [x] DEMO_MODE guards (password, email, role, invites, removal, org delete, webhooks, import over 500 rows, org settings)
+- [x] Stricter API and AI limits for demo orgs
+- [x] Nightly worker job at 03:00 IST
+- [x] Login page Try-as buttons (frontend tests)
+- [x] e2e: each demo role
+- [x] Docker stack really seeded; counts saved under docs/evidence/
+- [x] readme Live demo, ADR 0032, CLAUDE.md section 6, deploy env names, OWNER-TASKS
 - [ ] Phase 2 gates green, pushed, CI and Security green
 
 ## Phase 3

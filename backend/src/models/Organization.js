@@ -74,6 +74,9 @@ const organizationSchema = new Schema(
     // scripts/reconcile-stage-totals.js --apply. Until then the board and dashboard group the deals themselves, whatever
     // rows the first writes after a deploy made. Internal (select: false), so no API shape changes.
     stageTotalsReady: { type: Boolean, default: false, select: false },
+    // True for the two seeded demo organisations (scripts/seed-demo.js). Their users' tokens carry `demo`, which DEMO_MODE
+    // turns into read-only guards and stricter limits (ADR 0032). Internal (select: false): no API shape changes.
+    isDemo: { type: Boolean, default: false, select: false },
     emailTemplates: { type: [emailTemplateSchema], default: [] },
     inviteTokens: { type: [inviteTokenSchema], default: [], select: false },
   },

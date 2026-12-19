@@ -8,6 +8,7 @@ import mongoose from 'mongoose'
 import { connectDB, env } from './config/index.js'
 import { logger } from './config/logger.js'
 import { startWorker } from './services/aiJobService.js'
+import { startDemoReset } from './services/demoResetService.js'
 import { startImportWorker } from './services/importService.js'
 import { startRelay } from './services/webhookRelayService.js'
 import { startMetricsServer } from './telemetry/metricsServer.js'
@@ -35,6 +36,8 @@ const onBeat = () => {
 const worker = startWorker({ log: logger, onBeat })
 const relay = startRelay({ log: logger, onBeat })
 const importer = startImportWorker({ log: logger, onBeat })
+// Only does anything with DEMO_MODE=true: the nightly rebuild of the demo data (ADR 0032).
+const demoReset = startDemoReset({ log: logger })
 logger.info(
   { workerId: worker.workerId, leaseMs: env.aiJobLeaseMs, pollMs: env.aiWorkerPollMs, aiEnabled: env.aiEnabled },
   'ai worker started',
@@ -46,7 +49,7 @@ for (const signal of ['SIGTERM', 'SIGINT']) {
     if (stopping) return
     stopping = true
     logger.info({ workerId: worker.workerId, signal }, 'ai worker stopping: finishing the job in hand')
-    await Promise.all([worker.stop(), relay.stop(), importer.stop()])
+    await Promise.all([worker.stop(), relay.stop(), importer.stop(), demoReset.stop()])
     await mongoose.disconnect()
     await shutdownTelemetry()
     logger.info({ workerId: worker.workerId }, 'ai worker stopped')

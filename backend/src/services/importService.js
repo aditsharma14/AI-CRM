@@ -12,6 +12,7 @@ import ImportJob from '../models/ImportJob.js'
 import { companyCreate, contactCreate } from '../schemas/crm.js'
 import { leadCreate } from '../schemas/leads.js'
 import { csvLine, parseCsv } from '../utils/csv.js'
+import { assertNotDemo } from '../utils/demo.js'
 import { AppError, badRequest, conflict, notFound, zodIssuesMessage } from '../utils/http.js'
 import { logBulk } from './activityLogService.js'
 import { crud as companiesCrud } from './companiesService.js'
@@ -24,6 +25,9 @@ import { crud as leadsCrud } from './leadsService.js'
 /** @typedef {import('mongoose').HydratedDocument<import('../models/ImportJob.js').ImportJobRecord>} JobDoc */
 
 /** Mutable on purpose: tests lower them to reach the limits with small files. */
+/** A demo visitor may import files up to this many rows (ADR 0032). */
+const DEMO_IMPORT_ROWS = 500
+
 export const limits = {
   importBytes: 5 * 1024 * 1024,
   importRows: 10_000,
@@ -150,6 +154,8 @@ export async function createUpload(actor, { resource, filename, text, charset })
     const message = err instanceof Error ? err.message : 'The file is not valid CSV.'
     throw badRequest(message, message.includes('more than') ? 'TOO_MANY_ROWS' : 'BAD_CSV')
   }
+  // The demo takes small files only: it is a place to try the importer, not to load data (ADR 0032).
+  if (rows.length - 1 > DEMO_IMPORT_ROWS) assertNotDemo(actor, `Importing more than ${DEMO_IMPORT_ROWS} rows`)
   if (rows.length < 2) throw badRequest('The file needs a header row and at least one row.', 'EMPTY_FILE')
   const headers = (rows[0] ?? []).map((h) => h.trim())
   if (headers.some((h) => !h) || new Set(headers).size !== headers.length || headers.length > limits.importColumns) {

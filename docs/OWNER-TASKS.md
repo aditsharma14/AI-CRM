@@ -16,6 +16,7 @@ Done items move to the table at the bottom.
 | 7 | Set the repository variable `DEPLOY_URL` to the https address | uptime probe | [uptime.yml](../.github/workflows/uptime.yml) |
 | 8 | Optional: add the two new CI jobs (`prod-overlay`, `arm64`) to the required checks in the repository ruleset once they have been green for a while | CI gate | [ci.md](ci.md) |
 | 9 | `GROQ_API_KEY` for the real-AI phase: put it in `AI/.env` locally and, for deploys, in `deploy/.env.production` (a free key; never committed) | Phase 3 | [ai.md](ai.md) |
+| 10 | For the hosted demo: set `DEMO_MODE=true`, `DEMO_SEED_ALLOWED=true` and the seven `DEMO_PASSWORD_*` values in `deploy/.env.production`, run `docker compose … exec api node scripts/seed-demo.js` once, then put the public URL in the readme's "hosted demo" section | the live demo | [ADR 0032](adr/0032-a-seeded-demo-mode-read-only-where-it-matters-reset-every-night.md) |
 
 ## Done
 

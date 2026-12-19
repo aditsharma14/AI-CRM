@@ -1,0 +1,1 @@
+{"success":true,"data":{"enabled":true,"accounts":[{"role":"owner","label":"Owner","email":"owner@nimbus-demo.example.com","password":"<redacted>"},{"role":"manager","label":"Manager","email":"manager@nimbus-demo.example.com","password":"<redacted>"},{"role":"member","label":"Member","email":"member@nimbus-demo.example.com","password":"<redacted>"}]},"error":null,"meta":null}
