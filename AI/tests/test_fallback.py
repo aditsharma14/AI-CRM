@@ -24,6 +24,9 @@ from app.providers.ollama import OllamaProvider
 from .conftest import TOKEN
 from .test_providers import MESSAGES, SCHEMA, request
 
+# A placeholder that is not shaped like a key (the secret scanner reads the variable name next to a literal).
+FAKE_KEY = "placeholder-not-a-key"
+
 
 class Stub:
     """A provider that raises `error` (when set) or answers with its name; records the time limit it was given."""
@@ -145,7 +148,7 @@ def settings(**kw: Any) -> Settings:
 
 
 def test_make_provider_wraps_groq_with_ollama_when_asked() -> None:
-    p = make_provider(settings(ai_provider="groq", groq_api_key="k" * 12, ai_fallback_provider="ollama"))
+    p = make_provider(settings(ai_provider="groq", groq_api_key=FAKE_KEY, ai_fallback_provider="ollama"))
     assert isinstance(p, FallbackProvider)
     assert isinstance(p._primary, GroqProvider) and isinstance(p._secondary, OllamaProvider)
 
@@ -164,7 +167,7 @@ def test_the_fake_provider_cannot_be_the_fallback() -> None:
 def test_the_service_counts_each_fallback_as_a_metric() -> None:
     from fastapi.testclient import TestClient  # noqa: PLC0415
 
-    app = create_app(settings(ai_provider="groq", groq_api_key="k" * 12, ai_fallback_provider="ollama"))
+    app = create_app(settings(ai_provider="groq", groq_api_key=FAKE_KEY, ai_fallback_provider="ollama"))
     provider = app.state.provider
     provider._primary = Stub("groq", ProviderRateLimitedError("busy"))
     provider._secondary = Stub("ollama")
