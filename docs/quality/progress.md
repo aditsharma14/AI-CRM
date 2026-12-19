@@ -1,0 +1,87 @@
+# Progress
+
+One box per task of the [plan](plan.md); ticked with the commit subject when finished. After a restart, continue from the first unticked box and never redo a ticked one.
+
+## Step 0
+
+- [x] plan.md and progress.md written and committed (docs(plan): resumable plan and progress)
+- [x] chaos step-down flake recorded in known-issues (docs(plan): resumable plan and progress)
+
+## Phase 2
+
+- [ ] Failing tests first: seed idempotent, --reset isolation, guards, cross-org
+- [ ] Organization demo flag; DEMO_MODE config and refusal rules
+- [ ] seed-demo.js (two orgs, data volumes, accounts from env, 12-month spread, totals reconciled, scores, index, webhooks to a local sink)
+- [ ] DEMO_MODE guards (password, email, role, invites, removal, org delete, webhooks, import over 500 rows, org settings)
+- [ ] Stricter API and AI limits for demo orgs
+- [ ] Nightly worker job at 03:00 IST
+- [ ] Login page Try-as buttons (frontend tests)
+- [ ] e2e: each demo role
+- [ ] Docker stack really seeded; counts saved under docs/evidence/
+- [ ] readme Live demo, ADR 0032, CLAUDE.md section 6, deploy env names, OWNER-TASKS
+- [ ] Phase 2 gates green, pushed, CI and Security green
+
+## Phase 3
+
+- [ ] Groq provider (complete, agent_step, stream_chat), errors, token bucket; models pinned from /models
+- [ ] Fallback chain with metric and log; production refuses fake
+- [ ] fastembed embedder and reranker; models baked at build; image sizes before and after
+- [ ] Per-embedder Qdrant collections and switch-over test
+- [ ] Privacy test on the Groq bundle; security.md and ai.md
+- [ ] Evals on fake and ollama saved; groq if key present
+- [ ] Weekly eval workflow
+- [ ] AI coverage at least 95%, then add the gate
+- [ ] Prod overlay: groq, ollama service, hf; images, trivy, arm64 re-run
+- [ ] ADR 0033, CLAUDE.md section 1 and 6, docs, WORKLOG
+- [ ] Phase 3 gates green, pushed, CI and Security green
+
+## Phase 4
+
+- [ ] ts-check backend routes, middleware, config
+- [ ] Frontend ts-check by folder; before and after counts
+- [ ] Split importService, chatService, webhookRelayService, authService, agentToolsService (at most 300 lines)
+- [ ] 300-line check in CI
+- [ ] Remove react-refresh disables and other suppressions
+- [ ] Phase 4 gates green, pushed, CI and Security green
+
+## Phase 5
+
+- [ ] Raise ssrf, outbox, idempotency, ownership mutation scores to 90+
+- [ ] Mutation in CI (weekly and changed files, break 90); survivors classified in testing.md
+- [ ] Coverage gates: frontend 90/85, AI 95, backend middleware and routes 95
+- [ ] Property tests (cursor, ownership model, stage counters, idempotency, token bucket)
+- [ ] Fuzz the Docker stack; 0 x 5xx; output saved
+- [ ] Phase 5 gates green, pushed, CI and Security green
+
+## Phase 6
+
+- [ ] Token without orgId guard
+- [ ] Notification mark-read error toast and retry
+- [ ] returnDocument everywhere plus a check
+- [ ] Alerts and runbooks: dead webhook deliveries, Groq fallback rate
+- [ ] Drills: Mongo primary down, Qdrant down, hung AI, Groq down to Ollama
+- [ ] Dashboard running totals (only if the bench shows a gain)
+- [ ] Phase 6 gates green, pushed, CI and Security green
+
+## Phase 7
+
+- [ ] Email port (console, SMTP) and Mailpit
+- [ ] Verification on register and invite; resend limiter; demo accounts pre-verified
+- [ ] Reset and invite links by email; production token-log guard kept
+- [ ] e2e through Mailpit; CLAUDE.md section 9 gaps 1 and 2
+- [ ] Phase 7 gates green, pushed, CI and Security green
+
+## Phase 8
+
+- [ ] audit-prompt.md written
+- [ ] after.md drafted
+- [ ] STOP: owner runs the fresh audit
+- [ ] Round 1 findings fixed (S0 to S2, test first)
+- [ ] Round 2 / 3 as needed
+
+## Phase 9
+
+- [ ] after.md complete
+- [ ] CLAUDE.md, known-issues, readme, WORKLOG final
+- [ ] Everything green on main
+
