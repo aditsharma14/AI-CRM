@@ -69,7 +69,7 @@ One box per task of the [plan](plan.md); ticked with the commit subject when fin
 - [x] Verification on register; invite acceptance and demo accounts verified at creation; resend limiter (one a minute per account)
 - [x] Reset and invite links by email; production token-log guard kept (tests)
 - [x] Mail smoke through Mailpit (`scripts/smoke-mail.mjs`, docs/evidence/mail/, CI docker job); CLAUDE.md section 9 gaps rewritten
-- [x] Phase 7 gates green (backend, frontend, e2e 52, lint, typecheck, format, docs); push and CI below
+- [x] Phase 7 gates green, pushed; CI, Security and Pages green (CI run 50537328782, includes the mail smoke on Mailpit)
 
 ## Phase 8
 
