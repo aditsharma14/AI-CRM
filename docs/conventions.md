@@ -96,8 +96,8 @@ module so callers do not change.
   - [render.jsx](../frontend/tests/render.jsx): `renderWithProviders(ui, { session, route, strict })` wraps the real
     QueryClient, router, `SessionProvider` and `ProtectedRoute`. The session is restored through a mocked
     `POST /auth/refresh`, never a mocked context, so every test runs the real bootstrap.
-- **Coverage scope.** `npm run test:coverage` reports only `src/api` and `src/context` (78 statements, the session
-  plumbing), so its 100% says nothing about the pages, which behaviour tests cover. It isn't gated.
+- **Coverage scope.** `npm run test:coverage` covers all of `src` except `src/demo` (the Pages demo's MSW data), tests and stories, pages
+  included, and is gated at 90% lines and 85% branches (it was `src/api` and `src/context` only, ungated, before Phase 5 of the 97-98 plan).
 - **Unhandled requests fail the test.** [setup.js](../frontend/tests/setup.js) collects them and throws in `afterEach`.
   MSW's plain `'error'` mode isn't enough: it only logs, and Vitest hides the logs of passing tests. Mock every
   endpoint a component calls, including the ones it reads in the background (e.g. Pipeline reads `/org/pipeline-stages`).

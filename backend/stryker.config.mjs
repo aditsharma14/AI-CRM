@@ -26,4 +26,7 @@ export default {
   // .stryker-tmp (git-ignored), never on the working tree: `git status` is clean after a run.
   vitest: { configFile: 'vitest.mutation.config.js' },
   ignoreStatic: true,
+  // The weekly CI job (docs/testing.md#mutation-testing) fails below this total score. The four security-critical
+  // files (ssrf, idempotency, ownership, outbox) are each at or above it as of Phase 5 (docs/evidence/mutation/).
+  thresholds: { high: 95, low: 90, break: 90 },
 }

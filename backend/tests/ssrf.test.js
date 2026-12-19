@@ -481,6 +481,13 @@ describe('guardedLookup, at connect', () => {
     }
   })
 
+  it('a short number is an address too (0.0.0.n), not a name to resolve', async () => {
+    for (const host of ['0', '1', '12', '0x1', '0xff']) {
+      const res = await run(lookup, host)
+      expect(res.err, host).toMatchObject({ code: 'UNSAFE_URL', message: expect.stringContaining('this network') })
+    }
+  })
+
   it('a public number form is allowed as the address it means', async () => {
     expect((await run(lookup, '134744072')).err).toBeNull()
     expect((await run(lookup, '0x08.0x08.0x08.0x08')).err).toBeNull()

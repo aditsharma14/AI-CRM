@@ -8,12 +8,14 @@ export default defineConfig({
     environment: 'jsdom',
     include: ['src/**/*.test.{js,jsx}', 'tests/**/*.test.{js,jsx}'],
     setupFiles: ['./tests/setup.js'],
-    // `npm run test:coverage`. Scoped to the session plumbing the brief asks
-    // to report on; pages are covered by behaviour tests, not a % target.
+    // `npm run test:coverage`: all of src (pages included) except the Pages demo's MSW data, tests and stories.
     coverage: {
       provider: 'v8',
-      include: ['src/api/**', 'src/context/**'],
+      include: ['src/**'],
+      exclude: ['src/demo/**', 'src/**/*.test.{js,jsx}', 'src/**/*.stories.{js,jsx}', 'src/main.jsx'],
       reporter: ['text', 'json-summary'],
+      // Measured in Phase 5: 94.47% lines, 87.54% branches (docs/evidence/baseline/frontend-coverage-phase5.txt). Raise with coverage, never lower.
+      thresholds: { lines: 90, branches: 85 },
     },
   },
 })

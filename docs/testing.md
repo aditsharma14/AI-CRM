@@ -9,7 +9,7 @@ What each kind of test proves, what it does not, where it runs, and what it has 
 | Kind | Proves | Does not prove | Runs |
 |---|---|---|---|
 | **Example tests** (Vitest + supertest + in-memory MongoDB; pytest; Vitest + Testing Library + MSW) | the behaviours somebody thought of, through the real app | the ones nobody thought of | CI, every push |
-| **Property tests** (fast-check in `backend/tests/properties/`; Hypothesis in `AI/tests/test_properties.py`) | an invariant holds for generated inputs: cursor round trip, list-query strictness, CSV escape and parse round trip, limiter overshoot bound, stage totals equal the sum of deals after random writes, the agent's plan schema is closed and self-contained, scoring features are finite and bounded | that the invariant is the right one | CI, every push |
+| **Property tests** (fast-check in `backend/tests/properties/`; Hypothesis in `AI/tests/test_properties.py`) | an invariant holds for generated inputs: cursor round trip and a tampered or foreign cursor refused, list-query strictness, the ownership policy against a model of the rule over every role, resource and action, idempotency under 2 to 8 parallel requests with one key (the handler runs once; every answer is that one or a retryable 409), CSV escape and parse round trip, limiter overshoot bound, stage totals equal the sum of deals after random writes, the agent's plan schema is closed and self-contained, scoring features are finite and bounded | that the invariant is the right one | CI, every push |
 | **Contract and spec checks** ([docs/openapi.json](openapi.json) generated from the routes and their Zod schemas; [contracts/](../contracts/)) | the published spec is exactly what the routes accept; the demo's shapes match the API's | behaviour | CI, every push (`backend/tests/openapi.test.js`) |
 | **API fuzzing** (Schemathesis against the generated spec) | no input the spec allows makes the server answer 5xx or an undeclared shape | business rules | **local**: `node scripts/fuzz/schemathesis.mjs` ([below](#api-fuzzing)) |
 | **Mutation testing** (Stryker) | the tests fail when the code is changed: they would notice a regression | that the code is right | **local / manual**: `npm run mutation` in `backend/`; never a CI gate ([below](#mutation-testing)) |
@@ -33,33 +33,34 @@ Found by them:
 
 ## Mutation testing
 
-Stryker (`backend/stryker.config.mjs`), manual and weekly, **not a CI gate**: a pass takes 5 to 30 minutes and a score is a
-trend, not a pass/fail. It tests a **copy** of `backend/` in `backend/.stryker-tmp/` (git-ignored), never the working tree, and runs only
+Stryker (`backend/stryker.config.mjs`), manual and weekly (the `mutation` job in [weekly.yml](../.github/workflows/weekly.yml), which
+fails below a total score of 90), **not a per-push gate**: a full pass takes up to 30 minutes. It tests a **copy** of `backend/` in `backend/.stryker-tmp/` (git-ignored), never the working tree, and runs only
 the tests that exercise the targets (`vitest.mutation.config.js`). It is incremental: `npm run mutation` re-tests only mutants whose
 code or tests changed (`reports/stryker-incremental.json`, git-ignored). One file: `npm run mutation -- --mutate src/utils/ssrf.js`.
 
-Targets and scores, first run then now (killed or timed out of all mutants):
+Targets and scores, first run then now (killed or timed out of all mutants; the run is saved in
+[docs/evidence/mutation/phase5-scores.txt](evidence/mutation/phase5-scores.txt)):
 
 | File | First | Now | Note |
 |---|---|---|---|
-| `policies/ownership.js` | 77.3% | 88.6% | |
+| `policies/ownership.js` | 77.3% | **100%** | Phase 5: the role and resource tables became call-time functions, so Stryker can switch them (they were module-load constants it cannot toggle) |
 | `policies/membership.js` | 89.7% | 89.7% | |
 | `policies/references.js` | 83.7% | 95.9% | |
 | **policies/** | 83.3% | **91.7%** | target 80% met |
 | `middleware/rateLimit.js` (the limiter) | 61.8% | **97.7%** | target 80% met |
-| `utils/ssrf.js` | 51.2% | **80.4%** | target 80% met (security code) |
+| `utils/ssrf.js` | 51.2% | **90.6%** | Phase 5 target 90% met (security code); tables made call-time functions, short number hosts tested |
 | `utils/webhookCrypto.js` (signing) | 80.5% | 93.9% | |
-| `middleware/idempotency.js` | 84.8% | 84.8% | |
-| `services/outboxService.js` | 60.0% | 66.7% | below 80%: every survivor is a module-level table, see below |
+| `middleware/idempotency.js` | 84.8% | **93.9%** | Phase 5: no-user 400, an answer too large for `saveInside`, the replay Content-Type and the OpenAPI flag are tested |
+| `services/outboxService.js` | 60.0% | **93.6%** | Phase 5: the past-tense table became a call-time function; the 2 survivors are the `eventType` arrow and its `\W` regex |
+| **all targets** | | **92.7%** | the weekly job breaks below 90 |
 
 **Survivors accepted, and why.** Each class below is a reason, not an excuse; the numbers are from the final run.
 
-- **Module-level initialisers (static mutants).** Stryker's Vitest runner cannot switch a mutant that is evaluated when the module is
-  imported, so it reports it as surviving. These were checked **by hand**: applying the equivalent change and running the tests
-  fails them. `V4_BLOCKS` emptied: 74 ssrf tests fail; `BLOCKED_NAMES` and `BLOCKED_SUFFIXES` emptied: 13 fail;
-  `ORG_WIDE_ROLES` cleared: 3 ownership tests fail; the event-type table `PAST` emptied: 29 outbox tests fail. This covers about 50
-  of the 87 ssrf survivors, 5 of ownership's, all 10 of outboxService's, the arrow-function constants (`systemResolver`, `unsafe`,
-  `looksNumeric`, `isRetryable`, `newSecret`, `mac`) and the `idempotent: true` flag read once at route registration.
+- **Module-level initialisers (static mutants), fixed in Phase 5.** Stryker's Vitest runner cannot switch a mutant that is evaluated when
+  the module is imported, so it reported tables such as `V4_BLOCKS`, `BLOCKED_NAMES`, `ORG_WIDE_ROLES` and `PAST` as surviving even
+  though emptying them by hand failed 74, 13, 3 and 29 tests. They are now functions evaluated per call (`v4Blocks`, `blockedNames`,
+  `isOrgWide`, `past`), so the runner switches them and the tests kill them. What is left of this class: `systemResolver` (it needs a
+  real DNS answer) and the `eventType` arrow.
 - **Equivalent mutants.** `parts.length < 1` in `parseIPv4` (`split` never returns fewer than one part); the branches in
   `parseIPv6` that reject a malformed address *after* `isIP` has already accepted its shape (`!v4`, `extra !== undefined`,
   `all.length !== 8`); the `%` zone split (`parseInt` ignores what follows); `Bearer ` prefix test in the limiter (an unprefixed
@@ -102,7 +103,20 @@ Findings, each with a failing test first and then the fix:
    escape MongoDB 7.0.24's PCRE refuses. Now a `$regex` string (`tests/insights.test.js`). The end-to-end cases of that test were not
    red before the fix (the in-memory mongod accepts the pattern); the mechanism test is.
 
-Final run: 89 of 91 operations, **5,817 cases, all passing**. Limits to know about: Schemathesis warns that about 37 operations lack
+**Against the Docker stack (Phase 5).** The same spec was fuzzed through nginx on `:8080` against the compose stack (base file only:
+client, api, worker, ai on the fake provider, mongo, qdrant), signed in as a throwaway registered owner, with the `/api` rate limit
+raised for the run by a compose override kept outside the repo (a fuzzer would otherwise get 429s). All 92 operations, the chat and
+the brief included: **5,556 cases generated, 5,556 passed, 0 server errors**, and the api container logged no error-level line during
+the run. Output: [docs/evidence/fuzz/docker-stack-schemathesis.txt](evidence/fuzz/docker-stack-schemathesis.txt) (the token redacted).
+The same warnings apply (38 operations repeatedly 404 for lack of test data, 54 mostly rejected as invalid).
+
+```bash
+docker compose -f docker-compose.yml -f <override with RATE_LIMIT_MAX> up -d --build
+schemathesis run docs/openapi.json --url http://localhost:8080 --checks not_a_server_error,response_schema_conformance \
+  --header "Authorization: Bearer <access token of a registered user>" --max-examples 25 --workers 1
+```
+
+Earlier run against the bench database: 89 of 91 operations, **5,817 cases, all passing**. Limits to know about: Schemathesis warns that about 37 operations lack
 test data (a random id is a 404 almost every time), about 52 operations are mostly rejected as invalid (the spec describes an
 ObjectId and refined fields as plain strings), one operation only ever sees 401 or 403, one is rate limited. So the fuzzer
 exercises validation paths far more than business paths.

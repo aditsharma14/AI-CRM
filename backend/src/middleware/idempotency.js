@@ -7,7 +7,10 @@ import { idempotencyHeader } from '../schemas/idempotency.js'
 import { claim, complete, hashBody, release, storable } from '../services/idempotencyService.js'
 import { asyncHandler, badRequest, envelope, zodIssuesMessage } from '../utils/http.js'
 
-const JSON_TYPE = 'application/json; charset=utf-8'
+/** @returns {string} */
+function jsonType() {
+  return 'application/json; charset=utf-8'
+}
 
 /**
  * The headers a replay repeats: Content-Type and Location. Never Set-Cookie: a replay must not hand out a session.
@@ -15,7 +18,7 @@ const JSON_TYPE = 'application/json; charset=utf-8'
  * @returns {Record<string, string>}
  */
 function replayHeaders(res) {
-  const headers = { 'Content-Type': String(res.get('Content-Type') ?? JSON_TYPE) }
+  const headers = { 'Content-Type': String(res.get('Content-Type') ?? jsonType()) }
   const location = res.get('Location')
   return location ? { ...headers, Location: String(location) } : headers
 }
@@ -25,7 +28,9 @@ function replayHeaders(res) {
  * @param {number} status
  * @returns {boolean}
  */
-const isRetryable = (status) => status >= 500 || status === 429
+function isRetryable(status) {
+  return status >= 500 || status === 429
+}
 
 export function idempotent() {
   const handler = asyncHandler(async (req, res, next) => {
@@ -56,7 +61,7 @@ export function idempotent() {
       saveInside:
         (/** @type {number} */ status) =>
         async (/** @type {unknown} */ data, /** @type {import('mongoose').ClientSession} */ session) => {
-          const answer = storable(status, envelope(data), { 'Content-Type': JSON_TYPE })
+          const answer = storable(status, envelope(data), { 'Content-Type': jsonType() })
           if (!answer) return
           await complete(id, answer, { session })
           savedStatus = status

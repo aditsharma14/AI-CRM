@@ -27,11 +27,16 @@ export default defineConfig({
     // wiring exercised through these same HTTP tests.
     coverage: {
       provider: 'v8',
-      include: ['src/services/**', 'src/policies/**', 'src/utils/**'],
+      include: ['src/services/**', 'src/policies/**', 'src/utils/**', 'src/middleware/**', 'src/routes/**'],
       reporter: ['text', 'json-summary'],
       // CI gate (the backend job runs test:coverage): src/services line coverage was 99.65% when this was
       // set (S1.6); this is that minus 1. Raise it with coverage, never lower it to make a change pass.
-      thresholds: { 'src/services/**': { lines: 98.65 } },
+      thresholds: {
+        'src/services/**': { lines: 98.65 },
+        // Phase 5: measured 98.99% and 100% (docs/evidence/baseline/backend-coverage-phase5.txt); raise, never lower.
+        'src/middleware/**': { lines: 95 },
+        'src/routes/**': { lines: 95 },
+      },
     },
   },
 })

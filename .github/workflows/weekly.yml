@@ -29,6 +29,27 @@ jobs:
       - run: npx vitest run tests/backup.test.js
         working-directory: backend
 
+  # Mutation testing of the security-critical code (ssrf, idempotency, ownership, outbox, limiter, webhook signing): the
+  # run fails when the total score falls below 90 (`thresholds.break` in backend/stryker.config.mjs). Survivors are
+  # classified in docs/testing.md#mutation-testing. A full pass takes about 30 minutes, so it is weekly, never per push.
+  mutation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+      - run: npm ci
+        working-directory: backend
+      - run: npm run mutation
+        working-directory: backend
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: mutation-report
+          path: backend/reports/mutation/
+
   # The real-model evals (ADR 0033): the lead brief and the agent against Groq's free tier. It needs the repository secret
   # GROQ_API_KEY; without it every step is skipped and the job is green, so a fork or an unconfigured repo is not red.
   # The results are uploaded as an artifact, never committed by CI: copy a run you want to keep into AI/evals/results/.

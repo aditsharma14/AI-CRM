@@ -21,13 +21,23 @@ const OWNER_FIELD = {
 }
 
 // Roles that act org-wide. Members are narrowed to records they own.
-/** @type {ReadonlySet<string>} */
-const ORG_WIDE_ROLES = new Set(['owner', 'admin', 'manager'])
+/**
+ * @param {string} role
+ * @returns {boolean} Roles that see and change the whole org's records.
+ */
+function isOrgWide(role) {
+  return ['owner', 'admin', 'manager'].includes(role)
+}
 
 // A note's author is a fact about who wrote it, not an assignment — nobody
 // reassigns it.
-/** @type {ReadonlySet<OwnedResource>} */
-const NEVER_REASSIGNED = new Set(['note'])
+/**
+ * @param {string} resource
+ * @returns {boolean} A note's author is never reassignable, by anyone.
+ */
+function neverReassigned(resource) {
+  return ['note'].includes(resource)
+}
 
 /**
  * @param {OwnedResource} resource
@@ -55,7 +65,7 @@ export function ownerField(resource) {
  */
 export function scopeFor(user, resource, action) {
   const field = ownerField(resource)
-  if (action === 'read' || ORG_WIDE_ROLES.has(user.role)) return {}
+  if (action === 'read' || isOrgWide(user.role)) return {}
   return { [field]: user.id }
 }
 
@@ -65,7 +75,7 @@ export function scopeFor(user, resource, action) {
  * @returns {boolean}
  */
 export function canReassign(user, resource) {
-  return ORG_WIDE_ROLES.has(user.role) && !NEVER_REASSIGNED.has(resource)
+  return isOrgWide(user.role) && !neverReassigned(resource)
 }
 
 /**

@@ -14,7 +14,13 @@ import { badRequest } from './http.js'
 const systemResolver = async (hostname) =>
   (await dnsLookup(hostname, { all: true, verbatim: true })).map((a) => a.address)
 
-const unsafe = (/** @type {string} */ message) => badRequest(message, 'UNSAFE_URL')
+/**
+ * @param {string} message
+ * @returns {import('./http.js').AppError}
+ */
+function unsafe(message) {
+  return badRequest(message, 'UNSAFE_URL')
+}
 
 /**
  * @param {string} part
@@ -90,23 +96,25 @@ function parseIPv6(text) {
   return all.flatMap((g) => [g >> 8, g & 255])
 }
 
-/** [first address, prefix length, why]. */
-const V4_BLOCKS = /** @type {[number[], number, string][]} */ ([
-  [[0, 0, 0, 0], 8, 'this network'],
-  [[10, 0, 0, 0], 8, 'private (10.0.0.0/8)'],
-  [[100, 64, 0, 0], 10, 'carrier-grade NAT (100.64.0.0/10)'],
-  [[127, 0, 0, 0], 8, 'loopback'],
-  [[169, 254, 0, 0], 16, 'link-local and cloud metadata (169.254.0.0/16)'],
-  [[172, 16, 0, 0], 12, 'private (172.16.0.0/12)'],
-  [[192, 0, 0, 0], 24, 'IETF protocol assignments'],
-  [[192, 0, 2, 0], 24, 'documentation'],
-  [[192, 168, 0, 0], 16, 'private (192.168.0.0/16)'],
-  [[198, 18, 0, 0], 15, 'benchmarking'],
-  [[198, 51, 100, 0], 24, 'documentation'],
-  [[203, 0, 113, 0], 24, 'documentation'],
-  [[224, 0, 0, 0], 4, 'multicast'],
-  [[240, 0, 0, 0], 4, 'reserved and broadcast'],
-])
+/** @returns {[number[], number, string][]} [first address, prefix length, why]; built per call so the mutation tests can switch it. */
+function v4Blocks() {
+  return [
+    [[0, 0, 0, 0], 8, 'this network'],
+    [[10, 0, 0, 0], 8, 'private (10.0.0.0/8)'],
+    [[100, 64, 0, 0], 10, 'carrier-grade NAT (100.64.0.0/10)'],
+    [[127, 0, 0, 0], 8, 'loopback'],
+    [[169, 254, 0, 0], 16, 'link-local and cloud metadata (169.254.0.0/16)'],
+    [[172, 16, 0, 0], 12, 'private (172.16.0.0/12)'],
+    [[192, 0, 0, 0], 24, 'IETF protocol assignments'],
+    [[192, 0, 2, 0], 24, 'documentation'],
+    [[192, 168, 0, 0], 16, 'private (192.168.0.0/16)'],
+    [[198, 18, 0, 0], 15, 'benchmarking'],
+    [[198, 51, 100, 0], 24, 'documentation'],
+    [[203, 0, 113, 0], 24, 'documentation'],
+    [[224, 0, 0, 0], 4, 'multicast'],
+    [[240, 0, 0, 0], 4, 'reserved and broadcast'],
+  ]
+}
 
 /**
  * @param {number[]} bytes
@@ -116,7 +124,7 @@ function classifyV4(bytes) {
   const n = (/** @type {number[]} */ b) =>
     (b[0] ?? 0) * 256 ** 3 + (b[1] ?? 0) * 256 ** 2 + (b[2] ?? 0) * 256 + (b[3] ?? 0)
   const value = n(bytes)
-  for (const [base, prefix, why] of V4_BLOCKS) {
+  for (const [base, prefix, why] of v4Blocks()) {
     const size = 2 ** (32 - prefix)
     if (Math.floor(value / size) === Math.floor(n(base) / size)) return why
   }
@@ -162,8 +170,14 @@ export function classifyAddress(address) {
 }
 
 /** Names that mean "this machine or the cloud's metadata service", whatever they resolve to. */
-const BLOCKED_NAMES = ['localhost', 'metadata', 'metadata.google.internal', 'instance-data']
-const BLOCKED_SUFFIXES = ['.localhost', '.internal', '.local', '.localdomain', '.home.arpa']
+/** @returns {string[]} */
+function blockedNames() {
+  return ['localhost', 'metadata', 'metadata.google.internal', 'instance-data']
+}
+/** @returns {string[]} */
+function blockedSuffixes() {
+  return ['.localhost', '.internal', '.local', '.localdomain', '.home.arpa']
+}
 
 /**
  * @param {string} hostname
@@ -172,7 +186,7 @@ const BLOCKED_SUFFIXES = ['.localhost', '.internal', '.local', '.localdomain', '
 function blockedName(hostname) {
   const lower = hostname.toLowerCase()
   const name = lower.endsWith('.') ? lower.slice(0, -1) : lower
-  if (BLOCKED_NAMES.includes(name) || BLOCKED_SUFFIXES.some((s) => name.endsWith(s))) return 'internal name'
+  if (blockedNames().includes(name) || blockedSuffixes().some((s) => name.endsWith(s))) return 'internal name'
   return null
 }
 
@@ -189,14 +203,12 @@ function literalOf(host) {
  * @param {string} host
  * @returns {boolean}
  */
-const looksNumeric = (host) =>
-  host
-    .split('.')
-    .every(
-      (p) =>
-        p.length > 0 &&
-        isDigits(p.toLowerCase().startsWith('0x') ? p.slice(2) : p, p.toLowerCase().startsWith('0x') ? 16 : 10),
-    )
+function looksNumeric(host) {
+  return host.split('.').every((p) => {
+    const hex = p.toLowerCase().startsWith('0x')
+    return p.length > 0 && isDigits(hex ? p.slice(2) : p, hex ? 16 : 10)
+  })
+}
 
 /**
  * Resolves a name and requires every answer to be public (one private answer among public ones is refused too: the

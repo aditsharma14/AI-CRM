@@ -138,7 +138,11 @@ intended; until then a red `visual` is read, and fixed forward, like any other.
 
 The backend job fails if **`src/services` line coverage drops below 98.65%** (`coverage.thresholds` in
 [backend/vitest.config.js](../backend/vitest.config.js)). That's the 99.65% measured when the gate was set (S1.6),
-minus 1. When coverage rises, raise the threshold with it; never lower it to make a change pass.
+minus 1. Since the 97-98 plan's Phase 5 it also fails below **95% lines in `src/middleware` and in `src/routes`** (measured 98.99%
+and 100%: [docs/evidence/baseline/backend-coverage-phase5.txt](evidence/baseline/backend-coverage-phase5.txt)). The frontend job runs
+`npm run test:coverage` and fails below **90% lines or 85% branches** over all of `src` except `src/demo` (measured 94.47% and 87.54%:
+[docs/evidence/baseline/frontend-coverage-phase5.txt](evidence/baseline/frontend-coverage-phase5.txt)); the AI job gates at 95%.
+When coverage rises, raise the threshold with it; never lower it to make a change pass.
 
 The README shows two static shields.io badges for `src/services`: **line** coverage (the gated number) and
 **branch** coverage (not gated), so the line number isn't read as the whole story. The badges are the one place the

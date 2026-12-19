@@ -8,22 +8,28 @@ import { currentTraceparent } from '../telemetry/tracing.js'
 /** @typedef {import('mongoose').Types.ObjectId} ObjectId */
 
 /** The audit log's action word, as an event's past tense. */
-const PAST = /** @type {Record<string, string>} */ ({
-  create: 'created',
-  update: 'updated',
-  delete: 'deleted',
-  convert: 'converted',
-  toggle: 'toggled',
-  close: 'closed',
-  'move-stage': 'stage_changed',
-})
+/**
+ * @param {string} action
+ * @returns {string | undefined}
+ */
+function past(action) {
+  return /** @type {Record<string, string>} */ ({
+    create: 'created',
+    update: 'updated',
+    delete: 'deleted',
+    convert: 'converted',
+    toggle: 'toggled',
+    close: 'closed',
+    'move-stage': 'stage_changed',
+  })[action]
+}
 
 /**
  * @param {string} entityType
  * @param {string} action
  * @returns {string} e.g. "lead.created"
  */
-export const eventType = (entityType, action) => `${entityType}.${PAST[action] ?? action.replace(/\W+/g, '_')}`
+export const eventType = (entityType, action) => `${entityType}.${past(action) ?? action.replace(/\W+/g, '_')}`
 
 /**
  * @param {unknown} doc

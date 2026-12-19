@@ -1,0 +1,168 @@
+Schemathesis v4.36.4
+--------------------
+
+ ?  Loaded specification from docs/openapi.json (in 0.91s)
+
+     Base URL:         http://localhost:8080
+     Specification:    Open API 3.1.0
+     Operations:       92 selected / 92 total
+
+ ?  API capabilities:
+
+     Supports NULL byte in headers:                            ?
+     Accepts backslash and control characters in URL paths:    ?
+
+ ?   Examples (in 0.12s)
+
+     ?  92 skipped
+
+ ?  Coverage (in 123.65s)
+
+     ? 92 passed
+
+ ?  Fuzzing (in 64.28s)
+
+     ? 92 passed
+
+=================================== WARNINGS ===================================
+
+Authentication failed: 2 operations returned only 401/403 responses
+
+401 Unauthorized (2 operations):
+  - POST /api/v1/auth/login
+  - POST /api/v1/auth/refresh
+
+? Ensure valid authentication credentials are set via `--auth` or `-H`
+
+Missing test data: 38 operations repeatedly returned 404 Not Found, preventing tests from reaching your API's core logic
+
+  - DELETE /api/v1/activities/{id}
+  - DELETE /api/v1/ai/chat/messages/{id}/feedback
+  - DELETE /api/v1/ai/chat/threads/{id}
+  - DELETE /api/v1/contacts/{id}
+  - DELETE /api/v1/deals/{id}
+  - DELETE /api/v1/integrations/webhooks/{id}
+  - DELETE /api/v1/leads/{id}
+  - DELETE /api/v1/notes/{id}
+  - DELETE /api/v1/org/email-templates/{id}
+  - DELETE /api/v1/org/teams/{id}
+  - GET /api/v1/activities/{id}
+  - GET /api/v1/ai/chat/threads/{id}
+  - GET /api/v1/contacts/{id}
+  - GET /api/v1/deals/{id}
+  - GET /api/v1/imports/{id}
+  - GET /api/v1/integrations/webhooks/{id}/deliveries
+  - GET /api/v1/leads/{id}
+  - GET /api/v1/notes/{id}
+  - PATCH /api/v1/activities/{id}
+  - PATCH /api/v1/activities/{id}/toggle-status
+  - PATCH /api/v1/contacts/{id}
+  - PATCH /api/v1/deals/{id}
+  - PATCH /api/v1/deals/{id}/move-stage
+  - PATCH /api/v1/integrations/webhooks/{id}
+  - PATCH /api/v1/leads/{id}
+  - PATCH /api/v1/notes/{id}
+  - PATCH /api/v1/notifications/{id}/read
+  - PATCH /api/v1/org/email-templates/{id}
+  - PATCH /api/v1/org/teams/{id}
+  - POST /api/v1/ai/agent/actions/{id}/confirm
+  - POST /api/v1/ai/agent/actions/{id}/reject
+  - POST /api/v1/ai/chat/messages/{id}/feedback
+  - POST /api/v1/ai/leads/{id}/brief
+  - POST /api/v1/imports/{id}/apply
+  - POST /api/v1/imports/{id}/preview
+  - POST /api/v1/integrations/webhooks/{id}/deliveries/purge-dead
+  - POST /api/v1/integrations/webhooks/{id}/rotate-secret
+  - POST /api/v1/leads/{id}/convert
+
+? Schemathesis found no operation that creates this data - create it outside the test run and provide the identifiers in your config file
+
+Schema validation mismatch: 54 operations mostly rejected generated data due to validation errors, indicating schema constraints don't match API validation
+
+  - DELETE /api/v1/activities/{id}
+  - DELETE /api/v1/ai/chat/messages/{id}/feedback
+  - DELETE /api/v1/ai/chat/threads/{id}
+  - DELETE /api/v1/companies/{id}
+  - DELETE /api/v1/contacts/{id}
+  - DELETE /api/v1/deals/{id}
+  - DELETE /api/v1/integrations/webhooks/{id}
+  - DELETE /api/v1/leads/{id}
+  - DELETE /api/v1/notes/{id}
+  - DELETE /api/v1/org/email-templates/{id}
+  - DELETE /api/v1/org/members/{id}
+  - DELETE /api/v1/org/teams/{id}
+  - GET /api/v1/activities/{id}
+  - GET /api/v1/ai/chat/threads/{id}
+  - GET /api/v1/ai/jobs/{jobId}
+  - GET /api/v1/companies/{id}
+  - GET /api/v1/contacts/{id}
+  - GET /api/v1/deals/{id}
+  - GET /api/v1/imports/{id}
+  - GET /api/v1/integrations/webhooks/{id}/deliveries
+  - GET /api/v1/leads/{id}
+  - GET /api/v1/notes/{id}
+  - PATCH /api/v1/activities/{id}
+  - PATCH /api/v1/activities/{id}/toggle-status
+  - PATCH /api/v1/companies/{id}
+  - PATCH /api/v1/contacts/{id}
+  - PATCH /api/v1/deals/{id}
+  - PATCH /api/v1/deals/{id}/move-stage
+  - PATCH /api/v1/integrations/webhooks/{id}
+  - PATCH /api/v1/leads/{id}
+  - PATCH /api/v1/notes/{id}
+  - PATCH /api/v1/notifications/{id}/read
+  - PATCH /api/v1/org/email-templates/{id}
+  - PATCH /api/v1/org/me/password
+  - PATCH /api/v1/org/members/{id}/role
+  - PATCH /api/v1/org/pipeline-stages
+  - PATCH /api/v1/org/teams/{id}
+  - POST /api/v1/ai/agent/actions/{id}/confirm
+  - POST /api/v1/ai/agent/actions/{id}/reject
+  - POST /api/v1/ai/chat/messages/{id}/feedback
+  - POST /api/v1/ai/leads/{id}/brief
+  - POST /api/v1/auth/accept-invite
+  - POST /api/v1/auth/register-org
+  - POST /api/v1/auth/reset-password
+  - POST /api/v1/deals
+  - POST /api/v1/imports
+  - POST /api/v1/imports/{id}/apply
+  - POST /api/v1/imports/{id}/preview
+  - POST /api/v1/integrations/webhooks
+  - POST /api/v1/integrations/webhooks/{id}/deliveries/purge-dead
+  - POST /api/v1/integrations/webhooks/{id}/deliveries/{deliveryId}/redeliver
+  - POST /api/v1/integrations/webhooks/{id}/rotate-secret
+  - POST /api/v1/leads/{id}/convert
+  - POST /api/v1/notes
+
+? Check your schema constraints - API validation may be stricter than documented
+
+Unmatched filters: 1 filter matched no API operations
+
+  - --exclude-path-regex '^C:/Program Files/Git/api/v1/ai/chat$'
+
+? Check the filter for a typo, or update it if the operation was renamed
+
+=================================== SUMMARY ====================================
+
+API Operations:
+  Selected: 92/92
+  Tested: 92
+
+Test Phases:
+  ?  Examples
+  ? Coverage
+  ? Fuzzing
+  ?  Stateful (not applicable)
+
+Warnings:
+  ?? Authentication failed: 2 operations returned only 401/403 responses
+  ?? Missing test data: 38 operations repeatedly returned 404 responses
+  ?? Schema validation mismatch: 54 operations mostly rejected generated data
+  ?? Unmatched filters: 1 filter matched no API operations
+
+Test cases:
+  5556 generated, 5556 passed
+
+Seed: 166025801445753897720476425072662538512
+
+============================ 4 warnings in 188.31s =============================

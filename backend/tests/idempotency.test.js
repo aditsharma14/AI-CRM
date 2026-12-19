@@ -385,9 +385,42 @@ describe('the middleware on its own', () => {
     expect(retry.status).toBe(202)
     expect(retry.headers.location).toBe('/thing/42')
     expect(retry.headers['content-type']).toBe(first.headers['content-type'])
+    expect(retry.headers['content-type']).toBe('application/json; charset=utf-8')
     expect(retry.headers['set-cookie']).toBeUndefined()
     expect(retry.headers['x-other']).toBeUndefined()
     expect(retry.text).toBe(first.text)
+  })
+
+  it('marks its handler for the OpenAPI generator, which documents the Idempotency-Key header from it', () => {
+    expect(idempotent().idempotent).toBe(true)
+  })
+
+  it('a request with a key but no signed-in user is a 400, never a claim', async () => {
+    const bare = express()
+    bare.use(express.json())
+    bare.post(
+      '/thing',
+      idempotent(),
+      asyncHandler((req, res) => apiResponse(res, { ok: true })),
+    )
+    bare.use(errorHandler)
+    const res = await request(bare).post('/thing').set('Idempotency-Key', randomUUID()).send({})
+    expect([res.status, res.body.error.code, res.body.error.message]).toEqual([
+      400,
+      'BAD_REQUEST',
+      'Idempotency needs a signed-in user.',
+    ])
+    expect(await IdempotencyRecord.countDocuments()).toBe(0)
+  })
+
+  it('saveInside with an answer too large to store saves nothing and does not fail the request', async () => {
+    const big = { text: 'x'.repeat(70 * 1024) }
+    const mini = miniApp(async (req, res) => {
+      await req.idempotency.saveInside(200)(big, null)
+      apiResponse(res, { ok: true })
+    })
+    const res = await request(mini).post('/thing').set('Idempotency-Key', randomUUID()).send({})
+    expect(res.status).toBe(200)
   })
 
   it('a body hashed with its keys sorted: the same fields in another order replay', async () => {
