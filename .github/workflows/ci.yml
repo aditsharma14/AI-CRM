@@ -212,7 +212,8 @@ jobs:
           WORKERS: 2
       # Email through a real SMTP server: the mail overlay adds Mailpit and recreates the api with email on, then
       # smoke-mail.mjs registers, verifies, resets a password and accepts an invite from the mailed links.
-      - run: docker compose -f docker-compose.yml -f docker-compose.mail.yml up -d --wait mailpit api
+      # The client (nginx) is recreated with the api: it resolves the api's address once, when it starts.
+      - run: docker compose -f docker-compose.yml -f docker-compose.mail.yml up -d --force-recreate --wait mailpit api client
       - run: node scripts/smoke-mail.mjs http://localhost:8080 http://localhost:8025
       - if: failure()
         run: docker compose ps -a && docker compose logs --no-color

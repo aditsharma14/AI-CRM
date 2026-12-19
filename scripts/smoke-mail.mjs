@@ -46,7 +46,10 @@ const email = `mail-${stamp}@smoke.test`
 const password = 'correct-horse-battery'
 
 const reg = await call('POST', '/auth/register-org', { orgName: `Mail ${stamp}`, name: 'Mia', email, password })
-check(reg.status === 202 && reg.body.data.verificationRequired === true, 'register answers 202 and needs verification')
+check(
+  reg.status === 202 && reg.body?.data?.verificationRequired === true,
+  `register answers 202 and needs verification (got ${reg.status} ${JSON.stringify(reg.body?.error ?? null)})`,
+)
 const first = await mailed(email, /verify-email\?token=([0-9a-f]{64})/)
 check(Boolean(first), 'the verification mail arrived through SMTP')
 
