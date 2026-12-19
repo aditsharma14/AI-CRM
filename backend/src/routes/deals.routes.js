@@ -1,8 +1,9 @@
+// @ts-check
 // Deal CRUD + move-stage (moving into won/lost closes the deal). Create and move-stage take an Idempotency-Key.
 import { Router } from 'express'
 
-import { auth } from '../middleware/auth.js'
-import { requirePermission, validate } from '../middleware/guards.js'
+import { actorOf, auth } from '../middleware/auth.js'
+import { param, requirePermission, validate, validatedQuery } from '../middleware/guards.js'
 import { idempotent } from '../middleware/idempotency.js'
 import { idParam } from '../schemas/common.js'
 import { dealBoardQuery, dealCreate, dealListQuery, dealMoveStage, dealUpdate } from '../schemas/deals.js'
@@ -17,7 +18,7 @@ router.get(
   requirePermission('crm', 'read'),
   validate({ query: dealListQuery }),
   asyncHandler(async (req, res) => {
-    const { items, meta } = await dealsService.list(req.user, req.query)
+    const { items, meta } = await dealsService.list(actorOf(req), validatedQuery(req))
     apiResponse(res, items, meta)
   }),
 )
@@ -27,14 +28,14 @@ router.get(
   '/board',
   requirePermission('crm', 'read'),
   validate({ query: dealBoardQuery }),
-  asyncHandler(async (req, res) => apiResponse(res, await dealsService.board(req.user, req.query))),
+  asyncHandler(async (req, res) => apiResponse(res, await dealsService.board(actorOf(req), validatedQuery(req)))),
 )
 
 router.get(
   '/:id',
   requirePermission('crm', 'read'),
   validate({ params: idParam }),
-  asyncHandler(async (req, res) => apiResponse(res, await dealsService.getById(req.user, req.params.id))),
+  asyncHandler(async (req, res) => apiResponse(res, await dealsService.getById(actorOf(req), param(req, 'id')))),
 )
 
 router.post(
@@ -43,7 +44,7 @@ router.post(
   validate({ body: dealCreate }),
   idempotent(),
   asyncHandler(async (req, res) => {
-    apiResponse(res, await dealsService.create(req.user, req.body), null, 201)
+    apiResponse(res, await dealsService.create(actorOf(req), req.body), null, 201)
   }),
 )
 
@@ -51,7 +52,9 @@ router.patch(
   '/:id',
   requirePermission('crm', 'write'),
   validate({ params: idParam, body: dealUpdate }),
-  asyncHandler(async (req, res) => apiResponse(res, await dealsService.update(req.user, req.params.id, req.body))),
+  asyncHandler(async (req, res) =>
+    apiResponse(res, await dealsService.update(actorOf(req), param(req, 'id'), req.body)),
+  ),
 )
 
 router.delete(
@@ -59,7 +62,7 @@ router.delete(
   requirePermission('crm', 'delete'),
   validate({ params: idParam }),
   asyncHandler(async (req, res) => {
-    await dealsService.remove(req.user, req.params.id)
+    await dealsService.remove(actorOf(req), param(req, 'id'))
     apiResponse(res, null)
   }),
 )
@@ -71,7 +74,7 @@ router.patch(
   idempotent(),
   asyncHandler(async (req, res) => {
     const { stageKey, wonLostReason, fields } = req.body
-    apiResponse(res, await dealsService.moveStage(req.user, req.params.id, stageKey, wonLostReason, fields))
+    apiResponse(res, await dealsService.moveStage(actorOf(req), param(req, 'id'), stageKey, wonLostReason, fields))
   }),
 )
 

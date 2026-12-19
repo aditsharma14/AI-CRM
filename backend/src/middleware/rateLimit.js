@@ -1,3 +1,4 @@
+// @ts-check
 // The /api rate limiter: a fixed window per visitor, counted in MongoDB so every API instance spends one budget. The visitor
 // is the signed-in user when the access token verifies, else the address (`req.ip`, which honours TRUST_PROXY).
 // Limits of 20 and more are counted IN PROCESS and flushed to MongoDB in batches (one atomic $inc per visitor per batch,
@@ -42,7 +43,10 @@ function visitor(req) {
  * @returns {Promise<number>}
  */
 async function add(id, window, windowMs, by) {
-  const filter = { _id: id }
+  // The counter's _id is the string `<visitor>:<window>` (the model declares it so); the driver's Document type says ObjectId.
+  const filter = /** @type {import('mongodb').Filter<import('mongodb').Document>} */ (
+    /** @type {unknown} */ ({ _id: id })
+  )
   const update = {
     $inc: { count: by },
     $setOnInsert: { expiresAt: new Date((window + 1) * windowMs + SLACK_MS) },
@@ -74,7 +78,7 @@ async function add(id, window, windowMs, by) {
 /** @type {Map<string, Local>} */
 const local = new Map()
 const FLUSH_EVERY_MS = 1000
-/** @type {NodeJS.Timeout | undefined} */
+/** @type {ReturnType<typeof setTimeout> | undefined} */
 let timer
 
 function failOpen(/** @type {unknown} */ err, /** @type {{ warn: Function } | undefined} */ log) {

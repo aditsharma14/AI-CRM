@@ -1,3 +1,4 @@
+// @ts-check
 // Register org, login, refresh, logout, accept invite, password reset.
 import { Router } from 'express'
 
@@ -14,15 +15,23 @@ const router = Router()
 const REFRESH_COOKIE = 'refreshToken'
 const REFRESH_COOKIE_PATH = '/api/v1/auth'
 
-/** Read per response, so the lifetime always matches REFRESH_TOKEN_TTL (validated at boot in config). */
+/**
+ * Read per response, so the lifetime always matches REFRESH_TOKEN_TTL (validated at boot in config).
+ * @returns {import('express').CookieOptions}
+ */
 const cookieOptions = () => ({
   httpOnly: true,
   secure: env.nodeEnv === 'production',
-  sameSite: 'strict',
+  sameSite: /** @type {const} */ ('strict'),
   path: REFRESH_COOKIE_PATH,
   maxAge: ttlToMs(env.refreshTokenTtl),
 })
 
+/**
+ * @param {import('express').Response} res
+ * @param {{ accessToken: string, rawRefresh: string, user: unknown }} session
+ * @returns {import("express").Response}
+ */
 function sendSession(res, { accessToken, rawRefresh, user }) {
   res.cookie(REFRESH_COOKIE, rawRefresh, cookieOptions())
   return apiResponse(res, { accessToken, user })

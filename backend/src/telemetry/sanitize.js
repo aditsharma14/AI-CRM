@@ -1,3 +1,4 @@
+// @ts-check
 // What may leave the process in a span: an allowlist enforced on the way out, because a span can't be edited once it
 // has ended (a SpanProcessor sees it read-only). The collector repeats the rule (observability/otel-collector.yml).
 
@@ -48,10 +49,10 @@ const PHONE = /\+?\d[\d\s().-]{8,}\d/g
  * @returns {string}
  */
 export function cleanUrl(raw) {
-  const noQuery = raw.split(/[?#]/)[0]
+  const noQuery = raw.split(/[?#]/)[0] ?? ''
   const m = /^([a-z][a-z0-9+.-]*:\/\/)(?:[^/@]*@)?(.*)$/i.exec(noQuery)
-  const prefix = m ? m[1] : ''
-  const rest = m ? m[2] : noQuery
+  const prefix = m?.[1] ?? ''
+  const rest = m?.[2] ?? noQuery
   return (
     prefix +
     rest
@@ -113,7 +114,10 @@ export function sanitizeSpan(span) {
 }
 
 // A span name like "GET /api/v1/auth/reset/<token>" would carry the path; names are the method and route template.
-/** @param {string} name */
+/**
+ * @param {string} name
+ * @returns {string}
+ */
 function cleanUrlInName(name) {
   return name
     .split(' ')

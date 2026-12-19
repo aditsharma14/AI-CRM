@@ -274,8 +274,8 @@ Read in [backend/src/config/index.js](backend/src/config/index.js) (`GIT_COMMIT`
    ([conventions](docs/conventions.md#write-and-audit-entry-in-one-transaction)). Callbacks must be safe to rerun.
 7. Keep the envelope: throw `AppError` helpers; never hand-build error JSON or call `res.json` in routes. Log with `req.log`.
 8. Style: Prettier and sorted imports (both enforced), ESM, a one-line purpose comment per file, comments that explain *why*.
-9. **Types are JSDoc checked by `tsc` under `strict`.** No build step and no `any`. Files in `src/types`, `utils`,
-   `policies`, `schemas`, `models` and `services` must start with `// @ts-check`; routes, middleware and config aren't checked yet.
+9. **Types are JSDoc checked by `tsc` under `strict`.** No build step and no `any`. Every file in `backend/src` must start with `// @ts-check`
+   (`CHECKED_FOLDERS` is `['src']`, enforced by `scripts/check-ts-optin.js`).
    Request types come from Zod via `z.infer`. Patterns, escape hatches and the migration steps are in
    [docs/conventions.md](docs/conventions.md). The frontend opts in per file (test helpers, `constants.js`); same rules.
 

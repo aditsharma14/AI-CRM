@@ -1,3 +1,4 @@
+// @ts-check
 // Idempotency-Key on the writes a client may retry (docs/conventions.md#idempotency). Goes after validate(), so a
 // request that fails permission or validation never uses up its key. Captures the answer at res.json, which both
 // apiResponse() and errorHandler send through, so routes and the envelope stay as they are.
@@ -22,6 +23,7 @@ function replayHeaders(res) {
 /**
  * A 5xx or a 429 says "try again", so the key is freed for that retry instead of replaying the failure for 24 h.
  * @param {number} status
+ * @returns {boolean}
  */
 const isRetryable = (status) => status >= 500 || status === 429
 
@@ -33,6 +35,7 @@ export function idempotent() {
     if (!parsed.success) throw badRequest(zodIssuesMessage(parsed.error.issues), 'VALIDATION_ERROR')
     const key = parsed.data['idempotency-key']
 
+    if (!req.user) throw badRequest('Idempotency needs a signed-in user.', 'BAD_REQUEST')
     const claimed = await claim(req.user, {
       key,
       method: req.method,
@@ -46,15 +49,18 @@ export function idempotent() {
 
     const id = claimed.run
     // The status saved by saveInside() in a transaction that committed: nothing left to write at res.json.
+    /** @type {number | null} */
     let savedStatus = null
     req.idempotency = {
       // For a handler with its own transaction (lead convert): the done record commits or rolls back with its writes.
-      saveInside: (status) => async (data, session) => {
-        const answer = storable(status, envelope(data), { 'Content-Type': JSON_TYPE })
-        if (!answer) return
-        await complete(id, answer, { session })
-        savedStatus = status
-      },
+      saveInside:
+        (/** @type {number} */ status) =>
+        async (/** @type {unknown} */ data, /** @type {import('mongoose').ClientSession} */ session) => {
+          const answer = storable(status, envelope(data), { 'Content-Type': JSON_TYPE })
+          if (!answer) return
+          await complete(id, answer, { session })
+          savedStatus = status
+        },
     }
 
     const json = res.json.bind(res)

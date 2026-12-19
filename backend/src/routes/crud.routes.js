@@ -1,8 +1,9 @@
+// @ts-check
 // The generic CRUD factory for Contacts, Companies and Notes: one router each, mounted by app.js.
 import { Router } from 'express'
 
-import { auth } from '../middleware/auth.js'
-import { requirePermission, validate } from '../middleware/guards.js'
+import { actorOf, auth } from '../middleware/auth.js'
+import { param, requirePermission, validate, validatedQuery } from '../middleware/guards.js'
 import { idParam } from '../schemas/common.js'
 import {
   companyCreate,
@@ -21,6 +22,11 @@ import { crud as notesCrud } from '../services/notesService.js'
 import { apiResponse, asyncHandler } from '../utils/http.js'
 
 /** The five REST endpoints for one resource, behind auth, for app.js to mount at the resource's path. */
+/**
+ * @param {any} service
+ * @param {{ createSchema: import('zod').ZodType, updateSchema: import('zod').ZodType, listSchema: import('zod').ZodType }} schemas
+ * @returns {import('express').Router}
+ */
 function crudRouter(service, { createSchema, updateSchema, listSchema }) {
   const router = Router()
   router.use(auth)
@@ -30,7 +36,7 @@ function crudRouter(service, { createSchema, updateSchema, listSchema }) {
     requirePermission('crm', 'read'),
     validate({ query: listSchema }),
     asyncHandler(async (req, res) => {
-      const { items, meta } = await service.list(req.user, req.query)
+      const { items, meta } = await service.list(actorOf(req), validatedQuery(req))
       apiResponse(res, items, meta)
     }),
   )
@@ -39,7 +45,7 @@ function crudRouter(service, { createSchema, updateSchema, listSchema }) {
     '/:id',
     requirePermission('crm', 'read'),
     validate({ params: idParam }),
-    asyncHandler(async (req, res) => apiResponse(res, await service.getById(req.user, req.params.id))),
+    asyncHandler(async (req, res) => apiResponse(res, await service.getById(actorOf(req), param(req, 'id')))),
   )
 
   router.post(
@@ -47,7 +53,7 @@ function crudRouter(service, { createSchema, updateSchema, listSchema }) {
     requirePermission('crm', 'write'),
     validate({ body: createSchema }),
     asyncHandler(async (req, res) => {
-      apiResponse(res, await service.create(req.user, req.body), null, 201)
+      apiResponse(res, await service.create(actorOf(req), req.body), null, 201)
     }),
   )
 
@@ -55,7 +61,7 @@ function crudRouter(service, { createSchema, updateSchema, listSchema }) {
     '/:id',
     requirePermission('crm', 'write'),
     validate({ params: idParam, body: updateSchema }),
-    asyncHandler(async (req, res) => apiResponse(res, await service.update(req.user, req.params.id, req.body))),
+    asyncHandler(async (req, res) => apiResponse(res, await service.update(actorOf(req), param(req, 'id'), req.body))),
   )
 
   router.delete(
@@ -63,7 +69,7 @@ function crudRouter(service, { createSchema, updateSchema, listSchema }) {
     requirePermission('crm', 'delete'),
     validate({ params: idParam }),
     asyncHandler(async (req, res) => {
-      await service.remove(req.user, req.params.id)
+      await service.remove(actorOf(req), param(req, 'id'))
       apiResponse(res, null)
     }),
   )

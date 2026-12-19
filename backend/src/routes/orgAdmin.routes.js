@@ -1,9 +1,10 @@
+// @ts-check
 // Org profile, teams, members/roles, invites, pipeline & template config.
 import { Router } from 'express'
 
-import { auth } from '../middleware/auth.js'
+import { actorOf, auth } from '../middleware/auth.js'
 import { blockInDemo } from '../middleware/demo.js'
-import { requirePermission, validate } from '../middleware/guards.js'
+import { param, requirePermission, validate } from '../middleware/guards.js'
 import { idParam } from '../schemas/common.js'
 import {
   emailTemplateCreate,
@@ -27,7 +28,7 @@ router.use(auth)
 
 router.get(
   '/',
-  asyncHandler(async (req, res) => apiResponse(res, await orgAdminService.getOrg(req.user.orgId))),
+  asyncHandler(async (req, res) => apiResponse(res, await orgAdminService.getOrg(actorOf(req).orgId))),
 )
 
 router.patch(
@@ -35,14 +36,16 @@ router.patch(
   blockInDemo('Changing the workspace profile'),
   requirePermission('org', 'manage'),
   validate({ body: orgProfileUpdate }),
-  asyncHandler(async (req, res) => apiResponse(res, await orgAdminService.updateOrgProfile(req.user.orgId, req.body))),
+  asyncHandler(async (req, res) =>
+    apiResponse(res, await orgAdminService.updateOrgProfile(actorOf(req).orgId, req.body)),
+  ),
 )
 
 // ---- Members ----
 
 router.get(
   '/members',
-  asyncHandler(async (req, res) => apiResponse(res, await orgAdminService.listMembers(req.user.orgId))),
+  asyncHandler(async (req, res) => apiResponse(res, await orgAdminService.listMembers(actorOf(req).orgId))),
 )
 
 router.post(
@@ -51,7 +54,7 @@ router.post(
   requirePermission('members', 'manage'),
   validate({ body: memberInvite }),
   asyncHandler(async (req, res) => {
-    apiResponse(res, await orgAdminService.inviteMember(req.user, req.body), null, 201)
+    apiResponse(res, await orgAdminService.inviteMember(actorOf(req), req.body), null, 201)
   }),
 )
 
@@ -61,7 +64,7 @@ router.patch(
   requirePermission('members', 'manage'),
   validate({ params: idParam, body: memberRoleUpdate }),
   asyncHandler(async (req, res) => {
-    apiResponse(res, await orgAdminService.updateMemberRole(req.user, req.params.id, req.body.role))
+    apiResponse(res, await orgAdminService.updateMemberRole(actorOf(req), param(req, 'id'), req.body.role))
   }),
 )
 
@@ -71,7 +74,7 @@ router.delete(
   requirePermission('members', 'manage'),
   validate({ params: idParam }),
   asyncHandler(async (req, res) => {
-    await orgAdminService.removeMember(req.user, req.params.id)
+    await orgAdminService.removeMember(actorOf(req), param(req, 'id'))
     apiResponse(res, null)
   }),
 )
@@ -80,7 +83,7 @@ router.delete(
 
 router.get(
   '/teams',
-  asyncHandler(async (req, res) => apiResponse(res, await orgAdminService.listTeams(req.user.orgId))),
+  asyncHandler(async (req, res) => apiResponse(res, await orgAdminService.listTeams(actorOf(req).orgId))),
 )
 
 router.post(
@@ -89,7 +92,7 @@ router.post(
   requirePermission('members', 'manage'),
   validate({ body: teamCreate }),
   asyncHandler(async (req, res) =>
-    apiResponse(res, await orgAdminService.createTeam(req.user.orgId, req.body.name), null, 201),
+    apiResponse(res, await orgAdminService.createTeam(actorOf(req).orgId, req.body.name), null, 201),
   ),
 )
 
@@ -99,7 +102,7 @@ router.patch(
   requirePermission('members', 'manage'),
   validate({ params: idParam, body: teamUpdate }),
   asyncHandler(async (req, res) =>
-    apiResponse(res, await orgAdminService.updateTeam(req.user.orgId, req.params.id, req.body)),
+    apiResponse(res, await orgAdminService.updateTeam(actorOf(req).orgId, param(req, 'id'), req.body)),
   ),
 )
 
@@ -109,7 +112,7 @@ router.delete(
   requirePermission('members', 'manage'),
   validate({ params: idParam }),
   asyncHandler(async (req, res) => {
-    await orgAdminService.deleteTeam(req.user.orgId, req.params.id)
+    await orgAdminService.deleteTeam(actorOf(req).orgId, param(req, 'id'))
     apiResponse(res, null)
   }),
 )
@@ -118,7 +121,7 @@ router.delete(
 
 router.get(
   '/pipeline-stages',
-  asyncHandler(async (req, res) => apiResponse(res, await orgAdminService.getPipelineStages(req.user.orgId))),
+  asyncHandler(async (req, res) => apiResponse(res, await orgAdminService.getPipelineStages(actorOf(req).orgId))),
 )
 
 router.patch(
@@ -127,7 +130,7 @@ router.patch(
   requirePermission('pipeline', 'configure'),
   validate({ body: pipelineStagesUpdate }),
   asyncHandler(async (req, res) =>
-    apiResponse(res, await orgAdminService.updatePipelineStages(req.user.orgId, req.body)),
+    apiResponse(res, await orgAdminService.updatePipelineStages(actorOf(req).orgId, req.body)),
   ),
 )
 
@@ -135,7 +138,7 @@ router.patch(
 
 router.get(
   '/email-templates',
-  asyncHandler(async (req, res) => apiResponse(res, await orgAdminService.listEmailTemplates(req.user.orgId))),
+  asyncHandler(async (req, res) => apiResponse(res, await orgAdminService.listEmailTemplates(actorOf(req).orgId))),
 )
 
 router.post(
@@ -144,7 +147,7 @@ router.post(
   requirePermission('pipeline', 'configure'),
   validate({ body: emailTemplateCreate }),
   asyncHandler(async (req, res) =>
-    apiResponse(res, await orgAdminService.createEmailTemplate(req.user.orgId, req.body), null, 201),
+    apiResponse(res, await orgAdminService.createEmailTemplate(actorOf(req).orgId, req.body), null, 201),
   ),
 )
 
@@ -154,7 +157,7 @@ router.patch(
   requirePermission('pipeline', 'configure'),
   validate({ params: idParam, body: emailTemplateUpdate }),
   asyncHandler(async (req, res) =>
-    apiResponse(res, await orgAdminService.updateEmailTemplate(req.user.orgId, req.params.id, req.body)),
+    apiResponse(res, await orgAdminService.updateEmailTemplate(actorOf(req).orgId, param(req, 'id'), req.body)),
   ),
 )
 
@@ -164,7 +167,7 @@ router.delete(
   requirePermission('pipeline', 'configure'),
   validate({ params: idParam }),
   asyncHandler(async (req, res) => {
-    await orgAdminService.deleteEmailTemplate(req.user.orgId, req.params.id)
+    await orgAdminService.deleteEmailTemplate(actorOf(req).orgId, param(req, 'id'))
     apiResponse(res, null)
   }),
 )
@@ -174,7 +177,7 @@ router.delete(
 router.patch(
   '/me',
   validate({ body: profileUpdate }),
-  asyncHandler(async (req, res) => apiResponse(res, await orgAdminService.updateProfile(req.user.id, req.body))),
+  asyncHandler(async (req, res) => apiResponse(res, await orgAdminService.updateProfile(actorOf(req).id, req.body))),
 )
 
 router.patch(
@@ -182,7 +185,7 @@ router.patch(
   blockInDemo('Changing a password'),
   validate({ body: passwordChange }),
   asyncHandler(async (req, res) => {
-    await orgAdminService.changePassword(req.user.id, req.body)
+    await orgAdminService.changePassword(actorOf(req).id, req.body)
     apiResponse(res, null)
   }),
 )

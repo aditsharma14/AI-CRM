@@ -1,3 +1,4 @@
+// @ts-check
 // Rate limiter and the per-request logger (one JSON line per request, with a request id).
 import { randomUUID } from 'node:crypto'
 
@@ -8,7 +9,11 @@ import { httpDuration, httpRequests } from '../telemetry/metrics.js'
 
 // The path, not the route pattern: Express resets req.baseUrl when a handler fails, so the pattern
 // would read "/:id" for most errors. The query string is dropped because it can carry search terms.
-const pathOf = (req) => req.originalUrl.split('?')[0]
+/**
+ * @param {{ originalUrl?: string, url?: string }} req
+ * @returns {string | undefined}
+ */
+const pathOf = (req) => String(req.originalUrl ?? req.url).split('?')[0]
 
 // Every line carries reqId; errorHandler logs through req.log, so an error and its request share it.
 // The id is also returned as X-Request-Id, so a user can quote it in a bug report.
@@ -21,7 +26,13 @@ export const requestLogger = pinoHttp({
   },
   // Only these fields: no headers, cookies, query or body ever reach the request log.
   serializers: {
-    req: (req) => ({ id: req.id, method: req.method, path: pathOf(req.raw ?? req) }),
+    req: (
+      /** @type {{ id: unknown, method: string, raw?: { originalUrl?: string, url?: string }, url?: string }} */ req,
+    ) => ({
+      id: req.id,
+      method: req.method,
+      path: pathOf(req.raw ?? req),
+    }),
     res: (res) => ({ statusCode: res.statusCode }),
   },
   customLogLevel: (req, res, err) => (err || res.statusCode >= 500 ? 'error' : res.statusCode >= 400 ? 'warn' : 'info'),
@@ -32,6 +43,11 @@ export const requestLogger = pinoHttp({
 // RED metrics per route *template* ("/api/v1/leads/:id"), never the URL: ids, search terms and tokens would be an
 // unbounded label set. The route is read in res.end, while the handler's router still knows its mount path; a request no
 // route matched is "unmatched".
+/**
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ * @param {import('express').NextFunction} next
+ */
 export function httpMetrics(req, res, next) {
   const started = process.hrtime.bigint()
   // Express resets req.baseUrl as a handler fails (the error layers run unmounted), so the mount path is remembered
@@ -40,7 +56,7 @@ export function httpMetrics(req, res, next) {
   Object.defineProperty(req, 'baseUrl', {
     configurable: true,
     get: () => current,
-    set: (value) => {
+    set: (/** @type {string} */ value) => {
       current = value
       if (value.length > mount.length) mount = value
     },
@@ -48,9 +64,12 @@ export function httpMetrics(req, res, next) {
   let current = ''
   const end = res.end
   let route = 'unmatched'
-  res.end = function patched(...args) {
+  res.end = function patched(/** @type {unknown[]} */ ...args) {
     route = req.route ? `${mount}${req.route.path}`.replace(/(.)\/$/, '$1') : 'unmatched'
-    return end.apply(this, args)
+    return end.apply(
+      this,
+      /** @type {Parameters<import('node:http').ServerResponse['end']>} */ (/** @type {unknown} */ (args)),
+    )
   }
   res.on('finish', () => {
     const labels = { method: req.method, route, status: String(res.statusCode) }

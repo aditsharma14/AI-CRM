@@ -1,3 +1,4 @@
+// @ts-check
 // Builds the OpenAPI 3.1 document from the code itself: the routers (src/routes/index.js), the Zod schema each route
 // validates with (validate() tags its middleware), its permission (requirePermission() tags its) and whether it takes an
 // Idempotency-Key. Nothing is written by hand, so the spec cannot drift from the routes; docs/openapi.json is the
@@ -8,8 +9,12 @@ import { z } from 'zod'
 import { auth } from './middleware/auth.js'
 import { mounts } from './routes/index.js'
 
-/** The document says which dialect once, at the top; a part does not repeat it. */
-function withoutDialect(/** @type {Record<string, unknown>} */ json) {
+/**
+ * The document says which dialect once, at the top; a part does not repeat it.
+ * @param {Record<string, unknown>} json
+ * @returns {Record<string, unknown>}
+ */
+function withoutDialect(json) {
   const copy = { ...json }
   delete copy.$schema
   return copy
@@ -47,11 +52,17 @@ function toSchema(schema, where, unrepresentable) {
   return json
 }
 
+/**
+ * @param {import('zod').ZodType} schema
+ * @param {string} where
+ * @param {{ where: string, reason: string }[]} unrepresentable
+ * @returns {Record<string, unknown>}
+ */
 function rawSchema(schema, where, unrepresentable) {
   try {
     return withoutDialect(z.toJSONSchema(schema, { io: 'input', unrepresentable: 'throw', target: 'draft-2020-12' }))
   } catch (err) {
-    unrepresentable.push({ where, reason: err instanceof Error ? err.message.split('\n')[0] : String(err) })
+    unrepresentable.push({ where, reason: err instanceof Error ? (err.message.split('\n')[0] ?? '') : String(err) })
     // The part is still described as far as it can be: the fields that ARE representable keep their types.
     return withoutDialect(z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any', target: 'draft-2020-12' }))
   }
@@ -84,7 +95,7 @@ export function buildOpenApi() {
       const route = layer.route
       if (!route) continue
       const path = `${prefix}${route.path === '/' ? '' : route.path}`.replace(/:(\w+)/g, '{$1}')
-      for (const method of Object.keys(route.methods ?? {})) {
+      for (const method of Object.keys(/** @type {any} */ (route).methods ?? {})) {
         const handlers = route.stack.map((l) => /** @type {any} */ (l.handle))
         const schemas = handlers.find((h) => h.schemas)?.schemas ?? {}
         const permission = handlers.find((h) => h.permission)?.permission

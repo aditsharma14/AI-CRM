@@ -1,3 +1,4 @@
+// @ts-check
 // The one pino logger: JSON lines, with credentials redacted wherever they appear.
 import pino from 'pino'
 

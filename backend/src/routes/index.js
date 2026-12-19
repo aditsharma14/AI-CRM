@@ -1,3 +1,4 @@
+// @ts-check
 // Every router and where app.js mounts it: one list, so app.js, the OpenAPI generator and the test that no router is mounted
 // outside it all read the same thing.
 import activitiesRoutes from './activities.routes.js'

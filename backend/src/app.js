@@ -1,3 +1,4 @@
+// @ts-check
 // Express app assembly: global middleware, route mounting, error handler.
 import cookieParser from 'cookie-parser'
 import cors from 'cors'

@@ -1,3 +1,4 @@
+// @ts-check
 // Refuses a request whose Content-Type header is not a valid media type, before body parsing: body-parser throws a plain
 // TypeError on `Content-Type: ;`, which would be a 500 (found by Schemathesis, docs/testing.md). A request with no
 // Content-Type, or a valid one with or without parameters, passes.

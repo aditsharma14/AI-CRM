@@ -1,3 +1,4 @@
+// @ts-check
 // The /metrics listener: a port of its own, never the public one (nginx proxies only the api's port, and compose
 // publishes no metrics port). Serves nothing but /metrics.
 import { createServer } from 'node:http'
@@ -21,7 +22,7 @@ import {
  * @returns {Promise<void>}
  */
 async function readQueues() {
-  for (const [queue, Model] of /** @type {const} */ ([
+  for (const [queue, Model] of /** @type {[string, import('mongoose').Model<any>][]} */ ([
     ['brief', AiJob],
     ['index', RagIndexJob],
   ])) {

@@ -1,3 +1,4 @@
+// @ts-check
 // Validates required env vars at boot; exports env and connectDB().
 import 'dotenv/config'
 
@@ -20,6 +21,10 @@ if (missing.length) {
 
 // How many proxy hops of X-Forwarded-For to believe. 0 (the default) for `npm run dev`, where nothing sits in front
 // of the API; 1 in docker compose (the client's nginx), so req.ip is the visitor.
+/**
+ * @param {string | undefined} raw
+ * @returns {number}
+ */
 function parseTrustProxy(raw) {
   if (raw === undefined || raw === '') return 0
   if (!/^\d+$/.test(raw) || Number(raw) > 10) {
@@ -31,6 +36,10 @@ function parseTrustProxy(raw) {
 // No email provider until S2.6. While off, the frontend hides password reset and an invite's link goes back to
 // the admin who created it (orgAdminService.inviteMember).
 // A local model on a CPU is slow: 1 s to 5 min, default 90 s (llama3.2:3b's measured p95 is 52,277 ms; docs/ai.md).
+/**
+ * @param {string | undefined} raw
+ * @returns {number}
+ */
 function parseTimeoutMs(raw) {
   if (raw === undefined || raw === '') return 90_000
   const ms = Number(raw)
@@ -44,6 +53,14 @@ function parseTimeoutMs(raw) {
 
 // The lead-brief worker (src/worker.js): how long a claimed job is held before another worker may take it over (a
 // heartbeat renews it while the call runs), and how long an idle worker waits before looking again.
+/**
+ * @param {string} name
+ * @param {string | undefined} raw
+ * @param {number} fallback
+ * @param {number} min
+ * @param {number} max
+ * @returns {number}
+ */
 function parseMs(name, raw, fallback, min, max) {
   if (raw === undefined || raw === '') return fallback
   const ms = Number(raw)
@@ -55,6 +72,12 @@ function parseMs(name, raw, fallback, min, max) {
 
 // OTEL_TRACES_SAMPLER_ARG: the share of new traces kept (1 = all, 0.1 = one in ten); a trace that arrives with a
 // sampled parent is kept whatever this says, so a request and its job stay in one trace.
+/**
+ * @param {string} name
+ * @param {string | undefined} raw
+ * @param {number} fallback
+ * @returns {number}
+ */
 function parseRatio(name, raw, fallback) {
   if (raw === undefined || raw === '') return fallback
   const n = Number(raw)
@@ -64,6 +87,12 @@ function parseRatio(name, raw, fallback) {
 }
 
 // A TCP port for the internal /metrics listener; 0 turns it off.
+/**
+ * @param {string} name
+ * @param {string | undefined} raw
+ * @param {number} fallback
+ * @returns {number}
+ */
 function parsePort(name, raw, fallback) {
   if (raw === undefined || raw === '') return fallback
   const n = Number(raw)
@@ -72,6 +101,11 @@ function parsePort(name, raw, fallback) {
   return n
 }
 
+/**
+ * @param {string} name
+ * @param {string | undefined} raw
+ * @returns {boolean}
+ */
 function parseBoolean(name, raw) {
   if (raw === undefined || raw === '') return false
   if (raw !== 'true' && raw !== 'false')
@@ -84,12 +118,23 @@ const DEV_LOGIN_THROTTLE_KEY = 'dev-only-login-throttle-key'
 // new key can be introduced while the old one (WEBHOOK_SECRET_KEY_PREVIOUS) still opens what it sealed.
 // Development and tests only: a fixed key, so a fresh checkout works. Production refuses to start without its own.
 const DEV_WEBHOOK_KEY = '00'.repeat(32)
+/**
+ * @param {string} name
+ * @param {string | undefined} raw
+ * @returns {Buffer | null}
+ */
 function parseKey(name, raw) {
   if (raw === undefined || raw === '') return null
   const key = Buffer.from(raw, 'hex')
   if (raw.length !== 64 || key.length !== 32) throw new Error(`${name} must be 64 hexadecimal characters (32 bytes).`)
   return key
 }
+/**
+ * @param {string} name
+ * @param {string | undefined} raw
+ * @param {string} fallback
+ * @returns {string}
+ */
 function parseKeyId(name, raw, fallback) {
   const id = raw || fallback
   if (id.length > 16 || [...id].some((c) => !'abcdefghijklmnopqrstuvwxyz0123456789-_'.includes(c))) {
@@ -97,6 +142,14 @@ function parseKeyId(name, raw, fallback) {
   }
   return id
 }
+/**
+ * @param {string} name
+ * @param {string | undefined} raw
+ * @param {number} fallback
+ * @param {number} min
+ * @param {number} max
+ * @returns {number}
+ */
 function parseCount(name, raw, fallback, min, max) {
   if (raw === undefined || raw === '') return fallback
   const n = Number(raw)
@@ -108,8 +161,9 @@ function parseCount(name, raw, fallback, min, max) {
 export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   port: Number(process.env.PORT) || 5000,
-  mongoUri: process.env.MONGO_URI,
-  jwtAccessSecret: process.env.JWT_ACCESS_SECRET,
+  // REQUIRED above has already refused a missing one.
+  mongoUri: /** @type {string} */ (process.env.MONGO_URI),
+  jwtAccessSecret: /** @type {string} */ (process.env.JWT_ACCESS_SECRET),
   // Keys the login throttle's account hash (loginThrottleService.js). Its own secret, so the key that signs tokens is
   // used for nothing else; rotating it only resets the 15-minute counters.
   loginThrottleKey: process.env.LOGIN_THROTTLE_KEY || DEV_LOGIN_THROTTLE_KEY,

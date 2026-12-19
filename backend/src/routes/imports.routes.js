@@ -1,8 +1,9 @@
+// @ts-check
 // CSV import (upload, preview, apply, status) and export. Import needs crm:write, export crm:read.
 import express, { Router } from 'express'
 
-import { auth } from '../middleware/auth.js'
-import { requirePermission, validate } from '../middleware/guards.js'
+import { actorOf, auth } from '../middleware/auth.js'
+import { param, requirePermission, validate, validatedQuery } from '../middleware/guards.js'
 import { idParam } from '../schemas/common.js'
 import { exportParam, exportQuery, importApply, importPreview, importUploadQuery } from '../schemas/imports.js'
 import * as importService from '../services/importService.js'
@@ -23,11 +24,11 @@ importsRoutes.post(
     if (typeof req.body !== 'string') throw badRequest('Send the file as the request body with Content-Type: text/csv.')
     const charset = /charset=([^;\s]+)/i.exec(req.headers['content-type'] ?? '')?.[1]
     const { resource, filename } = /** @type {{ resource: 'lead' | 'contact' | 'company', filename?: string }} */ (
-      req.query
+      validatedQuery(req)
     )
     apiResponse(
       res,
-      await importService.createUpload(req.user, { resource, filename, text: req.body, charset }),
+      await importService.createUpload(actorOf(req), { resource, filename, text: req.body, charset }),
       null,
       201,
     )
@@ -38,7 +39,7 @@ importsRoutes.get(
   '/:id',
   requirePermission('crm', 'write'),
   validate({ params: idParam }),
-  asyncHandler(async (req, res) => apiResponse(res, await importService.getJob(req.user, req.params.id))),
+  asyncHandler(async (req, res) => apiResponse(res, await importService.getJob(actorOf(req), param(req, 'id')))),
 )
 
 importsRoutes.post(
@@ -46,7 +47,7 @@ importsRoutes.post(
   requirePermission('crm', 'write'),
   validate({ params: idParam, body: importPreview }),
   asyncHandler(async (req, res) =>
-    apiResponse(res, await importService.preview(req.user, req.params.id, req.body.mapping)),
+    apiResponse(res, await importService.preview(actorOf(req), param(req, 'id'), req.body.mapping)),
   ),
 )
 
@@ -55,7 +56,7 @@ importsRoutes.post(
   requirePermission('crm', 'write'),
   validate({ params: idParam, body: importApply }),
   asyncHandler(async (req, res) => {
-    const result = await importService.apply(req.user, req.params.id, req.body.mapping, req.body.dryRun === true)
+    const result = await importService.apply(actorOf(req), param(req, 'id'), req.body.mapping, req.body.dryRun === true)
     if (result.queued) return apiResponse(res, result.job, null, 202)
     return apiResponse(res, { counts: result.counts, issues: result.issues })
   }),
@@ -70,9 +71,9 @@ exportsRoutes.get(
   validate({ params: exportParam, query: exportQuery }),
   asyncHandler(async (req, res) => {
     await importService.streamExport(
-      req.user,
-      /** @type {'leads' | 'contacts' | 'companies'} */ (req.params.resource),
-      /** @type {import('../schemas/imports.js').ExportQuery} */ (req.query),
+      actorOf(req),
+      /** @type {'leads' | 'contacts' | 'companies'} */ (param(req, 'resource')),
+      /** @type {import('../schemas/imports.js').ExportQuery} */ (validatedQuery(req)),
       res,
     )
   }),

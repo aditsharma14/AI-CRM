@@ -1,3 +1,4 @@
+// @ts-check
 // `node --import ./src/telemetry/register.js src/server.js`: starts tracing before the app's imports run. It must not
 // import config/index.js (that loads mongoose, and the MongoDB driver has to be loaded after the instrumentation);
 // config validates the same variables when the app boots.

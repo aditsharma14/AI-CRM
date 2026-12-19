@@ -177,7 +177,12 @@ export const slug = (text) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
 
-/** A phone number in a range no carrier assigns: +91 00000 xxxxx and +1 202 555 01xx. @param {() => number} r @param {'INR'|'USD'} currency */
+/**
+ * A phone number in a range no carrier assigns: +91 00000 xxxxx and +1 202 555 01xx.
+ * @param {() => number} r
+ * @param {'INR'|'USD'} currency
+ * @returns {string}
+ */
 export const phone = (r, currency) =>
   currency === 'INR'
     ? `+91 00000 ${String(Math.floor(r() * 100000)).padStart(5, '0')}`

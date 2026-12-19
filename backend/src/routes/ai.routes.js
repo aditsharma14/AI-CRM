@@ -1,9 +1,10 @@
+// @ts-check
 // AI endpoints. Express owns auth, tenancy and data; the FastAPI service only ever sees aiBriefService's bundle, sent
 // by a worker process (src/worker.js) that runs the queued job.
 import { Router } from 'express'
 
-import { auth } from '../middleware/auth.js'
-import { requirePermission, validate } from '../middleware/guards.js'
+import { actorOf, auth } from '../middleware/auth.js'
+import { param, requirePermission, validate, validatedQuery } from '../middleware/guards.js'
 import { idempotent } from '../middleware/idempotency.js'
 import { chatBody, feedbackBody, jobIdParam, leadBriefBody, threadIdParam, threadListQuery } from '../schemas/ai.js'
 import { idParam } from '../schemas/common.js'
@@ -23,7 +24,7 @@ router.post(
   validate({ params: idParam, body: leadBriefBody }),
   idempotent(),
   asyncHandler(async (req, res) => {
-    const { status, data } = await requestLeadBrief(req.user, req.params.id, req.body ?? {}, req.log)
+    const { status, data } = await requestLeadBrief(actorOf(req), param(req, 'id'), req.body ?? {}, req.log)
     apiResponse(res, data, null, status)
   }),
 )
@@ -33,7 +34,7 @@ router.get(
   requirePermission('ai', 'use'),
   validate({ params: jobIdParam }),
   asyncHandler(async (req, res) => {
-    apiResponse(res, await getJob(req.user, req.params.jobId))
+    apiResponse(res, await getJob(actorOf(req), param(req, 'jobId')))
   }),
 )
 
@@ -42,7 +43,7 @@ router.get(
   '/queue/stats',
   requirePermission('org', 'manage'),
   asyncHandler(async (req, res) => {
-    apiResponse(res, await queueStats(req.user))
+    apiResponse(res, await queueStats(actorOf(req)))
   }),
 )
 
@@ -58,7 +59,7 @@ router.post(
     res.on('close', () => {
       if (!res.writableEnded) controller.abort()
     })
-    const { frames } = await chat.startChat(req.user, req.body, { signal: controller.signal, log: req.log })
+    const { frames } = await chat.startChat(actorOf(req), req.body, { signal: controller.signal, log: req.log })
     res.status(200).set({
       'Content-Type': 'text/event-stream; charset=utf-8',
       'Cache-Control': 'no-store, no-transform',
@@ -84,7 +85,7 @@ router.get(
   requirePermission('ai', 'use'),
   validate({ query: threadListQuery }),
   asyncHandler(async (req, res) => {
-    const { items, meta } = await chat.listThreads(req.user, req.query)
+    const { items, meta } = await chat.listThreads(actorOf(req), validatedQuery(req))
     apiResponse(res, items, meta)
   }),
 )
@@ -94,7 +95,7 @@ router.get(
   requirePermission('ai', 'use'),
   validate({ params: threadIdParam }),
   asyncHandler(async (req, res) => {
-    apiResponse(res, await chat.getThread(req.user, req.params.id))
+    apiResponse(res, await chat.getThread(actorOf(req), param(req, 'id')))
   }),
 )
 
@@ -103,7 +104,7 @@ router.post(
   requirePermission('ai', 'use'),
   validate({ params: idParam, body: feedbackBody }),
   asyncHandler(async (req, res) => {
-    apiResponse(res, await chat.rateAnswer(req.user, req.params.id, req.body))
+    apiResponse(res, await chat.rateAnswer(actorOf(req), param(req, 'id'), req.body))
   }),
 )
 
@@ -112,7 +113,7 @@ router.delete(
   requirePermission('ai', 'use'),
   validate({ params: idParam }),
   asyncHandler(async (req, res) => {
-    await chat.clearRating(req.user, req.params.id)
+    await chat.clearRating(actorOf(req), param(req, 'id'))
     apiResponse(res, { deleted: true })
   }),
 )
@@ -122,7 +123,7 @@ router.delete(
   requirePermission('ai', 'use'),
   validate({ params: threadIdParam }),
   asyncHandler(async (req, res) => {
-    await chat.deleteThread(req.user, req.params.id)
+    await chat.deleteThread(actorOf(req), param(req, 'id'))
     apiResponse(res, { deleted: true })
   }),
 )
@@ -135,7 +136,7 @@ router.post(
   validate({ params: idParam }),
   idempotent(),
   asyncHandler(async (req, res) => {
-    apiResponse(res, await agent.confirm(req.user, req.params.id))
+    apiResponse(res, await agent.confirm(actorOf(req), param(req, 'id')))
   }),
 )
 
@@ -144,7 +145,7 @@ router.post(
   requirePermission('ai', 'use'),
   validate({ params: idParam }),
   asyncHandler(async (req, res) => {
-    apiResponse(res, await agent.reject(req.user, req.params.id))
+    apiResponse(res, await agent.reject(actorOf(req), param(req, 'id')))
   }),
 )
 

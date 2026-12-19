@@ -1,8 +1,16 @@
+// @ts-check
 // The only place that writes an error response: maps every error to the envelope's error branch.
 import { logger } from '../config/logger.js'
 import { AppError, notFound, zodIssuesMessage } from '../utils/http.js'
 
-/** Sends `{ success: false, data: null, error: { code, message }, meta: null }`. */
+/**
+ * Sends `{ success: false, data: null, error: { code, message }, meta: null }`.
+ * @param {import('express').Response} res
+ * @param {number} status
+ * @param {string} code
+ * @param {string} message
+ * @returns {import("express").Response}
+ */
 function sendError(res, status, code, message) {
   return res.status(status).json({ success: false, data: null, error: { code, message }, meta: null })
 }
@@ -10,24 +18,47 @@ function sendError(res, status, code, message) {
 /**
  * One Mongoose path error in the API's "field: message" form, without the model name or Mongoose's
  * "Path `x`" wording. `_id` is reported as `id`, the name clients use.
+ * @param {string} path
+ * @param {{ name?: string, kind?: string, message?: string, properties?: { enumValues: string[] } }} error
+ * @returns {string}
  */
 function mongooseIssue(path, error) {
   const field = path === '_id' ? 'id' : path
   if (error.name === 'CastError') return `${field}: ${error.kind === 'ObjectId' ? 'invalid id' : 'invalid value'}`
   if (error.kind === 'required') return `${field}: is required`
-  if (error.kind === 'enum') return `${field}: must be one of ${error.properties.enumValues.join(', ')}`
+  if (error.kind === 'enum') return `${field}: must be one of ${(error.properties?.enumValues ?? []).join(', ')}`
   return `${field}: ${String(error.message)
     .replace(/^Path `[^`]+` /, '')
     .replace(/\.$/, '')}`
 }
 
-/** No route matched: forwarded to errorHandler like any other error. */
-export function notFoundHandler(req, res, next) {
+/**
+ * No route matched: forwarded to errorHandler like any other error.
+ * @param {import('express').Request} req
+ * @param {import('express').Response} _res
+ * @param {import('express').NextFunction} next
+ */
+export function notFoundHandler(req, _res, next) {
   next(notFound(`No route for ${req.method} ${req.originalUrl}`))
 }
 
+/**
+ * What this handler looks at on whatever was thrown: nothing is assumed beyond these optional fields.
+ * @typedef {{ name?: string, type?: string, code?: unknown, path?: string, kind?: string, message?: string,
+ *   issues?: ReadonlyArray<{ path: ReadonlyArray<PropertyKey>, message: string }>,
+ *   errors?: Record<string, { name?: string, kind?: string, message?: string, properties?: { enumValues: string[] } }> }} Thrown
+ */
+
 // Express recognises error middleware by its four parameters, so _next must stay.
-export function errorHandler(err, req, res, _next) {
+/**
+ * @param {unknown} thrown
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ * @param {import('express').NextFunction} _next
+ * @returns {unknown}
+ */
+export function errorHandler(thrown, req, res, _next) {
+  const err = /** @type {Thrown} */ (thrown)
   // Thrown on purpose (services, guards, validate()): status, code and message are safe to send.
   if (err instanceof AppError) {
     if (err.retryAfterSeconds !== undefined) res.set('Retry-After', String(err.retryAfterSeconds))
@@ -35,7 +66,7 @@ export function errorHandler(err, req, res, _next) {
   }
 
   // A Zod .parse() that threw instead of going through validate(); same message format.
-  if (err.name === 'ZodError') return sendError(res, 400, 'VALIDATION_ERROR', zodIssuesMessage(err.issues))
+  if (err.name === 'ZodError') return sendError(res, 400, 'VALIDATION_ERROR', zodIssuesMessage(err.issues ?? []))
 
   // express.json(): a body that isn't JSON, or is over the size limit (100 kB).
   if (err.type === 'entity.parse.failed') return sendError(res, 400, 'VALIDATION_ERROR', 'body: malformed JSON.')
@@ -45,14 +76,14 @@ export function errorHandler(err, req, res, _next) {
 
   // Mongoose schema validation: one "field: message" per failing path, sorted, like validate()'s Zod output.
   if (err.name === 'ValidationError') {
-    const issues = Object.entries(err.errors)
+    const issues = Object.entries(err.errors ?? {})
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([path, error]) => mongooseIssue(path, error))
     return sendError(res, 400, 'VALIDATION_ERROR', issues.join('; '))
   }
 
   // A value Mongoose couldn't cast for a query (e.g. a malformed id that skipped validation).
-  if (err.name === 'CastError') return sendError(res, 400, 'VALIDATION_ERROR', mongooseIssue(err.path, err))
+  if (err.name === 'CastError') return sendError(res, 400, 'VALIDATION_ERROR', mongooseIssue(err.path ?? '', err))
 
   // Unique index violation.
   if (err.code === 11000) return sendError(res, 409, 'DUPLICATE_KEY', 'A record with that value already exists.')

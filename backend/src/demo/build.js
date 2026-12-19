@@ -50,14 +50,24 @@ function shares(total, weights) {
  * @param {{ _id: mongoose.Types.ObjectId, role: string, name: string }[]} input.users
  * @param {Date} input.now
  * @param {{ leads: number, companies: number, contacts: number, deals: number, activities: number, notes: number }} input.counts
+ * @returns {Record<'companies' | 'contacts' | 'leads' | 'deals' | 'activities' | 'notes' | 'logs' | 'notifications', Record<string, any>[]>}
  */
 export function buildOrgData({ spec, orgId, users, now, counts }) {
   const r = rng(spec.seed)
   const id = () => new mongoose.Types.ObjectId()
   const owner = () => /** @type {{ _id: mongoose.Types.ObjectId, name: string }} */ (pick(r, users))
-  /** A moment `maxDays` back from now, more of them recent. @param {number} maxDays */
+  /**
+   * A moment `maxDays` back from now, more of them recent.
+   * @param {number} maxDays
+   * @returns {Date}
+   */
   const past = (maxDays) => new Date(now.getTime() - Math.floor(maxDays * DAY * r() ** 1.35))
-  /** @param {Date} from @param {number} minDays @param {number} maxDays */
+  /**
+   * @param {Date} from
+   * @param {number} minDays
+   * @param {number} maxDays
+   * @returns {Date}
+   */
   const after = (from, minDays, maxDays) =>
     new Date(Math.min(now.getTime(), from.getTime() + int(r, minDays, maxDays) * DAY + int(r, 0, DAY - 1)))
   const money = () => (spec.currency === 'INR' ? int(r, 40, 2400) * 1000 : int(r, 2, 150) * 1000)

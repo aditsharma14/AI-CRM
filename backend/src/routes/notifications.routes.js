@@ -1,8 +1,9 @@
+// @ts-check
 // List/mark-read notifications; read-only activity-log listing.
 import { Router } from 'express'
 
-import { auth } from '../middleware/auth.js'
-import { requirePermission, validate } from '../middleware/guards.js'
+import { actorOf, auth } from '../middleware/auth.js'
+import { param, requirePermission, validate, validatedQuery } from '../middleware/guards.js'
 import { idParam } from '../schemas/common.js'
 import { activityLogQuery, notificationListQuery } from '../schemas/notifications.js'
 import * as notificationsService from '../services/notificationsService.js'
@@ -15,7 +16,7 @@ router.get(
   '/',
   validate({ query: notificationListQuery }),
   asyncHandler(async (req, res) => {
-    const { items, meta } = await notificationsService.list(req.user, req.query)
+    const { items, meta } = await notificationsService.list(actorOf(req), validatedQuery(req))
     apiResponse(res, items, meta)
   }),
 )
@@ -23,13 +24,15 @@ router.get(
 router.patch(
   '/:id/read',
   validate({ params: idParam }),
-  asyncHandler(async (req, res) => apiResponse(res, await notificationsService.markRead(req.user, req.params.id))),
+  asyncHandler(async (req, res) =>
+    apiResponse(res, await notificationsService.markRead(actorOf(req), param(req, 'id'))),
+  ),
 )
 
 router.patch(
   '/read-all',
   asyncHandler(async (req, res) => {
-    await notificationsService.markAllRead(req.user)
+    await notificationsService.markAllRead(actorOf(req))
     apiResponse(res, null)
   }),
 )
@@ -39,7 +42,7 @@ router.get(
   requirePermission('reports', 'view'),
   validate({ query: activityLogQuery }),
   asyncHandler(async (req, res) => {
-    const { items, meta } = await notificationsService.activityLog(req.user, req.query)
+    const { items, meta } = await notificationsService.activityLog(actorOf(req), validatedQuery(req))
     apiResponse(res, items, meta)
   }),
 )

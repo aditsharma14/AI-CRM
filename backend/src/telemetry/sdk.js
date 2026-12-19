@@ -1,3 +1,4 @@
+// @ts-check
 // Starts the OpenTelemetry SDK. Loaded before anything else through `node --import ./src/telemetry/register.js`, because
 // the HTTP, Express, MongoDB and fetch instrumentations patch a module as it loads, so they must be in place before the
 // app imports it. Off unless OTEL_ENABLED=true.
