@@ -202,3 +202,20 @@ groups:
             summary: 'Many sign-ins answered 429: a credential-stuffing attempt, or a client in a retry loop',
             runbook: 'docs/slo.md#responding-to-an-alert',
           }
+      - alert: WebhookDeadDeliveries
+        expr: max(webhook_dead_deliveries) > 0
+        for: 30m
+        labels: { severity: ticket }
+        annotations:
+          {
+            summary: 'Webhook deliveries are dead-lettered and nobody has redelivered or purged them',
+            runbook: 'docs/runbooks/webhook-dead-letters.md#when-the-alert-fires',
+          }
+      - alert: AiProviderFallbacks
+        expr: sum(increase(provider_fallback_total[15m])) > 5
+        labels: { severity: ticket }
+        annotations:
+          {
+            summary: 'The AI service keeps falling back from the main provider (rate limit or outage): answers come from the slower local model',
+            runbook: 'docs/runbooks/ai-down.md#provider-fallbacks',
+          }

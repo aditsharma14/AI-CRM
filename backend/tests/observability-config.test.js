@@ -73,7 +73,7 @@ describe('provisioning', () => {
   it('every metric a dashboard or rule uses is one the code defines', () => {
     const defined = [
       ...readFileSync(new URL('backend/src/telemetry/metrics.js', root), 'utf8').matchAll(/name: '(\w+)'/g),
-      ...readFileSync(new URL('AI/app/telemetry.py', root), 'utf8').matchAll(/"((?:ai|rag)_\w+)"/g),
+      ...readFileSync(new URL('AI/app/telemetry.py', root), 'utf8').matchAll(/"((?:ai|rag|provider)_\w+)"/g),
     ].map((m) => m[1])
     const text = [
       read('observability/prometheus/rules.yml'),

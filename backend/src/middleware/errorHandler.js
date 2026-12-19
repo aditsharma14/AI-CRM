@@ -32,6 +32,24 @@ function mongooseIssue(path, error) {
     .replace(/\.$/, '')}`
 }
 
+const DB_RETRY_AFTER_SECONDS = 5
+const DB_UNAVAILABLE_NAMES = new Set([
+  'MongooseServerSelectionError',
+  'MongoServerSelectionError',
+  'MongoNetworkError',
+  'MongoNetworkTimeoutError',
+])
+
+/**
+ * A driver or Mongoose error that means "no database right now" (not a query that was wrong).
+ * @param {{ name?: string, message?: string }} err
+ * @returns {boolean}
+ */
+function isDatabaseUnavailable(err) {
+  if (DB_UNAVAILABLE_NAMES.has(String(err.name))) return true
+  return /buffering timed out/.test(String(err.message))
+}
+
 /**
  * No route matched: forwarded to errorHandler like any other error.
  * @param {import('express').Request} req
@@ -87,6 +105,17 @@ export function errorHandler(thrown, req, res, _next) {
 
   // Unique index violation.
   if (err.code === 11000) return sendError(res, 409, 'DUPLICATE_KEY', 'A record with that value already exists.')
+
+  // The database cannot be reached (drilled 2026-12-20): a retryable 503, not a 500 that looks like a bug.
+  if (isDatabaseUnavailable(err)) {
+    res.set('Retry-After', String(DB_RETRY_AFTER_SECONDS))
+    return sendError(
+      res,
+      503,
+      'SERVICE_UNAVAILABLE',
+      'The service is temporarily unavailable. Please try again shortly.',
+    )
+  }
 
   // Anything else is a bug: log it with the request id, and never send its details.
   const log = req.log ?? logger

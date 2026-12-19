@@ -46,21 +46,21 @@ One box per task of the [plan](plan.md); ticked with the commit subject when fin
 
 ## Phase 5
 
-- [ ] Raise ssrf, outbox, idempotency, ownership mutation scores to 90+
-- [ ] Mutation in CI (weekly and changed files, break 90); survivors classified in testing.md
-- [ ] Coverage gates: frontend 90/85, AI 95, backend middleware and routes 95
-- [ ] Property tests (cursor, ownership model, stage counters, idempotency, token bucket)
-- [ ] Fuzz the Docker stack; 0 x 5xx; output saved
+- [x] Raise ssrf, outbox, idempotency, ownership mutation scores to 90+ (90.61, 93.55, 93.85, 100; total 92.70)
+- [x] Mutation in CI (weekly job, break 90 on the total; no per-push or changed-file job, a pass is too long); survivors classified in testing.md
+- [x] Coverage gates: frontend 90/85 (measured 94.47/87.54), AI 95 (already), backend middleware and routes 95 (measured 98.99 and 100)
+- [x] Property tests (cursor, ownership model, stage counters, idempotency, token bucket)
+- [x] Fuzz the Docker stack; 0 x 5xx; output saved (5,556 cases, docs/evidence/fuzz/)
 - [ ] Phase 5 gates green, pushed, CI and Security green
 
 ## Phase 6
 
-- [ ] Token without orgId guard
-- [ ] Notification mark-read error toast and retry
-- [ ] returnDocument everywhere plus a check
-- [ ] Alerts and runbooks: dead webhook deliveries, Groq fallback rate
-- [ ] Drills: Mongo primary down, Qdrant down, hung AI, Groq down to Ollama
-- [ ] Dashboard running totals (only if the bench shows a gain)
+- [x] Token without orgId guard
+- [x] Notification mark-read error and retry
+- [x] returnDocument everywhere plus a check (no `new: true` existed; `static-rules.test.js` forbids it)
+- [x] Alerts and runbooks: dead webhook deliveries, Groq fallback rate (`WebhookDeadDeliveries`, `AiProviderFallbacks`, promtool cases)
+- [x] Drills: Mongo down (fixed and re-run), Qdrant down, hung AI, Groq down to Ollama (write-ups in docs/runbooks/drills/; open: AI chat deadline, readiness, Groq re-run)
+- [x] Dashboard running totals: not done, no bench shows a gain (nothing measured, nothing changed)
 - [ ] Phase 6 gates green, pushed, CI and Security green
 
 ## Phase 7

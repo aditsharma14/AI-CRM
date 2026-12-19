@@ -92,6 +92,7 @@ Error: `GET /api/v1/leads/<unknown id>` → 404 (thrown by `getById` in [crudSer
 | 415 | `UNSUPPORTED_MEDIA_TYPE` (a malformed `Content-Type` header; found by Schemathesis, it was a 500) | content-type middleware in [app.js](backend/src/app.js) |
 | 413, 429 | `PAYLOAD_TOO_LARGE` (body over 100 kB), `RATE_LIMITED`, `LOGIN_RATE_LIMITED` (with `Retry-After`), `AI_RATE_LIMITED` | `express.json()`, the `/api` rate limiter, the login throttle, the AI limits |
 | 502, 503 | `AI_BAD_OUTPUT`, `AI_UNAVAILABLE` (AI off, down or too slow) | [aiProxyService.js](backend/src/services/aiProxyService.js) |
+| 503 | `SERVICE_UNAVAILABLE` (MongoDB unreachable, with `Retry-After: 5`) | `errorHandler` in [errorHandler.js](backend/src/middleware/errorHandler.js) |
 | 500 | `INTERNAL_ERROR` | anything else, logged with the request id |
 
 The client reads `response.data.data`. `useList` in [hooks.js](frontend/src/hooks.js) returns the whole body (`{ data, meta }`).
@@ -109,7 +110,7 @@ The client reads `response.data.data`. `useList` in [hooks.js](frontend/src/hook
 - **Intentional global lookups:** only in [authService.js](backend/src/services/authService.js) (login by email, refresh/reset/invite
   by token hash). Email is globally unique ([User.js](backend/src/models/User.js)).
 - **References stay in the org:** every stored reference is checked with `assertReferencesInOrg` and every populate goes
-  through `scopedPopulate` ([references.js](backend/src/policies/references.js)). Gap: no explicit guard for a token without `orgId`.
+  through `scopedPopulate` ([references.js](backend/src/policies/references.js)). A token without a valid `orgId`, `sub` and role is a 401 ([access-token-claims.test.js](backend/tests/access-token-claims.test.js)).
 
 ## 5. Permissions
 
@@ -232,7 +233,7 @@ Read in [backend/src/config/index.js](backend/src/config/index.js) (`GIT_COMMIT`
 - **Phase 10 tools:** `npm run openapi` in `backend/` regenerates [docs/openapi.json](docs/openapi.json) from the Zod schemas (a test fails if it is stale); `npm run mutation` (Stryker, sandboxed copy in `.stryker-tmp/`, not a CI gate: [docs/testing.md](docs/testing.md)); `npm run licenses` and `npm run actions:pinned` at the root; chaos tests in `backend/tests/chaos/` run with `npm test`; `node scripts/chaos/drill.mjs <worker-down|ai-down|webhook-hang>` is the local game-day harness (drills: [docs/runbooks/drills/](docs/runbooks/drills/README.md)); `node backend/scripts/backup.js dump|restore` ([docs/backup.md](docs/backup.md): URI only from `BACKUP_MONGO_URI` / `RESTORE_MONGO_URI`, `MONGO_TOOLS_DIR` for the tools; restore refuses a non-empty database without `--force`). Runbooks for every alert are in [docs/runbooks/](docs/runbooks/README.md). The e2e server runs with `AGENT_ENABLED=true`.
 - **Coverage and budgets:** `npm run test:coverage` in both (backend `src/services`, aiProxyService included: the README's
   coverage badges are the one source, taken from the CI run named in [docs/ci.md](docs/ci.md#coverage); don't repeat the numbers here;
-  the frontend number covers only `src/api` and `src/context`, not the pages, and isn't gated). Budgets ([bench/](bench/)): lead
+  the frontend run covers all of `src` except `src/demo`, gated at 90% lines and 85% branches; the backend also gates `src/middleware` and `src/routes` at 95% lines; AI 95%). Budgets ([bench/](bench/)): lead
   list p95 under 200 ms at 100k leads on the bench machine (28 ms); first-load JS under [bundle-budget.json](frontend/bundle-budget.json) (CI).
 - **Checks (repo root):** `npm run lint` (ESLint, zero warnings, plus ruff), `npm run typecheck`, `npm run format:check`, and `npm run docs:check` (every link, anchor, `file::symbol` and `test-file::"title"` citation in the Markdown files must resolve; ADRs must be complete; [docs/adr/](docs/adr/README.md)). The husky
   pre-commit hook runs them on staged files and blocks the commit; see [CONTRIBUTING.md](CONTRIBUTING.md). Logs are pino JSON.

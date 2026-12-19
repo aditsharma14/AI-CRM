@@ -1,0 +1,12 @@
+t+  0.3 s  drill qdrant-down: baseline
+t+  0.3 s  baseline: health 200  in 5 ms | list 200  in 10 ms | create lead 201  in 23 ms
+t+  0.4 s  baseline: chat 200 stream done in 55 ms
+t+  0.4 s  STOP qdrant (the search index)
+t+  1.0 s  down: health 200  in 6 ms | list 200  in 8 ms | create lead 201  in 21 ms
+t+  2.3 s  down: chat 200 stream error in 1338 ms
+t+  5.4 s  down again: chat 200 stream error in 90 ms
+t+  5.4 s  START qdrant
+t+  6.0 s  poll: chat 200 stream error in 52 ms
+t+  8.1 s  poll: chat 200 stream done in 62 ms
+t+  8.1 s  chat: recovered 2.1 s after the first probe, no api restart (200 stream done in 62 ms)
+t+  8.1 s  drill finished

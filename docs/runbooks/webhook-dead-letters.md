@@ -3,7 +3,10 @@
 A delivery is *dead* when it failed `WEBHOOK_MAX_ATTEMPTS` times (default 6, with exponential backoff from
 `WEBHOOK_BACKOFF_BASE_MS`) or its worker died. An endpoint that fails `WEBHOOK_DISABLE_AFTER` deliveries in a row (default
 10) is **switched off** and the organization gets a notification ("Webhook endpoint … was switched off"). There is no
-alert on this yet: it is found from that notification, a customer, or the deliveries list.
+alert on the endpoint switch-off itself: it is found from that notification, a customer, or the deliveries list. The
+`WebhookDeadDeliveries` ticket alert fires when the gauge `webhook_dead_deliveries` stays above zero for 30 minutes.
+
+## When the alert fires
 
 1. **Find them.** Settings → Integrations → the endpoint → deliveries (`GET /api/v1/integrations/webhooks/:id/deliveries`),
    filtered to state `dead`; each row has the last status or error (`lastStatus`, `lastError`).

@@ -22,3 +22,18 @@ Lead scores keep their last value. The chat's retrieval comes from Qdrant throug
    from the AI service, shown as `AI_UNAVAILABLE`.
 
 **Over when:** a chat message streams an answer and the brief queue drains ([queue backlog](queue-backlog.md)).
+
+## Provider fallbacks
+
+**Shows as:** the ticket alert `AiProviderFallbacks` (more than 5 in 15 minutes of `provider_fallback_total`, labelled by
+`from_provider`, `to_provider` and `reason`, on the AI service's Prometheus listener) and `provider_fallback` lines in the AI log.
+It means the free Groq tier answered `rate_limited` or `unavailable` and the local Ollama model took over
+([ADR 0033](../adr/0033-real-ai-groq-with-an-ollama-fallback-and-local-hugging-face-models.md)). Drilled: [the Groq outage](drills/2026-12-20-groq-down.md).
+
+1. **Read the reason label.** `rate_limited`: the free tier's requests or tokens per minute are used up; lower `GROQ_RPM` /
+   `GROQ_TPM` to what the tier allows, or wait. `unavailable`: Groq is down or the key is wrong; check the key is set and the provider status page.
+2. **Is the fallback healthy?** The first call after a quiet period loads the Ollama model and can take over a minute on a CPU
+   (drilled); keep it loaded with `OLLAMA_KEEP_ALIVE`. Raise `AI_TIMEOUT_MS` if answers are cut off.
+3. **No fallback configured** (`AI_FALLBACK_PROVIDER=none`): the same failure is 503 `AI_UNAVAILABLE`, see above.
+
+**Over when:** the counter stops rising and chat answers come from the main provider again.

@@ -145,6 +145,10 @@ class AiMetrics:
             "rag_retrieval_top_score", "Best rerank score of each chat retrieval (0 when nothing was found).",
             buckets=(0, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1), registry=self.registry,
         )  # fmt: skip
+        self.provider_fallbacks = Counter(
+            "provider_fallback_total", "Times the fallback took over, by provider pair and reason (never content).",
+            ["from_provider", "to_provider", "reason"], registry=self.registry,
+        )  # fmt: skip
         self.chat_answers = Counter(
             "ai_chat_answers_total", "Chat answers: answered, or refused (the assistant said it does not know).",
             ["result"], registry=self.registry,

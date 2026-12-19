@@ -2,6 +2,8 @@
 sensitive in a span or a metric label (FastAPI and httpx instrumentation both on), and the RED, operation, refusal and
 top-score metrics."""
 
+from typing import Any, cast
+
 import httpx
 import pytest
 from fastapi.testclient import TestClient
@@ -136,3 +138,29 @@ def test_metrics_red_operations_refusals_and_top_score() -> None:
     assert "rag_retrieval_top_score_count 2.0" in text
     for bad in (EMAIL, "org-a", "Acme", "abcdefghijklmnopqrstuvwxyz"):
         assert bad not in text, bad
+
+
+def test_provider_fallback_is_counted_on_the_prometheus_listener() -> None:
+    """The count an alert reads: Groq refuses the connection, the fallback takes over, and the metric says so."""
+    from prometheus_client import generate_latest
+
+    settings = Settings.model_validate(
+        {
+            "ai_internal_token": TOKEN,
+            "ai_provider": "groq",
+            "groq_api_key": "placeholder-not-a-key",
+            "groq_url": "http://127.0.0.1:9/v1",
+            "ai_fallback_provider": "ollama",
+            "ollama_url": "http://127.0.0.1:9",
+        }
+    )
+    client = TestClient(create_app(settings))
+    client.post(
+        "/v1/index",
+        headers=AUTH,
+        json={"orgId": "org-a", "recordType": "note", "recordId": "n1", "version": 1, "title": "T",
+              "text": "Acme asked about onboarding next week."},
+    )  # fmt: skip
+    client.post("/v1/chat", headers=AUTH, json={"orgId": "org-a", "question": "Acme onboarding?"})
+    text = generate_latest(cast(Any, client.app).state.ai_metrics.registry).decode()
+    assert 'provider_fallback_total{from_provider="groq",reason="unavailable",to_provider="ollama"}' in text

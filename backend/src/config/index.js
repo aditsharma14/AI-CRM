@@ -286,6 +286,8 @@ if (env.aiEnabled) {
 
 export async function connectDB() {
   mongoose.set('strictQuery', true)
-  await mongoose.connect(env.mongoUri)
+  // Fail fast when the database is gone (drilled 2026-12-20): the defaults waited 10 s to fail a write and a read never answered.
+  mongoose.set('bufferTimeoutMS', 3000)
+  await mongoose.connect(env.mongoUri, { serverSelectionTimeoutMS: 3000 })
   return mongoose.connection
 }

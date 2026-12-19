@@ -146,3 +146,35 @@ describe('Mongoose errors', () => {
     expect(num.body.error.message).toBe('value: invalid value')
   })
 })
+
+describe('MongoDB unavailable', () => {
+  // Found by the 2026-12-20 Mongo-down drill: writes were a 500 after ~10 s and reads hung. A database that cannot be
+  // reached is the service being unavailable: 503 with Retry-After, so a client backs off instead of reporting a bug.
+  const appThrowing = (err) => {
+    const a = express()
+    a.get('/boom', (_req, _res, next) => next(err))
+    a.use(errorHandler)
+    return a
+  }
+  it.each([
+    ['MongooseServerSelectionError', 'MongooseServerSelectionError'],
+    ['MongoNetworkError', 'MongoNetworkError'],
+    ['MongoNetworkTimeoutError', 'MongoNetworkTimeoutError'],
+    ['MongoServerSelectionError', 'MongoServerSelectionError'],
+  ])('%s -> 503 SERVICE_UNAVAILABLE with Retry-After', async (_label, name) => {
+    const err = Object.assign(new Error('connect ECONNREFUSED mongo:27017'), { name })
+    const res = await request(appThrowing(err)).get('/boom')
+    expectError(res, 503, 'SERVICE_UNAVAILABLE')
+    expect(res.headers['retry-after']).toBe('5')
+    expect(JSON.stringify(res.body)).not.toContain('27017')
+  })
+  it('a buffering timeout (the connection is down and the query waited) -> 503 too', async () => {
+    const err = new Error('Operation `leads.find()` buffering timed out after 3000ms')
+    const res = await request(appThrowing(err)).get('/boom')
+    expectError(res, 503, 'SERVICE_UNAVAILABLE')
+  })
+  it('an ordinary bug is still a 500', async () => {
+    const res = await request(appThrowing(new Error('boom'))).get('/boom')
+    expectError(res, 500, 'INTERNAL_ERROR')
+  })
+})

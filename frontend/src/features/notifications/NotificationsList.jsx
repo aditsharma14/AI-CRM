@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { CheckCheck, Inbox } from 'lucide-react'
 
 import { api } from '../../api/client.js'
+import { ErrorAlert } from '../../components/ErrorAlert.jsx'
 import { Loader } from '../../components/ui/Loader.jsx'
 import { cn, formatDateTime } from '../../lib/utils.js'
 import { useNotifications } from './useNotifications.js'
@@ -14,7 +15,7 @@ export default function NotificationsList({ onClose }) {
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['notifications'] })
 
   const markRead = useMutation({
-    mutationFn: (id) => api.patch(`/notifications/${id}/read`),
+    mutationFn: (/** @type {string} */ id) => api.patch(`/notifications/${id}/read`),
     onSuccess: invalidate,
   })
   const markAllRead = useMutation({
@@ -38,6 +39,16 @@ export default function NotificationsList({ onClose }) {
         </button>
       </div>
 
+      {(markRead.isError || markAllRead.isError) && (
+        <ErrorAlert
+          className="mx-4 mt-3 mb-0"
+          message="Couldn't mark that as read. Check your connection and try again."
+          onRetry={() =>
+            markAllRead.isError ? markAllRead.mutate() : markRead.mutate(markRead.variables, { onSuccess: onClose })
+          }
+        />
+      )}
+
       <div className="max-h-96 overflow-y-auto">
         {isLoading ? (
           <div className="flex justify-center py-8">
@@ -53,8 +64,9 @@ export default function NotificationsList({ onClose }) {
             <button
               key={note._id}
               onClick={() => {
-                if (!note.read) markRead.mutate(note._id)
-                onClose()
+                // Closes once the server has it; a failure keeps the panel open with a Retry (above).
+                if (note.read) onClose()
+                else markRead.mutate(note._id, { onSuccess: onClose })
               }}
               className={cn(
                 'flex w-full flex-col gap-1 border-b border-border px-4 py-3 text-left last:border-0 hover:bg-text/[0.03]',

@@ -1234,3 +1234,17 @@ change has no new test (the existing config tests cover parsing). The bench scri
 **Honest limits:** frontend `components`, `layouts` and `features` are not type-checked yet (about 115 errors in components and layouts alone); the Python `type: ignore` and `noqa` comments in AI/app stay, each with a reason.
 
 **Next:** Phase 5, mutation scores and test depth.
+
+---
+
+## 2026-12-20 · 97-98 plan, Phases 5 and 6: test depth and operational proof
+
+**Goal:** mutation scores and coverage gates (Phase 5); guards, alerts and real failure drills (Phase 6).
+
+**Changed:** Phase 5: module-load tables in `ssrf.js`, `ownership.js`, `outboxService.js` and `idempotency.js` became call-time functions so Stryker can mutate them; new tests and two property suites; mutation in the weekly workflow (break 90); coverage gates for middleware, routes and the frontend (90/85). Phase 6: an access token without `sub`, `orgId` or a known role is a 401; the notification list shows an error with Retry when mark-read fails; `static-rules.test.js` forbids `new: true`; the AI service counts provider fallbacks on its Prometheus listener; alerts `WebhookDeadDeliveries` and `AiProviderFallbacks`; four Docker drills (`scripts/chaos/docker-drill.mjs`), whose first finding was fixed: with MongoDB down the api now answers 503 `SERVICE_UNAVAILABLE` with `Retry-After` in 3 s (it hung or gave a 500 after 10 s).
+
+**Verified:** mutation all-files 92.70 (`docs/evidence/mutation/phase5-scores.txt`); Docker-stack fuzz 5,556 cases, 0 failures (`docs/evidence/fuzz/`); drill timelines in `docs/evidence/drills/`, including the Mongo re-run after the fix.
+
+**Honest limits:** the hung-AI chat takes more than twice `AI_TIMEOUT_MS` (18 s with 8 s) and has no single deadline: open. `/health` does not check the database. The Groq drill was not re-run after the metric fix (unit test only). The Mongo fix was written with its test in one step, not shown failing first.
+
+**Next:** Phase 7, email and verification.

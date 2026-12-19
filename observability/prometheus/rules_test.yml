@@ -145,3 +145,29 @@ tests:
             exp_annotations:
               summary: 'A negative deal stage counter was read: run scripts/reconcile-stage-totals.js --apply'
               runbook: 'docs/slo.md#responding-to-an-alert'
+
+  - interval: 1m
+    name: operations - dead webhook deliveries that sit for 30 minutes, and a burst of provider fallbacks
+    input_series:
+      - series: 'webhook_dead_deliveries{job="api"}'
+        values: '0x5 2x60'
+      - series: 'provider_fallback_total{job="ai",from_provider="groq",to_provider="ollama",reason="unavailable"}'
+        values: '0x5 0+1x20'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: WebhookDeadDeliveries
+        exp_alerts: []
+      - eval_time: 45m
+        alertname: WebhookDeadDeliveries
+        exp_alerts:
+          - exp_labels: { severity: ticket }
+            exp_annotations:
+              summary: 'Webhook deliveries are dead-lettered and nobody has redelivered or purged them'
+              runbook: 'docs/runbooks/webhook-dead-letters.md#when-the-alert-fires'
+      - eval_time: 25m
+        alertname: AiProviderFallbacks
+        exp_alerts:
+          - exp_labels: { severity: ticket }
+            exp_annotations:
+              summary: 'The AI service keeps falling back from the main provider (rate limit or outage): answers come from the slower local model'
+              runbook: 'docs/runbooks/ai-down.md#provider-fallbacks'

@@ -5,6 +5,7 @@ import jwt from 'jsonwebtoken'
 import { env } from '../config/index.js'
 import { tagOrg } from '../telemetry/tracing.js'
 import { unauthorized } from '../utils/http.js'
+import { ROLES } from '../utils/permissions.js'
 
 /** @type {import('express').RequestHandler} */
 export function auth(req, res, next) {
@@ -19,13 +20,19 @@ export function auth(req, res, next) {
       /** @type {import('jsonwebtoken').JwtPayload & { orgId: string, role: import('../types/index.js').Role, demo?: boolean }} */ (
         jwt.verify(token, env.jwtAccessSecret)
       )
+    // A token we signed always has all three. One that lacks a claim is refused: running it as a user with no org would
+    // leave every orgId-scoped query without its scope (CLAUDE.md §4).
+    const { sub, orgId, role } = payload
+    if (typeof sub !== 'string' || !sub || typeof orgId !== 'string' || !orgId || !ROLES.includes(role)) {
+      return next(unauthorized('Invalid or expired access token.'))
+    }
     req.user = {
-      id: /** @type {string} */ (payload.sub),
-      orgId: payload.orgId,
-      role: payload.role,
+      id: sub,
+      orgId,
+      role,
       ...(payload.demo === true ? { demo: true } : {}),
     }
-    tagOrg(payload.orgId)
+    tagOrg(orgId)
     next()
   } catch {
     next(unauthorized('Invalid or expired access token.'))

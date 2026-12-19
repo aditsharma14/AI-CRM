@@ -1,0 +1,8 @@
+t+  0.4 s  drill groq-down: baseline
+t+  0.5 s  baseline: health 200  in 5 ms | list 200  in 13 ms | create lead 201  in 28 ms
+t+ 60.5 s  baseline: chat none no answer in 60000 ms in 60025 ms
+t+ 60.5 s  the ai service runs with AI_PROVIDER=groq (its URL refuses connections) and AI_FALLBACK_PROVIDER=ollama
+t+162.4 s  groq down, ollama fallback: chat 200 stream done in 101834 ms
+t+162.4 s  groq down, ollama fallback: brief 202  in 75 ms
+t+163.8 s  ai metrics, fallback lines: (none)
+t+163.8 s  drill finished
