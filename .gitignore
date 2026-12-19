@@ -33,3 +33,4 @@ AI/evals/feedback/
 
 # Schemathesis cache
 .schemathesis/
+!**/.env.*.example
