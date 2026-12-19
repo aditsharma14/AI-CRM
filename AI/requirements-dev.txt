@@ -1,8 +1,8 @@
 # Dev and CI: the runtime requirements plus tools. Install into the venv with: pip install -r requirements-dev.txt
 -r requirements.txt
-ruff==0.17.6
+ruff==0.17.7
 pytest==9.2.0
 numpy==2.5.5
 scikit-learn==1.10.0
-hypothesis==6.173.2
+hypothesis==6.177.0
 pytest-cov==7.1.0
