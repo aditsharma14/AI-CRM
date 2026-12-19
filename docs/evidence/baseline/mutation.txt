@@ -1,0 +1,1604 @@
+﻿
+> backend@1.0.0 mutation
+> stryker run
+
+[32m15:46:58 (39700) INFO ProjectReader[39m Found 8 of 235 file(s) to be mutated using incremental report with 913 mutant(s), and 488 test(s).
+[32m15:46:58 (39700) INFO Instrumenter[39m Instrumented 8 source file(s) with 913 mutant(s)
+[32m15:46:59 (39700) INFO ConcurrencyTokenProvider[39m Creating 2 test runner process(es).
+[32m15:47:02 (39700) INFO DryRunExecutor[39m Starting initial test run (vitest test runner with "perTest" coverage analysis). This may take a while.
+[32m15:48:07 (39700) INFO DryRunExecutor[39m Initial test run succeeded. Ran 489 tests in 1 minute and 5 seconds (net 20610.37980000004 ms, overhead 44699.62019999996 ms).
+[32m15:48:07 (39700) INFO IncrementalDiffer[39m Incremental report:
+	Mutants:	0 files changed (+0 -0)
+	Tests:		2 files changed (+4 -3)
+	Result:		832 of 913 mutant result(s) are reused.
+[91m15:48:07 (39700) ERROR MutationTestExecutor[39m An error occurred while disposing checkers: Error: Command failed: taskkill /pid 35652 /T /F
+'taskkill' is not recognized as an internal or external command,
+operable program or batch file.
+
+    at genericNodeError (node:internal/errors:985:15)
+    at wrappedFn (node:internal/errors:539:14)
+    at ChildProcess.exithandler (node:child_process:417:12)
+    at ChildProcess.emit (node:events:509:28)
+    at maybeClose (node:internal/child_process:1124:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:306:5) {
+  code: 1,
+  killed: false,
+  signal: null,
+  cmd: 'taskkill /pid 35652 /T /F'
+}
+
+All tests
+  properties/limiter.property.test.js
+    ~ limiter overshoot > never refuses before the limit and overshoots by at most instances x (limit/10 + in flight) [line 35] (covered 99)
+  cross-org-refs.test.js
+    ✓ create: a member of org A pointing at org B > POST /leads with companyId from org B -> 400 [line 54] (killed 6)
+    ~ create: a member of org A pointing at org B > POST /contacts with companyId from org B -> 400 [line 54] (covered 92)
+    ~ create: a member of org A pointing at org B > POST /deals with companyId from org B -> 400 [line 54] (covered 97)
+    ~ create: a member of org A pointing at org B > POST /deals with contactIds from org B -> 400 [line 54] (covered 97)
+    ~ create: a member of org A pointing at org B > POST /activities with linkedTo from org B -> 400 [line 54] (covered 100)
+    ~ create: a member of org A pointing at org B > POST /notes on org B's contact -> 400 entityId, no note written [line 64] (covered 100)
+    ~ create: a member of org A pointing at org B > an id that exists nowhere is rejected the same way (no existence leak) [line 73] (covered 97)
+    ~ update: a member of org A pointing their own record at org B > PATCH /leads/:id with companyId from org B -> 400, record unchanged [line 88] (covered 92)
+    ~ update: a member of org A pointing their own record at org B > PATCH /contacts/:id with companyId from org B -> 400, record unchanged [line 88] (covered 92)
+    ~ update: a member of org A pointing their own record at org B > PATCH /deals/:id with companyId from org B -> 400, record unchanged [line 88] (covered 92)
+    ~ update: a member of org A pointing their own record at org B > PATCH /deals/:id with contactIds from org B -> 400, record unchanged [line 88] (covered 92)
+    ~ update: a member of org A pointing their own record at org B > PATCH /activities/:id with linkedTo from org B -> 400, record unchanged [line 88] (covered 100)
+    ~ update: a member of org A pointing their own record at org B > PATCH /org/teams/:id with org B's user in memberIds -> 400, team unchanged [line 102] (covered 88)
+    ~ own-org references still work > a lead, contact and deal can reference the org's own company and contacts [line 117] (covered 108)
+    ~ own-org references still work > contactIds with the same id twice is accepted, not "1 of 2 found" [line 132] (covered 108)
+    ~ own-org references still work > a note on an own-org record and a task linked to an own-org deal are accepted [line 141] (covered 111)
+    ~ own-org references still work > a team can hold the org's own members [line 156] (covered 71)
+    ~ lead conversion > converting a lead whose stored companyId is org B's -> 400 companyId, lead unconverted, no deal [line 167] (covered 105)
+  idempotency.test.js
+    ✓ the header > absent: nothing changes, two creates make two leads [line 67] (killed 6)
+    ✓ the header > a key with too short is 400 VALIDATION_ERROR and writes nothing [line 80] (killed 4)
+    ~ the header > a key with too long is 400 VALIDATION_ERROR and writes nothing [line 80] (covered 55)
+    ~ the header > a key with a space is 400 VALIDATION_ERROR and writes nothing [line 80] (covered 55)
+    ~ the header > a key with a semicolon is 400 VALIDATION_ERROR and writes nothing [line 80] (covered 55)
+    ✓ the header > accepts a UUID and 16 to 64 safe characters [line 89] (killed 8)
+    ✓ replay > double-click convert: one deal, and every 201 carries it [line 97] (killed 8)
+    ~ replay > a network retry after the server committed replays the same deal id [line 117] (covered 144)
+    ✓ replay > POST /leads and POST /deals retried write once [line 133] (killed 10)
+    ~ replay > PATCH /deals/:id/move-stage retried logs one move [line 150] (covered 114)
+    ~ replay > the brief POST replays the same jobId with the original 202 [line 162] (covered 104)
+    ~ replay > a 4xx from the handler is stored and replayed [line 174] (covered 143)
+    ~ misuse > the same key with a different body is 422 IDEMPOTENCY_KEY_REUSED and writes nothing [line 187] (covered 133)
+    ~ misuse > the same key on a different path is 422, the other lead included [line 197] (covered 141)
+    ~ misuse > keys are per user and per org [line 209] (covered 149)
+    ~ concurrency > 8 identical requests in parallel: one write; the rest are 409 or a replay of it [line 225] (covered 133)
+    ✓ failures > a 5xx deletes the record, so the retry runs [line 240] (killed 5)
+    ✓ failures > a 429 AI_RATE_LIMITED deletes the record, so the retry runs once the window allows [line 252] (killed 1)
+    ~ failures > a stuck in_progress record is 409 while its lease lives, and runs once the lease has expired [line 269] (covered 133)
+    ~ failures > two retries race for an expired lease: one runs, the other is 409 [line 294] (covered 133)
+    ~ failures > a record past its 24 h is treated as absent, before the TTL monitor removes it [line 309] (covered 133)
+    ✓ failures > the done-write fails in convert: the transaction rolls back, 500, and the retry converts once [line 319] (killed 6)
+    ~ failures > the done-write fails in POST /leads: the lead is sent, the key is 409 until the lease ends, then writes twice [line 335] (covered 136)
+    ✓ the middleware on its own > replays the original status, Content-Type and Location, never Set-Cookie [line 371] (killed 3)
+    ~ the middleware on its own > a body hashed with its keys sorted: the same fields in another order replay [line 393] (covered 46)
+    ~ the middleware on its own > a response over 64 kB is not stored: the record is deleted and the retry runs again [line 408] (covered 43)
+    ✓ the middleware on its own > a failed done-write is logged with the key, and the response is still sent [line 421] (killed 3)
+    ✘ the model > has a unique (orgId, userId, key) index and a 24 h TTL on createdAt [line 434] (covered 0)
+    ✘ the model > every record is scoped by orgId [line 440] (covered 0)
+    ~ the contract (contracts/idempotency.json) > the key pattern and the error codes match what the API sends [line 447] (covered 136)
+  membership.unit.test.js
+    ~ manageableRoles > lets the owner manage admins, managers and members — never another owner [line 9] (covered 9)
+    ~ manageableRoles > lets an admin manage managers and members only [line 13] (covered 12)
+    ✓ manageableRoles > gives everyone else nothing (the route also blocks them) [line 17] (killed 2)
+    ~ assertCanAssign > lets only the owner grant admin [line 24] (covered 21)
+    ~ assertCanAssign > lets an admin assign manager or member [line 31] (covered 16)
+    ✓ assertNotSelf > refuses to act on your own account, with a message for the action [line 38] (killed 1)
+    ~ assertNotSelf > allows acting on someone else [line 44] (covered 4)
+  org-admin.test.js
+    ~ org profile > is readable by every role [line 28] (covered 58)
+    ~ org profile > can be renamed by the owner only [line 36] (covered 58)
+    ~ members and roles > lists the members of the caller org only [line 45] (covered 58)
+    ✓ members and roles > lets owner and admin invite; stores only a hash with a 7-day expiry [line 54] (killed 13)
+    ✓ members and roles > lets only the owner invite an admin [line 73] (killed 4)
+    ~ members and roles > forbids managers and members from inviting [line 88] (covered 58)
+    ~ members and roles > rejects inviting an email that already has an account [line 98] (covered 71)
+    ✓ members and roles > changes a member role [line 107] (killed 3)
+    ✓ members and roles > never assigns 'owner' and never touches the owner's role [line 116] (killed 5)
+    ~ members and roles > removes a member but never the owner [line 132] (covered 88)
+    ~ role policy (owner-only admin management, never yourself) > owner sets admin to manager -> 200 [line 181] (covered 75)
+    ~ role policy (owner-only admin management, never yourself) > owner sets member to admin -> 200 [line 181] (covered 75)
+    ✓ role policy (owner-only admin management, never yourself) > admin sets member to manager -> 200 [line 181] (killed 1)
+    ~ role policy (owner-only admin management, never yourself) > admin sets manager to member -> 200 [line 181] (covered 78)
+    ✓ role policy (owner-only admin management, never yourself) > admin sets peerAdmin to member -> 403 [line 181] (killed 4)
+    ~ role policy (owner-only admin management, never yourself) > admin sets member to admin -> 403 [line 181] (covered 79)
+    ~ role policy (owner-only admin management, never yourself) > admin sets self to manager -> 403 [line 181] (covered 63)
+    ✓ role policy (owner-only admin management, never yourself) > owner sets self to admin -> 403 [line 181] (killed 2)
+    ~ role policy (owner-only admin management, never yourself) > manager sets member to manager -> 403 [line 181] (covered 58)
+    ~ role policy (owner-only admin management, never yourself) > member sets manager to member -> 403 [line 181] (covered 58)
+    ~ role policy (owner-only admin management, never yourself) > owner removes admin -> 200 [line 206] (covered 71)
+    ~ role policy (owner-only admin management, never yourself) > admin removes member -> 200 [line 206] (covered 74)
+    ~ role policy (owner-only admin management, never yourself) > admin removes peerAdmin -> 403 [line 206] (covered 128)
+    ~ role policy (owner-only admin management, never yourself) > admin removes self -> 403 [line 206] (covered 63)
+    ~ role policy (owner-only admin management, never yourself) > owner removes self -> 403 [line 206] (covered 63)
+    ~ role policy (owner-only admin management, never yourself) > manager removes member -> 403 [line 206] (covered 58)
+    ✓ teams > creates, fills, lists (populated), renames and deletes a team [line 223] (killed 8)
+    ~ teams > forbids managers from managing teams [line 247] (covered 58)
+    ✓ teams > answers 404 for another org's team id [line 251] (killed 7)
+    ~ teams > answers 404 when deleting a team id that does not exist [line 262] (covered 58)
+    ~ teams > answers 404 when deleting another org's team, and leaves it intact [line 268] (covered 58)
+    ~ email templates > creates, lists, partially updates and deletes a template [line 278] (covered 58)
+    ~ email templates > forbids managers from configuring templates [line 301] (covered 58)
+    ~ email templates > answers 404 when deleting a template id that does not exist [line 309] (covered 58)
+    ~ pipeline stages > starts with the six default stages and can be replaced by the owner [line 320] (covered 63)
+    ~ pipeline stages > forbids members from configuring the pipeline [line 335] (covered 58)
+    ~ me > updates the caller profile [line 341] (covered 58)
+    ~ me > rejects a name over 120 characters, by field [line 353] (covered 58)
+    ~ me > rejects a wrong current password and keeps every session [line 363] (covered 59)
+    ~ me > changes the password and logs out every device [line 375] (covered 102)
+  other-resources.test.js
+    ~ ownership on contacts, companies, activities, notes > contacts: member update on own record -> 200 [line 23] (covered 113)
+    ~ ownership on contacts, companies, activities, notes > contacts: member update on others record -> 403 [line 23] (covered 88)
+    ~ ownership on contacts, companies, activities, notes > contacts: manager update on others record -> 200 [line 23] (covered 113)
+    ~ ownership on contacts, companies, activities, notes > companies: member update on own record -> 200 [line 23] (covered 84)
+    ~ ownership on contacts, companies, activities, notes > companies: member update on others record -> 403 [line 23] (covered 72)
+    ~ ownership on contacts, companies, activities, notes > companies: manager update on others record -> 200 [line 23] (covered 84)
+    ~ ownership on contacts, companies, activities, notes > activities: member update on own record -> 200 [line 23] (covered 85)
+    ~ ownership on contacts, companies, activities, notes > activities: member update on others record -> 403 [line 23] (covered 73)
+    ~ ownership on contacts, companies, activities, notes > activities: manager update on others record -> 200 [line 23] (covered 85)
+    ~ ownership on contacts, companies, activities, notes > notes: member update on own record -> 200 [line 23] (covered 85)
+    ~ ownership on contacts, companies, activities, notes > notes: member update on others record -> 403 [line 23] (covered 73)
+    ~ ownership on contacts, companies, activities, notes > notes: manager update on others record -> 200 [line 23] (covered 85)
+    ~ company size > treats '' as omitted [line 43] (covered 90)
+    ~ company size > still refuses a size that is not on the scale [line 49] (covered 45)
+    ~ company size > keeps a valid size [line 55] (covered 77)
+  outbox.test.js
+    ✓ every CRM write leaves an outbox event > POST /leads -> lead.created [line 161] (killed 6)
+    ~ every CRM write leaves an outbox event > PATCH /leads/:id -> lead.updated [line 161] (covered 100)
+    ~ every CRM write leaves an outbox event > DELETE /leads/:id -> lead.deleted [line 161] (covered 73)
+    ~ every CRM write leaves an outbox event > POST /leads/:id/convert -> lead.converted + deal.created [line 161] (covered 105)
+    ~ every CRM write leaves an outbox event > POST /deals -> deal.created [line 161] (covered 98)
+    ~ every CRM write leaves an outbox event > PATCH /deals/:id -> deal.updated [line 161] (covered 100)
+    ~ every CRM write leaves an outbox event > DELETE /deals/:id -> deal.deleted [line 161] (covered 73)
+    ~ every CRM write leaves an outbox event > PATCH /deals/:id/move-stage -> deal.stage_changed [line 161] (covered 76)
+    ~ every CRM write leaves an outbox event > POST /activities -> activity.created [line 161] (covered 78)
+    ~ every CRM write leaves an outbox event > PATCH /activities/:id -> activity.updated [line 161] (covered 86)
+    ~ every CRM write leaves an outbox event > PATCH /activities/:id/toggle-status -> activity.toggled [line 161] (covered 85)
+    ~ every CRM write leaves an outbox event > DELETE /activities/:id -> activity.deleted [line 161] (covered 88)
+    ~ every CRM write leaves an outbox event > POST /contacts -> contact.created [line 161] (covered 93)
+    ~ every CRM write leaves an outbox event > PATCH /contacts/:id -> contact.updated [line 161] (covered 100)
+    ~ every CRM write leaves an outbox event > DELETE /contacts/:id -> contact.deleted [line 161] (covered 73)
+    ~ every CRM write leaves an outbox event > POST /companies -> company.created [line 161] (covered 77)
+    ~ every CRM write leaves an outbox event > PATCH /companies/:id -> company.updated [line 161] (covered 84)
+    ~ every CRM write leaves an outbox event > DELETE /companies/:id -> company.deleted [line 161] (covered 73)
+    ✓ every CRM write leaves an outbox event > POST /notes -> note.created [line 161] (killed 2)
+    ~ every CRM write leaves an outbox event > PATCH /notes/:id -> note.updated [line 161] (covered 120)
+    ~ every CRM write leaves an outbox event > DELETE /notes/:id -> note.deleted [line 161] (covered 122)
+    ~ every CRM write leaves an outbox event > PATCH /org/pipeline-stages -> pipeline.updated [line 161] (covered 50)
+    ✘ no write route is missing from the table > finds the write routes it is meant to check [line 182] (covered 0)
+    ✘ no write route is missing from the table > every write route in the CRM route files has a case above [line 185] (covered 0)
+    ✓ the event > has an id, org, type, aggregate, a version that grows per aggregate, a payload and no __v or secrets [line 191] (killed 8)
+    ~ the event > is written in the transaction of the write: a failing event write rolls the lead back [line 210] (covered 98)
+    ~ the event > a rejected write (validation) leaves no event [line 219] (covered 45)
+    ~ the event > one org never sees another's events [line 223] (covered 111)
+    ~ eventType > create -> lead.created [line 244] (covered 45)
+    ~ eventType > update -> lead.updated [line 244] (covered 2)
+    ~ eventType > delete -> lead.deleted [line 244] (covered 2)
+    ~ eventType > convert -> lead.converted [line 244] (covered 2)
+    ~ eventType > toggle -> lead.toggled [line 244] (covered 2)
+    ~ eventType > close -> lead.closed [line 244] (covered 2)
+    ~ eventType > move-stage -> lead.stage_changed [line 244] (covered 2)
+    ✓ eventType > mark as done! -> lead.mark_as_done_ [line 244] (killed 2)
+    ~ eventType > a-b -> lead.a_b [line 244] (covered 5)
+  ownership.matrix.test.js
+    ✘ ownership matrix > covers every role x action x ownership combination [line 34] (covered 0)
+    ~ ownership matrix > leads: owner list on own record -> 200 [line 38] (covered 74)
+    ✓ ownership matrix > leads: owner list on others record -> 200 [line 38] (killed 1)
+    ~ ownership matrix > leads: owner get on own record -> 200 [line 38] (covered 61)
+    ~ ownership matrix > leads: owner get on others record -> 200 [line 38] (covered 61)
+    ✓ ownership matrix > leads: owner update on own record -> 200 [line 38] (killed 2)
+    ✓ ownership matrix > leads: owner update on others record -> 200 [line 38] (killed 1)
+    ~ ownership matrix > leads: owner delete on own record -> 200 [line 38] (covered 73)
+    ~ ownership matrix > leads: owner delete on others record -> 200 [line 38] (covered 73)
+    ~ ownership matrix > leads: admin list on own record -> 200 [line 38] (covered 74)
+    ~ ownership matrix > leads: admin list on others record -> 200 [line 38] (covered 61)
+    ~ ownership matrix > leads: admin get on own record -> 200 [line 38] (covered 61)
+    ~ ownership matrix > leads: admin get on others record -> 200 [line 38] (covered 61)
+    ~ ownership matrix > leads: admin update on own record -> 200 [line 38] (covered 100)
+    ~ ownership matrix > leads: admin update on others record -> 200 [line 38] (covered 100)
+    ~ ownership matrix > leads: admin delete on own record -> 200 [line 38] (covered 73)
+    ~ ownership matrix > leads: admin delete on others record -> 200 [line 38] (covered 73)
+    ~ ownership matrix > leads: manager list on own record -> 200 [line 38] (covered 74)
+    ~ ownership matrix > leads: manager list on others record -> 200 [line 38] (covered 61)
+    ~ ownership matrix > leads: manager get on own record -> 200 [line 38] (covered 61)
+    ~ ownership matrix > leads: manager get on others record -> 200 [line 38] (covered 61)
+    ~ ownership matrix > leads: manager update on own record -> 200 [line 38] (covered 100)
+    ~ ownership matrix > leads: manager update on others record -> 200 [line 38] (covered 100)
+    ~ ownership matrix > leads: manager delete on own record -> 200 [line 38] (covered 73)
+    ~ ownership matrix > leads: manager delete on others record -> 200 [line 38] (covered 73)
+    ~ ownership matrix > leads: member list on own record -> 200 [line 38] (covered 74)
+    ✓ ownership matrix > leads: member list on others record -> 200 [line 38] (killed 3)
+    ~ ownership matrix > leads: member get on own record -> 200 [line 38] (covered 61)
+    ~ ownership matrix > leads: member get on others record -> 200 [line 38] (covered 61)
+    ~ ownership matrix > leads: member update on own record -> 200 [line 38] (covered 100)
+    ✓ ownership matrix > leads: member update on others record -> 403 [line 38] (killed 4)
+    ~ ownership matrix > leads: member delete on own record -> 403 [line 38] (covered 45)
+    ~ ownership matrix > leads: member delete on others record -> 403 [line 38] (covered 45)
+    ~ ownership matrix > deals: owner list on own record -> 200 [line 38] (covered 60)
+    ~ ownership matrix > deals: owner list on others record -> 200 [line 38] (covered 60)
+    ~ ownership matrix > deals: owner get on own record -> 200 [line 38] (covered 60)
+    ~ ownership matrix > deals: owner get on others record -> 200 [line 38] (covered 60)
+    ~ ownership matrix > deals: owner update on own record -> 200 [line 38] (covered 100)
+    ~ ownership matrix > deals: owner update on others record -> 200 [line 38] (covered 100)
+    ~ ownership matrix > deals: owner delete on own record -> 200 [line 38] (covered 73)
+    ~ ownership matrix > deals: owner delete on others record -> 200 [line 38] (covered 73)
+    ~ ownership matrix > deals: admin list on own record -> 200 [line 38] (covered 103)
+    ~ ownership matrix > deals: admin list on others record -> 200 [line 38] (covered 60)
+    ~ ownership matrix > deals: admin get on own record -> 200 [line 38] (covered 60)
+    ~ ownership matrix > deals: admin get on others record -> 200 [line 38] (covered 60)
+    ~ ownership matrix > deals: admin update on own record -> 200 [line 38] (covered 100)
+    ~ ownership matrix > deals: admin update on others record -> 200 [line 38] (covered 100)
+    ~ ownership matrix > deals: admin delete on own record -> 200 [line 38] (covered 73)
+    ~ ownership matrix > deals: admin delete on others record -> 200 [line 38] (covered 73)
+    ~ ownership matrix > deals: manager list on own record -> 200 [line 38] (covered 60)
+    ~ ownership matrix > deals: manager list on others record -> 200 [line 38] (covered 60)
+    ~ ownership matrix > deals: manager get on own record -> 200 [line 38] (covered 60)
+    ~ ownership matrix > deals: manager get on others record -> 200 [line 38] (covered 60)
+    ~ ownership matrix > deals: manager update on own record -> 200 [line 38] (covered 100)
+    ~ ownership matrix > deals: manager update on others record -> 200 [line 38] (covered 100)
+    ~ ownership matrix > deals: manager delete on own record -> 200 [line 38] (covered 73)
+    ~ ownership matrix > deals: manager delete on others record -> 200 [line 38] (covered 73)
+    ~ ownership matrix > deals: member list on own record -> 200 [line 38] (covered 60)
+    ~ ownership matrix > deals: member list on others record -> 200 [line 38] (covered 60)
+    ~ ownership matrix > deals: member get on own record -> 200 [line 38] (covered 60)
+    ~ ownership matrix > deals: member get on others record -> 200 [line 38] (covered 60)
+    ~ ownership matrix > deals: member update on own record -> 200 [line 38] (covered 100)
+    ~ ownership matrix > deals: member update on others record -> 403 [line 38] (covered 88)
+    ~ ownership matrix > deals: member delete on own record -> 403 [line 38] (covered 45)
+    ~ ownership matrix > deals: member delete on others record -> 403 [line 38] (covered 45)
+  ownership.unit.test.js
+    ✓ ownerField > lead -> ownerId [line 16] (killed 3)
+    ~ ownerField > deal -> ownerId [line 16] (covered 4)
+    ~ ownerField > contact -> ownerId [line 16] (covered 4)
+    ~ ownerField > company -> ownerId [line 16] (covered 4)
+    ~ ownerField > activity -> assigneeId [line 16] (covered 4)
+    ~ ownerField > note -> authorId [line 16] (covered 4)
+    ✓ ownerField > throws on an unknown resource rather than silently scoping nothing [line 18] (killed 2)
+    ~ scopeFor > never narrows reads [line 24] (covered 11)
+    ~ scopeFor > narrows member writes to their own records [line 28] (covered 12)
+    ~ scopeFor > leaves manager-and-above writes org-wide [line 34] (covered 11)
+    ✓ canReassign > allows manager and above, never members [line 40] (killed 5)
+    ~ canReassign > never allows changing a note author [line 46] (covered 5)
+    ✓ sanitizeWrite > always drops orgId [line 52] (killed 2)
+    ✓ sanitizeWrite > drops a member's owner field on update [line 56] (killed 2)
+    ✓ sanitizeWrite > forces a member's owner field to themselves on create [line 60] (killed 2)
+    ✓ sanitizeWrite > keeps a manager-chosen owner, defaulting to themselves on create [line 67] (killed 1)
+    ~ sanitizeWrite > does not mutate the input body [line 73] (covered 16)
+    ✓ missOrForbidden > asks only about the caller's org, so another tenant's id reads as unknown (404), never 403 [line 83] (killed 2)
+    ✓ missOrForbidden > is a 403 only when the record exists in the caller's own org [line 90] (killed 1)
+  rate-limit-shared.test.js
+    ✓ one budget for every instance > two app instances share one budget [line 52] (killed 33)
+    ✓ one budget for every instance > a window rolls over: the budget is back in the next window [line 62] (killed 2)
+    ✓ one budget for every instance > a refused request says when to come back: Retry-After and RateLimit-Reset, in the envelope [line 73] (killed 8)
+    ✓ one budget for every instance > a signed-in user has a bucket of their own; guests and bad tokens share the address [line 92] (killed 8)
+    ~ one budget for every instance > a request costs one database round trip: a single atomic upsert, no read first [line 106] (covered 142)
+    ✓ when MongoDB fails > lets the request through, logs a warning and counts it [line 123] (killed 5)
+    ✓ batched counting (limits of 20 and more) > sends one update per batch, not one per request, and the flush adds up exactly [line 141] (killed 23)
+    ✓ batched counting (limits of 20 and more) > two instances admit at most the limit plus a bounded overshoot [line 155] (killed 6)
+    ✓ batched counting (limits of 20 and more) > a flush that fails lets requests through, warns and counts it [line 167] (killed 3)
+    ✓ batched counting (limits of 20 and more) > a window that ends is flushed under its own window, not the next one [line 181] (killed 2)
+    ✓ batched counting (limits of 20 and more) > past RATE_LIMIT_MAX_TRACKED visitors, new ones are counted exactly in MongoDB instead of in memory [line 194] (killed 20)
+    ✓ details the mutation run found untested > reports the budget in its headers: Limit, then Remaining counting down to 0 and no lower [line 208] (killed 2)
+    ✓ details the mutation run found untested > in batched mode the place is shared + in flight + pending, so Remaining counts down request by request [line 222] (killed 4)
+    ✓ details the mutation run found untested > flushes when the batch is reached, with the window expiry set on insert and a lean, unjournalled command [line 229] (killed 9)
+    ✓ details the mutation run found untested > a limit under 20 counts exactly: one update per request [line 251] (killed 2)
+    ✓ details the mutation run found untested > a signed token without a subject is a guest, counted against the address [line 262] (killed 2)
+    ✓ details the mutation run found untested > a duplicate-key race on the first insert is retried once; any other error is not [line 270] (killed 3)
+    ✓ details the mutation run found untested > a missing document after the upsert falls back to the amount just added, never a crash [line 284] (killed 3)
+    ✓ details the mutation run found untested > a failed flush logs the event and the reason [line 294] (killed 3)
+    ✓ details the mutation run found untested > the once-a-second sweep > flushes what is pending, keeps the count while the window lasts, then forgets the window and stops [line 312] (killed 13)
+  references.unit.test.js
+    ✓ assertReferencesInOrg > dedupes array ids before counting: [a, a] is one id, found once [line 19] (killed 4)
+    ✓ assertReferencesInOrg > rejects when any id is another org's, naming the field [line 32] (killed 4)
+    ✓ assertReferencesInOrg > skips absent references (undefined, null, empty array) without querying [line 40] (killed 2)
+    ✓ assertReferencesInOrg details > treats an empty string like an absent id [line 53] (killed 2)
+    ✓ assertReferencesInOrg details > reads inside the given transaction session [line 60] (killed 1)
+    ✓ assertReferencesInOrg details > names the field and the lower-cased model in the error [line 69] (killed 1)
+    ✓ scopedPopulate > adds the org match to one option or to each of many, keeping the rest [line 79] (killed 1)
+    ✓ entityModel > lead -> its model [line 96] (killed 3)
+    ~ entityModel > contact -> its model [line 96] (covered 8)
+    ~ entityModel > company -> its model [line 96] (covered 8)
+    ~ entityModel > deal -> its model [line 96] (covered 8)
+    ✓ entityModel > rejects entityType "user" before any model is chosen [line 100] (killed 6)
+    ~ entityModel > rejects entityType "organization" before any model is chosen [line 100] (covered 12)
+    ~ entityModel > rejects entityType "User" before any model is chosen [line 100] (covered 12)
+    ~ entityModel > rejects entityType "" before any model is chosen [line 100] (covered 12)
+    ~ entityModel > rejects entityType undefined before any model is chosen [line 100] (covered 11)
+    ~ entityModel > rejects entityType "__proto__" before any model is chosen [line 100] (covered 12)
+    ~ entityModel > rejects entityType "constructor" before any model is chosen [line 100] (covered 12)
+    ✘ soft delete > no referenceable model has a soft-delete field [line 117] (covered 0)
+  ssrf.test.js
+    ✓ classifyAddress > blocks ::1 (IPv6 loopback) [line 57] (killed 4)
+    ✓ classifyAddress > blocks fc00::1 (IPv6 unique local (fc00::/7)) [line 57] (killed 5)
+    ✓ classifyAddress > blocks fd12:3456:789a::1 (IPv6 unique local (fc00::/7)) [line 57] (killed 1)
+    ✓ classifyAddress > blocks fe80::1 (IPv6 link-local (fe80::/10)) [line 57] (killed 3)
+    ~ classifyAddress > blocks febf::1 (IPv6 link-local (fe80::/10)) [line 57] (covered 103)
+    ✓ classifyAddress > blocks ::ffff:127.0.0.1 (IPv4-mapped loopback) [line 57] (killed 21)
+    ✓ classifyAddress > blocks ::ffff:7f00:1 (IPv4-mapped loopback, hex form) [line 57] (killed 2)
+    ✓ classifyAddress > blocks ::127.0.0.1 (IPv4-compatible loopback) [line 57] (killed 5)
+    ✓ classifyAddress > blocks 64:ff9b::7f00:1 (NAT64 to loopback) [line 57] (killed 11)
+    ✓ classifyAddress > blocks 2002:7f00:1::1 (6to4 of loopback) [line 57] (killed 5)
+    ~ classifyAddress > blocks :: (unspecified) [line 57] (covered 47)
+    ✓ classifyAddress > blocks 0.0.0.0 (this network) [line 57] (killed 4)
+    ~ classifyAddress > blocks 100.64.0.1 (carrier-grade NAT (100.64.0.0/10)) [line 57] (covered 99)
+    ✓ classifyAddress > blocks 100.127.255.255 (carrier-grade NAT (100.64.0.0/10)) [line 57] (killed 2)
+    ~ classifyAddress > blocks 100.100.100.200 (Alibaba metadata, inside 100.64.0.0/10) [line 57] (covered 99)
+    ✓ classifyAddress > blocks 169.254.169.254 (cloud metadata (link-local)) [line 57] (killed 2)
+    ~ classifyAddress > blocks 127.0.0.1 (loopback) [line 57] (covered 99)
+    ✓ classifyAddress > blocks 127.255.255.254 (loopback) [line 57] (killed 2)
+    ~ classifyAddress > blocks 10.1.2.3 (private) [line 57] (covered 99)
+    ~ classifyAddress > blocks 172.16.0.1 (private) [line 57] (covered 99)
+    ~ classifyAddress > blocks 172.31.255.255 (private) [line 57] (covered 99)
+    ~ classifyAddress > blocks 192.168.0.1 (private) [line 57] (covered 99)
+    ~ classifyAddress > blocks 224.0.0.1 (multicast) [line 57] (covered 99)
+    ~ classifyAddress > blocks 255.255.255.255 (broadcast) [line 57] (covered 99)
+    ~ classifyAddress > blocks 2130706433 (decimal 127.0.0.1) [line 57] (covered 95)
+    ✓ classifyAddress > blocks 0177.0.0.1 (octal 127.0.0.1) [line 57] (killed 3)
+    ~ classifyAddress > blocks 0x7f000001 (hex 127.0.0.1) [line 57] (covered 89)
+    ~ classifyAddress > blocks 0x7f.1 (short hex form) [line 57] (covered 99)
+    ✓ classifyAddress > allows the public address 8.8.8.8 [line 61] (killed 24)
+    ~ classifyAddress > allows the public address 1.1.1.1 [line 61] (covered 94)
+    ✓ classifyAddress > allows the public address 100.63.255.255 [line 61] (killed 3)
+    ✓ classifyAddress > allows the public address 100.128.0.1 [line 61] (killed 3)
+    ~ classifyAddress > allows the public address 172.15.255.255 [line 61] (covered 99)
+    ~ classifyAddress > allows the public address 172.32.0.1 [line 61] (covered 99)
+    ✓ classifyAddress > allows the public address 2606:4700:4700::1111 [line 61] (killed 39)
+    ✓ classifyAddress > allows the public address ::ffff:8.8.8.8 [line 61] (killed 15)
+    ✓ classifyAddress > blocks what is not an address at all: the guard fails closed [line 65] (killed 8)
+    ✓ assertPublicUrl (at save) > accepts an https URL that resolves to public addresses only [line 81] (killed 19)
+    ✓ assertPublicUrl (at save) > rejects https://[::1]/ [line 99] (killed 7)
+    ✓ assertPublicUrl (at save) > rejects https://[fc00::1]/ [line 99] (killed 1)
+    ✓ assertPublicUrl (at save) > rejects https://[fe80::1]/ [line 99] (killed 1)
+    ~ assertPublicUrl (at save) > rejects https://[::ffff:127.0.0.1]/ [line 99] (covered 130)
+    ~ assertPublicUrl (at save) > rejects https://0.0.0.0/ [line 99] (covered 126)
+    ~ assertPublicUrl (at save) > rejects https://100.64.0.1/ [line 99] (covered 131)
+    ~ assertPublicUrl (at save) > rejects https://2130706433/ [line 99] (covered 131)
+    ~ assertPublicUrl (at save) > rejects https://0177.0.0.1/ [line 99] (covered 131)
+    ~ assertPublicUrl (at save) > rejects https://0x7f000001/ [line 99] (covered 131)
+    ✓ assertPublicUrl (at save) > rejects https://169.254.169.254/latest/meta-data/ [line 99] (killed 1)
+    ~ assertPublicUrl (at save) > rejects https://metadata.google.internal/computeMetadata/v1/ [line 99] (covered 64)
+    ~ assertPublicUrl (at save) > rejects https://localhost/ [line 99] (covered 64)
+    ~ assertPublicUrl (at save) > rejects https://app.localhost/ [line 99] (covered 70)
+    ✓ assertPublicUrl (at save) > rejects a name that resolves to a private address, and one that resolves to a mix [line 103] (killed 2)
+    ✓ assertPublicUrl (at save) > rejects a name that does not resolve [line 108] (killed 1)
+    ✓ assertPublicUrl (at save) > production allows https only; elsewhere http is fine [line 112] (killed 10)
+    ✓ assertPublicUrl (at save) > rejects credentials in the URL and a URL that does not parse [line 120] (killed 2)
+    ✓ assertPublicUrl (at save) > allowPrivate (development only) lets a loopback receiver through [line 127] (killed 1)
+    ✓ guardedLookup (at connect) > hands the connection a public address [line 139] (killed 8)
+    ✓ guardedLookup (at connect) > with the system resolver, a name that resolves to loopback is refused [line 144] (killed 1)
+    ✓ guardedLookup (at connect) > returns every address when asked for all of them [line 149] (killed 8)
+    ~ guardedLookup (at connect) > refuses a name that now resolves to a private address, even if it did not when the URL was saved [line 158] (covered 166)
+    ~ guardedLookup (at connect) > refuses a resolver answer of ::1 [line 166] (covered 120)
+    ~ guardedLookup (at connect) > refuses a resolver answer of fc00::1 [line 166] (covered 155)
+    ~ guardedLookup (at connect) > refuses a resolver answer of fd12:3456:789a::1 [line 166] (covered 155)
+    ~ guardedLookup (at connect) > refuses a resolver answer of fe80::1 [line 166] (covered 162)
+    ~ guardedLookup (at connect) > refuses a resolver answer of febf::1 [line 166] (covered 162)
+    ~ guardedLookup (at connect) > refuses a resolver answer of ::ffff:127.0.0.1 [line 166] (covered 232)
+    ~ guardedLookup (at connect) > refuses a resolver answer of ::ffff:7f00:1 [line 166] (covered 153)
+    ~ guardedLookup (at connect) > refuses a resolver answer of ::127.0.0.1 [line 166] (covered 238)
+    ~ guardedLookup (at connect) > refuses a resolver answer of 64:ff9b::7f00:1 [line 166] (covered 180)
+    ~ guardedLookup (at connect) > refuses a resolver answer of 2002:7f00:1::1 [line 166] (covered 174)
+    ✓ guardedLookup (at connect) > refuses a resolver answer of :: [line 166] (killed 1)
+    ~ guardedLookup (at connect) > refuses a resolver answer of 0.0.0.0 [line 166] (covered 144)
+    ✓ guardedLookup (at connect) > refuses a literal IP host before any resolution, and the metadata name [line 171] (killed 8)
+    ✓ assertNotPrivateLiteral (at connect, for hosts that are already addresses) > refuses https://127.0.0.1/ [line 187] (killed 4)
+    ✓ assertNotPrivateLiteral (at connect, for hosts that are already addresses) > refuses https://[::1]/ [line 187] (killed 5)
+    ~ assertNotPrivateLiteral (at connect, for hosts that are already addresses) > refuses https://169.254.169.254/ [line 187] (covered 113)
+    ~ assertNotPrivateLiteral (at connect, for hosts that are already addresses) > refuses https://2130706433/ [line 187] (covered 113)
+    ~ assertNotPrivateLiteral (at connect, for hosts that are already addresses) > refuses https://0x7f000001/ [line 187] (covered 113)
+    ~ assertNotPrivateLiteral (at connect, for hosts that are already addresses) > refuses https://[::ffff:127.0.0.1]/ [line 187] (covered 112)
+    ✓ assertNotPrivateLiteral (at connect, for hosts that are already addresses) > lets a public literal and a name through (names are the lookup guard's job) [line 191] (killed 2)
+    ~ classifyAddress, range by range > 0.0.0.0/8: first and last address blocked with its reason, the neighbours not [line 219] (covered 99)
+    ~ classifyAddress, range by range > 10.0.0.0/8: first and last address blocked with its reason, the neighbours not [line 219] (covered 99)
+    ~ classifyAddress, range by range > 100.64.0.0/10: first and last address blocked with its reason, the neighbours not [line 219] (covered 99)
+    ~ classifyAddress, range by range > 127.0.0.0/8: first and last address blocked with its reason, the neighbours not [line 219] (covered 99)
+    ~ classifyAddress, range by range > 169.254.0.0/16: first and last address blocked with its reason, the neighbours not [line 219] (covered 99)
+    ~ classifyAddress, range by range > 172.16.0.0/12: first and last address blocked with its reason, the neighbours not [line 219] (covered 99)
+    ✓ classifyAddress, range by range > 192.0.0.0/24: first and last address blocked with its reason, the neighbours not [line 219] (killed 2)
+    ~ classifyAddress, range by range > 192.0.2.0/24: first and last address blocked with its reason, the neighbours not [line 219] (covered 99)
+    ~ classifyAddress, range by range > 192.168.0.0/16: first and last address blocked with its reason, the neighbours not [line 219] (covered 99)
+    ~ classifyAddress, range by range > 198.18.0.0/15: first and last address blocked with its reason, the neighbours not [line 219] (covered 99)
+    ~ classifyAddress, range by range > 198.51.100.0/24: first and last address blocked with its reason, the neighbours not [line 219] (covered 99)
+    ~ classifyAddress, range by range > 203.0.113.0/24: first and last address blocked with its reason, the neighbours not [line 219] (covered 99)
+    ~ classifyAddress, range by range > 224.0.0.0/4: first and last address blocked with its reason, the neighbours not [line 219] (covered 99)
+    ~ classifyAddress, range by range > 240.0.0.0/4: first and last address blocked with its reason, the neighbours not [line 219] (covered 99)
+    ✓ classifyAddress, range by range > :: is unspecified address [line 242] (killed 4)
+    ✓ classifyAddress, range by range > ::1 is loopback [line 242] (killed 6)
+    ~ classifyAddress, range by range > fc00::1 is unique local (fc00::/7) [line 242] (covered 96)
+    ~ classifyAddress, range by range > fdff::1 is unique local (fc00::/7) [line 242] (covered 96)
+    ~ classifyAddress, range by range > fe80::1 is link-local (fe80::/10) [line 242] (covered 103)
+    ~ classifyAddress, range by range > febf:ffff::1 is link-local (fe80::/10) [line 242] (covered 103)
+    ✓ classifyAddress, range by range > fec0::1 is site-local (fec0::/10) [line 242] (killed 6)
+    ~ classifyAddress, range by range > feff::1 is site-local (fec0::/10) [line 242] (covered 110)
+    ✓ classifyAddress, range by range > ff02::1 is multicast [line 242] (killed 4)
+    ✓ classifyAddress, range by range > 2001:db8::1 is documentation [line 242] (killed 7)
+    ✓ classifyAddress, range by range > 2001:0:1::1 is Teredo [line 242] (killed 6)
+    ✓ classifyAddress, range by range > does not block the unrelated IPv6 address 2001:db9::1 [line 246] (killed 2)
+    ✓ classifyAddress, range by range > does not block the unrelated IPv6 address 2001:1::1 [line 246] (killed 1)
+    ~ classifyAddress, range by range > does not block the unrelated IPv6 address 2a00:1450::1 [line 246] (covered 126)
+    ✓ classifyAddress, range by range > does not block the unrelated IPv6 address fbff::1 [line 246] (killed 4)
+    ✓ classifyAddress, range by range > does not block the unrelated IPv6 address fe00::1 [line 246] (killed 1)
+    ✓ classifyAddress, range by range > does not block the unrelated IPv6 address 1:: [line 246] (killed 2)
+    ✓ classifyAddress, range by range > judges an IPv4 address carried in IPv6 as the IPv4 address it is, in every form [line 253] (killed 4)
+    ✓ classifyAddress, range by range > 0x7f.0.0.1 -> loopback [line 277] (killed 6)
+    ✓ classifyAddress, range by range > 0X7F000001 -> loopback [line 277] (killed 6)
+    ~ classifyAddress, range by range > 017700000001 -> loopback [line 277] (covered 97)
+    ~ classifyAddress, range by range > 127.1 -> loopback [line 277] (covered 99)
+    ~ classifyAddress, range by range > 127.0.1 -> loopback [line 277] (covered 99)
+    ~ classifyAddress, range by range > 10.1 -> private (10.0.0.0/8) [line 277] (covered 99)
+    ~ classifyAddress, range by range > 0xa000001 -> private (10.0.0.0/8) [line 277] (covered 89)
+    ~ classifyAddress, range by range > 3232235521 -> private (192.168.0.0/16) [line 277] (covered 95)
+    ~ classifyAddress, range by range > 134744072 -> null [line 277] (covered 95)
+    ~ classifyAddress, range by range > 8.526344 -> null [line 277] (covered 99)
+    ~ classifyAddress, range by range > 8.8.2056 -> null [line 277] (covered 99)
+    ✓ classifyAddress, range by range > a malformed or out-of-range form 1.2.3.256 fails closed [line 293] (killed 5)
+    ✓ classifyAddress, range by range > a malformed or out-of-range form 256.1.1.1 fails closed [line 293] (killed 2)
+    ~ classifyAddress, range by range > a malformed or out-of-range form 1.2.3.4.5 fails closed [line 293] (covered 23)
+    ~ classifyAddress, range by range > a malformed or out-of-range form 1.2.3. fails closed [line 293] (covered 55)
+    ~ classifyAddress, range by range > a malformed or out-of-range form 0xzz fails closed [line 293] (covered 49)
+    ✓ classifyAddress, range by range > a malformed or out-of-range form 08.1.1.1 fails closed [line 293] (killed 2)
+    ~ classifyAddress, range by range > a malformed or out-of-range form 4294967296 fails closed [line 293] (covered 68)
+    ~ classifyAddress, range by range > a malformed or out-of-range form 1.2.65536 fails closed [line 293] (covered 72)
+    ~ classifyAddress, range by range > a malformed or out-of-range form -1 fails closed [line 293] (covered 55)
+    ~ classifyAddress, range by range > a malformed or out-of-range form 1..2 fails closed [line 293] (covered 55)
+    ~ classifyAddress, range by range > fails closed on malformed IPv6 too [line 297] (covered 58)
+    ~ classifyAddress, IPv6 details > ::ffff:0.0.0.1 -> this network [line 354] (covered 177)
+    ✓ classifyAddress, IPv6 details > ::ffff:1.2.3.4 -> null [line 354] (killed 1)
+    ✓ classifyAddress, IPv6 details > ::ffff:192.168.1.1 -> private (192.168.0.0/16) [line 354] (killed 1)
+    ~ classifyAddress, IPv6 details > ::ffff:0:1 -> this network [line 354] (covered 94)
+    ~ classifyAddress, IPv6 details > ::ffff:c0a8:101 -> private (192.168.0.0/16) [line 354] (covered 94)
+    ~ classifyAddress, IPv6 details > ::FFFF:7F00:1 -> loopback [line 354] (covered 94)
+    ~ classifyAddress, IPv6 details > ::1%eth0 -> loopback [line 354] (covered 61)
+    ~ classifyAddress, IPv6 details > fe80::1%lo0 -> link-local (fe80::/10) [line 354] (covered 103)
+    ✓ classifyAddress, IPv6 details > 1:2:3:4:5:6:7:8 -> null [line 354] (killed 3)
+    ~ classifyAddress, IPv6 details > 1:2:3:4:5:6:7:: -> null [line 354] (covered 129)
+    ~ classifyAddress, IPv6 details > ::2:3:4:5:6:7:8 -> null [line 354] (covered 129)
+    ~ classifyAddress, IPv6 details > 1::8 -> null [line 354] (covered 128)
+    ~ classifyAddress, IPv6 details > 0:0:0:0:0:0:0:1 -> loopback [line 354] (covered 59)
+    ~ classifyAddress, IPv6 details > 0:0:0:0:0:0:0:0 -> unspecified address [line 354] (covered 47)
+    ✓ classifyAddress, IPv6 details > ::fffe:7f00:1 -> null [line 354] (killed 2)
+    ✓ classifyAddress, IPv6 details > 0:0:0:0:1:ffff:7f00:1 -> null [line 354] (killed 4)
+    ~ classifyAddress, IPv6 details > ::1:ffff:7f00:1 -> null [line 354] (covered 129)
+    ~ classifyAddress, IPv6 details > 64:ff9b::7f00:1 -> loopback [line 354] (covered 121)
+    ~ classifyAddress, IPv6 details > 64:ff9b::a00:1 -> private (10.0.0.0/8) [line 354] (covered 121)
+    ✓ classifyAddress, IPv6 details > 64:ff9b:1::7f00:1 -> null [line 354] (killed 2)
+    ✓ classifyAddress, IPv6 details > 64:ff9a::7f00:1 -> null [line 354] (killed 2)
+    ✓ classifyAddress, IPv6 details > 63:ff9b::7f00:1 -> null [line 354] (killed 5)
+    ~ classifyAddress, IPv6 details > 64:ff9b::1:0:7f00:1 -> null [line 354] (covered 138)
+    ~ classifyAddress, IPv6 details > 1:ff9b::7f00:1 -> null [line 354] (covered 128)
+    ✓ classifyAddress, IPv6 details > 164:ff9b::7f00:1 -> null [line 354] (killed 1)
+    ✓ classifyAddress, IPv6 details > 64:fe9b::7f00:1 -> null [line 354] (killed 1)
+    ~ classifyAddress, IPv6 details > 2001:db8::1 -> documentation [line 354] (covered 126)
+    ✓ classifyAddress, IPv6 details > 2003:db8::1 -> null [line 354] (killed 5)
+    ✓ classifyAddress, IPv6 details > 2001:1b8::1 -> null [line 354] (killed 1)
+    ~ classifyAddress, IPv6 details > 2001:db9::1 -> null [line 354] (covered 138)
+    ✓ classifyAddress, IPv6 details > 2101:db8::1 -> null [line 354] (killed 1)
+    ~ classifyAddress, IPv6 details > 2001:0:1::1 -> Teredo [line 354] (covered 139)
+    ✓ classifyAddress, IPv6 details > 2003:0:1::1 -> null [line 354] (killed 1)
+    ~ classifyAddress, IPv6 details > 2001:1:0::1 -> null [line 354] (covered 138)
+    ~ classifyAddress, IPv6 details > 2001:0:1::1%x -> Teredo [line 354] (covered 139)
+    ~ classifyAddress, IPv6 details > fe80::1 -> link-local (fe80::/10) [line 354] (covered 103)
+    ~ classifyAddress, IPv6 details > fe40::1 -> null [line 354] (covered 130)
+    ~ classifyAddress, IPv6 details > fec0::1 -> site-local (fec0::/10) [line 354] (covered 110)
+    ~ classifyAddress, IPv6 details > fe00::1 -> null [line 354] (covered 130)
+    ~ classifyAddress, IPv6 details > ff02::1 -> multicast [line 354] (covered 109)
+    ~ classifyAddress, IPv6 details > fb00::1 -> null [line 354] (covered 126)
+    ~ classifyAddress, IPv6 details > fc00::1 -> unique local (fc00::/7) [line 354] (covered 96)
+    ~ classifyAddress, IPv6 details > fe00:: -> null [line 354] (covered 131)
+    ✓ classifyAddress, IPv6 details > not an address at all says so [line 359] (killed 2)
+    ✓ the name rules > localhost is an internal name [line 386] (killed 2)
+    ~ the name rules > LOCALHOST is an internal name [line 386] (covered 64)
+    ✓ the name rules > localhost. is an internal name [line 386] (killed 3)
+    ~ the name rules > metadata is an internal name [line 386] (covered 64)
+    ~ the name rules > metadata.google.internal is an internal name [line 386] (covered 64)
+    ~ the name rules > instance-data is an internal name [line 386] (covered 64)
+    ✓ the name rules > a.localhost is an internal name [line 386] (killed 3)
+    ~ the name rules > svc.internal is an internal name [line 386] (covered 67)
+    ~ the name rules > printer.local is an internal name [line 386] (covered 67)
+    ~ the name rules > host.localdomain is an internal name [line 386] (covered 67)
+    ~ the name rules > router.home.arpa is an internal name [line 386] (covered 67)
+    ~ the name rules > A.B.INTERNAL. is an internal name [line 386] (covered 72)
+    ~ the name rules > a name that only contains a blocked word is fine [line 390] (covered 161)
+    ✓ the name rules > says why, in words [line 407] (killed 11)
+    ~ the name rules > every error is a 400 UNSAFE_URL [line 430] (covered 64)
+    ~ guardedLookup, at connect > hands back one address and its family, or all of them [line 447] (covered 275)
+    ~ guardedLookup, at connect > refuses a private answer, an empty answer, and every number form of a private address [line 457] (covered 212)
+    ✓ guardedLookup, at connect > treats a host with a numeric look but a letter in it as a name (resolved, not parsed) [line 477] (killed 1)
+    ✓ guardedLookup, at connect > a public number form is allowed as the address it means [line 484] (killed 8)
+    ✓ assertNotPrivateLiteral > judges a literal host, brackets included, and leaves names to the lookup [line 491] (killed 1)
+  webhook-crypto.test.js
+    ✓ signing > a secret is long, prefixed and different every time [line 13] (killed 1)
+    ✓ signing > the header carries the timestamp and a v1 signature the receiver can verify [line 19] (killed 31)
+    ✓ signing > a changed body, a wrong secret or a missing header fails [line 25] (killed 7)
+    ~ signing > the timestamp is signed: moving it breaks the signature [line 33] (covered 46)
+    ✓ signing > replay: a correct signature older than the window is refused; one inside it is not [line 39] (killed 4)
+    ✓ signing > rotation overlap: both signatures are sent, and either secret verifies [line 53] (killed 1)
+    ✓ sealing > opens what it sealed, tagged with the key id; the ciphertext is not the secret [line 66] (killed 20)
+    ~ sealing > seals differently each time (a fresh nonce) [line 74] (covered 8)
+    ✓ sealing > finds the key by its id, so an old secret opens while a new key is in use [line 78] (killed 1)
+    ✓ sealing > refuses an unknown key id, a wrong key and a tampered ciphertext [line 87] (killed 2)
+    ~ sealing > a ciphertext sealed for one key id does not open under another key id [line 96] (covered 21)
+    ✓ verifySignature edges > no timestamp is a malformed header [line 113] (killed 3)
+    ~ verifySignature edges > a timestamp that is not a number is a malformed header [line 113] (covered 19)
+    ~ verifySignature edges > a timestamp that is not a whole number is a malformed header [line 113] (covered 19)
+    ✓ verifySignature edges > no signature is a malformed header [line 113] (killed 3)
+    ✓ verifySignature edges > a timestamp exactly at the tolerance is accepted, one second past it is not [line 117] (killed 1)
+    ✓ verifySignature edges > a wrong signature says so, and a signature of the wrong length is a mismatch, not an exception [line 122] (killed 2)
+    ✓ verifySignature edges > accepts when only one of several secrets matches (rotation) [line 127] (killed 1)
+    ✓ verifySignature edges > reads the timestamp wherever it sits in the header [line 131] (killed 1)
+    ✓ verifySignature edges > uses the clock when no time is given [line 136] (killed 1)
+
+[Survived] StringLiteral
+src/middleware/idempotency.js:17:52
+-     const headers = { 'Content-Type': String(res.get('Content-Type') ?? JSON_TYPE) }
++     const headers = { 'Content-Type': String(res.get("") ?? JSON_TYPE) }
+Tests ran:
+    the header > accepts a UUID and 16 to 64 safe characters
+    replay > POST /leads and POST /deals retried write once
+    replay > PATCH /deals/:id/move-stage retried logs one move
+  and 16 more tests!
+
+
+[Survived] ConditionalExpression
+src/middleware/idempotency.js:54:13
+-           if (!answer) return
++           if (false) return
+Tests ran:
+    replay > double-click convert: one deal, and every 201 carries it
+    replay > a network retry after the server committed replays the same deal id
+    misuse > the same key on a different path is 422, the other lead included
+  and 1 more test!
+
+
+[Survived] ObjectLiteral
+src/middleware/idempotency.js:55:36
+-           await complete(id, answer, { session })
++           await complete(id, answer, {})
+Tests ran:
+    replay > double-click convert: one deal, and every 201 carries it
+    replay > a network retry after the server committed replays the same deal id
+    misuse > the same key on a different path is 422, the other lead included
+  and 1 more test!
+
+
+[Survived] ConditionalExpression
+src/middleware/idempotency.js:66:13
+-           if (savedStatus === status) return
++           if (false) return
+Tests ran:
+    the header > accepts a UUID and 16 to 64 safe characters
+    replay > double-click convert: one deal, and every 201 carries it
+    replay > a network retry after the server committed replays the same deal id
+  and 20 more tests!
+
+
+[Survived] StringLiteral
+src/middleware/idempotency.js:73:81
+-           .catch((err) => (req.log ?? logger).error({ err, idempotencyKey: key }, 'idempotency record not saved'))
++           .catch((err) => (req.log ?? logger).error({ err, idempotencyKey: key }, ""))
+Tests ran:
+    failures > the done-write fails in POST /leads: the lead is sent, the key is 409 until the lease ends, then writes twice
+    the middleware on its own > a failed done-write is logged with the key, and the response is still sent
+
+
+[Survived] StringLiteral
+src/middleware/idempotency.js:9:19
+-   const JSON_TYPE = 'application/json; charset=utf-8'
++   const JSON_TYPE = ""
+Ran all tests for this mutant.
+
+[Survived] ArrowFunction
+src/middleware/idempotency.js:26:21
+-   const isRetryable = (status) => status >= 500 || status === 429
++   const isRetryable = () => undefined
+Ran all tests for this mutant.
+
+[Survived] ObjectLiteral
+src/middleware/idempotency.js:80:33
+-     return Object.assign(handler, { idempotent: true })
++     return Object.assign(handler, {})
+Ran all tests for this mutant.
+
+[Survived] BooleanLiteral
+src/middleware/idempotency.js:80:47
+-     return Object.assign(handler, { idempotent: true })
++     return Object.assign(handler, { idempotent: false })
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/middleware/rateLimit.js:24:26
+-     if (header?.startsWith('Bearer ')) {
++     if (header?.startsWith("")) {
+Tests ran:
+    one budget for every instance > a signed-in user has a bucket of their own; guests and bad tokens share the address
+    details the mutation run found untested > a signed token without a subject is a guest, counted against the address
+    org profile > is readable by every role
+  and 186 more tests!
+
+
+[Survived] ConditionalExpression
+src/middleware/rateLimit.js:24:7
+-     if (header?.startsWith('Bearer ')) {
++     if (true) {
+Tests ran:
+    one budget for every instance > two app instances share one budget
+    one budget for every instance > a window rolls over: the budget is back in the next window
+    one budget for every instance > a refused request says when to come back: Retry-After and RateLimit-Reset, in the envelope
+  and 205 more tests!
+
+
+[Survived] StringLiteral
+src/policies/membership.js:31:66
+-     if (!manageableRoles(actor).includes(newRole)) throw forbidden('Only the owner can grant the admin role.')
++     if (!manageableRoles(actor).includes(newRole)) throw forbidden("")
+Tests ran:
+    members and roles > lets only the owner invite an admin
+    role policy (owner-only admin management, never yourself) > admin sets member to admin -> 403
+    assertCanAssign > lets only the owner grant admin
+
+
+[Survived] StringLiteral
+src/policies/membership.js:55:84
+-   export async function memberMissOrForbidden(User, actor, userId, notFoundMessage = 'Member not found.') {
++   export async function memberMissOrForbidden(User, actor, userId, notFoundMessage = "") {
+Tests ran:
+    members and roles > never assigns 'owner' and never touches the owner's role
+    role policy (owner-only admin management, never yourself) > admin sets peerAdmin to member -> 403
+
+
+[Survived] StringLiteral
+src/policies/membership.js:56:81
+-     const target = await User.findOne({ _id: userId, orgId: actor.orgId }).select('role')
++     const target = await User.findOne({ _id: userId, orgId: actor.orgId }).select("")
+Tests ran:
+    members and roles > never assigns 'owner' and never touches the owner's role
+    members and roles > removes a member but never the owner
+    role policy (owner-only admin management, never yourself) > admin sets peerAdmin to member -> 403
+  and 1 more test!
+
+
+[Survived] StringLiteral
+src/policies/membership.js:58:20
+-     return forbidden('Only the owner can manage admins.')
++     return forbidden("")
+Tests ran:
+    role policy (owner-only admin management, never yourself) > admin sets peerAdmin to member -> 403
+    role policy (owner-only admin management, never yourself) > admin removes peerAdmin -> 403
+
+
+[Survived] ArrayDeclaration
+src/policies/ownership.js:25:32
+-   const ORG_WIDE_ROLES = new Set(['owner', 'admin', 'manager'])
++   const ORG_WIDE_ROLES = new Set([])
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/policies/ownership.js:25:33
+-   const ORG_WIDE_ROLES = new Set(['owner', 'admin', 'manager'])
++   const ORG_WIDE_ROLES = new Set(["", 'admin', 'manager'])
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/policies/ownership.js:25:42
+-   const ORG_WIDE_ROLES = new Set(['owner', 'admin', 'manager'])
++   const ORG_WIDE_ROLES = new Set(['owner', "", 'manager'])
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/policies/ownership.js:25:51
+-   const ORG_WIDE_ROLES = new Set(['owner', 'admin', 'manager'])
++   const ORG_WIDE_ROLES = new Set(['owner', 'admin', ""])
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/policies/ownership.js:30:34
+-   const NEVER_REASSIGNED = new Set(['note'])
++   const NEVER_REASSIGNED = new Set([])
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/policies/ownership.js:30:35
+-   const NEVER_REASSIGNED = new Set(['note'])
++   const NEVER_REASSIGNED = new Set([""])
+Ran all tests for this mutant.
+
+[Survived] ConditionalExpression
+src/policies/references.js:28:7
+-     if (typeof entityType !== 'string' || !Object.hasOwn(ENTITY_MODELS, entityType)) {
++     if (false || !Object.hasOwn(ENTITY_MODELS, entityType)) {
+Tests ran:
+    every CRM write leaves an outbox event > POST /notes -> note.created
+    every CRM write leaves an outbox event > PATCH /notes/:id -> note.updated
+    every CRM write leaves an outbox event > DELETE /notes/:id -> note.deleted
+  and 15 more tests!
+
+
+[Survived] Regex
+src/services/outboxService.js:26:98
+-   export const eventType = (entityType, action) => `${entityType}.${PAST[action] ?? action.replace(/\W+/g, '_')}`
++   export const eventType = (entityType, action) => `${entityType}.${PAST[action] ?? action.replace(/\W/g, '_')}`
+Tests ran:
+    eventType > mark as done! -> lead.mark_as_done_
+    eventType > a-b -> lead.a_b
+
+
+[Survived] ObjectLiteral
+src/services/outboxService.js:11:53
+-   const PAST = /** @type {Record<string, string>} */ ({
+-     create: 'created',
+-     update: 'updated',
+-     delete: 'deleted',
+-     convert: 'converted',
+-     toggle: 'toggled',
+-     close: 'closed',
+-     'move-stage': 'stage_changed',
+-   })
++   const PAST = /** @type {Record<string, string>} */ ({})
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/services/outboxService.js:14:11
+-     delete: 'deleted',
++     delete: "",
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/services/outboxService.js:15:12
+-     convert: 'converted',
++     convert: "",
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/services/outboxService.js:16:11
+-     toggle: 'toggled',
++     toggle: "",
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/services/outboxService.js:17:10
+-     close: 'closed',
++     close: "",
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/services/outboxService.js:18:17
+-     'move-stage': 'stage_changed',
++     'move-stage': "",
+Ran all tests for this mutant.
+
+[NoCoverage] ObjectLiteral
+src/utils/ssrf.js:15:30
+-     (await dnsLookup(hostname, { all: true, verbatim: true })).map((a) => a.address)
++     (await dnsLookup(hostname, {})).map((a) => a.address)
+
+[NoCoverage] BooleanLiteral
+src/utils/ssrf.js:15:37
+-     (await dnsLookup(hostname, { all: true, verbatim: true })).map((a) => a.address)
++     (await dnsLookup(hostname, { all: false, verbatim: true })).map((a) => a.address)
+
+[NoCoverage] BooleanLiteral
+src/utils/ssrf.js:15:53
+-     (await dnsLookup(hostname, { all: true, verbatim: true })).map((a) => a.address)
++     (await dnsLookup(hostname, { all: true, verbatim: false })).map((a) => a.address)
+
+[NoCoverage] ArrowFunction
+src/utils/ssrf.js:15:66
+-     (await dnsLookup(hostname, { all: true, verbatim: true })).map((a) => a.address)
++     (await dnsLookup(hostname, { all: true, verbatim: true })).map(() => undefined)
+
+[Survived] MethodExpression
+src/utils/ssrf.js:26:20
+-     for (const ch of part.toLowerCase()) {
++     for (const ch of part.toUpperCase()) {
+Tests ran:
+    classifyAddress > blocks ::ffff:127.0.0.1 (IPv4-mapped loopback)
+    classifyAddress > blocks ::127.0.0.1 (IPv4-compatible loopback)
+    classifyAddress > blocks 0.0.0.0 (this network)
+  and 119 more tests!
+
+
+[Survived] ConditionalExpression
+src/utils/ssrf.js:41:7
+-     if (parts.length < 1 || parts.length > 4) return null
++     if (false) return null
+Tests ran:
+    classifyAddress > blocks ::ffff:127.0.0.1 (IPv4-mapped loopback)
+    classifyAddress > blocks ::127.0.0.1 (IPv4-compatible loopback)
+    classifyAddress > blocks 0.0.0.0 (this network)
+  and 92 more tests!
+
+
+[Survived] LogicalOperator
+src/utils/ssrf.js:41:7
+-     if (parts.length < 1 || parts.length > 4) return null
++     if (parts.length < 1 && parts.length > 4) return null
+Tests ran:
+    classifyAddress > blocks ::ffff:127.0.0.1 (IPv4-mapped loopback)
+    classifyAddress > blocks ::127.0.0.1 (IPv4-compatible loopback)
+    classifyAddress > blocks 0.0.0.0 (this network)
+  and 92 more tests!
+
+
+[Survived] ConditionalExpression
+src/utils/ssrf.js:41:7
+-     if (parts.length < 1 || parts.length > 4) return null
++     if (false || parts.length > 4) return null
+Tests ran:
+    classifyAddress > blocks ::ffff:127.0.0.1 (IPv4-mapped loopback)
+    classifyAddress > blocks ::127.0.0.1 (IPv4-compatible loopback)
+    classifyAddress > blocks 0.0.0.0 (this network)
+  and 92 more tests!
+
+
+[Survived] ConditionalExpression
+src/utils/ssrf.js:41:27
+-     if (parts.length < 1 || parts.length > 4) return null
++     if (parts.length < 1 || false) return null
+Tests ran:
+    classifyAddress > blocks ::ffff:127.0.0.1 (IPv4-mapped loopback)
+    classifyAddress > blocks ::127.0.0.1 (IPv4-compatible loopback)
+    classifyAddress > blocks 0.0.0.0 (this network)
+  and 92 more tests!
+
+
+[Survived] ConditionalExpression
+src/utils/ssrf.js:47:9
+-       if (part.length > 1 && part.toLowerCase().startsWith('0x')) {
++       if (true && part.toLowerCase().startsWith('0x')) {
+Tests ran:
+    classifyAddress > blocks ::ffff:127.0.0.1 (IPv4-mapped loopback)
+    classifyAddress > blocks ::127.0.0.1 (IPv4-compatible loopback)
+    classifyAddress > blocks 0.0.0.0 (this network)
+  and 91 more tests!
+
+
+[Survived] EqualityOperator
+src/utils/ssrf.js:47:9
+-       if (part.length > 1 && part.toLowerCase().startsWith('0x')) {
++       if (part.length >= 1 && part.toLowerCase().startsWith('0x')) {
+Tests ran:
+    classifyAddress > blocks ::ffff:127.0.0.1 (IPv4-mapped loopback)
+    classifyAddress > blocks ::127.0.0.1 (IPv4-compatible loopback)
+    classifyAddress > blocks 0.0.0.0 (this network)
+  and 91 more tests!
+
+
+[Survived] MethodExpression
+src/utils/ssrf.js:52:16
+-         digits = part.slice(1)
++         digits = part
+Tests ran:
+    classifyAddress > blocks 0177.0.0.1 (octal 127.0.0.1)
+    classifyAddress, range by range > 017700000001 -> loopback
+    classifyAddress, range by range > a malformed or out-of-range form 08.1.1.1 fails closed
+  and 1 more test!
+
+
+[Survived] ArithmeticOperator
+src/utils/ssrf.js:60:16
+-     for (let i = 4 - values.length - 1; i >= 0; i--) bytes.push(Math.floor(last / 256 ** i) % 256)
++     for (let i = 4 + values.length - 1; i >= 0; i--) bytes.push(Math.floor(last / 256 ** i) % 256)
+Tests ran:
+    classifyAddress > blocks ::ffff:127.0.0.1 (IPv4-mapped loopback)
+    classifyAddress > blocks ::127.0.0.1 (IPv4-compatible loopback)
+    classifyAddress > blocks 0.0.0.0 (this network)
+  and 79 more tests!
+
+
+[Survived] EqualityOperator
+src/utils/ssrf.js:60:39
+-     for (let i = 4 - values.length - 1; i >= 0; i--) bytes.push(Math.floor(last / 256 ** i) % 256)
++     for (let i = 4 - values.length - 1; i > 0; i--) bytes.push(Math.floor(last / 256 ** i) % 256)
+Tests ran:
+    classifyAddress > blocks ::ffff:127.0.0.1 (IPv4-mapped loopback)
+    classifyAddress > blocks ::127.0.0.1 (IPv4-compatible loopback)
+    classifyAddress > blocks 0.0.0.0 (this network)
+  and 79 more tests!
+
+
+[NoCoverage] StringLiteral
+src/utils/ssrf.js:69:38
+-     const bare = text.split('%')[0] ?? ''
++     const bare = text.split('%')[0] ?? "Stryker was here!"
+
+[Survived] ConditionalExpression
+src/utils/ssrf.js:75:9
+-       if (!v4) return null
++       if (false) return null
+Tests ran:
+    classifyAddress > blocks ::ffff:127.0.0.1 (IPv4-mapped loopback)
+    classifyAddress > blocks ::127.0.0.1 (IPv4-compatible loopback)
+    classifyAddress > allows the public address ::ffff:8.8.8.8
+  and 6 more tests!
+
+
+[Survived] ArithmeticOperator
+src/utils/ssrf.js:80:8
+-         ((v4[2] ?? 0) * 256 + (v4[3] ?? 0)).toString(16)
++         ((v4[2] ?? 0) / 256 + (v4[3] ?? 0)).toString(16)
+Tests ran:
+    classifyAddress > blocks ::ffff:127.0.0.1 (IPv4-mapped loopback)
+    classifyAddress > blocks ::127.0.0.1 (IPv4-compatible loopback)
+    classifyAddress > allows the public address ::ffff:8.8.8.8
+  and 6 more tests!
+
+
+[Survived] LogicalOperator
+src/utils/ssrf.js:80:9
+-         ((v4[2] ?? 0) * 256 + (v4[3] ?? 0)).toString(16)
++         ((v4[2] && 0) * 256 + (v4[3] ?? 0)).toString(16)
+Tests ran:
+    classifyAddress > blocks ::ffff:127.0.0.1 (IPv4-mapped loopback)
+    classifyAddress > blocks ::127.0.0.1 (IPv4-compatible loopback)
+    classifyAddress > allows the public address ::ffff:8.8.8.8
+  and 6 more tests!
+
+
+[Survived] LogicalOperator
+src/utils/ssrf.js:80:30
+-         ((v4[2] ?? 0) * 256 + (v4[3] ?? 0)).toString(16)
++         ((v4[2] ?? 0) * 256 + (v4[3] && 0)).toString(16)
+Tests ran:
+    classifyAddress > blocks ::ffff:127.0.0.1 (IPv4-mapped loopback)
+    classifyAddress > blocks ::127.0.0.1 (IPv4-compatible loopback)
+    classifyAddress > allows the public address ::ffff:8.8.8.8
+  and 6 more tests!
+
+
+[NoCoverage] StringLiteral
+src/utils/ssrf.js:82:17
+-     const [left = '', right, extra] = head.split('::')
++     const [left = "Stryker was here!", right, extra] = head.split('::')
+
+[Survived] ConditionalExpression
+src/utils/ssrf.js:83:7
+-     if (extra !== undefined) return null
++     if (false) return null
+Tests ran:
+    classifyAddress > blocks ::1 (IPv6 loopback)
+    classifyAddress > blocks fc00::1 (IPv6 unique local (fc00::/7))
+    classifyAddress > blocks fd12:3456:789a::1 (IPv6 unique local (fc00::/7))
+  and 93 more tests!
+
+
+[Survived] ConditionalExpression
+src/utils/ssrf.js:84:48
+-     const groups = (/** @type {string} */ s) => (s === '' ? [] : s.split(':').map((g) => parseInt(g, 16)))
++     const groups = (/** @type {string} */ s) => (false ? [] : s.split(':').map((g) => parseInt(g, 16)))
+Tests ran:
+    classifyAddress > blocks ::1 (IPv6 loopback)
+    classifyAddress > blocks fc00::1 (IPv6 unique local (fc00::/7))
+    classifyAddress > blocks fd12:3456:789a::1 (IPv6 unique local (fc00::/7))
+  and 93 more tests!
+
+
+[Survived] StringLiteral
+src/utils/ssrf.js:84:54
+-     const groups = (/** @type {string} */ s) => (s === '' ? [] : s.split(':').map((g) => parseInt(g, 16)))
++     const groups = (/** @type {string} */ s) => (s === "Stryker was here!" ? [] : s.split(':').map((g) => parseInt(g, 16)))
+Tests ran:
+    classifyAddress > blocks ::1 (IPv6 loopback)
+    classifyAddress > blocks fc00::1 (IPv6 unique local (fc00::/7))
+    classifyAddress > blocks fd12:3456:789a::1 (IPv6 unique local (fc00::/7))
+  and 93 more tests!
+
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:84:59
+-     const groups = (/** @type {string} */ s) => (s === '' ? [] : s.split(':').map((g) => parseInt(g, 16)))
++     const groups = (/** @type {string} */ s) => (s === '' ? ["Stryker was here"] : s.split(':').map((g) => parseInt(g, 16)))
+Tests ran:
+    classifyAddress > blocks ::1 (IPv6 loopback)
+    classifyAddress > blocks ::ffff:127.0.0.1 (IPv4-mapped loopback)
+    classifyAddress > blocks ::ffff:7f00:1 (IPv4-mapped loopback, hex form)
+  and 31 more tests!
+
+
+[Survived] ConditionalExpression
+src/utils/ssrf.js:87:16
+-     const fill = right === undefined ? [] : new Array(8 - a.length - tail.length).fill(0)
++     const fill = false ? [] : new Array(8 - a.length - tail.length).fill(0)
+Tests ran:
+    classifyAddress > blocks ::1 (IPv6 loopback)
+    classifyAddress > blocks fc00::1 (IPv6 unique local (fc00::/7))
+    classifyAddress > blocks fd12:3456:789a::1 (IPv6 unique local (fc00::/7))
+  and 93 more tests!
+
+
+[Survived] ConditionalExpression
+src/utils/ssrf.js:89:7
+-     if (all.length !== 8) return null
++     if (false) return null
+Tests ran:
+    classifyAddress > blocks ::1 (IPv6 loopback)
+    classifyAddress > blocks fc00::1 (IPv6 unique local (fc00::/7))
+    classifyAddress > blocks fd12:3456:789a::1 (IPv6 unique local (fc00::/7))
+  and 93 more tests!
+
+
+[Survived] LogicalOperator
+src/utils/ssrf.js:117:76
+-       (b[0] ?? 0) * 256 ** 3 + (b[1] ?? 0) * 256 ** 2 + (b[2] ?? 0) * 256 + (b[3] ?? 0)
++       (b[0] ?? 0) * 256 ** 3 + (b[1] ?? 0) * 256 ** 2 + (b[2] ?? 0) * 256 + (b[3] && 0)
+Tests ran:
+    classifyAddress > blocks ::ffff:127.0.0.1 (IPv4-mapped loopback)
+    classifyAddress > blocks ::ffff:7f00:1 (IPv4-mapped loopback, hex form)
+    classifyAddress > blocks ::127.0.0.1 (IPv4-compatible loopback)
+  and 92 more tests!
+
+
+[Survived] ConditionalExpression
+src/utils/ssrf.js:133:47
+-     if (b.slice(0, 15).every((x) => x === 0) && at(15) === 1) return 'loopback'
++     if (b.slice(0, 15).every((x) => x === 0) && true) return 'loopback'
+Tests ran:
+    classifyAddress > blocks ::1 (IPv6 loopback)
+    assertPublicUrl (at save) > rejects https://[::1]/
+    guardedLookup (at connect) > refuses a resolver answer of ::1
+  and 7 more tests!
+
+
+[Survived] ConditionalExpression
+src/utils/ssrf.js:135:47
+-     if (b.slice(0, 10).every((x) => x === 0) && at(10) === 255 && at(11) === 255) return classifyV4(b.slice(12)) ?? null
++     if (b.slice(0, 10).every((x) => x === 0) && true && at(11) === 255) return classifyV4(b.slice(12)) ?? null
+Tests ran:
+    classifyAddress > blocks ::ffff:127.0.0.1 (IPv4-mapped loopback)
+    classifyAddress > blocks ::ffff:7f00:1 (IPv4-mapped loopback, hex form)
+    classifyAddress > blocks ::127.0.0.1 (IPv4-compatible loopback)
+  and 14 more tests!
+
+
+[Survived] ConditionalExpression
+src/utils/ssrf.js:142:7
+-     if (at(0) === 0xfe && (at(1) & 0xc0) === 0x80) return 'link-local (fe80::/10)'
++     if (true && (at(1) & 0xc0) === 0x80) return 'link-local (fe80::/10)'
+Tests ran:
+    classifyAddress > blocks fe80::1 (IPv6 link-local (fe80::/10))
+    classifyAddress > blocks febf::1 (IPv6 link-local (fe80::/10))
+    classifyAddress > allows the public address 2606:4700:4700::1111
+  and 50 more tests!
+
+
+[Survived] ConditionalExpression
+src/utils/ssrf.js:146:43
+-     if (at(0) === 0x20 && at(1) === 0x01 && at(2) === 0 && at(3) === 0) return 'Teredo'
++     if (at(0) === 0x20 && at(1) === 0x01 && true && at(3) === 0) return 'Teredo'
+Tests ran:
+    classifyAddress, range by range > 2001:0:1::1 is Teredo
+    classifyAddress, range by range > does not block the unrelated IPv6 address 2001:db9::1
+    classifyAddress, range by range > does not block the unrelated IPv6 address 2001:1::1
+  and 5 more tests!
+
+
+[Survived] LogicalOperator
+src/utils/ssrf.js:184:10
+-     return host.startsWith('[') && host.endsWith(']') ? host.slice(1, -1) : host
++     return host.startsWith('[') || host.endsWith(']') ? host.slice(1, -1) : host
+Tests ran:
+    assertPublicUrl (at save) > accepts an https URL that resolves to public addresses only
+    assertPublicUrl (at save) > rejects https://[::1]/
+    assertPublicUrl (at save) > rejects https://[fc00::1]/
+  and 58 more tests!
+
+
+[Survived] StringLiteral
+src/utils/ssrf.js:184:26
+-     return host.startsWith('[') && host.endsWith(']') ? host.slice(1, -1) : host
++     return host.startsWith("") && host.endsWith(']') ? host.slice(1, -1) : host
+Tests ran:
+    assertPublicUrl (at save) > accepts an https URL that resolves to public addresses only
+    assertPublicUrl (at save) > rejects https://[::1]/
+    assertPublicUrl (at save) > rejects https://[fc00::1]/
+  and 58 more tests!
+
+
+[Survived] StringLiteral
+src/utils/ssrf.js:184:48
+-     return host.startsWith('[') && host.endsWith(']') ? host.slice(1, -1) : host
++     return host.startsWith('[') && host.endsWith("") ? host.slice(1, -1) : host
+Tests ran:
+    assertPublicUrl (at save) > rejects https://[::1]/
+    assertPublicUrl (at save) > rejects https://[fc00::1]/
+    assertPublicUrl (at save) > rejects https://[fe80::1]/
+  and 6 more tests!
+
+
+[Survived] ConditionalExpression
+src/utils/ssrf.js:197:9
+-           p.length > 0 &&
++           true &&
+Tests ran:
+    assertPublicUrl (at save) > accepts an https URL that resolves to public addresses only
+    assertPublicUrl (at save) > rejects https://metadata.google.internal/computeMetadata/v1/
+    assertPublicUrl (at save) > rejects https://localhost/
+  and 40 more tests!
+
+
+[Survived] EqualityOperator
+src/utils/ssrf.js:197:9
+-           p.length > 0 &&
++           p.length >= 0 &&
+Tests ran:
+    assertPublicUrl (at save) > accepts an https URL that resolves to public addresses only
+    assertPublicUrl (at save) > rejects https://metadata.google.internal/computeMetadata/v1/
+    assertPublicUrl (at save) > rejects https://localhost/
+  and 40 more tests!
+
+
+[Survived] StringLiteral
+src/utils/ssrf.js:198:45
+-           isDigits(p.toLowerCase().startsWith('0x') ? p.slice(2) : p, p.toLowerCase().startsWith('0x') ? 16 : 10),
++           isDigits(p.toLowerCase().startsWith("") ? p.slice(2) : p, p.toLowerCase().startsWith('0x') ? 16 : 10),
+Tests ran:
+    assertPublicUrl (at save) > accepts an https URL that resolves to public addresses only
+    assertPublicUrl (at save) > rejects https://metadata.google.internal/computeMetadata/v1/
+    assertPublicUrl (at save) > rejects https://localhost/
+  and 40 more tests!
+
+
+[Survived] MethodExpression
+src/utils/ssrf.js:198:69
+-           isDigits(p.toLowerCase().startsWith('0x') ? p.slice(2) : p, p.toLowerCase().startsWith('0x') ? 16 : 10),
++           isDigits(p.toLowerCase().startsWith('0x') ? p.slice(2) : p, p.toLowerCase().endsWith('0x') ? 16 : 10),
+Tests ran:
+    assertPublicUrl (at save) > accepts an https URL that resolves to public addresses only
+    assertPublicUrl (at save) > rejects https://metadata.google.internal/computeMetadata/v1/
+    assertPublicUrl (at save) > rejects https://localhost/
+  and 40 more tests!
+
+
+[Survived] MethodExpression
+src/utils/ssrf.js:198:69
+-           isDigits(p.toLowerCase().startsWith('0x') ? p.slice(2) : p, p.toLowerCase().startsWith('0x') ? 16 : 10),
++           isDigits(p.toLowerCase().startsWith('0x') ? p.slice(2) : p, p.toUpperCase().startsWith('0x') ? 16 : 10),
+Tests ran:
+    assertPublicUrl (at save) > accepts an https URL that resolves to public addresses only
+    assertPublicUrl (at save) > rejects https://metadata.google.internal/computeMetadata/v1/
+    assertPublicUrl (at save) > rejects https://localhost/
+  and 40 more tests!
+
+
+[Survived] StringLiteral
+src/utils/ssrf.js:198:96
+-           isDigits(p.toLowerCase().startsWith('0x') ? p.slice(2) : p, p.toLowerCase().startsWith('0x') ? 16 : 10),
++           isDigits(p.toLowerCase().startsWith('0x') ? p.slice(2) : p, p.toLowerCase().startsWith("") ? 16 : 10),
+Tests ran:
+    assertPublicUrl (at save) > accepts an https URL that resolves to public addresses only
+    assertPublicUrl (at save) > rejects https://metadata.google.internal/computeMetadata/v1/
+    assertPublicUrl (at save) > rejects https://localhost/
+  and 40 more tests!
+
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:214:12
+-       return [literal]
++       return []
+Tests ran:
+    guardedLookup, at connect > a public number form is allowed as the address it means
+
+
+[Survived] ConditionalExpression
+src/utils/ssrf.js:253:7
+-     if (!url.hostname) throw unsafe('The URL has no host.')
++     if (false) throw unsafe('The URL has no host.')
+Tests ran:
+    assertPublicUrl (at save) > accepts an https URL that resolves to public addresses only
+    assertPublicUrl (at save) > rejects https://[::1]/
+    assertPublicUrl (at save) > rejects https://[fc00::1]/
+  and 31 more tests!
+
+
+[NoCoverage] StringLiteral
+src/utils/ssrf.js:253:35
+-     if (!url.hostname) throw unsafe('The URL has no host.')
++     if (!url.hostname) throw unsafe("")
+
+[Survived] OptionalChaining
+src/utils/ssrf.js:268:13
+-           if (options?.all) callback(null, entries)
++           if (options.all) callback(null, entries)
+Tests ran:
+    guardedLookup (at connect) > hands the connection a public address
+    guardedLookup (at connect) > returns every address when asked for all of them
+    guardedLookup, at connect > hands back one address and its family, or all of them
+  and 1 more test!
+
+
+[Survived] OptionalChaining
+src/utils/ssrf.js:269:29
+-           else callback(null, entries[0]?.address, entries[0]?.family)
++           else callback(null, entries[0].address, entries[0]?.family)
+Tests ran:
+    guardedLookup (at connect) > hands the connection a public address
+    guardedLookup, at connect > hands back one address and its family, or all of them
+    guardedLookup, at connect > a public number form is allowed as the address it means
+
+
+[Survived] OptionalChaining
+src/utils/ssrf.js:269:50
+-           else callback(null, entries[0]?.address, entries[0]?.family)
++           else callback(null, entries[0]?.address, entries[0].family)
+Tests ran:
+    guardedLookup (at connect) > hands the connection a public address
+    guardedLookup, at connect > hands back one address and its family, or all of them
+    guardedLookup, at connect > a public number form is allowed as the address it means
+
+
+[Survived] ArrowFunction
+src/utils/ssrf.js:14:24
+-   const systemResolver = async (hostname) =>
+-     (await dnsLookup(hostname, { all: true, verbatim: true })).map((a) => a.address)
++   const systemResolver = () => undefined
+Ran all tests for this mutant.
+
+[Survived] ArrowFunction
+src/utils/ssrf.js:17:16
+-   const unsafe = (/** @type {string} */ message) => badRequest(message, 'UNSAFE_URL')
++   const unsafe = () => undefined
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:94:64
+-   const V4_BLOCKS = /** @type {[number[], number, string][]} */ ([
+-     [[0, 0, 0, 0], 8, 'this network'],
+-     [[10, 0, 0, 0], 8, 'private (10.0.0.0/8)'],
+-     [[100, 64, 0, 0], 10, 'carrier-grade NAT (100.64.0.0/10)'],
+-     [[127, 0, 0, 0], 8, 'loopback'],
+-     [[169, 254, 0, 0], 16, 'link-local and cloud metadata (169.254.0.0/16)'],
+-     [[172, 16, 0, 0], 12, 'private (172.16.0.0/12)'],
+-     [[192, 0, 0, 0], 24, 'IETF protocol assignments'],
+-     [[192, 0, 2, 0], 24, 'documentation'],
+-     [[192, 168, 0, 0], 16, 'private (192.168.0.0/16)'],
+-     [[198, 18, 0, 0], 15, 'benchmarking'],
+-     [[198, 51, 100, 0], 24, 'documentation'],
+-     [[203, 0, 113, 0], 24, 'documentation'],
+-     [[224, 0, 0, 0], 4, 'multicast'],
+-     [[240, 0, 0, 0], 4, 'reserved and broadcast'],
+-   ])
++   const V4_BLOCKS = /** @type {[number[], number, string][]} */ ([])
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:95:3
+-     [[0, 0, 0, 0], 8, 'this network'],
++     [],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:95:4
+-     [[0, 0, 0, 0], 8, 'this network'],
++     [[], 8, 'this network'],
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:95:21
+-     [[0, 0, 0, 0], 8, 'this network'],
++     [[0, 0, 0, 0], 8, ""],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:96:3
+-     [[10, 0, 0, 0], 8, 'private (10.0.0.0/8)'],
++     [],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:96:4
+-     [[10, 0, 0, 0], 8, 'private (10.0.0.0/8)'],
++     [[], 8, 'private (10.0.0.0/8)'],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:97:3
+-     [[100, 64, 0, 0], 10, 'carrier-grade NAT (100.64.0.0/10)'],
++     [],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:97:4
+-     [[100, 64, 0, 0], 10, 'carrier-grade NAT (100.64.0.0/10)'],
++     [[], 10, 'carrier-grade NAT (100.64.0.0/10)'],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:98:3
+-     [[127, 0, 0, 0], 8, 'loopback'],
++     [],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:98:4
+-     [[127, 0, 0, 0], 8, 'loopback'],
++     [[], 8, 'loopback'],
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:98:23
+-     [[127, 0, 0, 0], 8, 'loopback'],
++     [[127, 0, 0, 0], 8, ""],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:99:4
+-     [[169, 254, 0, 0], 16, 'link-local and cloud metadata (169.254.0.0/16)'],
++     [[], 16, 'link-local and cloud metadata (169.254.0.0/16)'],
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:99:26
+-     [[169, 254, 0, 0], 16, 'link-local and cloud metadata (169.254.0.0/16)'],
++     [[169, 254, 0, 0], 16, ""],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:101:3
+-     [[192, 0, 0, 0], 24, 'IETF protocol assignments'],
++     [],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:100:3
+-     [[172, 16, 0, 0], 12, 'private (172.16.0.0/12)'],
++     [],
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:101:24
+-     [[192, 0, 0, 0], 24, 'IETF protocol assignments'],
++     [[192, 0, 0, 0], 24, ""],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:101:4
+-     [[192, 0, 0, 0], 24, 'IETF protocol assignments'],
++     [[], 24, 'IETF protocol assignments'],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:102:4
+-     [[192, 0, 2, 0], 24, 'documentation'],
++     [[], 24, 'documentation'],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:102:3
+-     [[192, 0, 2, 0], 24, 'documentation'],
++     [],
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:102:24
+-     [[192, 0, 2, 0], 24, 'documentation'],
++     [[192, 0, 2, 0], 24, ""],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:103:3
+-     [[192, 168, 0, 0], 16, 'private (192.168.0.0/16)'],
++     [],
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:103:26
+-     [[192, 168, 0, 0], 16, 'private (192.168.0.0/16)'],
++     [[192, 168, 0, 0], 16, ""],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:104:3
+-     [[198, 18, 0, 0], 15, 'benchmarking'],
++     [],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:104:4
+-     [[198, 18, 0, 0], 15, 'benchmarking'],
++     [[], 15, 'benchmarking'],
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:104:25
+-     [[198, 18, 0, 0], 15, 'benchmarking'],
++     [[198, 18, 0, 0], 15, ""],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:105:4
+-     [[198, 51, 100, 0], 24, 'documentation'],
++     [[], 24, 'documentation'],
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:105:27
+-     [[198, 51, 100, 0], 24, 'documentation'],
++     [[198, 51, 100, 0], 24, ""],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:106:3
+-     [[203, 0, 113, 0], 24, 'documentation'],
++     [],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:106:4
+-     [[203, 0, 113, 0], 24, 'documentation'],
++     [[], 24, 'documentation'],
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:106:26
+-     [[203, 0, 113, 0], 24, 'documentation'],
++     [[203, 0, 113, 0], 24, ""],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:107:4
+-     [[224, 0, 0, 0], 4, 'multicast'],
++     [[], 4, 'multicast'],
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:107:23
+-     [[224, 0, 0, 0], 4, 'multicast'],
++     [[224, 0, 0, 0], 4, ""],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:108:3
+-     [[240, 0, 0, 0], 4, 'reserved and broadcast'],
++     [],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:108:4
+-     [[240, 0, 0, 0], 4, 'reserved and broadcast'],
++     [[], 4, 'reserved and broadcast'],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:165:23
+-   const BLOCKED_NAMES = ['localhost', 'metadata', 'metadata.google.internal', 'instance-data']
++   const BLOCKED_NAMES = []
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:108:23
+-     [[240, 0, 0, 0], 4, 'reserved and broadcast'],
++     [[240, 0, 0, 0], 4, ""],
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:165:24
+-   const BLOCKED_NAMES = ['localhost', 'metadata', 'metadata.google.internal', 'instance-data']
++   const BLOCKED_NAMES = ["", 'metadata', 'metadata.google.internal', 'instance-data']
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:165:49
+-   const BLOCKED_NAMES = ['localhost', 'metadata', 'metadata.google.internal', 'instance-data']
++   const BLOCKED_NAMES = ['localhost', 'metadata', "", 'instance-data']
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:165:77
+-   const BLOCKED_NAMES = ['localhost', 'metadata', 'metadata.google.internal', 'instance-data']
++   const BLOCKED_NAMES = ['localhost', 'metadata', 'metadata.google.internal', ""]
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:166:26
+-   const BLOCKED_SUFFIXES = ['.localhost', '.internal', '.local', '.localdomain', '.home.arpa']
++   const BLOCKED_SUFFIXES = []
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:166:27
+-   const BLOCKED_SUFFIXES = ['.localhost', '.internal', '.local', '.localdomain', '.home.arpa']
++   const BLOCKED_SUFFIXES = ["", '.internal', '.local', '.localdomain', '.home.arpa']
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:166:41
+-   const BLOCKED_SUFFIXES = ['.localhost', '.internal', '.local', '.localdomain', '.home.arpa']
++   const BLOCKED_SUFFIXES = ['.localhost', "", '.local', '.localdomain', '.home.arpa']
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:166:54
+-   const BLOCKED_SUFFIXES = ['.localhost', '.internal', '.local', '.localdomain', '.home.arpa']
++   const BLOCKED_SUFFIXES = ['.localhost', '.internal', "", '.localdomain', '.home.arpa']
+Ran all tests for this mutant.
+
+[Survived] ArrowFunction
+src/utils/ssrf.js:192:22
+-   const looksNumeric = (host) =>
+-     host
+-       .split('.')
+-       .every(
+-         (p) =>
+-           p.length > 0 &&
+-           isDigits(p.toLowerCase().startsWith('0x') ? p.slice(2) : p, p.toLowerCase().startsWith('0x') ? 16 : 10),
+-       )
++   const looksNumeric = () => undefined
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/webhookCrypto.js:25:52
+-     const body = Buffer.concat([cipher.update(plain, 'utf8'), cipher.final()])
++     const body = Buffer.concat([cipher.update(plain, ""), cipher.final()])
+Tests ran:
+    sealing > opens what it sealed, tagged with the key id; the ciphertext is not the secret
+    sealing > seals differently each time (a fresh nonce)
+    sealing > finds the key by its id, so an old secret opens while a new key is in use
+  and 2 more tests!
+
+
+[Survived] ArrowFunction
+src/utils/webhookCrypto.js:14:26
+-   export const newSecret = () => `whsec_${randomBytes(32).toString('base64url')}`
++   export const newSecret = () => undefined
+Ran all tests for this mutant.
+
+[Survived] ArrowFunction
+src/utils/webhookCrypto.js:51:13
+-   const mac = (secret, timestamp, body) => createHmac('sha256', secret).update(`${timestamp}.${body}`).digest('hex')
++   const mac = () => undefined
+Ran all tests for this mutant.
+
+Ran 12.75 tests per mutant on average.
+-------------------|------------------|----------|-----------|------------|----------|----------|
+                   | % Mutation score |          |           |            |          |          |
+File               |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+-------------------|--------|---------|----------|-----------|------------|----------|----------|
+All files          |  86.42 |   87.09 |      788 |         1 |        117 |        7 |        0 |
+ middleware        |  94.21 |   94.21 |      179 |         0 |         11 |        0 |        0 |
+  idempotency.js   |  84.75 |   84.75 |       50 |         0 |          9 |        0 |        0 |
+  rateLimit.js     |  98.47 |   98.47 |      129 |         0 |          2 |        0 |        0 |
+ policies          |  91.67 |   91.67 |      121 |         0 |         11 |        0 |        0 |
+  membership.js    |  89.74 |   89.74 |       35 |         0 |          4 |        0 |        0 |
+  ownership.js     |  86.36 |   86.36 |       38 |         0 |          6 |        0 |        0 |
+  references.js    |  97.96 |   97.96 |       48 |         0 |          1 |        0 |        0 |
+ services          |  76.67 |   76.67 |       23 |         0 |          7 |        0 |        0 |
+  outboxService.js |  76.67 |   76.67 |       23 |         0 |          7 |        0 |        0 |
+ utils             |  83.07 |   84.12 |      465 |         1 |         88 |        7 |        0 |
+  ssrf.js          |  80.79 |   81.99 |      386 |         1 |         85 |        7 |        0 |
+  webhookCrypto.js |  96.34 |   96.34 |       79 |         0 |          3 |        0 |        0 |
+-------------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m15:56:55 (39700) INFO JsonReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/mutation.json
+[32m15:56:55 (39700) INFO HtmlReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/index.html
+[32m15:56:55 (39700) INFO MutationTestExecutor[39m Done in 9 minutes and 57 seconds.
+node.exe : node:internal/errors:985
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (node:internal/errors:985:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  const err = new Error(message);
+              ^
+
+Error: Command failed: taskkill /pid 7788 /T /F
+'taskkill' is not recognized as an internal or external command,
+
+operable program or batch file.
+
+
+    at genericNodeError (node:internal/errors:985:15)
+    at wrappedFn (node:internal/errors:539:14)
+    at ChildProcess.exithandler (node:child_process:417:12)
+    at ChildProcess.emit (node:events:509:28)
+    at maybeClose (node:internal/child_process:1124:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:306:5) {
+  code: 1,
+  killed: false,
+  signal: null,
+  cmd: 'taskkill /pid 7788 /T /F'
+}
+
+Node.js v24.16.0
+exit 1

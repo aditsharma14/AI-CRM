@@ -1,0 +1,65 @@
+
+> backend@1.0.0 test:coverage
+> vitest run --coverage
+
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+      Coverage enabled with v8
+
+(node:13212) Warning: The 'import-in-the-middle' hook has already been initialized
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1744) [MONGOOSE] Warning: Mongoose: `Document.prototype.validateSync()` is deprecated and will be removed in Mongoose 10. Use `Document.prototype.validate()` instead.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1744) [MONGOOSE] Warning: Mongoose: `Document.prototype.validateSync()` is deprecated and will be removed in Mongoose 10. Use `Document.prototype.validate()` instead.
+(node:1744) [MONGOOSE] Warning: Mongoose: `Document.prototype.validateSync()` is deprecated and will be removed in Mongoose 10. Use `Document.prototype.validate()` instead.
+
+ Test Files  86 passed (86)
+      Tests  1560 passed | 2 skipped (1562)
+   Start at  15:37:00
+   Duration  570.32s (tests 65%, setup 19%, import 14%, transform 1%, worker 1%)
+
+    Isolate  86 workers spawned · ~240ms startup each (spawn + environment, per file)
+             at least ~20.43s faster with isolate: false — reuses workers across files instead of one per file
+
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   97.15 |     89.8 |   98.51 |   99.28 |                   
+ services          |    97.1 |    88.23 |   98.81 |   99.41 |                   
+  ...iesService.js |     100 |    96.87 |     100 |     100 | 94                
+  agentService.js  |   99.02 |    91.17 |     100 |     100 | 47-61,109,151,264 
+  ...olsService.js |    97.5 |    83.33 |     100 |     100 | ...70-288,350,382 
+  ...iefService.js |   99.01 |       88 |     100 |     100 | ...61,192,323-324 
+  aiJobService.js  |   98.23 |    91.66 |     100 |      99 | 287               
+  ...oxyService.js |   93.97 |    88.23 |   93.33 |     100 | ...23,213,254-255 
+  authService.js   |     100 |    89.87 |     100 |     100 | ...16,270,288-302 
+  chatService.js   |    96.9 |    91.27 |   90.62 |   98.87 | 309,383           
+  crudService.js   |   98.43 |    97.91 |     100 |     100 | 72                
+  dealsService.js  |   97.19 |    93.65 |     100 |   98.86 | 284               
+  ...ncyService.js |   91.83 |       80 |     100 |    97.5 | 106               
+  importService.js |   97.66 |    83.19 |     100 |     100 | ...72,481,616-617 
+  ...htsService.js |    97.5 |    84.61 |     100 |     100 | 40-72             
+  ...oreService.js |     100 |    89.33 |     100 |     100 | ...92-196,204,226 
+  leadsService.js  |     100 |       95 |     100 |     100 | 24                
+  ...tleService.js |   88.88 |    33.33 |     100 |   90.47 | 68-69             
+  notesService.js  |     100 |       75 |     100 |     100 | 16                
+  ...minService.js |   87.39 |    73.43 |     100 |   98.92 | 110               
+  outboxService.js |     100 |    83.33 |     100 |     100 | 68                
+  ...dexService.js |   96.46 |    87.05 |     100 |   97.93 | 178-180           
+  ...alsService.js |     100 |       90 |     100 |     100 | 26                
+  ...layService.js |   97.93 |    89.47 |   96.42 |     100 | ...13,274,308,414 
+  ...ookService.js |   98.18 |     92.3 |     100 |     100 | 111,200           
+ utils             |   97.05 |     93.7 |   97.08 |   98.52 |                   
+  queryBuilder.js  |   85.36 |    79.59 |     100 |   89.18 | 53-56             
+  ssrf.js          |   96.38 |    92.17 |   93.93 |   99.13 | 15                
+  webhookHttp.js   |   95.65 |    83.33 |   88.88 |     100 | 42                
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 97.15% ( 2426/2497 )
+Branches     : 89.8% ( 1551/1727 )
+Functions    : 98.51% ( 530/538 )
+Lines        : 99.28% ( 2074/2089 )
+================================================================================
+exit 0

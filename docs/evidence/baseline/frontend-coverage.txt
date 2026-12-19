@@ -1,0 +1,39 @@
+
+> frontend@0.0.0 test:coverage
+> vitest run --coverage
+
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/frontend
+      Coverage enabled with v8
+
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+
+ Test Files  75 passed (75)
+      Tests  1017 passed (1017)
+   Start at  15:25:44
+   Duration  53.69s (environment 37%, tests 29%, setup 22%, import 10%, worker 1%, transform 1%)
+
+Environment  jsdom was created 75 times · 260.02s total, 37% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |     100 |    97.05 |   97.77 |     100 |                   
+ api               |     100 |    98.21 |   96.29 |     100 |                   
+  chatStream.js    |     100 |    96.77 |     100 |     100 | 80                
+  client.js        |     100 |      100 |   93.33 |     100 |                   
+ context           |     100 |    91.66 |     100 |     100 |                   
+  ...onContext.jsx |     100 |    91.66 |     100 |     100 | 92                
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 100% ( 142/142 )
+Branches     : 97.05% ( 66/68 )
+Functions    : 97.77% ( 44/45 )
+Lines        : 100% ( 123/123 )
+================================================================================
+exit 0

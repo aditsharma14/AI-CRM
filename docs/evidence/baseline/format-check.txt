@@ -1,0 +1,8 @@
+
+> format:check
+> prettier --check . && node scripts/ruff.mjs format --check AI
+
+Checking formatting...
+All matched files use Prettier code style!
+61 files already formatted
+exit 0

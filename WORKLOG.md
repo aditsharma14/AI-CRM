@@ -1160,3 +1160,15 @@ change has no new test (the existing config tests cover parsing). The bench scri
 **Honest limits / not done:** no Docker here, so the tail-sampling smoke, the `licenses`/`sbom` jobs and `weekly.yml` have CI as their first run. Alert timing was not observed in drills (no Prometheus). Login/register visual baselines need the `visual-baselines` workflow. Production sampling is decided in phase 11.
 
 **Next:** phase 11 (the demo on Atlas M0), the open drill actions in [known-issues](docs/known-issues.md).
+
+---
+
+## 2026-12-19 · 97-98 plan, Phase 0: baseline
+
+**Goal:** record where every gate stands before the 97-98 plan changes anything.
+
+**Changed:** `docs/evidence/baseline/` (saved gate outputs), [docs/quality/before.md](docs/quality/before.md), `pytest-cov` added to `AI/requirements-dev.txt`, `.coverage` and `.hypothesis/` ignored in `AI/.gitignore`. No source code changed.
+
+**Verified:** lint, typecheck, format:check, docs:check, backend (1560 passed), frontend (1017 passed), AI pytest (235 passed, 94% coverage), e2e (49 passed). Mutation scored 86.42% overall. The gates were run one at a time after an overlapping run failed on Mongo start-up timeouts; details in before.md.
+
+**Next:** Phase 1, deploy readiness (prod compose overlay, Mongo auth, Qdrant API key, Caddy, ARM build, TRUST_PROXY test).
