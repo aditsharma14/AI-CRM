@@ -1,0 +1,44 @@
+== it refuses to render without its secrets
+ok   no secrets: refused
+ok   PUBLIC_ORIGIN missing: refused, and named
+ok   JWT_ACCESS_SECRET missing: refused, and named
+ok   LOGIN_THROTTLE_KEY missing: refused, and named
+ok   AI_INTERNAL_TOKEN missing: refused, and named
+ok   WEBHOOK_SECRET_KEY missing: refused, and named
+ok   MONGO_ROOT_PASSWORD missing: refused, and named
+ok   MONGO_APP_PASSWORD missing: refused, and named
+ok   MONGO_BACKUP_PASSWORD missing: refused, and named
+ok   MONGO_KEYFILE missing: refused, and named
+ok   QDRANT_API_KEY missing: refused, and named
+== what the overlay publishes and how it runs
+client 127.0.0.1:8080->8080
+ok   only 127.0.0.1:8080 is published
+ok   api and worker: NODE_ENV=production, TRUST_PROXY=2
+ok   every long-running service: restart, memory limit, log cap
+ok   mongo runs with a keyfile and auth
+== boot the stack
+SERVICE   STATUS                    PORTS
+ai        Up 12 seconds (healthy)   8000/tcp
+api       Up 6 seconds (healthy)    5000/tcp
+client    Up 5 seconds (healthy)    127.0.0.1:8080->8080/tcp
+mongo     Up 18 seconds (healthy)   27017/tcp
+qdrant    Up 17 seconds (healthy)   6333-6334/tcp
+worker    Up 6 seconds (healthy)    5000/tcp
+ok  refresh the session (cookie through the proxy) (26 ms)
+ok  log out, then refresh is refused (21 ms)
+smoke test passed in 967 ms
+== no process runs as root (PID 1), and nothing but the client is bound on the host
+client: uid 101
+api: uid 1000
+worker: uid 1000
+ai: uid 10001
+mongo: uid 999
+qdrant: uid 10002
+ok   uids and host bindings
+== mongo: auth is on, and the app user is least-privilege
+ok   no credentials: Unauthorized
+ok   wrong password: refused
+ok   app user: sees only nimbus-crm; cannot read users, create users or write elsewhere
+== qdrant: every request needs the key
+ok   no key 401, wrong key 401, right key 200
+boot proofs passed

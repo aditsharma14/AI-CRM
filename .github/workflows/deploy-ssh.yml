@@ -1,0 +1,64 @@
+# Optional deploy to the VM over SSH (docs/deploy.md). It does nothing until the owner adds the repository secrets
+# DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY and DEPLOY_KNOWN_HOSTS (and, optionally, the variable DEPLOY_PATH): the first
+# step reports that and every later step is skipped, so the run is green, not red. It deploys only a commit whose CI run
+# passed, then smoke-tests the result and puts the previous commit back when the smoke fails.
+name: Deploy (SSH, optional)
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # A manual run, or a CI run on main that passed.
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+      DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/nimbus-crm' }}
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - name: Are the deploy secrets set?
+        id: gate
+        run: |
+          if [ -n "$DEPLOY_HOST" ] && [ -n "$DEPLOY_USER" ] && [ -n "$DEPLOY_SSH_KEY" ] && [ -n "$DEPLOY_KNOWN_HOSTS" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Deploy skipped: DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY and DEPLOY_KNOWN_HOSTS are not all set (docs/deploy.md)."
+          fi
+      - name: Deploy, smoke-test, and roll back on a failed smoke
+        if: steps.gate.outputs.enabled == 'true'
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes -o BatchMode=yes "$DEPLOY_USER@$DEPLOY_HOST" \
+            "SHA='$SHA' DEPLOY_PATH='$DEPLOY_PATH' bash -s" <<'REMOTE'
+          set -euo pipefail
+          cd "$DEPLOY_PATH"
+          PREV=$(git rev-parse HEAD)
+          C="docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file deploy/.env.production"
+          smoke() { docker run --rm --network host -v "$PWD/scripts:/s:ro" node:24-alpine node /s/smoke.mjs http://127.0.0.1:8080; }
+          git fetch --quiet origin main
+          git checkout --quiet "$SHA"
+          GIT_COMMIT="$SHA" $C up -d --build --wait --wait-timeout 300
+          if smoke; then echo "deployed $SHA (was $PREV)"; exit 0; fi
+          echo "smoke failed: rolling back to $PREV"
+          git checkout --quiet "$PREV"
+          GIT_COMMIT="$PREV" $C up -d --build --wait --wait-timeout 300
+          exit 1
+          REMOTE

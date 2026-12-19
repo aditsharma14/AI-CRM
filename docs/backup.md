@@ -24,6 +24,10 @@ RESTORE_MONGO_URI='mongodb://127.0.0.1:27017/' node backend/scripts/backup.js re
   counts, a sample record equal, the indexes back, the source untouched, and the second restore refused. That round trip runs in
   the weekly workflow ([weekly.yml](../.github/workflows/weekly.yml)) and locally.
 
+## On the production VM
+
+The VM uses [deploy/backup.sh](../deploy/backup.sh) instead of the script above: it dumps inside the Mongo container as the least-privilege `nimbus_backup` user and streams a gzipped archive straight to an OCI Object Storage bucket (off the VM), weekly by a systemd timer. [deploy/restore-drill.sh](../deploy/restore-drill.sh) restores an archive into a scratch database next to the live one and compares every collection's count. A real run of both against the booted production overlay is saved in [backup-restore-drill.txt](evidence/docker/backup-restore-drill.txt). Setup: [deploy.md](deploy.md#6-backups-off-the-vm).
+
 ## What it guarantees
 
 | | |

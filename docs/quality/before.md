@@ -42,7 +42,7 @@ Overall score 86.42% (788 killed, 1 timeout, 117 survived, 7 no coverage); targe
 | `utils/ssrf.js` | 80.79% |
 | `utils/webhookCrypto.js` | 96.34% |
 
-Run note: the mutation run completed and wrote its report, then exited 1 because Stryker's cleanup calls `taskkill`, which is not on this session's PATH. The e2e run needs `C:\Windows\System32` on PATH for the same reason (the repo's guard in `frontend/e2e-support/` refuses to start without it). Neither is a test failure.
+Run note: the first mutation and e2e runs needed a PATH workaround because `C:\Windows\System32` (`taskkill`) was missing from the session PATH. After the PATH was repaired both were re-run with no workaround: mutation exits 0 with the same scores (an incremental run, so it reused the saved results and finished in 57 s), and e2e passes 49 of 49 ([e2e.txt](../evidence/baseline/e2e.txt)). The first re-run of mutation failed its dry run on one test in `backend/tests/rate-limit-shared.test.js`, because limiter instances from earlier tests kept real sweep timers alive and flushed into the later test's command capture on a slow run. The test's teardown now flushes every instance it made; the limiter itself was not at fault.
 
 ## Not yet measured (named so they are not mistaken for passes)
 

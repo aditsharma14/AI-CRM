@@ -1,0 +1,12 @@
+# systemd unit for the off-VM backup (docs/deploy.md §6). Copy to /etc/systemd/system/; the repo lives in /opt/nimbus-crm.
+[Unit]
+Description=Nimbus CRM database backup to OCI Object Storage
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/nimbus-crm
+ExecStart=/opt/nimbus-crm/deploy/backup.sh
+# The backup user needs docker access and the OCI CLI's credentials: run it as the deploy user that owns the checkout.
+User=ubuntu

@@ -57,6 +57,17 @@ The stack is all four services: `client`, `api`, `mongo` and `ai` (on the fake p
 **Caching:** npm in every Node job (keyed on the lockfiles) and pip in the `ai` job (keyed on
 `AI/requirements-dev.txt`). Docker layers aren't cached; the whole docker job, builds included, takes about 50 s.
 
+## Production overlay and ARM
+
+Two jobs in [ci.yml](../.github/workflows/ci.yml) prove what the live deployment depends on ([ADR 0031](adr/0031-production-on-one-arm-vm-compose-overlay-caddy-and-secured-datastores.md)). Neither is one of the six required checks yet.
+
+| Job | What it proves |
+|---|---|
+| `prod-overlay` | `scripts/ci/prod-overlay-proof.sh boot` with throwaway secrets: the overlay refuses to render without any one of the ten secrets, publishes only `127.0.0.1:8080`, boots healthy, no PID 1 runs as root, Mongo refuses an unauthenticated client and a wrong password, the app user sees only `nimbus-crm`, and Qdrant answers 401 without its key |
+| `arm64` (backend, ai, frontend) | Every image builds for `linux/arm64` under QEMU, and bcrypt and the Python wheels load on it |
+
+`deploy-ssh.yml` (an optional deploy that rolls back on a failed smoke) and `uptime.yml` (a probe every 15 minutes) skip with a notice, and stay green, until the owner sets their secrets and variables ([OWNER-TASKS](OWNER-TASKS.md)).
+
 ## Security scans
 
 [security.yml](../.github/workflows/security.yml) is a workflow of its own (CI stays the six required jobs plus `visual`).

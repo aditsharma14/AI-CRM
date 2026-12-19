@@ -1,0 +1,6 @@
+ai: ports=  restart=unless-stopped  mem=4294967296
+api: ports=  restart=unless-stopped  mem=1073741824
+client: ports=127.0.0.1:8080->8080  restart=unless-stopped  mem=268435456
+mongo: ports=  restart=unless-stopped  mem=3221225472
+qdrant: ports=  restart=unless-stopped  mem=2147483648
+worker: ports=  restart=unless-stopped  mem=1073741824

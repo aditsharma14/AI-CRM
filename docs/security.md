@@ -11,7 +11,7 @@ without a test or job says so under [Gaps](#gaps); nothing here is claimed on tr
 | Internet → nginx (`client`, uid 101, :8080) | Browser requests | Same-origin only; nginx proxies `/api` and nothing else |
 | nginx → API (`api`, uid 1000, :5000) | `/api/v1/*` | JWT, permission, validation, org scope ([auth.js](../backend/src/middleware/auth.js), [guards.js](../backend/src/middleware/guards.js)) |
 | API / worker → AI service (`ai`, uid 10001, no host port) | `X-Internal-Token` | Shared token, minimal bundle, answer re-validated by Express; the API streams the chat ([ADR 0018](adr/0018-chat-streams-from-express-to-the-ai-service.md)) |
-| AI service → Qdrant (no host port) | Vector store client | Every search and delete built with the org filter in one module ([ADR 0016](adr/0016-qdrant-search-index-with-mandatory-org-filter.md)) |
+| AI service → Qdrant (no host port) | Vector store client | Every search and delete built with the org filter in one module ([ADR 0016](adr/0016-qdrant-search-index-with-mandatory-org-filter.md)); in production also an API key on every call, and Qdrant runs unprivileged ([ADR 0031](adr/0031-production-on-one-arm-vm-compose-overlay-caddy-and-secured-datastores.md)) |
 | API / worker → MongoDB (no host port in the base compose file) | Driver | Every query scoped by `orgId` |
 | Dev host → MongoDB | `docker-compose.override.yml`, 127.0.0.1 only | Dev only: a deployment uses the base file |
 

@@ -1172,3 +1172,23 @@ change has no new test (the existing config tests cover parsing). The bench scri
 **Verified:** lint, typecheck, format:check, docs:check, backend (1560 passed), frontend (1017 passed), AI pytest (235 passed, 94% coverage), e2e (49 passed). Mutation scored 86.42% overall. The gates were run one at a time after an overlapping run failed on Mongo start-up timeouts; details in before.md.
 
 **Next:** Phase 1, deploy readiness (prod compose overlay, Mongo auth, Qdrant API key, Caddy, ARM build, TRUST_PROXY test).
+
+---
+
+## 2026-12-19 · 97-98 plan, Phase 1: deploy readiness (Oracle ARM VM)
+
+**Goal:** make the stack deployable to an Oracle Always Free ARM VM behind Caddy, and prove it with real Docker.
+
+**First, Security:** the red Security workflow was trivy HIGH in busybox from `node:24-alpine`. The backend runtime stage now runs `apk upgrade --no-cache`; the AI Dockerfile's `\n` (a literal, not a line continuation) is fixed. Trivy on all three images, same flags as CI (HIGH,CRITICAL, fixed only, no ignores): clean ([docs/evidence/docker/](docs/evidence/docker/)). Security is green on main (run 50484812497).
+
+**Changed:** [docker-compose.prod.yml](docker-compose.prod.yml), [deploy/](deploy/) (Caddyfile, mongo-init.js, env names, backup and restore-drill scripts, systemd timer), Qdrant API key (`AI/app/config.py`, `AI/app/rag/store.py`), CI jobs `prod-overlay` and `arm64`, optional `deploy-ssh.yml` and `uptime.yml`, [docs/deploy.md](docs/deploy.md), [docs/OWNER-TASKS.md](docs/OWNER-TASKS.md), [ADR 0031](docs/adr/0031-production-on-one-arm-vm-compose-overlay-caddy-and-secured-datastores.md).
+
+**Verified with real Docker (8 GB cap):** the dev stack boots and `docker-smoke.sh` passes (uids 101/1000/1000/10001/999); the prod overlay refuses to render without any one of ten secrets, publishes only `127.0.0.1:8080`, boots healthy, Mongo refuses no credentials and a wrong password, the app user sees only `nimbus-crm`, Qdrant answers 401 without its key; all three images build for linux/arm64 (100 s, 249 s, 154 s under QEMU) and bcrypt and the Python wheels load; a real backup restores into a scratch database with equal counts, and strict mode fails once live data has grown.
+
+**Found and fixed on the way:** Qdrant's upstream image runs as root (a one-shot chown plus uid 10002 in the overlay); the restore drill first printed the Mongo root password in an error (now a 0600 config file, nothing on a command line); a rate-limiter test flaked under load because earlier instances' sweeps flushed into a later test (teardown flushes them).
+
+**Flake seen at the gate:** `tests/chaos/stepdown.test.js` failed once in a full backend run (all-green on the immediate rerun, and 3 of 3 alone); the failure text was not captured, so it is not diagnosed. The earlier phase already fixed two step-down flakes of this family. Full-suite output after this phase: [backend-after-phase1.txt](docs/evidence/baseline/backend-after-phase1.txt).
+
+**Honest limits:** nothing here ran on an Oracle VM, on real ARM hardware, or behind real Caddy (QEMU stands in for ARM; Caddy's header behaviour is asserted from its config and the Express tests, not from a live Caddy). The OCI upload path of `backup.sh` was not run (no bucket); its file target was. The dev override cannot start on this machine while a local mongod holds 27017, so the dev smoke ran on the base file only (the documented deployment shape).
+
+**Next:** Phase 2, the demo database and demo accounts.

@@ -1,0 +1,17 @@
+== arm64 images: architecture and the native modules load (QEMU)
+backend: arm64
+ai: arm64
+frontend: arm64
+bcrypt loads on arm64
+python wheels load on aarch64
+nginx version: nginx/1.27.5
+
+== image size in bytes, from `docker image inspect --format {{.Size}}` (same measure for both)
+backend arm64=360215519 amd64=365024896
+ai arm64=418621046 amd64=395432406
+frontend arm64=101722227 amd64=98184021
+
+== build seconds under QEMU (this machine, under QEMU)
+backend rc=0 seconds=100
+ai rc=0 seconds=249
+frontend rc=0 seconds=154

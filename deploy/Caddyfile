@@ -1,0 +1,39 @@
+# Caddy on the VM host (installed from the Caddy apt repo; docs/deploy.md). It gets and renews the certificate by itself
+# (Let's Encrypt), terminates TLS and proxies to the stack's one published port, 127.0.0.1:8080 (the client's nginx),
+# which proxies /api to the api. Caddy replaces any X-Forwarded-For a visitor sends, and nginx appends Caddy's address:
+# that is the two hops TRUST_PROXY=2 counts (ADR 0031).
+# Replace crm.example.com with your domain (its DNS A record must point at the VM) before you start Caddy.
+crm.example.com {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	# The chat streams server-sent events: send each chunk the moment it arrives (no buffering) and allow a long answer.
+	@chat path /api/v1/ai/chat
+	handle @chat {
+		reverse_proxy 127.0.0.1:8080 {
+			flush_interval -1
+			transport http {
+				read_timeout 150s
+			}
+		}
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:8080
+	}
+
+	log {
+		output file /var/log/caddy/access.log {
+			roll_size 20MiB
+			roll_keep 5
+		}
+	}
+}

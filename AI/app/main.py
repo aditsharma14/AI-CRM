@@ -54,7 +54,7 @@ def create_app(
     settings = settings or get_settings()
     provider = provider or make_provider(settings)
     embedder = embedder or make_embedder(settings)
-    store = store or Store(settings.qdrant_url, embedder.id, embedder.dim)
+    store = store or Store(settings.qdrant_url, embedder.id, embedder.dim, settings.qdrant_api_key.get_secret_value())
     reranker = reranker or make_reranker(settings)
     metrics = Metrics()
     ai_metrics = AiMetrics()

@@ -9,6 +9,9 @@ import { seedOrg } from './helpers.js'
 
 const IP = { 'X-Forwarded-For': '203.0.113.7' }
 let ctx
+// Every instance a test made: each keeps a real once-a-second sweep alive after vi.resetModules(), so afterEach flushes them
+// all, or a slow run lets an old instance's pending count land inside a later test's command capture.
+const made = []
 
 /** A fresh app instance: its own module graph, the shared connection, this limit and window. */
 async function instance({ max = 3, windowMs = 60_000, maxTracked } = {}) {
@@ -20,6 +23,7 @@ async function instance({ max = 3, windowMs = 60_000, maxTracked } = {}) {
   if (maxTracked) vi.stubEnv('RATE_LIMIT_MAX_TRACKED', String(maxTracked))
   const app = (await import('../src/app.js')).default
   app.flushLimiter = (await import('../src/middleware/rateLimit.js')).flushRateLimiter
+  made.push(app.flushLimiter)
   return app
 }
 
@@ -43,6 +47,7 @@ beforeAll(async () => {
 })
 afterEach(async () => {
   vi.useRealTimers()
+  await Promise.all(made.splice(0).map((flushOne) => flushOne()))
   vi.unstubAllEnvs()
   vi.restoreAllMocks()
   await mongoose.connection.collection('ratelimitcounters').deleteMany({})

@@ -41,3 +41,4 @@ table below ([checker](../../scripts/ci/check-doc-links.mjs)). The system as a w
 | [0028](0028-a-shared-api-rate-limiter-counted-in-process-and-flushed-in-batches.md) | A shared `/api` rate limiter counted in process and flushed in batches (phase 9) | API, Operations |
 | [0029](0029-a-capacity-model-measured-per-tier-with-the-machine-recorded.md) | A capacity model: measured per tier, the machine recorded with every number (phase 9) | Operations |
 | [0030](0030-testing-strategy-property-mutation-fuzz-and-chaos.md) | Testing beyond examples: property tests, mutation runs, API fuzzing and chaos (phase 10) | Operations |
+| [0031](0031-production-on-one-arm-vm-compose-overlay-caddy-and-secured-datastores.md) | Production on one ARM VM: a compose overlay, Caddy, and secured datastores (97-98 plan, phase 1) | Operations, Security |

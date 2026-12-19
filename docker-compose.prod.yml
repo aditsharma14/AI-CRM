@@ -1,0 +1,143 @@
+# Production overlay (ADR 0031): `docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file deploy/.env.production up -d`.
+# The dev override file is NOT loaded here (naming both -f files stops compose from adding it), so Mongo has no host port.
+# Every secret is required (${VAR:?}): compose refuses to render, let alone start, with one missing. Caddy runs on the
+# host and is the only thing the internet reaches; it proxies to the one published port, 127.0.0.1:8080 (deploy/Caddyfile).
+x-prod-env: &prod-env
+  NODE_ENV: production
+  MONGO_URI: mongodb://nimbus_app:${MONGO_APP_PASSWORD:?set MONGO_APP_PASSWORD}@mongo:27017/nimbus-crm?replicaSet=rs0&authSource=admin
+  CLIENT_ORIGIN: ${PUBLIC_ORIGIN:?set PUBLIC_ORIGIN, e.g. https://crm.example.com}
+  # Caddy -> nginx (client) -> api: two hops, so req.ip is the visitor and not a proxy (backend/tests/trust-proxy.test.js).
+  TRUST_PROXY: '2'
+  JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?set JWT_ACCESS_SECRET}
+  LOGIN_THROTTLE_KEY: ${LOGIN_THROTTLE_KEY:?set LOGIN_THROTTLE_KEY}
+  AI_INTERNAL_TOKEN: ${AI_INTERNAL_TOKEN:?set AI_INTERNAL_TOKEN}
+  WEBHOOK_SECRET_KEY: ${WEBHOOK_SECRET_KEY:?set WEBHOOK_SECRET_KEY (64 hex characters)}
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: '10m'
+    max-file: '3'
+
+services:
+  client:
+    restart: unless-stopped
+    logging: *logging
+    # Replaces the base file's '8080:8080' (a plain override would add to it): loopback only, for the host's Caddy.
+    ports: !override
+      - '127.0.0.1:8080:8080'
+    deploy:
+      resources:
+        limits: { memory: 256m }
+
+  api:
+    restart: unless-stopped
+    logging: *logging
+    # No host port at all: the client's nginx reaches the api on the compose network.
+    ports: !reset []
+    environment: *prod-env
+    deploy:
+      resources:
+        limits: { memory: 1g }
+
+  worker:
+    restart: unless-stopped
+    logging: *logging
+    environment: *prod-env
+    deploy:
+      resources:
+        limits: { memory: 1g }
+
+  ai:
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      APP_ENV: production
+      AI_INTERNAL_TOKEN: ${AI_INTERNAL_TOKEN:?set AI_INTERNAL_TOKEN}
+      QDRANT_API_KEY: ${QDRANT_API_KEY:?set QDRANT_API_KEY}
+    deploy:
+      resources:
+        limits: { memory: 4g }
+
+  # The upstream image runs as root. Here it runs as uid 10002: this one-shot (the only root step, and it exits) hands the
+  # data volume to that uid first. Same image as `qdrant` below, so keep the two tags together.
+  qdrant-init:
+    image: qdrant/qdrant:v1.17.1
+    user: '0:0'
+    entrypoint: ['sh', '-c', 'chown -R 10002:10002 /qdrant/storage']
+    volumes:
+      - qdrant-data:/qdrant/storage
+    restart: 'no'
+    logging: *logging
+
+  qdrant:
+    restart: unless-stopped
+    logging: *logging
+    user: '10002:10002'
+    depends_on:
+      qdrant-init:
+        condition: service_completed_successfully
+    environment:
+      # Every request to Qdrant must carry this key (the ai service sends it; nothing else can reach the port).
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:?set QDRANT_API_KEY}
+      # Not root, so everything Qdrant writes must live in the volume: its "initialized" marker and its snapshots.
+      QDRANT_INIT_FILE_PATH: /qdrant/storage/.qdrant-initialized
+      QDRANT__STORAGE__SNAPSHOTS_PATH: /qdrant/storage/snapshots
+    deploy:
+      resources:
+        limits: { memory: 2g }
+
+  # Auth on, with a keyfile (a replica set with auth needs one). The key arrives in the environment, is written to a file
+  # the mongodb user owns (mode 400) and never touches the image or the repo. deploy/mongo-init.js makes the least-privilege
+  # users on the first start of an empty volume. The wrapper hands over to the image's entrypoint, which drops to the
+  # mongodb user, so PID 1 is still not root.
+  mongo:
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?set MONGO_ROOT_PASSWORD}
+      MONGO_INITDB_DATABASE: nimbus-crm
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:?set MONGO_APP_PASSWORD}
+      MONGO_BACKUP_PASSWORD: ${MONGO_BACKUP_PASSWORD:?set MONGO_BACKUP_PASSWORD}
+      MONGO_KEYFILE: ${MONGO_KEYFILE:?set MONGO_KEYFILE (openssl rand -base64 756)}
+    entrypoint:
+      - bash
+      - -c
+      - |
+        set -e
+        printf '%s' "$$MONGO_KEYFILE" > /tmp/mongo-keyfile
+        chown mongodb:mongodb /tmp/mongo-keyfile
+        chmod 400 /tmp/mongo-keyfile
+        exec docker-entrypoint.sh "$$@"
+      - --
+    command:
+      [
+        'mongod',
+        '--replSet',
+        'rs0',
+        '--bind_ip_all',
+        '--keyFile',
+        '/tmp/mongo-keyfile',
+        '--wiredTigerCacheSizeGB',
+        '1.5',
+      ]
+    volumes:
+      - mongo-data:/data/db
+      - ./deploy/mongo-init.js:/docker-entrypoint-initdb.d/10-users.js:ro
+    # Same idea as the base file (initiate once, healthy only as PRIMARY), now as root: the localhost exception is gone as
+    # soon as the first user exists, so rs.initiate needs the credentials.
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mongosh --quiet -u root -p "$$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --eval
+          "try { rs.status() } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongo:27017' }] }) };
+          quit(rs.status().myState === 1 ? 0 : 1)"
+      interval: 5s
+      timeout: 10s
+      retries: 30
+      start_period: 20s
+    deploy:
+      resources:
+        limits: { memory: 3g }

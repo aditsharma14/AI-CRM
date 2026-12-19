@@ -3,12 +3,16 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    # production: the deploy overlay sets it (docker-compose.prod.yml). It turns on the checks a laptop does not need:
+    # Qdrant must be a real server with an API key (ADR 0031).
+    app_env: Literal["development", "production"] = "development"
 
     # Shared secret Express sends as X-Internal-Token. Required: the service refuses to start without one, so it is
     # never reachable unauthenticated by mistake.
@@ -34,6 +38,8 @@ class Settings(BaseSettings):
     ai_embedder: Literal["fake", "ollama"] = "fake"
     ollama_embed_model: str = "nomic-embed-text"
     qdrant_url: str = ""
+    # Sent as the `api-key` header on every Qdrant call. Empty (development) sends nothing.
+    qdrant_api_key: SecretStr = SecretStr("")
     # lexical: the small built-in reranker (CI). cross-encoder: a local sentence-transformers model, installed by hand.
     rag_reranker: Literal["lexical", "cross-encoder"] = "lexical"
     rag_cross_encoder_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
@@ -59,6 +65,17 @@ class Settings(BaseSettings):
     # USD per million tokens. Zero: both providers are free. A paid hosted model needs only these and a provider.
     ai_price_input_per_mtok: float = Field(default=0.0, ge=0)
     ai_price_output_per_mtok: float = Field(default=0.0, ge=0)
+
+    @model_validator(mode="after")
+    def _production_needs_a_secured_qdrant(self) -> "Settings":
+        if self.app_env == "production":
+            if not self.qdrant_url:
+                raise ValueError(
+                    "QDRANT_URL is required in production (the in-process store forgets its data on restart)"
+                )
+            if not self.qdrant_api_key.get_secret_value():
+                raise ValueError("QDRANT_API_KEY is required in production")
+        return self
 
 
 @lru_cache

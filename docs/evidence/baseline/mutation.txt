@@ -2,30 +2,15 @@
 > backend@1.0.0 mutation
 > stryker run
 
-[32m15:46:58 (39700) INFO ProjectReader[39m Found 8 of 235 file(s) to be mutated using incremental report with 913 mutant(s), and 488 test(s).
-[32m15:46:58 (39700) INFO Instrumenter[39m Instrumented 8 source file(s) with 913 mutant(s)
-[32m15:46:59 (39700) INFO ConcurrencyTokenProvider[39m Creating 2 test runner process(es).
-[32m15:47:02 (39700) INFO DryRunExecutor[39m Starting initial test run (vitest test runner with "perTest" coverage analysis). This may take a while.
-[32m15:48:07 (39700) INFO DryRunExecutor[39m Initial test run succeeded. Ran 489 tests in 1 minute and 5 seconds (net 20610.37980000004 ms, overhead 44699.62019999996 ms).
-[32m15:48:07 (39700) INFO IncrementalDiffer[39m Incremental report:
+[32m17:41:52 (18884) INFO ProjectReader[39m Found 8 of 235 file(s) to be mutated using incremental report with 913 mutant(s), and 489 test(s).
+[32m17:41:52 (18884) INFO Instrumenter[39m Instrumented 8 source file(s) with 913 mutant(s)
+[32m17:41:53 (18884) INFO ConcurrencyTokenProvider[39m Creating 2 test runner process(es).
+[32m17:41:54 (18884) INFO DryRunExecutor[39m Starting initial test run (vitest test runner with "perTest" coverage analysis). This may take a while.
+[32m17:42:49 (18884) INFO DryRunExecutor[39m Initial test run succeeded. Ran 489 tests in 54 seconds (net 17483.65889999993 ms, overhead 37018.34110000007 ms).
+[32m17:42:49 (18884) INFO IncrementalDiffer[39m Incremental report:
 	Mutants:	0 files changed (+0 -0)
-	Tests:		2 files changed (+4 -3)
-	Result:		832 of 913 mutant result(s) are reused.
-[91m15:48:07 (39700) ERROR MutationTestExecutor[39m An error occurred while disposing checkers: Error: Command failed: taskkill /pid 35652 /T /F
-'taskkill' is not recognized as an internal or external command,
-operable program or batch file.
-
-    at genericNodeError (node:internal/errors:985:15)
-    at wrappedFn (node:internal/errors:539:14)
-    at ChildProcess.exithandler (node:child_process:417:12)
-    at ChildProcess.emit (node:events:509:28)
-    at maybeClose (node:internal/child_process:1124:16)
-    at ChildProcess._handle.onexit (node:internal/child_process:306:5) {
-  code: 1,
-  killed: false,
-  signal: null,
-  cmd: 'taskkill /pid 35652 /T /F'
-}
+	Tests:		0 files changed (+0 -0)
+	Result:		913 of 913 mutant result(s) are reused.
 
 All tests
   properties/limiter.property.test.js
@@ -111,7 +96,7 @@ All tests
     ~ role policy (owner-only admin management, never yourself) > member sets manager to member -> 403 [line 181] (covered 58)
     ~ role policy (owner-only admin management, never yourself) > owner removes admin -> 200 [line 206] (covered 71)
     ~ role policy (owner-only admin management, never yourself) > admin removes member -> 200 [line 206] (covered 74)
-    ~ role policy (owner-only admin management, never yourself) > admin removes peerAdmin -> 403 [line 206] (covered 128)
+    ~ role policy (owner-only admin management, never yourself) > admin removes peerAdmin -> 403 [line 206] (covered 85)
     ~ role policy (owner-only admin management, never yourself) > admin removes self -> 403 [line 206] (covered 63)
     ~ role policy (owner-only admin management, never yourself) > owner removes self -> 403 [line 206] (covered 63)
     ~ role policy (owner-only admin management, never yourself) > manager removes member -> 403 [line 206] (covered 58)
@@ -122,13 +107,13 @@ All tests
     ~ teams > answers 404 when deleting another org's team, and leaves it intact [line 268] (covered 58)
     ~ email templates > creates, lists, partially updates and deletes a template [line 278] (covered 58)
     ~ email templates > forbids managers from configuring templates [line 301] (covered 58)
-    ~ email templates > answers 404 when deleting a template id that does not exist [line 309] (covered 58)
-    ~ pipeline stages > starts with the six default stages and can be replaced by the owner [line 320] (covered 63)
+    ~ email templates > answers 404 when deleting a template id that does not exist [line 309] (covered 101)
+    ~ pipeline stages > starts with the six default stages and can be replaced by the owner [line 320] (covered 67)
     ~ pipeline stages > forbids members from configuring the pipeline [line 335] (covered 58)
     ~ me > updates the caller profile [line 341] (covered 58)
     ~ me > rejects a name over 120 characters, by field [line 353] (covered 58)
     ~ me > rejects a wrong current password and keeps every session [line 363] (covered 59)
-    ~ me > changes the password and logs out every device [line 375] (covered 102)
+    ~ me > changes the password and logs out every device [line 375] (covered 59)
   other-resources.test.js
     ~ ownership on contacts, companies, activities, notes > contacts: member update on own record -> 200 [line 23] (covered 113)
     ~ ownership on contacts, companies, activities, notes > contacts: member update on others record -> 403 [line 23] (covered 88)
@@ -174,7 +159,7 @@ All tests
     ~ the event > is written in the transaction of the write: a failing event write rolls the lead back [line 210] (covered 98)
     ~ the event > a rejected write (validation) leaves no event [line 219] (covered 45)
     ~ the event > one org never sees another's events [line 223] (covered 111)
-    ~ eventType > create -> lead.created [line 244] (covered 45)
+    ~ eventType > create -> lead.created [line 244] (covered 2)
     ~ eventType > update -> lead.updated [line 244] (covered 2)
     ~ eventType > delete -> lead.deleted [line 244] (covered 2)
     ~ eventType > convert -> lead.converted [line 244] (covered 2)
@@ -225,7 +210,7 @@ All tests
     ~ ownership matrix > deals: owner update on others record -> 200 [line 38] (covered 100)
     ~ ownership matrix > deals: owner delete on own record -> 200 [line 38] (covered 73)
     ~ ownership matrix > deals: owner delete on others record -> 200 [line 38] (covered 73)
-    ~ ownership matrix > deals: admin list on own record -> 200 [line 38] (covered 103)
+    ~ ownership matrix > deals: admin list on own record -> 200 [line 38] (covered 60)
     ~ ownership matrix > deals: admin list on others record -> 200 [line 38] (covered 60)
     ~ ownership matrix > deals: admin get on own record -> 200 [line 38] (covered 60)
     ~ ownership matrix > deals: admin get on others record -> 200 [line 38] (covered 60)
@@ -238,7 +223,7 @@ All tests
     ~ ownership matrix > deals: manager get on own record -> 200 [line 38] (covered 60)
     ~ ownership matrix > deals: manager get on others record -> 200 [line 38] (covered 60)
     ~ ownership matrix > deals: manager update on own record -> 200 [line 38] (covered 100)
-    ~ ownership matrix > deals: manager update on others record -> 200 [line 38] (covered 100)
+    ~ ownership matrix > deals: manager update on others record -> 200 [line 38] (covered 143)
     ~ ownership matrix > deals: manager delete on own record -> 200 [line 38] (covered 73)
     ~ ownership matrix > deals: manager delete on others record -> 200 [line 38] (covered 73)
     ~ ownership matrix > deals: member list on own record -> 200 [line 38] (covered 60)
@@ -270,26 +255,26 @@ All tests
     ✓ missOrForbidden > asks only about the caller's org, so another tenant's id reads as unknown (404), never 403 [line 83] (killed 2)
     ✓ missOrForbidden > is a 403 only when the record exists in the caller's own org [line 90] (killed 1)
   rate-limit-shared.test.js
-    ✓ one budget for every instance > two app instances share one budget [line 52] (killed 33)
-    ✓ one budget for every instance > a window rolls over: the budget is back in the next window [line 62] (killed 2)
-    ✓ one budget for every instance > a refused request says when to come back: Retry-After and RateLimit-Reset, in the envelope [line 73] (killed 8)
-    ✓ one budget for every instance > a signed-in user has a bucket of their own; guests and bad tokens share the address [line 92] (killed 8)
-    ~ one budget for every instance > a request costs one database round trip: a single atomic upsert, no read first [line 106] (covered 142)
-    ✓ when MongoDB fails > lets the request through, logs a warning and counts it [line 123] (killed 5)
-    ✓ batched counting (limits of 20 and more) > sends one update per batch, not one per request, and the flush adds up exactly [line 141] (killed 23)
-    ✓ batched counting (limits of 20 and more) > two instances admit at most the limit plus a bounded overshoot [line 155] (killed 6)
-    ✓ batched counting (limits of 20 and more) > a flush that fails lets requests through, warns and counts it [line 167] (killed 3)
-    ✓ batched counting (limits of 20 and more) > a window that ends is flushed under its own window, not the next one [line 181] (killed 2)
-    ✓ batched counting (limits of 20 and more) > past RATE_LIMIT_MAX_TRACKED visitors, new ones are counted exactly in MongoDB instead of in memory [line 194] (killed 20)
-    ✓ details the mutation run found untested > reports the budget in its headers: Limit, then Remaining counting down to 0 and no lower [line 208] (killed 2)
-    ✓ details the mutation run found untested > in batched mode the place is shared + in flight + pending, so Remaining counts down request by request [line 222] (killed 4)
-    ✓ details the mutation run found untested > flushes when the batch is reached, with the window expiry set on insert and a lean, unjournalled command [line 229] (killed 9)
-    ✓ details the mutation run found untested > a limit under 20 counts exactly: one update per request [line 251] (killed 2)
-    ✓ details the mutation run found untested > a signed token without a subject is a guest, counted against the address [line 262] (killed 2)
-    ✓ details the mutation run found untested > a duplicate-key race on the first insert is retried once; any other error is not [line 270] (killed 3)
-    ✓ details the mutation run found untested > a missing document after the upsert falls back to the amount just added, never a crash [line 284] (killed 3)
-    ✓ details the mutation run found untested > a failed flush logs the event and the reason [line 294] (killed 3)
-    ✓ details the mutation run found untested > the once-a-second sweep > flushes what is pending, keeps the count while the window lasts, then forgets the window and stops [line 312] (killed 13)
+    ✓ one budget for every instance > two app instances share one budget [line 57] (killed 33)
+    ✓ one budget for every instance > a window rolls over: the budget is back in the next window [line 67] (killed 2)
+    ✓ one budget for every instance > a refused request says when to come back: Retry-After and RateLimit-Reset, in the envelope [line 78] (killed 8)
+    ✓ one budget for every instance > a signed-in user has a bucket of their own; guests and bad tokens share the address [line 97] (killed 8)
+    ~ one budget for every instance > a request costs one database round trip: a single atomic upsert, no read first [line 111] (covered 145)
+    ✓ when MongoDB fails > lets the request through, logs a warning and counts it [line 128] (killed 5)
+    ✓ batched counting (limits of 20 and more) > sends one update per batch, not one per request, and the flush adds up exactly [line 146] (killed 23)
+    ✓ batched counting (limits of 20 and more) > two instances admit at most the limit plus a bounded overshoot [line 160] (killed 6)
+    ✓ batched counting (limits of 20 and more) > a flush that fails lets requests through, warns and counts it [line 172] (killed 3)
+    ✓ batched counting (limits of 20 and more) > a window that ends is flushed under its own window, not the next one [line 186] (killed 2)
+    ✓ batched counting (limits of 20 and more) > past RATE_LIMIT_MAX_TRACKED visitors, new ones are counted exactly in MongoDB instead of in memory [line 199] (killed 20)
+    ✓ details the mutation run found untested > reports the budget in its headers: Limit, then Remaining counting down to 0 and no lower [line 213] (killed 2)
+    ✓ details the mutation run found untested > in batched mode the place is shared + in flight + pending, so Remaining counts down request by request [line 227] (killed 4)
+    ✓ details the mutation run found untested > flushes when the batch is reached, with the window expiry set on insert and a lean, unjournalled command [line 234] (killed 9)
+    ✓ details the mutation run found untested > a limit under 20 counts exactly: one update per request [line 256] (killed 2)
+    ✓ details the mutation run found untested > a signed token without a subject is a guest, counted against the address [line 267] (killed 2)
+    ✓ details the mutation run found untested > a duplicate-key race on the first insert is retried once; any other error is not [line 275] (killed 3)
+    ✓ details the mutation run found untested > a missing document after the upsert falls back to the amount just added, never a crash [line 289] (killed 3)
+    ✓ details the mutation run found untested > a failed flush logs the event and the reason [line 299] (killed 3)
+    ✓ details the mutation run found untested > the once-a-second sweep > flushes what is pending, keeps the count while the window lasts, then forgets the window and stops [line 317] (killed 13)
   references.unit.test.js
     ✓ assertReferencesInOrg > dedupes array ids before counting: [a, a] is one id, found once [line 19] (killed 4)
     ✓ assertReferencesInOrg > rejects when any id is another org's, naming the field [line 32] (killed 4)
@@ -532,6 +517,12 @@ All tests
     ✓ verifySignature edges > uses the clock when no time is given [line 136] (killed 1)
 
 [Survived] StringLiteral
+src/middleware/idempotency.js:9:19
+-   const JSON_TYPE = 'application/json; charset=utf-8'
++   const JSON_TYPE = ""
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
 src/middleware/idempotency.js:17:52
 -     const headers = { 'Content-Type': String(res.get('Content-Type') ?? JSON_TYPE) }
 +     const headers = { 'Content-Type': String(res.get("") ?? JSON_TYPE) }
@@ -541,6 +532,12 @@ Tests ran:
     replay > PATCH /deals/:id/move-stage retried logs one move
   and 16 more tests!
 
+
+[Survived] ArrowFunction
+src/middleware/idempotency.js:26:21
+-   const isRetryable = (status) => status >= 500 || status === 429
++   const isRetryable = () => undefined
+Ran all tests for this mutant.
 
 [Survived] ConditionalExpression
 src/middleware/idempotency.js:54:13
@@ -584,18 +581,6 @@ Tests ran:
     the middleware on its own > a failed done-write is logged with the key, and the response is still sent
 
 
-[Survived] StringLiteral
-src/middleware/idempotency.js:9:19
--   const JSON_TYPE = 'application/json; charset=utf-8'
-+   const JSON_TYPE = ""
-Ran all tests for this mutant.
-
-[Survived] ArrowFunction
-src/middleware/idempotency.js:26:21
--   const isRetryable = (status) => status >= 500 || status === 429
-+   const isRetryable = () => undefined
-Ran all tests for this mutant.
-
 [Survived] ObjectLiteral
 src/middleware/idempotency.js:80:33
 -     return Object.assign(handler, { idempotent: true })
@@ -608,17 +593,6 @@ src/middleware/idempotency.js:80:47
 +     return Object.assign(handler, { idempotent: false })
 Ran all tests for this mutant.
 
-[Survived] StringLiteral
-src/middleware/rateLimit.js:24:26
--     if (header?.startsWith('Bearer ')) {
-+     if (header?.startsWith("")) {
-Tests ran:
-    one budget for every instance > a signed-in user has a bucket of their own; guests and bad tokens share the address
-    details the mutation run found untested > a signed token without a subject is a guest, counted against the address
-    org profile > is readable by every role
-  and 186 more tests!
-
-
 [Survived] ConditionalExpression
 src/middleware/rateLimit.js:24:7
 -     if (header?.startsWith('Bearer ')) {
@@ -628,6 +602,17 @@ Tests ran:
     one budget for every instance > a window rolls over: the budget is back in the next window
     one budget for every instance > a refused request says when to come back: Retry-After and RateLimit-Reset, in the envelope
   and 205 more tests!
+
+
+[Survived] StringLiteral
+src/middleware/rateLimit.js:24:26
+-     if (header?.startsWith('Bearer ')) {
++     if (header?.startsWith("")) {
+Tests ran:
+    one budget for every instance > a signed-in user has a bucket of their own; guests and bad tokens share the address
+    details the mutation run found untested > a signed token without a subject is a guest, counted against the address
+    org profile > is readable by every role
+  and 186 more tests!
 
 
 [Survived] StringLiteral
@@ -716,15 +701,6 @@ Tests ran:
   and 15 more tests!
 
 
-[Survived] Regex
-src/services/outboxService.js:26:98
--   export const eventType = (entityType, action) => `${entityType}.${PAST[action] ?? action.replace(/\W+/g, '_')}`
-+   export const eventType = (entityType, action) => `${entityType}.${PAST[action] ?? action.replace(/\W/g, '_')}`
-Tests ran:
-    eventType > mark as done! -> lead.mark_as_done_
-    eventType > a-b -> lead.a_b
-
-
 [Survived] ObjectLiteral
 src/services/outboxService.js:11:53
 -   const PAST = /** @type {Record<string, string>} */ ({
@@ -769,6 +745,22 @@ src/services/outboxService.js:18:17
 +     'move-stage': "",
 Ran all tests for this mutant.
 
+[Survived] Regex
+src/services/outboxService.js:26:98
+-   export const eventType = (entityType, action) => `${entityType}.${PAST[action] ?? action.replace(/\W+/g, '_')}`
++   export const eventType = (entityType, action) => `${entityType}.${PAST[action] ?? action.replace(/\W/g, '_')}`
+Tests ran:
+    eventType > mark as done! -> lead.mark_as_done_
+    eventType > a-b -> lead.a_b
+
+
+[Survived] ArrowFunction
+src/utils/ssrf.js:14:24
+-   const systemResolver = async (hostname) =>
+-     (await dnsLookup(hostname, { all: true, verbatim: true })).map((a) => a.address)
++   const systemResolver = () => undefined
+Ran all tests for this mutant.
+
 [NoCoverage] ObjectLiteral
 src/utils/ssrf.js:15:30
 -     (await dnsLookup(hostname, { all: true, verbatim: true })).map((a) => a.address)
@@ -788,6 +780,12 @@ src/utils/ssrf.js:15:53
 src/utils/ssrf.js:15:66
 -     (await dnsLookup(hostname, { all: true, verbatim: true })).map((a) => a.address)
 +     (await dnsLookup(hostname, { all: true, verbatim: true })).map(() => undefined)
+
+[Survived] ArrowFunction
+src/utils/ssrf.js:17:16
+-   const unsafe = (/** @type {string} */ message) => badRequest(message, 'UNSAFE_URL')
++   const unsafe = () => undefined
+Ran all tests for this mutant.
 
 [Survived] MethodExpression
 src/utils/ssrf.js:26:20
@@ -1019,6 +1017,231 @@ Tests ran:
   and 93 more tests!
 
 
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:94:64
+-   const V4_BLOCKS = /** @type {[number[], number, string][]} */ ([
+-     [[0, 0, 0, 0], 8, 'this network'],
+-     [[10, 0, 0, 0], 8, 'private (10.0.0.0/8)'],
+-     [[100, 64, 0, 0], 10, 'carrier-grade NAT (100.64.0.0/10)'],
+-     [[127, 0, 0, 0], 8, 'loopback'],
+-     [[169, 254, 0, 0], 16, 'link-local and cloud metadata (169.254.0.0/16)'],
+-     [[172, 16, 0, 0], 12, 'private (172.16.0.0/12)'],
+-     [[192, 0, 0, 0], 24, 'IETF protocol assignments'],
+-     [[192, 0, 2, 0], 24, 'documentation'],
+-     [[192, 168, 0, 0], 16, 'private (192.168.0.0/16)'],
+-     [[198, 18, 0, 0], 15, 'benchmarking'],
+-     [[198, 51, 100, 0], 24, 'documentation'],
+-     [[203, 0, 113, 0], 24, 'documentation'],
+-     [[224, 0, 0, 0], 4, 'multicast'],
+-     [[240, 0, 0, 0], 4, 'reserved and broadcast'],
+-   ])
++   const V4_BLOCKS = /** @type {[number[], number, string][]} */ ([])
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:95:3
+-     [[0, 0, 0, 0], 8, 'this network'],
++     [],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:95:4
+-     [[0, 0, 0, 0], 8, 'this network'],
++     [[], 8, 'this network'],
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:95:21
+-     [[0, 0, 0, 0], 8, 'this network'],
++     [[0, 0, 0, 0], 8, ""],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:96:3
+-     [[10, 0, 0, 0], 8, 'private (10.0.0.0/8)'],
++     [],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:96:4
+-     [[10, 0, 0, 0], 8, 'private (10.0.0.0/8)'],
++     [[], 8, 'private (10.0.0.0/8)'],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:97:3
+-     [[100, 64, 0, 0], 10, 'carrier-grade NAT (100.64.0.0/10)'],
++     [],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:97:4
+-     [[100, 64, 0, 0], 10, 'carrier-grade NAT (100.64.0.0/10)'],
++     [[], 10, 'carrier-grade NAT (100.64.0.0/10)'],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:98:3
+-     [[127, 0, 0, 0], 8, 'loopback'],
++     [],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:98:4
+-     [[127, 0, 0, 0], 8, 'loopback'],
++     [[], 8, 'loopback'],
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:98:23
+-     [[127, 0, 0, 0], 8, 'loopback'],
++     [[127, 0, 0, 0], 8, ""],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:99:4
+-     [[169, 254, 0, 0], 16, 'link-local and cloud metadata (169.254.0.0/16)'],
++     [[], 16, 'link-local and cloud metadata (169.254.0.0/16)'],
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:99:26
+-     [[169, 254, 0, 0], 16, 'link-local and cloud metadata (169.254.0.0/16)'],
++     [[169, 254, 0, 0], 16, ""],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:100:3
+-     [[172, 16, 0, 0], 12, 'private (172.16.0.0/12)'],
++     [],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:101:3
+-     [[192, 0, 0, 0], 24, 'IETF protocol assignments'],
++     [],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:101:4
+-     [[192, 0, 0, 0], 24, 'IETF protocol assignments'],
++     [[], 24, 'IETF protocol assignments'],
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:101:24
+-     [[192, 0, 0, 0], 24, 'IETF protocol assignments'],
++     [[192, 0, 0, 0], 24, ""],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:102:3
+-     [[192, 0, 2, 0], 24, 'documentation'],
++     [],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:102:4
+-     [[192, 0, 2, 0], 24, 'documentation'],
++     [[], 24, 'documentation'],
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:102:24
+-     [[192, 0, 2, 0], 24, 'documentation'],
++     [[192, 0, 2, 0], 24, ""],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:103:3
+-     [[192, 168, 0, 0], 16, 'private (192.168.0.0/16)'],
++     [],
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:103:26
+-     [[192, 168, 0, 0], 16, 'private (192.168.0.0/16)'],
++     [[192, 168, 0, 0], 16, ""],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:104:3
+-     [[198, 18, 0, 0], 15, 'benchmarking'],
++     [],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:104:4
+-     [[198, 18, 0, 0], 15, 'benchmarking'],
++     [[], 15, 'benchmarking'],
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:104:25
+-     [[198, 18, 0, 0], 15, 'benchmarking'],
++     [[198, 18, 0, 0], 15, ""],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:105:4
+-     [[198, 51, 100, 0], 24, 'documentation'],
++     [[], 24, 'documentation'],
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:105:27
+-     [[198, 51, 100, 0], 24, 'documentation'],
++     [[198, 51, 100, 0], 24, ""],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:106:3
+-     [[203, 0, 113, 0], 24, 'documentation'],
++     [],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:106:4
+-     [[203, 0, 113, 0], 24, 'documentation'],
++     [[], 24, 'documentation'],
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:106:26
+-     [[203, 0, 113, 0], 24, 'documentation'],
++     [[203, 0, 113, 0], 24, ""],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:107:4
+-     [[224, 0, 0, 0], 4, 'multicast'],
++     [[], 4, 'multicast'],
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:107:23
+-     [[224, 0, 0, 0], 4, 'multicast'],
++     [[224, 0, 0, 0], 4, ""],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:108:3
+-     [[240, 0, 0, 0], 4, 'reserved and broadcast'],
++     [],
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:108:4
+-     [[240, 0, 0, 0], 4, 'reserved and broadcast'],
++     [[], 4, 'reserved and broadcast'],
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:108:23
+-     [[240, 0, 0, 0], 4, 'reserved and broadcast'],
++     [[240, 0, 0, 0], 4, ""],
+Ran all tests for this mutant.
+
 [Survived] LogicalOperator
 src/utils/ssrf.js:117:76
 -       (b[0] ?? 0) * 256 ** 3 + (b[1] ?? 0) * 256 ** 2 + (b[2] ?? 0) * 256 + (b[3] ?? 0)
@@ -1074,6 +1297,54 @@ Tests ran:
   and 5 more tests!
 
 
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:165:23
+-   const BLOCKED_NAMES = ['localhost', 'metadata', 'metadata.google.internal', 'instance-data']
++   const BLOCKED_NAMES = []
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:165:24
+-   const BLOCKED_NAMES = ['localhost', 'metadata', 'metadata.google.internal', 'instance-data']
++   const BLOCKED_NAMES = ["", 'metadata', 'metadata.google.internal', 'instance-data']
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:165:49
+-   const BLOCKED_NAMES = ['localhost', 'metadata', 'metadata.google.internal', 'instance-data']
++   const BLOCKED_NAMES = ['localhost', 'metadata', "", 'instance-data']
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:165:77
+-   const BLOCKED_NAMES = ['localhost', 'metadata', 'metadata.google.internal', 'instance-data']
++   const BLOCKED_NAMES = ['localhost', 'metadata', 'metadata.google.internal', ""]
+Ran all tests for this mutant.
+
+[Survived] ArrayDeclaration
+src/utils/ssrf.js:166:26
+-   const BLOCKED_SUFFIXES = ['.localhost', '.internal', '.local', '.localdomain', '.home.arpa']
++   const BLOCKED_SUFFIXES = []
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:166:27
+-   const BLOCKED_SUFFIXES = ['.localhost', '.internal', '.local', '.localdomain', '.home.arpa']
++   const BLOCKED_SUFFIXES = ["", '.internal', '.local', '.localdomain', '.home.arpa']
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:166:41
+-   const BLOCKED_SUFFIXES = ['.localhost', '.internal', '.local', '.localdomain', '.home.arpa']
++   const BLOCKED_SUFFIXES = ['.localhost', "", '.local', '.localdomain', '.home.arpa']
+Ran all tests for this mutant.
+
+[Survived] StringLiteral
+src/utils/ssrf.js:166:54
+-   const BLOCKED_SUFFIXES = ['.localhost', '.internal', '.local', '.localdomain', '.home.arpa']
++   const BLOCKED_SUFFIXES = ['.localhost', '.internal', "", '.localdomain', '.home.arpa']
+Ran all tests for this mutant.
+
 [Survived] LogicalOperator
 src/utils/ssrf.js:184:10
 -     return host.startsWith('[') && host.endsWith(']') ? host.slice(1, -1) : host
@@ -1106,6 +1377,19 @@ Tests ran:
     assertPublicUrl (at save) > rejects https://[fe80::1]/
   and 6 more tests!
 
+
+[Survived] ArrowFunction
+src/utils/ssrf.js:192:22
+-   const looksNumeric = (host) =>
+-     host
+-       .split('.')
+-       .every(
+-         (p) =>
+-           p.length > 0 &&
+-           isDigits(p.toLowerCase().startsWith('0x') ? p.slice(2) : p, p.toLowerCase().startsWith('0x') ? 16 : 10),
+-       )
++   const looksNumeric = () => undefined
+Ran all tests for this mutant.
 
 [Survived] ConditionalExpression
 src/utils/ssrf.js:197:9
@@ -1229,302 +1513,9 @@ Tests ran:
 
 
 [Survived] ArrowFunction
-src/utils/ssrf.js:14:24
--   const systemResolver = async (hostname) =>
--     (await dnsLookup(hostname, { all: true, verbatim: true })).map((a) => a.address)
-+   const systemResolver = () => undefined
-Ran all tests for this mutant.
-
-[Survived] ArrowFunction
-src/utils/ssrf.js:17:16
--   const unsafe = (/** @type {string} */ message) => badRequest(message, 'UNSAFE_URL')
-+   const unsafe = () => undefined
-Ran all tests for this mutant.
-
-[Survived] ArrayDeclaration
-src/utils/ssrf.js:94:64
--   const V4_BLOCKS = /** @type {[number[], number, string][]} */ ([
--     [[0, 0, 0, 0], 8, 'this network'],
--     [[10, 0, 0, 0], 8, 'private (10.0.0.0/8)'],
--     [[100, 64, 0, 0], 10, 'carrier-grade NAT (100.64.0.0/10)'],
--     [[127, 0, 0, 0], 8, 'loopback'],
--     [[169, 254, 0, 0], 16, 'link-local and cloud metadata (169.254.0.0/16)'],
--     [[172, 16, 0, 0], 12, 'private (172.16.0.0/12)'],
--     [[192, 0, 0, 0], 24, 'IETF protocol assignments'],
--     [[192, 0, 2, 0], 24, 'documentation'],
--     [[192, 168, 0, 0], 16, 'private (192.168.0.0/16)'],
--     [[198, 18, 0, 0], 15, 'benchmarking'],
--     [[198, 51, 100, 0], 24, 'documentation'],
--     [[203, 0, 113, 0], 24, 'documentation'],
--     [[224, 0, 0, 0], 4, 'multicast'],
--     [[240, 0, 0, 0], 4, 'reserved and broadcast'],
--   ])
-+   const V4_BLOCKS = /** @type {[number[], number, string][]} */ ([])
-Ran all tests for this mutant.
-
-[Survived] ArrayDeclaration
-src/utils/ssrf.js:95:3
--     [[0, 0, 0, 0], 8, 'this network'],
-+     [],
-Ran all tests for this mutant.
-
-[Survived] ArrayDeclaration
-src/utils/ssrf.js:95:4
--     [[0, 0, 0, 0], 8, 'this network'],
-+     [[], 8, 'this network'],
-Ran all tests for this mutant.
-
-[Survived] StringLiteral
-src/utils/ssrf.js:95:21
--     [[0, 0, 0, 0], 8, 'this network'],
-+     [[0, 0, 0, 0], 8, ""],
-Ran all tests for this mutant.
-
-[Survived] ArrayDeclaration
-src/utils/ssrf.js:96:3
--     [[10, 0, 0, 0], 8, 'private (10.0.0.0/8)'],
-+     [],
-Ran all tests for this mutant.
-
-[Survived] ArrayDeclaration
-src/utils/ssrf.js:96:4
--     [[10, 0, 0, 0], 8, 'private (10.0.0.0/8)'],
-+     [[], 8, 'private (10.0.0.0/8)'],
-Ran all tests for this mutant.
-
-[Survived] ArrayDeclaration
-src/utils/ssrf.js:97:3
--     [[100, 64, 0, 0], 10, 'carrier-grade NAT (100.64.0.0/10)'],
-+     [],
-Ran all tests for this mutant.
-
-[Survived] ArrayDeclaration
-src/utils/ssrf.js:97:4
--     [[100, 64, 0, 0], 10, 'carrier-grade NAT (100.64.0.0/10)'],
-+     [[], 10, 'carrier-grade NAT (100.64.0.0/10)'],
-Ran all tests for this mutant.
-
-[Survived] ArrayDeclaration
-src/utils/ssrf.js:98:3
--     [[127, 0, 0, 0], 8, 'loopback'],
-+     [],
-Ran all tests for this mutant.
-
-[Survived] ArrayDeclaration
-src/utils/ssrf.js:98:4
--     [[127, 0, 0, 0], 8, 'loopback'],
-+     [[], 8, 'loopback'],
-Ran all tests for this mutant.
-
-[Survived] StringLiteral
-src/utils/ssrf.js:98:23
--     [[127, 0, 0, 0], 8, 'loopback'],
-+     [[127, 0, 0, 0], 8, ""],
-Ran all tests for this mutant.
-
-[Survived] ArrayDeclaration
-src/utils/ssrf.js:99:4
--     [[169, 254, 0, 0], 16, 'link-local and cloud metadata (169.254.0.0/16)'],
-+     [[], 16, 'link-local and cloud metadata (169.254.0.0/16)'],
-Ran all tests for this mutant.
-
-[Survived] StringLiteral
-src/utils/ssrf.js:99:26
--     [[169, 254, 0, 0], 16, 'link-local and cloud metadata (169.254.0.0/16)'],
-+     [[169, 254, 0, 0], 16, ""],
-Ran all tests for this mutant.
-
-[Survived] ArrayDeclaration
-src/utils/ssrf.js:101:3
--     [[192, 0, 0, 0], 24, 'IETF protocol assignments'],
-+     [],
-Ran all tests for this mutant.
-
-[Survived] ArrayDeclaration
-src/utils/ssrf.js:100:3
--     [[172, 16, 0, 0], 12, 'private (172.16.0.0/12)'],
-+     [],
-Ran all tests for this mutant.
-
-[Survived] StringLiteral
-src/utils/ssrf.js:101:24
--     [[192, 0, 0, 0], 24, 'IETF protocol assignments'],
-+     [[192, 0, 0, 0], 24, ""],
-Ran all tests for this mutant.
-
-[Survived] ArrayDeclaration
-src/utils/ssrf.js:101:4
--     [[192, 0, 0, 0], 24, 'IETF protocol assignments'],
-+     [[], 24, 'IETF protocol assignments'],
-Ran all tests for this mutant.
-
-[Survived] ArrayDeclaration
-src/utils/ssrf.js:102:4
--     [[192, 0, 2, 0], 24, 'documentation'],
-+     [[], 24, 'documentation'],
-Ran all tests for this mutant.
-
-[Survived] ArrayDeclaration
-src/utils/ssrf.js:102:3
--     [[192, 0, 2, 0], 24, 'documentation'],
-+     [],
-Ran all tests for this mutant.
-
-[Survived] StringLiteral
-src/utils/ssrf.js:102:24
--     [[192, 0, 2, 0], 24, 'documentation'],
-+     [[192, 0, 2, 0], 24, ""],
-Ran all tests for this mutant.
-
-[Survived] ArrayDeclaration
-src/utils/ssrf.js:103:3
--     [[192, 168, 0, 0], 16, 'private (192.168.0.0/16)'],
-+     [],
-Ran all tests for this mutant.
-
-[Survived] StringLiteral
-src/utils/ssrf.js:103:26
--     [[192, 168, 0, 0], 16, 'private (192.168.0.0/16)'],
-+     [[192, 168, 0, 0], 16, ""],
-Ran all tests for this mutant.
-
-[Survived] ArrayDeclaration
-src/utils/ssrf.js:104:3
--     [[198, 18, 0, 0], 15, 'benchmarking'],
-+     [],
-Ran all tests for this mutant.
-
-[Survived] ArrayDeclaration
-src/utils/ssrf.js:104:4
--     [[198, 18, 0, 0], 15, 'benchmarking'],
-+     [[], 15, 'benchmarking'],
-Ran all tests for this mutant.
-
-[Survived] StringLiteral
-src/utils/ssrf.js:104:25
--     [[198, 18, 0, 0], 15, 'benchmarking'],
-+     [[198, 18, 0, 0], 15, ""],
-Ran all tests for this mutant.
-
-[Survived] ArrayDeclaration
-src/utils/ssrf.js:105:4
--     [[198, 51, 100, 0], 24, 'documentation'],
-+     [[], 24, 'documentation'],
-Ran all tests for this mutant.
-
-[Survived] StringLiteral
-src/utils/ssrf.js:105:27
--     [[198, 51, 100, 0], 24, 'documentation'],
-+     [[198, 51, 100, 0], 24, ""],
-Ran all tests for this mutant.
-
-[Survived] ArrayDeclaration
-src/utils/ssrf.js:106:3
--     [[203, 0, 113, 0], 24, 'documentation'],
-+     [],
-Ran all tests for this mutant.
-
-[Survived] ArrayDeclaration
-src/utils/ssrf.js:106:4
--     [[203, 0, 113, 0], 24, 'documentation'],
-+     [[], 24, 'documentation'],
-Ran all tests for this mutant.
-
-[Survived] StringLiteral
-src/utils/ssrf.js:106:26
--     [[203, 0, 113, 0], 24, 'documentation'],
-+     [[203, 0, 113, 0], 24, ""],
-Ran all tests for this mutant.
-
-[Survived] ArrayDeclaration
-src/utils/ssrf.js:107:4
--     [[224, 0, 0, 0], 4, 'multicast'],
-+     [[], 4, 'multicast'],
-Ran all tests for this mutant.
-
-[Survived] StringLiteral
-src/utils/ssrf.js:107:23
--     [[224, 0, 0, 0], 4, 'multicast'],
-+     [[224, 0, 0, 0], 4, ""],
-Ran all tests for this mutant.
-
-[Survived] ArrayDeclaration
-src/utils/ssrf.js:108:3
--     [[240, 0, 0, 0], 4, 'reserved and broadcast'],
-+     [],
-Ran all tests for this mutant.
-
-[Survived] ArrayDeclaration
-src/utils/ssrf.js:108:4
--     [[240, 0, 0, 0], 4, 'reserved and broadcast'],
-+     [[], 4, 'reserved and broadcast'],
-Ran all tests for this mutant.
-
-[Survived] ArrayDeclaration
-src/utils/ssrf.js:165:23
--   const BLOCKED_NAMES = ['localhost', 'metadata', 'metadata.google.internal', 'instance-data']
-+   const BLOCKED_NAMES = []
-Ran all tests for this mutant.
-
-[Survived] StringLiteral
-src/utils/ssrf.js:108:23
--     [[240, 0, 0, 0], 4, 'reserved and broadcast'],
-+     [[240, 0, 0, 0], 4, ""],
-Ran all tests for this mutant.
-
-[Survived] StringLiteral
-src/utils/ssrf.js:165:24
--   const BLOCKED_NAMES = ['localhost', 'metadata', 'metadata.google.internal', 'instance-data']
-+   const BLOCKED_NAMES = ["", 'metadata', 'metadata.google.internal', 'instance-data']
-Ran all tests for this mutant.
-
-[Survived] StringLiteral
-src/utils/ssrf.js:165:49
--   const BLOCKED_NAMES = ['localhost', 'metadata', 'metadata.google.internal', 'instance-data']
-+   const BLOCKED_NAMES = ['localhost', 'metadata', "", 'instance-data']
-Ran all tests for this mutant.
-
-[Survived] StringLiteral
-src/utils/ssrf.js:165:77
--   const BLOCKED_NAMES = ['localhost', 'metadata', 'metadata.google.internal', 'instance-data']
-+   const BLOCKED_NAMES = ['localhost', 'metadata', 'metadata.google.internal', ""]
-Ran all tests for this mutant.
-
-[Survived] ArrayDeclaration
-src/utils/ssrf.js:166:26
--   const BLOCKED_SUFFIXES = ['.localhost', '.internal', '.local', '.localdomain', '.home.arpa']
-+   const BLOCKED_SUFFIXES = []
-Ran all tests for this mutant.
-
-[Survived] StringLiteral
-src/utils/ssrf.js:166:27
--   const BLOCKED_SUFFIXES = ['.localhost', '.internal', '.local', '.localdomain', '.home.arpa']
-+   const BLOCKED_SUFFIXES = ["", '.internal', '.local', '.localdomain', '.home.arpa']
-Ran all tests for this mutant.
-
-[Survived] StringLiteral
-src/utils/ssrf.js:166:41
--   const BLOCKED_SUFFIXES = ['.localhost', '.internal', '.local', '.localdomain', '.home.arpa']
-+   const BLOCKED_SUFFIXES = ['.localhost', "", '.local', '.localdomain', '.home.arpa']
-Ran all tests for this mutant.
-
-[Survived] StringLiteral
-src/utils/ssrf.js:166:54
--   const BLOCKED_SUFFIXES = ['.localhost', '.internal', '.local', '.localdomain', '.home.arpa']
-+   const BLOCKED_SUFFIXES = ['.localhost', '.internal', "", '.localdomain', '.home.arpa']
-Ran all tests for this mutant.
-
-[Survived] ArrowFunction
-src/utils/ssrf.js:192:22
--   const looksNumeric = (host) =>
--     host
--       .split('.')
--       .every(
--         (p) =>
--           p.length > 0 &&
--           isDigits(p.toLowerCase().startsWith('0x') ? p.slice(2) : p, p.toLowerCase().startsWith('0x') ? 16 : 10),
--       )
-+   const looksNumeric = () => undefined
+src/utils/webhookCrypto.js:14:26
+-   export const newSecret = () => `whsec_${randomBytes(32).toString('base64url')}`
++   export const newSecret = () => undefined
 Ran all tests for this mutant.
 
 [Survived] StringLiteral
@@ -1537,12 +1528,6 @@ Tests ran:
     sealing > finds the key by its id, so an old secret opens while a new key is in use
   and 2 more tests!
 
-
-[Survived] ArrowFunction
-src/utils/webhookCrypto.js:14:26
--   export const newSecret = () => `whsec_${randomBytes(32).toString('base64url')}`
-+   export const newSecret = () => undefined
-Ran all tests for this mutant.
 
 [Survived] ArrowFunction
 src/utils/webhookCrypto.js:51:13
@@ -1569,36 +1554,7 @@ All files          |  86.42 |   87.09 |      788 |         1 |        117 |     
   ssrf.js          |  80.79 |   81.99 |      386 |         1 |         85 |        7 |        0 |
   webhookCrypto.js |  96.34 |   96.34 |       79 |         0 |          3 |        0 |        0 |
 -------------------|--------|---------|----------|-----------|------------|----------|----------|
-[32m15:56:55 (39700) INFO JsonReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/mutation.json
-[32m15:56:55 (39700) INFO HtmlReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/index.html
-[32m15:56:55 (39700) INFO MutationTestExecutor[39m Done in 9 minutes and 57 seconds.
-node.exe : node:internal/errors:985
-At line:1 char:1
-+ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
-+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (node:internal/errors:985:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
-  const err = new Error(message);
-              ^
-
-Error: Command failed: taskkill /pid 7788 /T /F
-'taskkill' is not recognized as an internal or external command,
-
-operable program or batch file.
-
-
-    at genericNodeError (node:internal/errors:985:15)
-    at wrappedFn (node:internal/errors:539:14)
-    at ChildProcess.exithandler (node:child_process:417:12)
-    at ChildProcess.emit (node:events:509:28)
-    at maybeClose (node:internal/child_process:1124:16)
-    at ChildProcess._handle.onexit (node:internal/child_process:306:5) {
-  code: 1,
-  killed: false,
-  signal: null,
-  cmd: 'taskkill /pid 7788 /T /F'
-}
-
-Node.js v24.16.0
-exit 1
+[32m17:42:49 (18884) INFO JsonReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/mutation.json
+[32m17:42:49 (18884) INFO HtmlReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/index.html
+[32m17:42:49 (18884) INFO MutationTestExecutor[39m Done in 57 seconds.
+exit 0

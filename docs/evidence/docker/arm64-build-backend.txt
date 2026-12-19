@@ -1,0 +1,106 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.12kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/node:24-alpine
+#2 DONE 2.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 188B done
+#3 DONE 0.0s
+
+#4 [1/7] FROM docker.io/library/node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
+#4 resolve docker.io/library/node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f 0.0s done
+#4 ...
+
+#5 [internal] load build context
+#5 transferring context: 66.73kB 0.1s done
+#5 DONE 0.1s
+
+#4 [1/7] FROM docker.io/library/node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
+#4 sha256:c4b7d97020edd8582f3e63cbe8d6cb6f33725e0ca04bee6de29f20ad5de81091 0B / 446B 0.2s
+#4 sha256:8c171ba822c1f7f58e2072a61f34f07f8a41ca9bb96178435f5007c97574eeca 0B / 1.26MB 0.2s
+#4 sha256:3bc3d7e8dc92b92019dc6230ff0e19de1b54e003541ad290cb5f89e00372a10a 0B / 56.95MB 0.2s
+#4 sha256:a41bd753a09b7ed72d1914aefb9f61000832301f2027d58baee9489242c1d0cb 0B / 4.21MB 0.2s
+#4 sha256:c4b7d97020edd8582f3e63cbe8d6cb6f33725e0ca04bee6de29f20ad5de81091 446B / 446B 0.4s done
+#4 sha256:8c171ba822c1f7f58e2072a61f34f07f8a41ca9bb96178435f5007c97574eeca 1.05MB / 1.26MB 1.2s
+#4 sha256:8c171ba822c1f7f58e2072a61f34f07f8a41ca9bb96178435f5007c97574eeca 1.26MB / 1.26MB 1.3s done
+#4 sha256:a41bd753a09b7ed72d1914aefb9f61000832301f2027d58baee9489242c1d0cb 1.05MB / 4.21MB 3.3s
+#4 sha256:3bc3d7e8dc92b92019dc6230ff0e19de1b54e003541ad290cb5f89e00372a10a 3.15MB / 56.95MB 4.8s
+#4 sha256:a41bd753a09b7ed72d1914aefb9f61000832301f2027d58baee9489242c1d0cb 2.10MB / 4.21MB 4.8s
+#4 sha256:a41bd753a09b7ed72d1914aefb9f61000832301f2027d58baee9489242c1d0cb 3.15MB / 4.21MB 6.2s
+#4 sha256:3bc3d7e8dc92b92019dc6230ff0e19de1b54e003541ad290cb5f89e00372a10a 6.29MB / 56.95MB 7.8s
+#4 sha256:a41bd753a09b7ed72d1914aefb9f61000832301f2027d58baee9489242c1d0cb 4.21MB / 4.21MB 8.1s done
+#4 extracting sha256:a41bd753a09b7ed72d1914aefb9f61000832301f2027d58baee9489242c1d0cb
+#4 extracting sha256:a41bd753a09b7ed72d1914aefb9f61000832301f2027d58baee9489242c1d0cb 0.2s done
+#4 sha256:3bc3d7e8dc92b92019dc6230ff0e19de1b54e003541ad290cb5f89e00372a10a 9.44MB / 56.95MB 10.7s
+#4 sha256:3bc3d7e8dc92b92019dc6230ff0e19de1b54e003541ad290cb5f89e00372a10a 12.58MB / 56.95MB 13.4s
+#4 sha256:3bc3d7e8dc92b92019dc6230ff0e19de1b54e003541ad290cb5f89e00372a10a 15.73MB / 56.95MB 16.1s
+#4 sha256:3bc3d7e8dc92b92019dc6230ff0e19de1b54e003541ad290cb5f89e00372a10a 18.87MB / 56.95MB 18.3s
+#4 sha256:3bc3d7e8dc92b92019dc6230ff0e19de1b54e003541ad290cb5f89e00372a10a 22.02MB / 56.95MB 20.7s
+#4 sha256:3bc3d7e8dc92b92019dc6230ff0e19de1b54e003541ad290cb5f89e00372a10a 25.17MB / 56.95MB 23.1s
+#4 sha256:3bc3d7e8dc92b92019dc6230ff0e19de1b54e003541ad290cb5f89e00372a10a 28.31MB / 56.95MB 25.4s
+#4 sha256:3bc3d7e8dc92b92019dc6230ff0e19de1b54e003541ad290cb5f89e00372a10a 31.46MB / 56.95MB 27.3s
+#4 sha256:3bc3d7e8dc92b92019dc6230ff0e19de1b54e003541ad290cb5f89e00372a10a 34.60MB / 56.95MB 29.7s
+#4 sha256:3bc3d7e8dc92b92019dc6230ff0e19de1b54e003541ad290cb5f89e00372a10a 37.75MB / 56.95MB 31.4s
+#4 sha256:3bc3d7e8dc92b92019dc6230ff0e19de1b54e003541ad290cb5f89e00372a10a 40.89MB / 56.95MB 32.6s
+#4 sha256:3bc3d7e8dc92b92019dc6230ff0e19de1b54e003541ad290cb5f89e00372a10a 44.04MB / 56.95MB 33.5s
+#4 sha256:3bc3d7e8dc92b92019dc6230ff0e19de1b54e003541ad290cb5f89e00372a10a 47.19MB / 56.95MB 34.4s
+#4 sha256:3bc3d7e8dc92b92019dc6230ff0e19de1b54e003541ad290cb5f89e00372a10a 50.33MB / 56.95MB 35.3s
+#4 sha256:3bc3d7e8dc92b92019dc6230ff0e19de1b54e003541ad290cb5f89e00372a10a 53.48MB / 56.95MB 36.0s
+#4 sha256:3bc3d7e8dc92b92019dc6230ff0e19de1b54e003541ad290cb5f89e00372a10a 56.95MB / 56.95MB 36.7s done
+#4 extracting sha256:3bc3d7e8dc92b92019dc6230ff0e19de1b54e003541ad290cb5f89e00372a10a
+#4 extracting sha256:3bc3d7e8dc92b92019dc6230ff0e19de1b54e003541ad290cb5f89e00372a10a 1.8s done
+#4 DONE 38.7s
+
+#4 [1/7] FROM docker.io/library/node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
+#4 extracting sha256:8c171ba822c1f7f58e2072a61f34f07f8a41ca9bb96178435f5007c97574eeca 0.1s done
+#4 extracting sha256:c4b7d97020edd8582f3e63cbe8d6cb6f33725e0ca04bee6de29f20ad5de81091 0.0s done
+#4 DONE 38.7s
+
+#6 [2/7] RUN apk upgrade --no-cache
+#6 2.825 OK: 11.1 MiB in 19 packages
+#6 DONE 3.1s
+
+#7 [3/7] WORKDIR /app
+#7 DONE 0.1s
+
+#8 [4/7] COPY package.json package-lock.json ./
+#8 DONE 0.1s
+
+#9 [5/7] RUN npm ci --omit=dev
+#9 51.68 
+#9 51.68 added 163 packages, and audited 164 packages in 48s
+#9 51.68 
+#9 51.68 33 packages are looking for funding
+#9 51.68   run `npm fund` for details
+#9 51.70 
+#9 51.70 found 0 vulnerabilities
+#9 51.71 npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+#9 51.71 npm warn install-scripts   bcrypt@6.0.0 (install: node-gyp-build)
+#9 51.71 npm warn install-scripts
+#9 51.71 npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+#9 51.74 npm notice
+#9 51.74 npm notice New major version of npm available! 11.21.3 -> 12.2.3
+#9 51.74 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#9 51.74 npm notice To update run: npm install -g npm@12.2.3
+#9 51.74 npm notice
+#9 DONE 52.0s
+
+#10 [6/7] COPY . .
+#10 DONE 0.3s
+
+#11 [7/7] RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack     /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
+#11 DONE 0.8s
+
+#12 exporting to image
+#12 exporting layers
+#12 exporting layers 2.1s done
+#12 exporting manifest sha256:67ffcf7521c1e7ecc6edcf33560b2baa8bbc40bb2dbe9bb499bae768d6298e34 0.0s done
+#12 exporting config sha256:2d47cd5b9704a046f9d07efae88231e19f1e2b2f4e7e96f4e472f9e3dac5c0eb 0.0s done
+#12 exporting attestation manifest sha256:96dc9008025dc50d0fd165bfc20c4fb3ece47717127cc20d2af9285d7f553744 0.0s done
+#12 exporting manifest list sha256:880b97dc4722ddd14883c6024b55876c7e4b0affb31a59fd0f0caf0c736a6d16 0.0s done
+#12 naming to docker.io/library/nimbus-backend:arm64 done
+#12 DONE 2.2s

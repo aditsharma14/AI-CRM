@@ -1,0 +1,22 @@
+
+> backend@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+(node:30376) Warning: The 'import-in-the-middle' hook has already been initialized
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14544) [MONGOOSE] Warning: Mongoose: `Document.prototype.validateSync()` is deprecated and will be removed in Mongoose 10. Use `Document.prototype.validate()` instead.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14544) [MONGOOSE] Warning: Mongoose: `Document.prototype.validateSync()` is deprecated and will be removed in Mongoose 10. Use `Document.prototype.validate()` instead.
+(node:14544) [MONGOOSE] Warning: Mongoose: `Document.prototype.validateSync()` is deprecated and will be removed in Mongoose 10. Use `Document.prototype.validate()` instead.
+
+ Test Files  86 passed (86)
+      Tests  1567 passed | 2 skipped (1569)
+   Start at  18:20:44
+   Duration  415.07s (tests 70%, setup 17%, import 12%, transform 1%)
+
+    Isolate  86 workers spawned · ~165ms startup each (spawn + environment, per file)
+             at least ~14.01s faster with isolate: false — reuses workers across files instead of one per file
+

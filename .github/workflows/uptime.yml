@@ -1,0 +1,26 @@
+# Checks the live demo every 15 minutes (a failed scheduled run emails the repository owner). It does nothing until the
+# owner sets the repository variable DEPLOY_URL (Settings > Variables), for example https://crm.example.com.
+name: Uptime
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    env:
+      DEPLOY_URL: ${{ vars.DEPLOY_URL }}
+    steps:
+      - name: Probe /api/v1/health (three tries)
+        run: |
+          if [ -z "$DEPLOY_URL" ]; then echo "::notice::Uptime check skipped: the repository variable DEPLOY_URL is not set."; exit 0; fi
+          for i in 1 2 3; do
+            if body=$(curl -fsS --max-time 20 "${DEPLOY_URL%/}/api/v1/health"); then echo "$body"; exit 0; fi
+            sleep 10
+          done
+          echo "::error::${DEPLOY_URL%/}/api/v1/health did not answer"; exit 1

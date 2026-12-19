@@ -1,0 +1,47 @@
+== every service reports healthy (each image or compose service has a HEALTHCHECK)
+NAME              IMAGE                   COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+ai-crm-ai-1       ai-crm-ai               "uvicorn app.main:ap…"   ai        26 seconds ago   Up 13 seconds (healthy)   8000/tcp
+ai-crm-api-1      ai-crm-api              "docker-entrypoint.s…"   api       26 seconds ago   Up 7 seconds (healthy)    0.0.0.0:5000->5000/tcp, [::]:5000->5000/tcp
+ai-crm-client-1   ai-crm-client           "/docker-entrypoint.…"   client    26 seconds ago   Up 6 seconds (healthy)    0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
+ai-crm-mongo-1    mongo:7                 "docker-entrypoint.s…"   mongo     20 seconds ago   Up 19 seconds (healthy)   27017/tcp
+ai-crm-qdrant-1   qdrant/qdrant:v1.17.1   "./entrypoint.sh"        qdrant    26 seconds ago   Up 18 seconds (healthy)   6333-6334/tcp
+ai-crm-worker-1   ai-crm-worker           "docker-entrypoint.s…"   worker    26 seconds ago   Up 7 seconds (healthy)    5000/tcp
+== no container's main process runs as root (the real uid of PID 1, not the image's USER line)
+client: uid 101
+api: uid 1000
+worker: uid 1000
+ai: uid 10001
+mongo: uid 999
+== mongo publishes no host port (docker-compose.override.yml is dev-only)
+== waiting for http://localhost:5000/health
+{"success":true,"data":{"status":"ok"}}
+== replica set
+member 0: PRIMARY
+== lead-brief workers (WORKERS, default 1; CI scales to 2)
+running: 1
+== nginx proxies /api to the API
+GET http://localhost:8080/api/v1/nope -> NOT_FOUND
+== register an org
+== create a lead
+lead 6b267665ce3c8316052e2e24
+== convert it (a transaction)
+POST /leads/6b267665ce3c8316052e2e24/convert -> 201
+deal 6b267665ce3c8316052e2e27 convertedFromLeadId=6b267665ce3c8316052e2e24; lead status=converted
+== /metrics is not reachable from outside: not through nginx, not on the api port, the internal ports are not published
+GET http://localhost:8080/metrics -> 404
+GET http://localhost:8080/api/metrics -> 404
+GET http://localhost:5000/metrics -> 404
+GET http://localhost:5000/api/v1/metrics -> 404
+== the api's own metrics saw the smoke traffic (read inside the network)
+== scripts/smoke.mjs, through nginx (same origin, as a browser)
+smoke test against http://localhost:8080
+    commit dev
+ok  health (65 ms)
+ok  register org smoke-1797682797402-9b4ed8 (109 ms)
+ok  create a lead (19 ms)
+ok  convert it to a deal (a transaction) (41 ms)
+ok  AI lead brief (if AI is on) (621 ms)
+ok  refresh the session (cookie through the proxy) (38 ms)
+ok  log out, then refresh is refused (30 ms)
+smoke test passed in 923 ms
+== smoke test passed

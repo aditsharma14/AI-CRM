@@ -1,0 +1,46 @@
+== backup to a local folder (file target), as the nimbus_backup user
+wrote <scratch>/dumps/nimbus-20261219T123614Z.archive.gz (5248 bytes)
+
+== restore drill, strict (app idle)
+== restoring into nimbus_restore_drill
+== comparing collection counts with the live database
+outboxevents                   live       3 restored       3 
+chatcalls                      live       0 restored       0 
+users                          live       1 restored       1 
+aicalls                        live       1 restored       1 
+idempotencyrecords             live       0 restored       0 
+webhookdeliveries              live       0 restored       0 
+aibriefs                       live       1 restored       1 
+activities                     live       0 restored       0 
+chatthreads                    live       0 restored       0 
+deals                          live       1 restored       1 
+contacts                       live       0 restored       0 
+companies                      live       0 restored       0 
+ragindexjobs                   live       2 restored       2 
+leads                          live       1 restored       1 
+chatfeedbacks                  live       0 restored       0 
+agentactions                   live       0 restored       0 
+aijobs                         live       1 restored       1 
+dealstagetotals                live       1 restored       1 
+ratelimitcounters              live       2 restored       2 
+chatmessages                   live       0 restored       0 
+agentcalls                     live       0 restored       0 
+webhookendpoints               live       0 restored       0 
+notes                          live       0 restored       0 
+leadscorejobs                  live       1 restored       1 
+importjobs                     live       0 restored       0 
+organizations                  live       1 restored       1 
+loginattempts                  live       0 restored       0 
+logs                           live       4 restored       4 
+RESULT: ok, 20 documents restored
+restore drill passed: the scratch database was dropped
+drill exit=0
+== after more writes, the OLD dump: strict must fail (live grew), default must pass
+outboxevents                   live       6 restored       3   <-- MISMATCH
+users                          live       2 restored       1   <-- MISMATCH
+aicalls                        live       2 restored       1   <-- MISMATCH
+aibriefs                       live       2 restored       1   <-- MISMATCH
+strict exit=1
+RESULT: ok, 20 documents restored
+restore drill passed: the scratch database was dropped
+default exit=0

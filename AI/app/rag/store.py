@@ -55,8 +55,9 @@ def point_id(org_id: str, record_type: str, record_id: str, idx: int) -> str:
 
 
 class Store:
-    def __init__(self, url: str, embedder_id: str, dim: int) -> None:
-        self._client = AsyncQdrantClient(url=url) if url else AsyncQdrantClient(":memory:")
+    def __init__(self, url: str, embedder_id: str, dim: int, api_key: str = "") -> None:
+        # The key goes on every call the client makes (the `api-key` header); empty sends none (development).
+        self._client = AsyncQdrantClient(url=url, api_key=api_key or None) if url else AsyncQdrantClient(":memory:")
         self.collection = collection_name(embedder_id, dim)
         self._dim = dim
         self._ready = False

@@ -1,0 +1,10 @@
+PUBLIC_ORIGIN missing -> exit 1 : error while interpolating services.api.environment.CLIENT_ORIGIN: required variable PUBLIC
+JWT_ACCESS_SECRET missing -> exit 1 : error while interpolating services.api.environment.JWT_ACCESS_SECRET: required variable JW
+LOGIN_THROTTLE_KEY missing -> exit 1 : error while interpolating services.api.environment.LOGIN_THROTTLE_KEY: required variable L
+AI_INTERNAL_TOKEN missing -> exit 1 : error while interpolating services.ai.environment.AI_INTERNAL_TOKEN: required variable AI_
+WEBHOOK_SECRET_KEY missing -> exit 1 : error while interpolating services.api.environment.WEBHOOK_SECRET_KEY: required variable W
+MONGO_ROOT_PASSWORD missing -> exit 1 : error while interpolating services.mongo.environment.MONGO_INITDB_ROOT_PASSWORD: required 
+MONGO_APP_PASSWORD missing -> exit 1 : error while interpolating services.api.environment.MONGO_URI: required variable MONGO_APP_
+MONGO_BACKUP_PASSWORD missing -> exit 1 : error while interpolating services.mongo.environment.MONGO_BACKUP_PASSWORD: required varia
+MONGO_KEYFILE missing -> exit 1 : error while interpolating services.mongo.environment.MONGO_KEYFILE: required variable MONG
+QDRANT_API_KEY missing -> exit 1 : error while interpolating services.ai.environment.QDRANT_API_KEY: required variable QDRANT

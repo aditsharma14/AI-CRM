@@ -1,0 +1,6 @@
+ai-crm-mongo-1 123.3MiB / 7.756GiB
+ai-crm-client-1 15.04MiB / 7.756GiB
+ai-crm-api-1 69.46MiB / 7.756GiB
+ai-crm-worker-1 111.2MiB / 7.756GiB
+ai-crm-ai-1 94.54MiB / 7.756GiB
+ai-crm-qdrant-1 78.64MiB / 7.756GiB

@@ -1,0 +1,25 @@
+# Owner tasks
+
+Things only the repository owner can do (accounts, secrets, DNS, settings). Everything else is in the repository.
+Done items move to the table at the bottom.
+
+## Open
+
+| # | Task | Needed for | How |
+|---|---|---|---|
+| 1 | Create the Oracle Cloud Always Free account and the A1 VM (4 OCPU, 24 GB) | the live demo | [deploy.md §1](deploy.md#1-the-vm) |
+| 2 | Open ports 80 and 443 (and 22 from your address only) in the security list and in the VM's iptables | the live demo | [deploy.md §1](deploy.md#1-the-vm) |
+| 3 | Buy or choose a domain, point an `A` record at the VM, put it in `deploy/Caddyfile` | HTTPS | [deploy.md §4](deploy.md#4-first-boot) |
+| 4 | Generate the production secrets into `deploy/.env.production` on the VM, and keep a copy in a password manager | the live demo | [deploy.md §3](deploy.md#3-the-code-and-the-secrets) |
+| 5 | Create a private OCI Object Storage bucket, install the OCI CLI on the VM, allow the VM to write to the bucket, set `OCI_BACKUP_BUCKET`, enable the weekly timer, and run the restore drill once | backups | [deploy.md §6](deploy.md#6-backups-off-the-vm) |
+| 6 | Optional: add the repository secrets `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS` (and the variable `DEPLOY_PATH`) to turn on deploys from GitHub | auto deploy | [deploy-ssh.yml](../.github/workflows/deploy-ssh.yml) |
+| 7 | Set the repository variable `DEPLOY_URL` to the https address | uptime probe | [uptime.yml](../.github/workflows/uptime.yml) |
+| 8 | Optional: add the two new CI jobs (`prod-overlay`, `arm64`) to the required checks in the repository ruleset once they have been green for a while | CI gate | [ci.md](ci.md) |
+| 9 | `GROQ_API_KEY` for the real-AI phase: put it in `AI/.env` locally and, for deploys, in `deploy/.env.production` (a free key; never committed) | Phase 3 | [ai.md](ai.md) |
+
+## Done
+
+| Task | When |
+|---|---|
+| Install Docker Desktop with WSL 2 (local drills, ARM builds, the prod-overlay boot) | 2026-12-19 |
+| Repair the system PATH so `taskkill` and `wsl` resolve | 2026-12-19 |

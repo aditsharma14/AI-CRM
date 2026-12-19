@@ -1,0 +1,19 @@
+== it refuses to render without its secrets
+ok   no secrets: refused
+ok   PUBLIC_ORIGIN missing: refused, and named
+ok   JWT_ACCESS_SECRET missing: refused, and named
+ok   LOGIN_THROTTLE_KEY missing: refused, and named
+ok   AI_INTERNAL_TOKEN missing: refused, and named
+ok   WEBHOOK_SECRET_KEY missing: refused, and named
+ok   MONGO_ROOT_PASSWORD missing: refused, and named
+ok   MONGO_APP_PASSWORD missing: refused, and named
+ok   MONGO_BACKUP_PASSWORD missing: refused, and named
+ok   MONGO_KEYFILE missing: refused, and named
+ok   QDRANT_API_KEY missing: refused, and named
+== what the overlay publishes and how it runs
+client 127.0.0.1:8080->8080
+ok   only 127.0.0.1:8080 is published
+ok   api and worker: NODE_ENV=production, TRUST_PROXY=2
+ok   every long-running service: restart, memory limit, log cap
+ok   mongo runs with a keyfile and auth
+config proofs passed

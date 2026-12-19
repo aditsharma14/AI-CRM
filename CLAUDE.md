@@ -42,6 +42,7 @@ Read this before changing anything. Overview: [readme.md](readme.md). History: [
 | [backend/src/schemas/](backend/src/schemas/) | Every Zod request schema plus its `z.infer` typedef. Routes import them; services use the types |
 | [backend/src/types/](backend/src/types/) | Shared JSDoc typedefs (`AuthUser`, `ApiResponse<T>`, …) and the `Express.Request` augmentation |
 | [backend/src/telemetry/](backend/src/telemetry/) | Tracing and metrics: `sdk.js` + `register.js` (started with `node --import`, before Express), `sanitize.js` (the allowlist on the exporter), `tracing.js` (span helpers, `traceparent`), `metrics.js` + `metricsServer.js` (Prometheus on an internal port). [ADR 0021](docs/adr/0021-telemetry-is-opt-in-allowlisted-and-internal.md) |
+| [docker-compose.prod.yml](docker-compose.prod.yml), [deploy/](deploy/) | The production overlay (secrets required, one loopback port, Mongo auth + keyfile, Qdrant key, TRUST_PROXY=2) and what runs on the VM: `Caddyfile`, `mongo-init.js`, `backup.sh`, `restore-drill.sh`, the systemd timer. [docs/deploy.md](docs/deploy.md), [ADR 0031](docs/adr/0031-production-on-one-arm-vm-compose-overlay-caddy-and-secured-datastores.md) |
 | [observability/](observability/) | The compose profile `observability`: collector, Prometheus (`rules.yml`: SLO burn-rate alerts, tested by `rules_test.yml`), Grafana provisioning and 3 dashboards. SLOs: [docs/slo.md](docs/slo.md) |
 | [backend/src/utils/](backend/src/utils/) | `http.js` envelope + errors, `validators.js` Zod fragments, `queryBuilder.js`, `permissions.js` |
 | [frontend/src/api/](frontend/src/api/) | Axios instance, in-memory access token, refresh-on-401 |
@@ -210,10 +211,12 @@ docker compose up --build                     # client, api, worker, ai, mongo; 
 | `REFRESH_TOKEN_TTL` | backend | no (`7d`; `30s`/`15m`/`2h`/`7d` form, checked at boot) | yes (refresh cookie lifetime) |
 | `NODE_ENV`, `PORT`, `LOG_LEVEL` | backend | no (`LOG_LEVEL`: `info`; `silent` under test) | yes |
 | `RATE_LIMIT_WINDOW_MS`, `RATE_LIMIT_MAX`, `RATE_LIMIT_MAX_TRACKED` | backend | no (60000, 100, 10000) | yes (the shared `/api` limiter; the last caps the visitors a process counts in memory: [ADR 0028](docs/adr/0028-a-shared-api-rate-limiter-counted-in-process-and-flushed-in-batches.md)) |
-| `TRUST_PROXY`, `EMAIL_ENABLED` | backend | no (`0`, `false`; checked at boot) | yes (proxy hops: compose sets `1`; reset/invite UI) |
+| `TRUST_PROXY`, `EMAIL_ENABLED` | backend | no (`0`, `false`; checked at boot) | yes (proxy hops: compose sets `1`, the prod overlay `2` for Caddy → nginx → api; reset/invite UI) |
 | `GIT_COMMIT` | backend | no (`dev`) | yes (`/api/v1/health`; CI sets it to the commit under test) |
 | `AGENT_ENABLED`, `AGENT_MAX_STEPS`, `AGENT_TOKEN_BUDGET`, `AGENT_TURN_TIMEOUT_MS`, `AGENT_ACTION_TTL_MS` | backend | no (`false`, 5, 12000, 60000, 900000; compose turns `AGENT_ENABLED` on) | yes (the chat's tools; off = the retrieval chat only: [ADR 0025](docs/adr/0025-agent-plans-in-ai-executes-in-express-and-writes-need-a-confirm.md)) |
 | `SCORE_DEBOUNCE_MS`, `SCORE_BATCH_INTERVAL_MS` | backend, worker | no (30000, 86400000; 0 turns the batch off) | yes (lead score jobs: [ADR 0027](docs/adr/0027-lead-scoring-a-json-model-a-derived-field-and-no-per-org-serving-yet.md)) |
+| `QDRANT_API_KEY`, `APP_ENV` | AI | `APP_ENV=production`: a Qdrant URL and key are required; else no | yes (the `api-key` header on every Qdrant call; [ADR 0031](docs/adr/0031-production-on-one-arm-vm-compose-overlay-caddy-and-secured-datastores.md)) |
+| `PUBLIC_ORIGIN`, `MONGO_ROOT_PASSWORD`, `MONGO_APP_PASSWORD`, `MONGO_BACKUP_PASSWORD`, `MONGO_KEYFILE`, `OCI_BACKUP_BUCKET` | compose prod overlay, `deploy/` | all but the bucket (compose refuses without them) | yes (names in [deploy/.env.production.example](deploy/.env.production.example)) |
 | `AI_INTERNAL_TOKEN`, `AI_PROVIDER`, `OLLAMA_URL`, `OLLAMA_MODEL`, `AI_TIMEOUT_MS`, `AI_PRICE_*` | AI | token: yes | yes ([docs/ai.md](docs/ai.md)) |
 
 Read in [backend/src/config/index.js](backend/src/config/index.js) (`GIT_COMMIT`: [app.js](backend/src/app.js)); listed in [backend/.env.example](backend/.env.example) and [AI/.env.example](AI/.env.example). The frontend reads none.

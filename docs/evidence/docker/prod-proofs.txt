@@ -1,0 +1,44 @@
+== smoke.mjs through 127.0.0.1:8080 (production, auth on)
+    commit dev
+ok  health (58 ms)
+ok  register org smoke-1797682883993-06dda4 (205 ms)
+ok  create a lead (41 ms)
+ok  convert it to a deal (a transaction) (68 ms)
+ok  AI lead brief (if AI is on) (643 ms)
+ok  refresh the session (cookie through the proxy) (35 ms)
+ok  log out, then refresh is refused (33 ms)
+smoke test passed in 1083 ms
+
+== uid of PID 1
+client: 101
+api: 1000
+worker: 1000
+ai: 10001
+mongo: 999
+qdrant: 0
+
+== host ports actually bound
+client: [127.0.0.1:8080 ]
+api: []
+worker: []
+ai: []
+mongo: []
+qdrant: []
+
+== mongo: no credentials
+REFUSED: Unauthorized
+== mongo: wrong password
+Authentication failed
+== mongo: app user may read/write nimbus-crm
+collections: 28
+== mongo: app user may NOT list databases, read admin, or create users
+listDatabases: ALLOWED (bad)
+read admin.system.users: refused (Unauthorized)
+createUser: refused (Unauthorized)
+write other db: refused (Unauthorized)
+== qdrant: without key / with key (from the ai container)
+None -> 401
+wrong -> 401
+key -> 200
+== ai /health and the internal token
+health 200
