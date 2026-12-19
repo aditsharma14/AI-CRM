@@ -115,3 +115,16 @@ export const sendInvite = (email, rawToken, orgName) =>
     subject: `You are invited to ${orgName} on Nimbus CRM`,
     text: `You have been invited to join ${orgName}.\nAccept the invite:\n${appUrl()}/invite/${rawToken}\n\nThe link expires in 7 days.\n`,
   })
+
+/**
+ * Sent instead of a verification link when someone registers an address that already has an account, so the answer to
+ * the registration is the same either way and only the address's owner learns anything.
+ * @param {string} email
+ * @returns {Promise<boolean>}
+ */
+export const sendAccountExists = (email) =>
+  trySend({
+    to: email,
+    subject: 'You already have a Nimbus CRM account',
+    text: `Someone tried to sign up with this address, which already has an account.\nSign in, or reset your password:\n${appUrl()}/forgot-password\n\nIf it was not you, ignore this mail: nothing was created.\n`,
+  })

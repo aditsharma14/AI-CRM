@@ -164,3 +164,34 @@ def test_provider_fallback_is_counted_on_the_prometheus_listener() -> None:
     client.post("/v1/chat", headers=AUTH, json={"orgId": "org-a", "question": "Acme onboarding?"})
     text = generate_latest(cast(Any, client.app).state.ai_metrics.registry).decode()
     assert 'provider_fallback_total{from_provider="groq",reason="unavailable",to_provider="ollama"}' in text
+
+
+def test_the_module_level_app_is_built_once_so_the_listener_serves_its_metrics(monkeypatch: pytest.MonkeyPatch) -> None:
+    """`uvicorn app.main:app` reads the attribute; a second read used to build a second app (and a second registry).
+
+    The listener binds once per process, so it served the first app's registry while requests were counted on the
+    second's: every metric on :9466 stayed at zero (found by the 2026-12-20 Groq drill).
+    """
+    import types
+
+    import app.main as main
+
+    built: list[Any] = []
+
+    def fake_create_app() -> Any:
+        fake = types.SimpleNamespace(state=types.SimpleNamespace(ai_metrics=object(), settings=object()))
+        built.append(fake)
+        return fake
+
+    started: list[Any] = []
+    monkeypatch.setattr(main, "create_app", fake_create_app)
+    monkeypatch.setattr(main, "start_metrics_server", lambda metrics, settings: started.append(metrics))
+    vars(main).pop("app", None)
+    try:
+        first = cast(Any, main).app
+        second = cast(Any, main).app
+    finally:
+        vars(main).pop("app", None)
+    assert first is second
+    assert len(built) == 1
+    assert started == [built[0].state.ai_metrics]

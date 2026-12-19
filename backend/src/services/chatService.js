@@ -49,6 +49,9 @@ async function lastFailedExchange(scope, threadId, question) {
  */
 export async function startChat(actor, body, { signal, log }) {
   const startedAt = performance.now()
+  // One deadline for the whole turn (planning steps, the retrieval fallback and the stream together), however many calls
+  // it makes: a frozen AI service used to hold a chat open for about twice AI_TIMEOUT_MS. `signal` (the client's own) is still what tells a leaver from a timeout.
+  const turnSignal = AbortSignal.any([signal, AbortSignal.timeout(env.aiTimeoutMs + aiProxy.ABORT_MARGIN_MS)])
   if (!env.aiEnabled) throw aiProxy.aiUnavailable('AI features are turned off for this workspace.')
   const scope = { orgId: actor.orgId, userId: actor.id }
   const thread = body.threadId ? await ChatThread.findOne({ _id: body.threadId, ...scope }) : null
@@ -79,7 +82,7 @@ export async function startChat(actor, body, { signal, log }) {
     throw aiProxy.aiRateLimited("You have reached this hour's limit of AI steps. Try again later.", null, 600)
   const upstream = useAgent
     ? null
-    : await aiProxy.chatStream({ orgId: String(actor.orgId), question: body.message, history }, signal)
+    : await aiProxy.chatStream({ orgId: String(actor.orgId), question: body.message, history }, turnSignal)
   const live = thread ?? (await ChatThread.create({ ...scope, title: threadTitle(body.message) }))
   if (retried) {
     // After the AI answered the call, so a refusal (429, 503) leaves the failed answer where it was.
@@ -98,7 +101,13 @@ export async function startChat(actor, body, { signal, log }) {
       yield* parseSse(/** @type {ReadableStream<Uint8Array>} */ (/** @type {Response} */ (upstream).body))
       return
     }
-    for await (const frame of runAgent(actor, { question: body.message, history, signal, threadId: live._id, log })) {
+    for await (const frame of runAgent(actor, {
+      question: body.message,
+      history,
+      signal: turnSignal,
+      threadId: live._id,
+      log,
+    })) {
       if (frame.event !== 'fallback') {
         yield frame
         continue
@@ -106,7 +115,7 @@ export async function startChat(actor, body, { signal, log }) {
       // No tool needed (or the agent could not plan): answer from the records, as the chat always did.
       const retrieval = await aiProxy.chatStream(
         { orgId: String(actor.orgId), question: body.message, history },
-        signal,
+        turnSignal,
       )
       yield* parseSse(/** @type {ReadableStream<Uint8Array>} */ (retrieval.body))
       return

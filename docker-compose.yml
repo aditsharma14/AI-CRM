@@ -57,6 +57,13 @@ services:
       DEMO_PASSWORD_NORTHWIND_MEMBER: ${DEMO_PASSWORD_NORTHWIND_MEMBER:-}
     ports:
       - '5000:5000'
+    # Healthy only when MongoDB answers (/ready); the image's own HEALTHCHECK (/health) only says the process is up.
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:5000/ready']
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 15s
     depends_on:
       mongo:
         condition: service_healthy

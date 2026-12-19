@@ -249,5 +249,8 @@ def __getattr__(name: str) -> FastAPI:
     if name == "app":
         app = create_app()
         start_metrics_server(app.state.ai_metrics, app.state.settings)
+        # Kept in the module, so a second read finds this app instead of building another one: the metrics listener
+        # binds once and serves the registry of the first app built, which must be the one that serves requests.
+        globals()["app"] = app
         return app
     raise AttributeError(name)

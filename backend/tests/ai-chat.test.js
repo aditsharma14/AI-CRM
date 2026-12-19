@@ -46,7 +46,15 @@ beforeEach(async () => {
     aiInternalToken: TOKEN,
     aiTimeoutMs: 5000,
   })
-  Object.assign(stub.state, { chatBodies: [], chatFrames: null, chatGapMs: 0, chatClosed: 0, chatStatus: 200 })
+  Object.assign(stub.state, {
+    chatBodies: [],
+    chatFrames: null,
+    chatGapMs: 0,
+    chatClosed: 0,
+    chatStatus: 200,
+    agentDelayMs: 0,
+    chatOpenDelayMs: 0,
+  })
   await Promise.all([ChatThread.deleteMany({}), ChatMessage.deleteMany({}), ChatCall.deleteMany({})])
 })
 afterEach(() => Object.assign(env, saved))
@@ -376,6 +384,32 @@ async function vi_waitFor(check, ms = 8000) {
 
 it('the default stub frames are the shape the service sends', () => {
   expect(defaultChat().map(([event]) => event)).toEqual(['meta', 'token', 'token', 'citations', 'done'])
+})
+
+describe('one deadline for the whole turn', () => {
+  // Found by the 2026-12-20 hung-AI drill: the agent's planning call timed out, then the retrieval fallback waited its
+  // own full timeout, so a frozen AI service held a chat open for about twice AI_TIMEOUT_MS.
+  it.each([
+    ['the agent plans, then falls back to retrieval', true],
+    ['retrieval only', false],
+  ])(
+    'a frozen AI service ends the turn within AI_TIMEOUT_MS plus the margin (%s)',
+    async (_label, agent) => {
+      env.aiTimeoutMs = 1000
+      env.agentEnabled = agent
+      stub.state.agentDelayMs = 30_000
+      stub.state.chatOpenDelayMs = 30_000
+      const started = Date.now()
+      const res = await send(ctx, 'owner', { message: 'anyone there?' })
+      const took = Date.now() - started
+      // 1 s timeout + 1 s abort margin, plus the time to save and answer; the old two-step path took over 4 s.
+      expect(took).toBeLessThan(2800)
+      // Before the stream opens it is an enveloped 503; once it is open, an error frame.
+      if (res.status === 200) expect(frames(res.body).at(-1)).toMatchObject({ event: 'error' })
+      else expect([res.status, JSON.parse(res.body).error.code]).toEqual([503, 'AI_UNAVAILABLE'])
+    },
+    15_000,
+  )
 })
 
 describe('thread list, titles and stored citations (phase 5)', () => {

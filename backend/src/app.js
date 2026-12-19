@@ -11,7 +11,8 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.js'
 import { httpMetrics, requestLogger } from './middleware/observability.js'
 import { apiRateLimiter } from './middleware/rateLimit.js'
 import { mounts } from './routes/index.js'
-import { apiResponse } from './utils/http.js'
+import { assertReady } from './services/readinessService.js'
+import { apiResponse, asyncHandler } from './utils/http.js'
 
 const app = express()
 // Without it, behind compose's nginx every visitor has nginx's IP and shares one rate-limit bucket.
@@ -34,6 +35,14 @@ app.use(cookieParser())
 // /health is the container check; /api/v1/health answers through the same-origin /api proxy (scripts/smoke.mjs) and
 // reports the commit the image was built from (GIT_COMMIT). Both sit ahead of the rate limiter.
 app.get('/health', (req, res) => res.json({ success: true, data: { status: 'ok' } }))
+// /ready also pings MongoDB (compose waits for it); a down database is a 503 in the usual envelope.
+app.get(
+  '/ready',
+  asyncHandler(async (req, res) => {
+    await assertReady()
+    apiResponse(res, { status: 'ready' })
+  }),
+)
 app.get('/api/v1/health', (req, res) => apiResponse(res, { status: 'ok', commit: process.env.GIT_COMMIT || 'dev' }))
 
 app.use('/api', apiRateLimiter)

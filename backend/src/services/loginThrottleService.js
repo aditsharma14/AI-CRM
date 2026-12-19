@@ -22,17 +22,22 @@ export const LOGIN_WINDOW_MS = 15 * 60 * 1000
 /** @typedef {{ key: string, limit: number }} Counter */
 
 /**
+ * A keyed hash of the address, so no counter document holds the address itself.
+ * @param {string} email
+ * @returns {string}
+ */
+export function accountHash(email) {
+  return crypto.createHmac('sha256', env.loginThrottleKey).update(email.trim().toLowerCase()).digest('hex').slice(0, 32)
+}
+
+/**
  * The three counters one login attempt touches. The account part is a keyed hash, so the collection never holds an
  * email address (and a dump of it can't be matched against a list of emails without the server's LOGIN_THROTTLE_KEY).
  * @param {Subject} subject
  * @returns {{ accountIp: Counter, account: Counter, ip: Counter }}
  */
 function countersFor({ email, ip }) {
-  const hash = crypto
-    .createHmac('sha256', env.loginThrottleKey)
-    .update(email.trim().toLowerCase())
-    .digest('hex')
-    .slice(0, 32)
+  const hash = accountHash(email)
   return {
     accountIp: { key: `account-ip:${hash}:${ip}`, limit: LOGIN_LIMITS.accountIp },
     account: { key: `account:${hash}`, limit: LOGIN_LIMITS.account },
@@ -47,7 +52,7 @@ function countersFor({ email, ip }) {
  * @param {string} key
  * @returns {Promise<{ count: number, expiresAt: Date }>}
  */
-async function countAttempt(key) {
+export async function countAttempt(key) {
   const live = { $gt: ['$expiresAt', '$$NOW'] }
   const update = [
     {

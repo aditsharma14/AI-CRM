@@ -72,7 +72,13 @@ async function probes(token, label) {
   const health = await call('GET', '/health')
   const list = await call('GET', '/leads?limit=5', { token })
   const write = await call('POST', '/leads', { token, body: { name: `Lead ${label} ${Date.now()}` } })
-  log(`${label}: health ${show(health)} | list ${show(list)} | create lead ${show(write)}`)
+  // The api's own port (the base compose file publishes it): /ready is not under /api, so nginx does not carry it.
+  const readyStarted = Date.now()
+  const ready = await fetch('http://localhost:5000/ready', { signal: AbortSignal.timeout(10_000) }).then(
+    (r) => `${r.status} in ${Date.now() - readyStarted} ms`,
+    () => 'no answer',
+  )
+  log(`${label}: health ${show(health)} | ready ${ready} | list ${show(list)} | create lead ${show(write)}`)
   return { health, list, write }
 }
 const chat = async (token, label, timeoutMs) => {

@@ -37,11 +37,11 @@ Every CRM read hung until the client gave up and every write failed after ten se
 ## Not covered by this drill
 
 - A primary election in a multi-node set (the compose set has one node), and a Mongo that is up but slow.
-- `GET /health` still answers 200 while the database is gone: it is a liveness check by design. A readiness check is not built.
+- `GET /health` still answers 200 while the database is gone: it is a liveness check by design. `GET /ready` is the readiness check (added after the audit).
 
 ## Actions
 
 | Action | Status |
 |---|---|
 | Fast 503 with `Retry-After` instead of a hang and a 500 | Done in this change, re-run |
-| Readiness endpoint that checks the database | Open |
+| Readiness endpoint that checks the database | Done: `GET /ready` pings MongoDB (503 when it does not answer), compose waits for it; the re-run shows `ready 503` while Mongo is down and `ready 200` after, with `/health` 200 throughout ([evidence](../../evidence/drills/2026-12-20-mongo-down-ready.txt)) |

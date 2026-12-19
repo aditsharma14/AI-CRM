@@ -16,6 +16,7 @@ import {
 import * as authEmail from '../services/authEmailService.js'
 import * as authService from '../services/authService.js'
 import { demoLoginHints } from '../services/demoAccountsService.js'
+import { reserveResend, reserveVerify } from '../services/mailThrottleService.js'
 import { ttlToMs } from '../utils/duration.js'
 import { apiResponse, asyncHandler } from '../utils/http.js'
 
@@ -64,6 +65,7 @@ router.post(
   '/verify-email',
   validate({ body: verifyEmail }),
   asyncHandler(async (req, res) => {
+    await reserveVerify({ ip: req.ip ?? 'unknown' })
     await authEmail.verifyEmail(req.body.token)
     apiResponse(res, null)
   }),
@@ -73,6 +75,7 @@ router.post(
   '/resend-verification',
   validate({ body: resendVerification }),
   asyncHandler(async (req, res) => {
+    await reserveResend({ email: req.body.email, ip: req.ip ?? 'unknown' })
     await authEmail.resendVerification(req.body.email)
     apiResponse(res, null)
   }),

@@ -5,7 +5,8 @@ for job `api`, or users report a blank page or "Something went wrong".
 
 1. **Is it up?** `GET /api/v1/health` (through nginx on :8080 or the api on :5000). It answers with the commit; it does
    **not** touch MongoDB, so a green health with failing routes means look at the database
-   ([MongoDB full or throttled](mongo-full-or-throttled.md)). Not answering at all: the process is down (step 4).
+   ([MongoDB full or throttled](mongo-full-or-throttled.md)). `GET /ready` (also on :5000 and what compose waits for) pings
+   MongoDB: a 503 there with a green health is the database, and the api recovers by itself when it returns (drilled, [the postmortem](drills/2026-12-20-mongo-down.md)). Not answering at all: the process is down (step 4).
 2. **Which route, which error?** Grafana "API (RED)": errors by route and status. A single route is a code or data bug;
    every route is the platform (database, memory, a bad deploy).
 3. **One failing request.** Every response carries `x-request-id`, and every log line of the request carries it and the

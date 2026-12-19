@@ -8,6 +8,8 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import app from '../src/app.js'
 import { assertEmailReadyForProduction, loadEmailSettings } from '../src/config/email.js'
 import { env } from '../src/config/index.js'
+import LoginAttempt from '../src/models/LoginAttempt.js'
+import Organization from '../src/models/Organization.js'
 import User from '../src/models/User.js'
 import { resetEmailTransport, sendEmail } from '../src/services/emailService.js'
 import { createUserWithPassword } from './factories.js'
@@ -40,7 +42,8 @@ afterAll(async () => {
 })
 
 const original = { emailEnabled: env.emailEnabled, nodeEnv: env.nodeEnv }
-beforeEach(() => {
+beforeEach(async () => {
+  await LoginAttempt.deleteMany({}) // the throttle's counters live in MongoDB and outlast a test
   inbox = []
   env.emailEnabled = true
   vi.stubEnv('EMAIL_TRANSPORT', 'smtp')
@@ -144,6 +147,42 @@ describe('EMAIL_REQUIRE_VERIFICATION=false (mail without gating sign-up)', () =>
     expect(() => loadEmailSettings({ EMAIL_REQUIRE_VERIFICATION: 'nope' }, { clientOrigin: undefined })).toThrow(
       /EMAIL_REQUIRE_VERIFICATION/,
     )
+  })
+})
+
+describe('registering with an address that already has an account', () => {
+  it('answers exactly as for a new address, creates nothing, and mails the owner of the address instead', async () => {
+    const email = address()
+    const first = await register(email)
+    inbox = []
+    const orgs = await Organization.countDocuments()
+    const again = await register(email)
+    expect(again.status).toBe(first.status)
+    expect(again.body).toEqual(first.body)
+    expect(again.headers['set-cookie']).toBeUndefined()
+    expect(await Organization.countDocuments()).toBe(orgs)
+    expect(await User.countDocuments({ email })).toBe(1)
+    expect(inbox).toHaveLength(1)
+    expect(inbox[0].to.value[0].address).toBe(email)
+    expect(inbox[0].text).toMatch(/already (have|has) an account/)
+    expect(inbox[0].text).toContain('https://crm.example.test/forgot-password')
+    expect(inbox[0].text).not.toMatch(/token=/)
+  })
+
+  it('two registrations of a new address at once give the same answer and leave one account', async () => {
+    const email = address()
+    const [a, b] = await Promise.all([register(email), register(email)])
+    expect([a.status, b.status]).toEqual([202, 202])
+    expect(await User.countDocuments({ email })).toBe(1)
+  })
+
+  it('without verification (email on but not gating) there is no way to answer alike, so it says EMAIL_TAKEN', async () => {
+    vi.stubEnv('EMAIL_REQUIRE_VERIFICATION', 'false')
+    const email = address()
+    await register(email)
+    const again = await register(email)
+    expect(again.status).toBe(400)
+    expect(again.body.error.code).toBe('EMAIL_TAKEN')
   })
 })
 
@@ -263,5 +302,38 @@ describe('the transports and their settings', () => {
   it('links point at APP_URL, else the client origin, without a trailing slash', () => {
     expect(loadEmailSettings({ APP_URL: 'https://x.test//' }, ctx).appUrl).toBe('https://x.test')
     expect(loadEmailSettings({}, ctx).appUrl).toBe('http://localhost:5173')
+  })
+})
+
+describe('limits beyond the cooldown (verify and resend)', () => {
+  const resend = (email) => request(app).post('/api/v1/auth/resend-verification').send({ email })
+  const verify = (token) => request(app).post('/api/v1/auth/verify-email').send({ token })
+
+  it('a sixth resend for one address in the window is a 429 with Retry-After, whether or not the address exists', async () => {
+    const known = address()
+    const unknown = address()
+    await register(known)
+    for (let i = 0; i < 5; i += 1) {
+      expect((await resend(known)).status).toBe(200)
+      expect((await resend(unknown)).status).toBe(200)
+    }
+    for (const email of [known, unknown]) {
+      const res = await resend(email)
+      expect(res.status).toBe(429)
+      expect(res.body.error.code).toBe('RATE_LIMITED')
+      expect(Number(res.headers['retry-after'])).toBeGreaterThan(0)
+    }
+  })
+
+  it('one IP asking for many addresses is stopped at 20 a window, and its limit does not depend on the address', async () => {
+    for (let i = 0; i < 20; i += 1) expect((await resend(address())).status).toBe(200)
+    expect((await resend(address())).status).toBe(429)
+  })
+
+  it('guessing verification tokens from one IP is a 429 after 30 tries', async () => {
+    for (let i = 0; i < 30; i += 1) expect((await verify('a'.repeat(64))).status).toBe(400)
+    const res = await verify('a'.repeat(64))
+    expect(res.status).toBe(429)
+    expect(res.body.error.code).toBe('RATE_LIMITED')
   })
 })

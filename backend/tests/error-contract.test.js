@@ -178,3 +178,39 @@ describe('MongoDB unavailable', () => {
     expectError(res, 500, 'INTERNAL_ERROR')
   })
 })
+
+describe('MongoDB unavailable, through the real app (regression for the 2026-12-20 drill)', () => {
+  // Added after the fact: the first fix shipped with a handler-level test written in the same step as the code, never seen
+  // failing. These go through a real route with a real driver error, and fail on the code before that fix (a 500).
+  it('a driver server-selection error on a read is a 503 with Retry-After, not a 500', async () => {
+    const { bearer, seedOrg } = await import('./helpers.js')
+    const { default: mongoose } = await import('mongoose')
+    const { vi } = await import('vitest')
+    const org = await seedOrg('Down')
+    const failure = new mongoose.Error.MongooseServerSelectionError('no primary')
+    // A query whose every chained call (.sort, .limit, .lean, ...) returns itself and which rejects when awaited.
+    const query = new Proxy({}, { get: (_t, key) => (key === 'then' ? (_ok, no) => no(failure) : () => query) })
+    const spy = vi.spyOn(Lead, 'find').mockImplementation(() => query)
+    try {
+      const res = await request(app).get('/api/v1/leads').set(bearer(org.tokens.owner))
+      expectError(res, 503, 'SERVICE_UNAVAILABLE')
+      expect(res.headers['retry-after']).toBe('5')
+    } finally {
+      spy.mockRestore()
+    }
+  })
+
+  it('connectDB asks the driver to give up in seconds, not ten, and Mongoose to stop buffering after three', async () => {
+    const { vi } = await import('vitest')
+    const { default: mongoose } = await import('mongoose')
+    const { connectDB, env } = await import('../src/config/index.js')
+    const connect = vi.spyOn(mongoose, 'connect').mockResolvedValue(mongoose)
+    try {
+      await connectDB()
+      expect(connect).toHaveBeenCalledWith(env.mongoUri, expect.objectContaining({ serverSelectionTimeoutMS: 3000 }))
+      expect(mongoose.get('bufferTimeoutMS')).toBe(3000)
+    } finally {
+      connect.mockRestore()
+    }
+  })
+})

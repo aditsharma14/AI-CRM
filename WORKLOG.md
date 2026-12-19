@@ -1262,3 +1262,15 @@ change has no new test (the existing config tests cover parsing). The bench scri
 **Honest limits:** only Mailpit was used, no real provider (owner task 11). Verify and resend have no limit beyond the cooldown and the general limiter. Registration still reveals a known email (`EMAIL_TAKEN`).
 
 **Next:** Phase 8, the audit prompt and `after.md` stubs, then stop for the owner's fresh audit.
+
+---
+
+## 2026-12-20 · Audit round 1: the follow-ups from my own report
+
+**Goal:** the owner ran audit round 1 and asked for every S0 to S2 to be fixed test-first, plus six items from my report. **The round-1 report file (`docs/evidence/final/audit/round-1.md`) is not in this repository** (the folder holds only `.gitkeep`, and no copy exists on disk or on any branch), so the S0 to S2 findings could not be read and are **not fixed yet**; only the six items were done.
+
+**Changed (each with a test that failed first):** one deadline for a whole chat turn (`backend/src/services/chatService.js::startChat`; a frozen AI service now ends the turn in 9.0 s with an 8 s timeout, was 18 s); `GET /ready` pings MongoDB and the compose api healthcheck uses it (`readinessService.js`; `/health` stays the liveness check); verify and resend limits (`mailThrottleService.js`: 5 resends a window per address, 20 per IP, 30 token tries per IP, 429 for everyone alike); registration answers a known address exactly as a new one while verification is on (the address's owner is mailed; with email off it is still `EMAIL_TAKEN`); regression tests through a real route and `connectDB` for the Mongo 503 fix, run against the code before the fix to show they fail there. A bug found by re-running the Groq drill: `AI/app/main.py` built a second app on a second read of `app`, so the metrics listener (bound once) served a registry nobody counted into and every AI metric on :9466 stayed at zero; fixed with a test that failed first.
+
+**Verified:** drill re-runs saved in `docs/evidence/drills/` (`2026-12-20-mongo-down-ready.txt`, `2026-12-20-ai-hung-after-deadline.txt`, `2026-12-20-groq-down-rerun.txt`, which shows `provider_fallback_total` from the live listener).
+
+**Next:** the owner supplies round 1's report; fix its S0 to S2; then ask for round 2.

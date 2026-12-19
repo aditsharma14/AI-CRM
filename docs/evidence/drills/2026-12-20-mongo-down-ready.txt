@@ -1,0 +1,11 @@
+t+  0.3 s  drill mongo-down: baseline
+t+  0.4 s  baseline: health 200  in 4 ms | ready 200 in 8 ms | list 200  in 9 ms | create lead 201  in 19 ms
+t+  0.5 s  baseline: chat 200 stream done in 121 ms
+t+  0.5 s  STOP mongo (the single-node replica set: the primary is gone)
+t+  8.2 s  down+0s: health 200  in 4 ms | ready 503 in 5 ms | list 503 SERVICE_UNAVAILABLE in 3007 ms | create lead 503 SERVICE_UNAVAILABLE in 3006 ms
+t+ 17.2 s  down+5s: health 200  in 7 ms | ready 503 in 8 ms | list 503 SERVICE_UNAVAILABLE in 3006 ms | create lead 503 SERVICE_UNAVAILABLE in 3007 ms
+t+ 26.2 s  down+10s: health 200  in 5 ms | ready 503 in 5 ms | list 503 SERVICE_UNAVAILABLE in 3007 ms | create lead 503 SERVICE_UNAVAILABLE in 3005 ms
+t+ 29.2 s  START mongo
+t+ 30.2 s  list: recovered 0.5 s after the first probe, no api restart (200  in 523 ms)
+t+ 30.3 s  after: health 200  in 5 ms | ready 200 in 6 ms | list 200  in 5 ms | create lead 201  in 25 ms
+t+ 30.3 s  drill finished

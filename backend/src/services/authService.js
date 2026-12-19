@@ -7,7 +7,7 @@ import Organization from '../models/Organization.js'
 import User from '../models/User.js'
 import { badRequest, forbidden, unauthorized } from '../utils/http.js'
 import { hashToken } from '../utils/tokens.js'
-import { sendVerification } from './authEmailService.js'
+import { sendAccountExists, sendVerification } from './authEmailService.js'
 import { expiredEntries, familyOf, isExpired, issueSession, REFRESH_REUSE_GRACE_MS } from './authSession.js'
 import { verificationRequired } from './emailService.js'
 import { recordLoginSuccess, reserveLoginAttempt } from './loginThrottleService.js'
@@ -26,35 +26,58 @@ export { MAX_REFRESH_FAMILIES, REFRESH_REUSE_GRACE_MS } from './authSession.js'
  * @throws {import('../utils/http.js').AppError} 400 EMAIL_TAKEN
  */
 export async function registerOrg({ orgName, name, email, password }) {
+  const mustVerify = verificationRequired()
   const existing = await User.findOne({ email })
-  if (existing) throw badRequest('An account with this email already exists.', 'EMAIL_TAKEN')
+  if (existing) return knownAddress(email, password, mustVerify)
 
   // The org, its owner, the org's ownerId and the first session commit together, so a failure
   // partway never leaves an org without an owner.
-  const mustVerify = verificationRequired()
-  const created = await Organization.db.transaction(async (session) => {
-    // Array form: it's the only way Model.create takes a session.
-    // Boundary casts: create([one doc]) resolves to exactly that one document, but tsc only sees the
-    // array overload's loosely typed, possibly-undefined element (as in crudService.create).
-    const org = /** @type {OrgDoc} */ (
-      (await Organization.create([{ name: orgName, stageTotalsReady: true }], { session }))[0]
-    )
-    const user = /** @type {UserDoc} */ (
-      (
-        await User.create([{ orgId: org._id, name, email, password, role: 'owner', isEmailVerified: !mustVerify }], {
-          session,
-        })
-      )[0]
-    )
-    org.ownerId = user._id
-    await org.save({ session })
-    return { id: user._id, session: mustVerify ? null : await issueSession(user, { session }) }
-  })
+  const created = await Organization.db
+    .transaction(async (session) => {
+      // Array form: it's the only way Model.create takes a session.
+      // Boundary casts: create([one doc]) resolves to exactly that one document, but tsc only sees the
+      // array overload's loosely typed, possibly-undefined element (as in crudService.create).
+      const org = /** @type {OrgDoc} */ (
+        (await Organization.create([{ name: orgName, stageTotalsReady: true }], { session }))[0]
+      )
+      const user = /** @type {UserDoc} */ (
+        (
+          await User.create([{ orgId: org._id, name, email, password, role: 'owner', isEmailVerified: !mustVerify }], {
+            session,
+          })
+        )[0]
+      )
+      org.ownerId = user._id
+      await org.save({ session })
+      return { id: user._id, session: mustVerify ? null : await issueSession(user, { session }) }
+    })
+    // Two registrations of one new address at once: the loser answers as a known address does.
+    .catch((err) => {
+      if (mustVerify && /** @type {{ code?: number }} */ (err)?.code === 11000) return null
+      throw err
+    })
+  if (!created) return knownAddress(email, password, mustVerify)
   if (!created.session) {
     await sendVerification({ _id: created.id, email, name })
     return { verificationRequired: true }
   }
   return created.session
+}
+
+/**
+ * The address already has an account. With verification on, the answer is the one a new address gets and the owner is
+ * told by mail (a bcrypt compare keeps the time alike); otherwise there is no channel to tell them, so it is refused.
+ * @param {string} email
+ * @param {string} password
+ * @param {boolean} mustVerify
+ * @returns {Promise<{ verificationRequired: true }>}
+ * @throws {import('../utils/http.js').AppError} 400 EMAIL_TAKEN when verification is off
+ */
+async function knownAddress(email, password, mustVerify) {
+  if (!mustVerify) throw badRequest('An account with this email already exists.', 'EMAIL_TAKEN')
+  await bcrypt.compare(password, DUMMY_PASSWORD_HASH)
+  await sendAccountExists(email)
+  return { verificationRequired: true }
 }
 
 /**

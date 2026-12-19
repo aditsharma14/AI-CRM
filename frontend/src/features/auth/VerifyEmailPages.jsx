@@ -22,8 +22,8 @@ export function CheckEmail({ email }) {
     <div role="status" className="text-center text-sm">
       <h1 className="mb-2 font-serif text-lg font-semibold">Check your email</h1>
       <p className="mb-4">
-        We sent a confirmation link to {email}. Open it to finish signing up. The link works once and expires in 24
-        hours.
+        We sent a mail to {email}. Open it to finish signing up (a confirmation link works once and expires in 24
+        hours). If you already had an account, the mail says so.
       </p>
       {resend.isSuccess ? (
         <p className="mb-4 text-muted">If that link was lost, a new one is on its way (one every minute at most).</p>

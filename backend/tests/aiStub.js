@@ -78,6 +78,7 @@ export function startAiStub() {
       if (req.url === '/v1/agent/step') {
         const doc = JSON.parse(raw)
         state.agentBodies.push(doc)
+        if (state.agentDelayMs) await new Promise((resolve) => setTimeout(resolve, state.agentDelayMs))
         const [status, payload] = (state.agentReply ?? defaultAgent)(doc, state.agentBodies.length)
         res.writeHead(status, { 'content-type': 'application/json' })
         return res.end(JSON.stringify(payload))
@@ -85,6 +86,7 @@ export function startAiStub() {
       if (req.url === '/v1/chat') {
         const doc = JSON.parse(raw)
         state.chatBodies.push(doc)
+        if (state.chatOpenDelayMs) await new Promise((resolve) => setTimeout(resolve, state.chatOpenDelayMs))
         if (state.chatStatus !== 200) {
           res.writeHead(state.chatStatus, { 'content-type': 'application/json' })
           return res.end(

@@ -90,9 +90,9 @@ Error: `GET /api/v1/leads/<unknown id>` → 404 (thrown by `getById` in [crudSer
 | 422 | `IDEMPOTENCY_KEY_REUSED` | an Idempotency-Key sent with another body or path |
 | 409, 410 | `ACTION_NOT_PENDING` (an agent proposal already confirmed, rejected or being run: 409), `ACTION_EXPIRED` (past its 15 minutes: 410) | `confirm` / `reject` in [agentService.js](backend/src/services/agentService.js) |
 | 415 | `UNSUPPORTED_MEDIA_TYPE` (a malformed `Content-Type` header; found by Schemathesis, it was a 500) | content-type middleware in [app.js](backend/src/app.js) |
-| 413, 429 | `PAYLOAD_TOO_LARGE` (body over 100 kB), `RATE_LIMITED`, `LOGIN_RATE_LIMITED` (with `Retry-After`), `AI_RATE_LIMITED` | `express.json()`, the `/api` rate limiter, the login throttle, the AI limits |
+| 413, 429 | `PAYLOAD_TOO_LARGE` (body over 100 kB), `RATE_LIMITED` (also verify-email and resend-verification: 5 a window per address, 20 per IP, 30 token tries per IP), `LOGIN_RATE_LIMITED` (with `Retry-After`), `AI_RATE_LIMITED` | `express.json()`, the `/api` rate limiter, the login throttle, the AI limits |
 | 502, 503 | `AI_BAD_OUTPUT`, `AI_UNAVAILABLE` (AI off, down or too slow) | [aiProxyService.js](backend/src/services/aiProxyService.js) |
-| 503 | `SERVICE_UNAVAILABLE` (MongoDB unreachable, with `Retry-After: 5`) | `errorHandler` in [errorHandler.js](backend/src/middleware/errorHandler.js) |
+| 503 | `SERVICE_UNAVAILABLE` (MongoDB unreachable, with `Retry-After: 5`; also `GET /ready` when MongoDB does not answer) | `errorHandler` in [errorHandler.js](backend/src/middleware/errorHandler.js) |
 | 500 | `INTERNAL_ERROR` | anything else, logged with the request id |
 
 The client reads `response.data.data`. `useList` in [hooks.js](frontend/src/hooks.js) returns the whole body (`{ data, meta }`).
@@ -304,5 +304,5 @@ Open gaps only. Smaller findings, open questions and everything resolved (with d
 [docs/known-issues.md](docs/known-issues.md). There are no open `// suspect:` tests.
 
 1. **Email is built, but no real provider is connected.** With `EMAIL_ENABLED=true` registration needs a confirmed address, and reset and invite links go by mail ([ADR 0035](docs/adr/0035-email-through-a-port-with-verification-reset-and-invite-links.md)); it is proven against Mailpit ([smoke-mail.mjs](scripts/smoke-mail.mjs)). The default stays `EMAIL_ENABLED=false` (no verification, no reset offered, the inviting admin copies the invite link) until the owner connects an SMTP provider ([OWNER-TASKS](docs/OWNER-TASKS.md)).
-2. **Registration still answers `EMAIL_TAKEN`** for a known address, which reveals that an email is registered ([known issues](docs/known-issues.md)).
+2. **Registration hides a known address only while verification is on.** With `EMAIL_ENABLED=true` it answers a known address exactly as a new one (202, and the owner of the address is mailed); with email off there is no channel to tell them, so it still answers `EMAIL_TAKEN` ([known issues](docs/known-issues.md)).
 3. **AI features:** the lead brief, the chat (page `/chat`; with `AGENT_ENABLED` it can use tools, and every write is a confirm card), and the lead win-probability score. The score closes the old "rescore" gap, with limits: the model is trained on a synthetic generator, not real outcomes, and per-org history is evaluated in a notebook only, not served ([ADR 0027](docs/adr/0027-lead-scoring-a-json-model-a-derived-field-and-no-per-org-serving-yet.md)). The agent eval gate on the fake provider proves plumbing, not model quality ([ADR 0026](docs/adr/0026-evals-and-a-ci-gate-that-proves-plumbing-not-quality.md)).
