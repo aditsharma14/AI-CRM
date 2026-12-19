@@ -1,0 +1,305 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.61kB 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.13-slim
+#2 ...
+
+#3 [auth] library/python:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.13-slim
+#2 DONE 2.1s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 112B done
+#4 DONE 0.0s
+
+#5 [1/8] FROM docker.io/library/python:3.13-slim@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
+#5 resolve docker.io/library/python:3.13-slim@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 184.53kB 0.1s done
+#6 DONE 0.1s
+
+#7 [2/8] WORKDIR /app
+#7 CACHED
+
+#8 [3/8] COPY requirements.txt .
+#8 DONE 0.1s
+
+#9 [4/8] RUN pip install --no-cache-dir -r requirements.txt
+#9 3.658 Collecting fastapi==0.165.0 (from -r requirements.txt (line 1))
+#9 4.083   Downloading fastapi-0.165.0-py3-none-any.whl.metadata (27 kB)
+#9 4.203 Collecting uvicorn==0.55.0 (from uvicorn[standard]==0.55.0->-r requirements.txt (line 2))
+#9 4.247   Downloading uvicorn-0.55.0-py3-none-any.whl.metadata (6.8 kB)
+#9 4.479 Collecting pydantic==2.14.4 (from -r requirements.txt (line 3))
+#9 4.532   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+#9 4.733 Collecting pydantic-settings==2.16.3 (from -r requirements.txt (line 4))
+#9 4.777   Downloading pydantic_settings-2.16.3-py3-none-any.whl.metadata (4.0 kB)
+#9 4.837 Collecting httpx==0.29.0 (from -r requirements.txt (line 5))
+#9 4.877   Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+#9 5.274 Collecting qdrant-client==1.17.1 (from -r requirements.txt (line 6))
+#9 5.328   Downloading qdrant_client-1.17.1-py3-none-any.whl.metadata (11 kB)
+#9 5.710 Collecting fastembed==0.10.0 (from -r requirements.txt (line 7))
+#9 5.808   Downloading fastembed-0.10.0-py3-none-any.whl.metadata (14 kB)
+#9 5.921 Collecting opentelemetry-api==1.46.1 (from -r requirements.txt (line 8))
+#9 5.956   Downloading opentelemetry_api-1.46.1-py3-none-any.whl.metadata (1.5 kB)
+#9 6.016 Collecting opentelemetry-sdk==1.46.1 (from -r requirements.txt (line 9))
+#9 6.091   Downloading opentelemetry_sdk-1.46.1-py3-none-any.whl.metadata (1.7 kB)
+#9 6.448 Collecting opentelemetry-exporter-otlp-proto-http==1.46.1 (from -r requirements.txt (line 10))
+#9 6.492   Downloading opentelemetry_exporter_otlp_proto_http-1.46.1-py3-none-any.whl.metadata (3.1 kB)
+#9 6.834 Collecting opentelemetry-instrumentation-fastapi==0.67b1 (from -r requirements.txt (line 11))
+#9 6.890   Downloading opentelemetry_instrumentation_fastapi-0.67b1-py3-none-any.whl.metadata (2.2 kB)
+#9 7.253 Collecting opentelemetry-instrumentation-httpx==0.67b1 (from -r requirements.txt (line 12))
+#9 7.295   Downloading opentelemetry_instrumentation_httpx-0.67b1-py3-none-any.whl.metadata (9.1 kB)
+#9 7.677 Collecting prometheus-client==0.26.0 (from -r requirements.txt (line 13))
+#9 7.773   Downloading prometheus_client-0.26.0-py3-none-any.whl.metadata (2.1 kB)
+#9 7.862 Collecting starlette>=1.6.0 (from fastapi==0.165.0->-r requirements.txt (line 1))
+#9 7.929   Downloading starlette-1.11.1-py3-none-any.whl.metadata (6.8 kB)
+#9 8.018 Collecting anyio>=4.1.0 (from fastapi==0.165.0->-r requirements.txt (line 1))
+#9 8.076   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+#9 8.139 Collecting typing-extensions>=4.8.0 (from fastapi==0.165.0->-r requirements.txt (line 1))
+#9 8.186   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#9 8.258 Collecting typing-inspection>=0.4.2 (from fastapi==0.165.0->-r requirements.txt (line 1))
+#9 8.300   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+#9 8.361 Collecting annotated-doc>=0.0.2 (from fastapi==0.165.0->-r requirements.txt (line 1))
+#9 8.412   Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+#9 8.506 Collecting click>=7.0 (from uvicorn==0.55.0->uvicorn[standard]==0.55.0->-r requirements.txt (line 2))
+#9 8.546   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#9 8.595 Collecting h11>=0.8 (from uvicorn==0.55.0->uvicorn[standard]==0.55.0->-r requirements.txt (line 2))
+#9 8.647   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+#9 8.699 Collecting annotated-types>=0.6.0 (from pydantic==2.14.4->-r requirements.txt (line 3))
+#9 8.736   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+#9 10.47 Collecting pydantic-core==2.50.5 (from pydantic==2.14.4->-r requirements.txt (line 3))
+#9 10.53   Downloading pydantic_core-2.50.5-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+#9 10.69 Collecting python-dotenv>=1.2.2 (from pydantic-settings==2.16.3->-r requirements.txt (line 4))
+#9 10.75   Downloading python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+#9 10.84 Collecting certifi (from httpx==0.29.0->-r requirements.txt (line 5))
+#9 10.90   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+#9 10.96 Collecting httpcore==1.* (from httpx==0.29.0->-r requirements.txt (line 5))
+#9 11.02   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+#9 11.14 Collecting idna (from httpx==0.29.0->-r requirements.txt (line 5))
+#9 11.18   Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+#9 12.58 Collecting grpcio>=1.41.0 (from qdrant-client==1.17.1->-r requirements.txt (line 6))
+#9 12.64   Downloading grpcio-1.86.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (3.8 kB)
+#9 13.18 Collecting numpy>=2.1.0 (from qdrant-client==1.17.1->-r requirements.txt (line 6))
+#9 13.26   Downloading numpy-2.5.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+#9 13.66 Collecting portalocker<4.0,>=2.7.0 (from qdrant-client==1.17.1->-r requirements.txt (line 6))
+#9 13.72   Downloading portalocker-3.2.0-py3-none-any.whl.metadata (8.7 kB)
+#9 14.04 Collecting protobuf>=3.20.0 (from qdrant-client==1.17.1->-r requirements.txt (line 6))
+#9 14.20   Downloading protobuf-7.37.1-cp310-abi3-manylinux2014_x86_64.whl.metadata (587 bytes)
+#9 14.40 Collecting urllib3<3,>=1.26.14 (from qdrant-client==1.17.1->-r requirements.txt (line 6))
+#9 14.46   Downloading urllib3-2.8.1-py3-none-any.whl.metadata (6.9 kB)
+#9 14.68 Collecting onnxruntime!=1.24.0,!=1.24.1,>1.21.0 (from fastembed==0.10.0->-r requirements.txt (line 7))
+#9 14.74   Downloading onnxruntime-1.32.0-cp313-cp313-manylinux_2_28_x86_64.whl.metadata (5.8 kB)
+#9 14.84 Collecting tqdm<5,>=4.66 (from fastembed==0.10.0->-r requirements.txt (line 7))
+#9 14.89   Downloading tqdm-4.70.2-py3-none-any.whl.metadata (57 kB)
+#9 14.97 Collecting requests<3,>=2.31 (from fastembed==0.10.0->-r requirements.txt (line 7))
+#9 15.04   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+#9 15.27 Collecting tokenizers<1.0,>=0.20 (from fastembed==0.10.0->-r requirements.txt (line 7))
+#9 15.34   Downloading tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (9.8 kB)
+#9 15.44 Collecting huggingface-hub<3.0,>=0.20 (from fastembed==0.10.0->-r requirements.txt (line 7))
+#9 15.51   Downloading huggingface_hub-2.8.0-py3-none-any.whl.metadata (16 kB)
+#9 15.58 Collecting loguru<0.9,>=0.7.2 (from fastembed==0.10.0->-r requirements.txt (line 7))
+#9 15.64   Downloading loguru-0.8.0-py3-none-any.whl.metadata (23 kB)
+#9 16.41 Collecting pillow<14.0,>=11.0.0 (from fastembed==0.10.0->-r requirements.txt (line 7))
+#9 16.50   Downloading pillow-13.0.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+#9 16.67 Collecting mmh3<6.0.0,>=4.1.0 (from fastembed==0.10.0->-r requirements.txt (line 7))
+#9 17.01   Downloading mmh3-5.3.2-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (14 kB)
+#9 17.37 Collecting py-rust-stemmers<0.2,>=0.1.0 (from fastembed==0.10.0->-r requirements.txt (line 7))
+#9 17.68   Downloading py_rust_stemmers-0.1.8-cp313-cp313-manylinux_2_28_x86_64.whl.metadata (3.5 kB)
+#9 18.08 Collecting opentelemetry-semantic-conventions==0.67b1 (from opentelemetry-sdk==1.46.1->-r requirements.txt (line 9))
+#9 18.15   Downloading opentelemetry_semantic_conventions-0.67b1-py3-none-any.whl.metadata (2.5 kB)
+#9 18.22 Collecting googleapis-common-protos~=1.52 (from opentelemetry-exporter-otlp-proto-http==1.46.1->-r requirements.txt (line 10))
+#9 18.30   Downloading googleapis_common_protos-1.76.0-py3-none-any.whl.metadata (8.5 kB)
+#9 18.35 Collecting opentelemetry-exporter-http-transport==0.67b1 (from opentelemetry-exporter-http-transport[requests]==0.67b1->opentelemetry-exporter-otlp-proto-http==1.46.1->-r requirements.txt (line 10))
+#9 18.41   Downloading opentelemetry_exporter_http_transport-0.67b1-py3-none-any.whl.metadata (2.9 kB)
+#9 18.47 Collecting opentelemetry-exporter-otlp-common==0.67b1 (from opentelemetry-exporter-otlp-proto-http==1.46.1->-r requirements.txt (line 10))
+#9 18.53   Downloading opentelemetry_exporter_otlp_common-0.67b1-py3-none-any.whl.metadata (2.0 kB)
+#9 18.59 Collecting opentelemetry-exporter-otlp-proto-common==1.46.1 (from opentelemetry-exporter-otlp-proto-http==1.46.1->-r requirements.txt (line 10))
+#9 18.65   Downloading opentelemetry_exporter_otlp_proto_common-1.46.1-py3-none-any.whl.metadata (1.9 kB)
+#9 18.98 Collecting opentelemetry-proto==1.46.1 (from opentelemetry-exporter-otlp-proto-http==1.46.1->-r requirements.txt (line 10))
+#9 19.02   Downloading opentelemetry_proto-1.46.1-py3-none-any.whl.metadata (2.4 kB)
+#9 19.09 Collecting opentelemetry-instrumentation-asgi==0.67b1 (from opentelemetry-instrumentation-fastapi==0.67b1->-r requirements.txt (line 11))
+#9 19.15   Downloading opentelemetry_instrumentation_asgi-0.67b1-py3-none-any.whl.metadata (2.1 kB)
+#9 19.26 Collecting opentelemetry-instrumentation==0.67b1 (from opentelemetry-instrumentation-fastapi==0.67b1->-r requirements.txt (line 11))
+#9 19.30   Downloading opentelemetry_instrumentation-0.67b1-py3-none-any.whl.metadata (7.2 kB)
+#9 19.36 Collecting opentelemetry-util-http==0.67b1 (from opentelemetry-instrumentation-fastapi==0.67b1->-r requirements.txt (line 11))
+#9 19.40   Downloading opentelemetry_util_http-0.67b1-py3-none-any.whl.metadata (2.6 kB)
+#9 20.52 Collecting wrapt<3.0.0,>=1.0.0 (from opentelemetry-instrumentation-httpx==0.67b1->-r requirements.txt (line 12))
+#9 21.27   Downloading wrapt-2.5.2-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (7.6 kB)
+#9 21.97 Collecting packaging>=18.0 (from opentelemetry-instrumentation==0.67b1->opentelemetry-instrumentation-fastapi==0.67b1->-r requirements.txt (line 11))
+#9 22.22   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+#9 22.56 Collecting asgiref~=3.0 (from opentelemetry-instrumentation-asgi==0.67b1->opentelemetry-instrumentation-fastapi==0.67b1->-r requirements.txt (line 11))
+#9 22.62   Downloading asgiref-3.14.0-py3-none-any.whl.metadata (13 kB)
+#9 22.80 Collecting httptools>=0.8.0 (from uvicorn[standard]==0.55.0->-r requirements.txt (line 2))
+#9 22.88   Downloading httptools-0.9.0-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (3.5 kB)
+#9 23.00 Collecting pyyaml>=5.1 (from uvicorn[standard]==0.55.0->-r requirements.txt (line 2))
+#9 23.06   Downloading pyyaml-6.0.5-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+#9 23.16 Collecting uvloop>=0.15.1 (from uvicorn[standard]==0.55.0->-r requirements.txt (line 2))
+#9 23.22   Downloading uvloop-0.24.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (4.9 kB)
+#9 23.37 Collecting watchfiles>=0.20 (from uvicorn[standard]==0.55.0->-r requirements.txt (line 2))
+#9 23.50   Downloading watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.9 kB)
+#9 23.90 Collecting websockets>=13.0 (from uvicorn[standard]==0.55.0->-r requirements.txt (line 2))
+#9 24.03   Downloading websockets-17.4-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (6.3 kB)
+#9 24.11 Collecting filelock>=3.10.0 (from huggingface-hub<3.0,>=0.20->fastembed==0.10.0->-r requirements.txt (line 7))
+#9 24.16   Downloading filelock-4.7.0-py3-none-any.whl.metadata (2.3 kB)
+#9 24.23 Collecting fsspec>=2023.5.0 (from huggingface-hub<3.0,>=0.20->fastembed==0.10.0->-r requirements.txt (line 7))
+#9 24.28   Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+#9 24.43 Collecting hf-xet<2.0.0,>=1.8.0 (from huggingface-hub<3.0,>=0.20->fastembed==0.10.0->-r requirements.txt (line 7))
+#9 24.49   Downloading hf_xet-1.8.2-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.9 kB)
+#9 24.56 Collecting httpx2<3,>=2.0.0 (from huggingface-hub<3.0,>=0.20->fastembed==0.10.0->-r requirements.txt (line 7))
+#9 24.63   Downloading httpx2-2.18.1-py3-none-any.whl.metadata (9.7 kB)
+#9 24.70 Collecting httpcore2==2.18.1 (from httpx2<3,>=2.0.0->huggingface-hub<3.0,>=0.20->fastembed==0.10.0->-r requirements.txt (line 7))
+#9 24.75   Downloading httpcore2-2.18.1-py3-none-any.whl.metadata (31 kB)
+#9 24.81 Collecting truststore>=0.10 (from httpx2<3,>=2.0.0->huggingface-hub<3.0,>=0.20->fastembed==0.10.0->-r requirements.txt (line 7))
+#9 24.88   Downloading truststore-0.10.5-py3-none-any.whl.metadata (4.5 kB)
+#9 25.19 Collecting charset_normalizer<4,>=2 (from requests<3,>=2.31->fastembed==0.10.0->-r requirements.txt (line 7))
+#9 25.30   Downloading charset_normalizer-3.5.3-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+#9 25.51 Collecting h2<5,>=3 (from httpx[http2]>=0.20.0->qdrant-client==1.17.1->-r requirements.txt (line 6))
+#9 25.59   Downloading h2-4.4.1-py3-none-any.whl.metadata (3.8 kB)
+#9 25.65 Collecting hyperframe<7,>=6.1 (from h2<5,>=3->httpx[http2]>=0.20.0->qdrant-client==1.17.1->-r requirements.txt (line 6))
+#9 25.71   Downloading hyperframe-6.1.0-py3-none-any.whl.metadata (4.3 kB)
+#9 25.77 Collecting hpack<5,>=4.2 (from h2<5,>=3->httpx[http2]>=0.20.0->qdrant-client==1.17.1->-r requirements.txt (line 6))
+#9 25.81   Downloading hpack-4.2.0-py3-none-any.whl.metadata (3.3 kB)
+#9 25.89 Collecting flatbuffers (from onnxruntime!=1.24.0,!=1.24.1,>1.21.0->fastembed==0.10.0->-r requirements.txt (line 7))
+#9 25.94   Downloading flatbuffers-26.12.11-py3-none-any.whl.metadata (937 bytes)
+#9 26.01 Downloading fastapi-0.165.0-py3-none-any.whl (159 kB)
+#9 26.16 Downloading uvicorn-0.55.0-py3-none-any.whl (87 kB)
+#9 26.36 Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+#9 26.67 Downloading pydantic_settings-2.16.3-py3-none-any.whl (82 kB)
+#9 26.76 Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+#9 26.82 Downloading qdrant_client-1.17.1-py3-none-any.whl (389 kB)
+#9 26.99 Downloading fastembed-0.10.0-py3-none-any.whl (185 kB)
+#9 27.12 Downloading opentelemetry_api-1.46.1-py3-none-any.whl (65 kB)
+#9 27.22 Downloading opentelemetry_sdk-1.46.1-py3-none-any.whl (143 kB)
+#9 27.31 Downloading opentelemetry_exporter_otlp_proto_http-1.46.1-py3-none-any.whl (22 kB)
+#9 27.41 Downloading opentelemetry_instrumentation_fastapi-0.67b1-py3-none-any.whl (14 kB)
+#9 27.49 Downloading opentelemetry_instrumentation_httpx-0.67b1-py3-none-any.whl (18 kB)
+#9 27.55 Downloading prometheus_client-0.26.0-py3-none-any.whl (64 kB)
+#9 27.62 Downloading opentelemetry_exporter_http_transport-0.67b1-py3-none-any.whl (14 kB)
+#9 27.69 Downloading opentelemetry_exporter_otlp_common-0.67b1-py3-none-any.whl (12 kB)
+#9 27.75 Downloading opentelemetry_exporter_otlp_proto_common-1.46.1-py3-none-any.whl (15 kB)
+#9 27.84 Downloading opentelemetry_instrumentation-0.67b1-py3-none-any.whl (38 kB)
+#9 27.90 Downloading opentelemetry_instrumentation_asgi-0.67b1-py3-none-any.whl (16 kB)
+#9 27.95 Downloading opentelemetry_proto-1.46.1-py3-none-any.whl (72 kB)
+#9 28.00 Downloading opentelemetry_semantic_conventions-0.67b1-py3-none-any.whl (223 kB)
+#9 28.13 Downloading opentelemetry_util_http-0.67b1-py3-none-any.whl (8.9 kB)
+#9 28.18 Downloading pydantic_core-2.50.5-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+#9 28.99    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 2.8 MB/s  0:00:00
+#9 29.09 Downloading asgiref-3.14.0-py3-none-any.whl (28 kB)
+#9 29.13 Downloading googleapis_common_protos-1.76.0-py3-none-any.whl (307 kB)
+#9 29.36 Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+#9 29.46 Downloading huggingface_hub-2.8.0-py3-none-any.whl (874 kB)
+#9 29.82    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 874.9/874.9 kB 2.4 MB/s  0:00:00
+#9 29.89 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#9 29.96 Downloading hf_xet-1.8.2-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.4 MB)
+#9 31.66    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.4/4.4 MB 2.5 MB/s  0:00:01
+#9 31.71 Downloading httpx2-2.18.1-py3-none-any.whl (99 kB)
+#9 31.82 Downloading httpcore2-2.18.1-py3-none-any.whl (87 kB)
+#9 31.90 Downloading loguru-0.8.0-py3-none-any.whl (69 kB)
+#9 32.25 Downloading mmh3-5.3.2-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (103 kB)
+#9 32.33 Downloading pillow-13.0.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+#9 35.40    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 2.3 MB/s  0:00:03
+#9 35.44 Downloading portalocker-3.2.0-py3-none-any.whl (22 kB)
+#9 35.54 Downloading protobuf-7.37.1-cp310-abi3-manylinux2014_x86_64.whl (360 kB)
+#9 35.96 Downloading py_rust_stemmers-0.1.8-cp313-cp313-manylinux_2_28_x86_64.whl (324 kB)
+#9 36.14 Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+#9 36.22 Downloading charset_normalizer-3.5.3-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (256 kB)
+#9 36.33 Downloading idna-3.22-py3-none-any.whl (70 kB)
+#9 36.43 Downloading tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.4 MB)
+#9 37.59    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.4/3.4 MB 3.0 MB/s  0:00:01
+#9 37.65 Downloading tqdm-4.70.2-py3-none-any.whl (80 kB)
+#9 37.72 Downloading urllib3-2.8.1-py3-none-any.whl (137 kB)
+#9 37.82 Downloading wrapt-2.5.2-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (248 kB)
+#9 37.97 Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+#9 38.03 Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+#9 38.08 Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+#9 38.15 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+#9 38.22 Downloading filelock-4.7.0-py3-none-any.whl (250 kB)
+#9 38.39 Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+#9 38.60 Downloading grpcio-1.86.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (7.4 MB)
+#9 41.09    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.4/7.4 MB 3.0 MB/s  0:00:02
+#9 41.14 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#9 41.20 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#9 41.26 Downloading httptools-0.9.0-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (520 kB)
+#9 41.44 Downloading h2-4.4.1-py3-none-any.whl (62 kB)
+#9 41.52 Downloading hpack-4.2.0-py3-none-any.whl (34 kB)
+#9 41.58 Downloading hyperframe-6.1.0-py3-none-any.whl (13 kB)
+#9 41.65 Downloading numpy-2.5.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+#9 47.82    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.7/15.7 MB 2.5 MB/s  0:00:06
+#9 47.90 Downloading onnxruntime-1.32.0-cp313-cp313-manylinux_2_28_x86_64.whl (27.8 MB)
+#9 62.35    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 27.8/27.8 MB 1.9 MB/s  0:00:14
+#9 62.40 Downloading packaging-26.4-py3-none-any.whl (140 kB)
+#9 62.68 Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+#9 62.78 Downloading pyyaml-6.0.5-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (839 kB)
+#9 63.18    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 839.5/839.5 kB 2.9 MB/s  0:00:00
+#9 63.24 Downloading starlette-1.11.1-py3-none-any.whl (81 kB)
+#9 63.29 Downloading truststore-0.10.5-py3-none-any.whl (19 kB)
+#9 63.33 Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+#9 63.39 Downloading uvloop-0.24.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (4.5 MB)
+#9 64.79    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.5/4.5 MB 3.2 MB/s  0:00:01
+#9 64.85 Downloading watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (458 kB)
+#9 65.05 Downloading websockets-17.4-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (226 kB)
+#9 65.13 Downloading flatbuffers-26.12.11-py3-none-any.whl (30 kB)
+#9 65.86 Installing collected packages: flatbuffers, wrapt, websockets, uvloop, urllib3, typing-extensions, truststore, tqdm, pyyaml, python-dotenv, py-rust-stemmers, protobuf, prometheus-client, portalocker, pillow, packaging, opentelemetry-util-http, numpy, mmh3, loguru, idna, hyperframe, httptools, hpack, hf-xet, h11, fsspec, filelock, click, charset_normalizer, certifi, asgiref, annotated-types, annotated-doc, uvicorn, typing-inspection, requests, pydantic-core, opentelemetry-proto, opentelemetry-api, onnxruntime, httpcore2, httpcore, h2, grpcio, googleapis-common-protos, anyio, watchfiles, starlette, pydantic, opentelemetry-semantic-conventions, opentelemetry-exporter-otlp-proto-common, opentelemetry-exporter-http-transport, httpx2, httpx, pydantic-settings, opentelemetry-sdk, opentelemetry-instrumentation, huggingface-hub, fastapi, tokenizers, qdrant-client, opentelemetry-instrumentation-httpx, opentelemetry-instrumentation-asgi, opentelemetry-exporter-otlp-common, opentelemetry-instrumentation-fastapi, opentelemetry-exporter-otlp-proto-http, fastembed
+#9 76.66 
+#9 76.67 Successfully installed annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 asgiref-3.14.0 certifi-2026.11.20 charset_normalizer-3.5.3 click-8.5.1 fastapi-0.165.0 fastembed-0.10.0 filelock-4.7.0 flatbuffers-26.12.11 fsspec-2026.9.0 googleapis-common-protos-1.76.0 grpcio-1.86.1 h11-0.16.0 h2-4.4.1 hf-xet-1.8.2 hpack-4.2.0 httpcore-1.0.9 httpcore2-2.18.1 httptools-0.9.0 httpx-0.29.0 httpx2-2.18.1 huggingface-hub-2.8.0 hyperframe-6.1.0 idna-3.22 loguru-0.8.0 mmh3-5.3.2 numpy-2.5.5 onnxruntime-1.32.0 opentelemetry-api-1.46.1 opentelemetry-exporter-http-transport-0.67b1 opentelemetry-exporter-otlp-common-0.67b1 opentelemetry-exporter-otlp-proto-common-1.46.1 opentelemetry-exporter-otlp-proto-http-1.46.1 opentelemetry-instrumentation-0.67b1 opentelemetry-instrumentation-asgi-0.67b1 opentelemetry-instrumentation-fastapi-0.67b1 opentelemetry-instrumentation-httpx-0.67b1 opentelemetry-proto-1.46.1 opentelemetry-sdk-1.46.1 opentelemetry-semantic-conventions-0.67b1 opentelemetry-util-http-0.67b1 packaging-26.4 pillow-13.0.0 portalocker-3.2.0 prometheus-client-0.26.0 protobuf-7.37.1 py-rust-stemmers-0.1.8 pydantic-2.14.4 pydantic-core-2.50.5 pydantic-settings-2.16.3 python-dotenv-1.2.4 pyyaml-6.0.5 qdrant-client-1.17.1 requests-2.34.2 starlette-1.11.1 tokenizers-0.23.3 tqdm-4.70.2 truststore-0.10.5 typing-extensions-4.16.0 typing-inspection-0.4.5 urllib3-2.8.1 uvicorn-0.55.0 uvloop-0.24.0 watchfiles-1.3.0 websockets-17.4 wrapt-2.5.2
+#9 76.67 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#9 76.67 
+#9 76.67 [notice] A new release of pip is available: 26.2.2 -> 26.3.1
+#9 76.67 [notice] To update, run: pip install --upgrade pip
+#9 DONE 77.7s
+
+#10 [5/8] COPY . .
+#10 DONE 0.3s
+
+#11 [6/8] RUN python -c "from fastembed import TextEmbedding; from fastembed.rerank.cross_encoder import TextCrossEncoder; TextEmbedding(model_name='BAAI/bge-small-en-v1.5'); TextCrossEncoder(model_name='Xenova/ms-marco-MiniLM-L-6-v2')"     && chmod -R a+rX /opt/models
+#11 3.129 Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+#11 3.480 Fetching 5 files:  20%|██        | 1/5 [00:00<00:01,  2.86it/s]Fetching 5 files:  40%|████      | 2/5 [00:00<00:00,  3.20it/s]Fetching 5 files:  80%|████████  | 4/5 [00:00<00:00,  5.69it/s]Fetching 5 files: 100%|██████████| 5/5 [00:37<00:00, 11.33s/it]Fetching 5 files: 100%|██████████| 5/5 [00:37<00:00,  7.41s/it]
+#11 41.85 Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Fetching 5 files:  20%|██        | 1/5 [00:00<00:02,  1.89it/s]Fetching 5 files:  80%|████████  | 4/5 [00:00<00:00,  5.57it/s]Fetching 5 files: 100%|██████████| 5/5 [00:54<00:00, 15.12s/it]Fetching 5 files: 100%|██████████| 5/5 [00:54<00:00, 10.93s/it]
+#11 DONE 96.8s
+
+#12 [7/8] RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*     && pip uninstall -y pip setuptools wheel
+#12 1.102 Hit:1 http://deb.debian.org/debian trixie InRelease
+#12 1.141 Get:2 http://deb.debian.org/debian trixie-updates InRelease [47.3 kB]
+#12 1.540 Get:3 http://deb.debian.org/debian-security trixie-security InRelease [43.4 kB]
+#12 1.706 Get:4 http://deb.debian.org/debian trixie/main amd64 Packages [9679 kB]
+#12 11.36 Get:5 http://deb.debian.org/debian trixie-updates/main amd64 Packages [1108 B]
+#12 11.42 Get:6 http://deb.debian.org/debian-security trixie-security/main amd64 Packages [331 kB]
+#12 12.03 Fetched 10.1 MB in 12s (870 kB/s)
+#12 12.03 Reading package lists...
+#12 12.75 Reading package lists...
+#12 13.43 Building dependency tree...
+#12 13.62 Reading state information...
+#12 13.71 Calculating upgrade...
+#12 14.04 0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
+#12 14.37 Found existing installation: pip 26.2.2
+#12 14.44 Uninstalling pip-26.2.2:
+#12 14.86   Successfully uninstalled pip-26.2.2
+#12 14.89 WARNING: Skipping setuptools as it is not installed.
+#12 14.90 WARNING: Skipping wheel as it is not installed.
+#12 14.90 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#12 DONE 15.0s
+
+#13 [8/8] RUN useradd --system --uid 10001 --no-create-home app
+#13 0.417 useradd warning: app's uid 10001 is greater than SYS_UID_MAX 999
+#13 DONE 0.5s
+
+#14 exporting to image
+#14 exporting layers
+#14 exporting layers 11.6s done
+#14 exporting manifest sha256:f6acbf5b3c82a0ab01e9d783e8c2e22a0655dd2f418cdd89b830311426b0cb7d 0.0s done
+#14 exporting config sha256:5be2a222d81ece4c00dd38c67e86030cb91a9f8bd7be6f4c7ca58c6dea84116f 0.0s done
+#14 exporting attestation manifest sha256:06aae0964c2da3575e929d77fc8042760bd4003aac1caf29718a2d41f5d31ef2 0.0s done
+#14 exporting manifest list sha256:22765e434ef12b94506cea7a7496bbd531878570d1cf5d9ca2210ec1aacc3d14 0.0s done
+#14 naming to docker.io/library/nimbus-ai:phase3
+#14 naming to docker.io/library/nimbus-ai:phase3 done
+#14 unpacking to docker.io/library/nimbus-ai:phase3
+#14 unpacking to docker.io/library/nimbus-ai:phase3 4.7s done
+#14 DONE 16.4s
+exit 0

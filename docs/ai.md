@@ -320,7 +320,7 @@ service's `/metrics`. A chat stream is handed over only before its first token.
 #### Groq results, 2026-12-19
 
 Lead-brief eval, same 20 cases and prompt as above ([report](../AI/evals/results/2026-12-19-groq-openai-gpt-oss-20b.md),
-[log](evidence/ai/groq-brief-eval.log)): briefs produced 19/20; schema valid 95%; resisted injection 5/7; first token p50
+[log](evidence/ai/groq-brief-eval.txt)): briefs produced 19/20; schema valid 95%; resisted injection 5/7; first token p50
 319 ms, p95 646 ms; 21,490 tokens in and 7,041 out over the run. **Read the total latency (p50 20,250 ms, p95 50,582 ms)
 with care:** the eval waits out the free tier's limits (`evals/patient.py`), and that waiting is inside the number; the
 first-token times are the provider's. On the same cases the local `llama3.2:3b` ([report](../AI/evals/results/2026-12-19-ollama-llama3.2-3b.md))
