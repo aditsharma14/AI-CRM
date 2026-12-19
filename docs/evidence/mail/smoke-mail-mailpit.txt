@@ -1,0 +1,12 @@
+ok   register answers 202 and needs verification
+ok   the verification mail arrived through SMTP
+ok   sign-in is refused before verifying
+ok   a resend inside the cooldown answers the same (and sends nothing)
+ok   the link verifies the address
+ok   the link works once
+ok   sign-in works after verifying
+ok   reset by mailed link
+ok   sign-in with the new password
+ok   invite answers 201 with no link in the response
+ok   the mailed invite is accepted and signs the invitee in
+mail smoke passed

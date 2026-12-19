@@ -8,6 +8,7 @@ import { join } from 'node:path'
 import mongoose from 'mongoose'
 
 import { ttlToMs } from '../utils/duration.js'
+import { assertEmailReadyForProduction } from './email.js'
 
 // AI_SERVICE_URL joins this list with the AI proxy (S2.2).
 const REQUIRED = ['MONGO_URI', 'JWT_ACCESS_SECRET', 'CLIENT_ORIGIN']
@@ -283,6 +284,9 @@ if (env.aiEnabled) {
     throw new Error('AI_INTERNAL_TOKEN must not be a placeholder when NODE_ENV=production.')
   }
 }
+
+// Fail at boot, not at the first email, when the mail settings are wrong (docs/adr/0035).
+assertEmailReadyForProduction(process.env, env)
 
 export async function connectDB() {
   mongoose.set('strictQuery', true)

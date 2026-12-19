@@ -36,6 +36,8 @@ const userSchema = new Schema(
 
     emailVerificationTokenHash: { type: String, select: false },
     emailVerificationExpires: { type: Date, select: false },
+    // When a verification mail was last asked for: the resend cooldown.
+    emailVerificationSentAt: { type: Date, select: false },
     passwordResetTokenHash: { type: String, select: false },
     passwordResetExpires: { type: Date, select: false },
   },

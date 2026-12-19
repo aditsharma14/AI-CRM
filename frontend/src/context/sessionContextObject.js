@@ -11,7 +11,7 @@ import { createContext } from 'react'
  * @property {boolean} isAuthenticated
  * @property {boolean} isBootstrapping
  * @property {(credentials: { email: string, password: string }) => Promise<void>} login
- * @property {(payload: Record<string, unknown>) => Promise<void>} registerOrg
+ * @property {(payload: Record<string, unknown>) => Promise<{ verificationRequired: boolean }>} registerOrg
  * @property {(payload: Record<string, unknown>) => Promise<void>} acceptInvite
  * @property {() => Promise<void>} logout
  * @property {(resource: string, action: string) => boolean} can

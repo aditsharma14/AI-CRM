@@ -7,6 +7,7 @@ import Organization from '../models/Organization.js'
 import User from '../models/User.js'
 import { badRequest } from '../utils/http.js'
 import { hashToken } from '../utils/tokens.js'
+import { sendPasswordReset } from './authEmailService.js'
 import { isDemoOrg, issueSession } from './authSession.js'
 
 /** @typedef {import('./authSession.js').Session} Session */
@@ -66,10 +67,11 @@ export async function forgotPassword(email) {
   user.passwordResetExpires = new Date(Date.now() + 15 * 60 * 1000)
   await user.save()
 
-  // No transactional email provider is wired up yet — logging the link is
-  // the dev-mode stand-in until one is (S2.6). Never in production: logs
-  // are kept and shipped, and this line holds a live token.
-  if (env.nodeEnv !== 'production') {
+  // With email on the link goes by mail (a failed send is logged, the answer stays the same). With it off, development
+  // prints it; production never does: logs are kept and shipped, and this line holds a live token.
+  if (env.emailEnabled) {
+    await sendPasswordReset(email, rawToken)
+  } else if (env.nodeEnv !== 'production') {
     console.log(`[authService] Password reset link for ${email}: /reset-password?token=${rawToken}`)
   }
 }

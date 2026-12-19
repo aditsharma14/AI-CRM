@@ -82,9 +82,9 @@ Error: `GET /api/v1/leads/<unknown id>` → 404 (thrown by `getById` in [crudSer
 
 | Status | Codes | Source |
 |---|---|---|
-| 400 | `VALIDATION_ERROR` (`field: message`, joined by `; `; also a malformed `idempotency-key`), `BAD_REQUEST`, domain codes like `ALREADY_CONVERTED`, `INVALID_CURSOR` | `validate()` in [guards.js](backend/src/middleware/guards.js), services, bad JSON, Mongoose validation/cast errors |
+| 400 | `VALIDATION_ERROR` (`field: message`, joined by `; `; also a malformed `idempotency-key`), `BAD_REQUEST`, domain codes like `ALREADY_CONVERTED`, `INVALID_CURSOR`, `INVALID_VERIFICATION_TOKEN` | `validate()` in [guards.js](backend/src/middleware/guards.js), services, bad JSON, Mongoose validation/cast errors |
 | 401 | `UNAUTHORIZED`, `INVALID_CREDENTIALS` | [auth.js](backend/src/middleware/auth.js), `authService` |
-| 403 | `FORBIDDEN` | `requirePermission()` |
+| 403 | `FORBIDDEN`; `EMAIL_NOT_VERIFIED` (email on, address not confirmed, after a right password) | `requirePermission()`, `login` in [authService.js](backend/src/services/authService.js) |
 | 404 | `NOT_FOUND` | services; unknown routes (but an unknown path under a resource, e.g. `/leads/x/y`, is 401 for a guest: that router authenticates first) |
 | 409 | `DUPLICATE_KEY`, `IDEMPOTENCY_IN_PROGRESS`, `CONFLICT` (a lost race: the record changed since it was read; an Idempotency-Key stores and replays it) | Mongo error 11000, [idempotency.js](backend/src/middleware/idempotency.js), `moveStage` in [dealsService.js](backend/src/services/dealsService.js) |
 | 422 | `IDEMPOTENCY_KEY_REUSED` | an Idempotency-Key sent with another body or path |
@@ -214,7 +214,8 @@ docker compose up --build                     # client, api, worker, ai, mongo; 
 | `REFRESH_TOKEN_TTL` | backend | no (`7d`; `30s`/`15m`/`2h`/`7d` form, checked at boot) | yes (refresh cookie lifetime) |
 | `NODE_ENV`, `PORT`, `LOG_LEVEL` | backend | no (`LOG_LEVEL`: `info`; `silent` under test) | yes |
 | `RATE_LIMIT_WINDOW_MS`, `RATE_LIMIT_MAX`, `RATE_LIMIT_MAX_TRACKED` | backend | no (60000, 100, 10000) | yes (the shared `/api` limiter; the last caps the visitors a process counts in memory: [ADR 0028](docs/adr/0028-a-shared-api-rate-limiter-counted-in-process-and-flushed-in-batches.md)) |
-| `TRUST_PROXY`, `EMAIL_ENABLED` | backend | no (`0`, `false`; checked at boot) | yes (proxy hops: compose sets `1`, the prod overlay `2` for Caddy → nginx → api; reset/invite UI) |
+| `TRUST_PROXY`, `EMAIL_ENABLED` | backend | no (`0`, `false`; checked at boot) | yes (proxy hops: compose sets `1`, the prod overlay `2` for Caddy → nginx → api; email on: verification, reset and invite by mail) |
+| `EMAIL_TRANSPORT`, `EMAIL_REQUIRE_VERIFICATION`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`, `APP_URL` | backend | no (`console`, `true`, 587; `smtp` needs the host; production with `EMAIL_ENABLED=true` needs `smtp`) | yes ([email.js](backend/src/config/email.js), [ADR 0035](docs/adr/0035-email-through-a-port-with-verification-reset-and-invite-links.md); `docker-compose.mail.yml` adds Mailpit on :8025) |
 | `GIT_COMMIT` | backend | no (`dev`) | yes (`/api/v1/health`; CI sets it to the commit under test) |
 | `AGENT_ENABLED`, `AGENT_MAX_STEPS`, `AGENT_TOKEN_BUDGET`, `AGENT_TURN_TIMEOUT_MS`, `AGENT_ACTION_TTL_MS` | backend | no (`false`, 5, 12000, 60000, 900000; compose turns `AGENT_ENABLED` on) | yes (the chat's tools; off = the retrieval chat only: [ADR 0025](docs/adr/0025-agent-plans-in-ai-executes-in-express-and-writes-need-a-confirm.md)) |
 | `SCORE_DEBOUNCE_MS`, `SCORE_BATCH_INTERVAL_MS` | backend, worker | no (30000, 86400000; 0 turns the batch off) | yes (lead score jobs: [ADR 0027](docs/adr/0027-lead-scoring-a-json-model-a-derived-field-and-no-per-org-serving-yet.md)) |
@@ -302,6 +303,6 @@ Read in [backend/src/config/index.js](backend/src/config/index.js) (`GIT_COMMIT`
 Open gaps only. Smaller findings, open questions and everything resolved (with dates and commits) are in
 [docs/known-issues.md](docs/known-issues.md). There are no open `// suspect:` tests.
 
-1. **No email verification.** All users are created with `isEmailVerified: true`. (Reset works end to end since S1.7.)
-2. **No email sending** (`EMAIL_ENABLED=false`): no reset offered; the inviting admin copies the invite link. Dev logs the links.
+1. **Email is built, but no real provider is connected.** With `EMAIL_ENABLED=true` registration needs a confirmed address, and reset and invite links go by mail ([ADR 0035](docs/adr/0035-email-through-a-port-with-verification-reset-and-invite-links.md)); it is proven against Mailpit ([smoke-mail.mjs](scripts/smoke-mail.mjs)). The default stays `EMAIL_ENABLED=false` (no verification, no reset offered, the inviting admin copies the invite link) until the owner connects an SMTP provider ([OWNER-TASKS](docs/OWNER-TASKS.md)).
+2. **Registration still answers `EMAIL_TAKEN`** for a known address, which reveals that an email is registered ([known issues](docs/known-issues.md)).
 3. **AI features:** the lead brief, the chat (page `/chat`; with `AGENT_ENABLED` it can use tools, and every write is a confirm card), and the lead win-probability score. The score closes the old "rescore" gap, with limits: the model is trained on a synthetic generator, not real outcomes, and per-org history is evaluated in a notebook only, not served ([ADR 0027](docs/adr/0027-lead-scoring-a-json-model-a-derived-field-and-no-per-org-serving-yet.md)). The agent eval gate on the fake provider proves plumbing, not model quality ([ADR 0026](docs/adr/0026-evals-and-a-ci-gate-that-proves-plumbing-not-quality.md)).

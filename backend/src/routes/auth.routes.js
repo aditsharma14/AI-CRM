@@ -4,7 +4,16 @@ import { Router } from 'express'
 
 import { env } from '../config/index.js'
 import { validate } from '../middleware/guards.js'
-import { acceptInvite, forgotPassword, login, registerOrg, resetPassword } from '../schemas/auth.js'
+import {
+  acceptInvite,
+  forgotPassword,
+  login,
+  registerOrg,
+  resendVerification,
+  resetPassword,
+  verifyEmail,
+} from '../schemas/auth.js'
+import * as authEmail from '../services/authEmailService.js'
 import * as authService from '../services/authService.js'
 import { demoLoginHints } from '../services/demoAccountsService.js'
 import { ttlToMs } from '../utils/duration.js'
@@ -44,7 +53,28 @@ router.post(
   '/register-org',
   validate({ body: registerOrg }),
   asyncHandler(async (req, res) => {
-    sendSession(res, await authService.registerOrg(req.body))
+    const result = await authService.registerOrg(req.body)
+    // With email on there is no session yet: 202, and the owner confirms the address from the mail.
+    if ('verificationRequired' in result) return apiResponse(res, result, null, 202)
+    return sendSession(res, result)
+  }),
+)
+
+router.post(
+  '/verify-email',
+  validate({ body: verifyEmail }),
+  asyncHandler(async (req, res) => {
+    await authEmail.verifyEmail(req.body.token)
+    apiResponse(res, null)
+  }),
+)
+
+router.post(
+  '/resend-verification',
+  validate({ body: resendVerification }),
+  asyncHandler(async (req, res) => {
+    await authEmail.resendVerification(req.body.email)
+    apiResponse(res, null)
   }),
 )
 

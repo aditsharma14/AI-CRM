@@ -70,6 +70,7 @@ plus a record of what has been resolved. Newest resolutions first.
 - **`POST /auth/register-org`, invite acceptance and password reset are not throttled per account**, and the first two
   still answer `EMAIL_TAKEN`, which reveals that an email is registered. Only `/api`'s general limit (shared, approximate)
   applies to them.
+- **Email (ADR 0035) is proven against Mailpit only.** `POST /auth/verify-email` and `/auth/resend-verification` have no limit beyond the one-minute resend cooldown per account and `/api`'s general limit; a real SMTP provider is untested (an owner task), and a lost mail locks a new owner out until a resend. The client's nginx access log holds the `?token=` of a verification or reset link for its retention.
 - **The `/api` rate limiter is approximate.** It is shared through MongoDB (every API process adds its count to one counter), but a process counts in memory and flushes in batches of limit/10 (or once a second), so with N processes a visitor can pass up to about N × limit/10 requests over the limit in a window. Limits under 20 are counted exactly, one write per request. If MongoDB is unreachable the limiter lets requests through (warning, `api_rate_limit_fail_open_total`). [ADR 0028](adr/0028-a-shared-api-rate-limiter-counted-in-process-and-flushed-in-batches.md).
 - **A stack with no worker leaves briefs queued.** The API only queues; if no `worker` runs (an old compose file, a
   worker crash loop), jobs stay `queued` and the card keeps polling every 5 s. The owners' `GET /ai/queue/stats`

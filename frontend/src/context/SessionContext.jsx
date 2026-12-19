@@ -78,7 +78,10 @@ export function SessionProvider({ children }) {
   const registerOrg = useCallback(
     async (/** @type {Record<string, unknown>} */ payload) => {
       const { data } = await api.post('/auth/register-org', payload)
+      // With email on there is no session yet: the owner confirms the address first (a 202).
+      if (data.data?.verificationRequired) return { verificationRequired: true }
       applySession(data.data)
+      return { verificationRequired: false }
     },
     [applySession],
   )

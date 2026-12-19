@@ -19,6 +19,9 @@ const ForgotPasswordPage = authPage('ForgotPasswordPage')
 const LoginPage = authPage('LoginPage')
 const RegisterOrgPage = authPage('RegisterOrgPage')
 const ResetPasswordPage = authPage('ResetPasswordPage')
+const VerifyEmailPage = lazy(() =>
+  import('./features/auth/VerifyEmailPages.jsx').then((m) => ({ default: m.VerifyEmailPage })),
+)
 const CalendarPage = lazy(() => import('./features/calendar/CalendarPage.jsx'))
 const ChatPage = lazy(() => import('./features/chat/ChatPage.jsx'))
 const CompaniesPage = lazy(() => import('./features/companies/CompaniesPage.jsx'))
@@ -70,6 +73,7 @@ export function AppRoutes() {
         <Route path="/invite/:token" element={<AcceptInvitePage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
       </Route>
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>

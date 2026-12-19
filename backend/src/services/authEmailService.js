@@ -1,0 +1,117 @@
+// @ts-check
+// The mail that auth sends and the email-verification flow (docs/adr/0035): verify, resend, and the reset and invite mails.
+import crypto from 'node:crypto'
+
+import { logger } from '../config/logger.js'
+import User from '../models/User.js'
+import { badRequest } from '../utils/http.js'
+import { hashToken } from '../utils/tokens.js'
+import { appUrl, sendEmail } from './emailService.js'
+
+/** A verification link lives a day; a new one may be asked for once a minute per account. */
+export const VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000
+export const RESEND_COOLDOWN_MS = 60 * 1000
+
+/**
+ * Sends one mail without letting a transport failure break the request that asked for it. Returns whether it went.
+ * @param {import('./emailService.js').Mail} mail
+ * @returns {Promise<boolean>}
+ */
+export async function trySend(mail) {
+  try {
+    await sendEmail(mail)
+    return true
+  } catch (err) {
+    // The error can name the SMTP host; the recipient and the body (a token) stay out of the log.
+    logger.error({ err: { name: /** @type {Error} */ (err).name }, subject: mail.subject }, 'email not sent')
+    return false
+  }
+}
+
+/**
+ * Mints a verification token on the user and mails the link. The caller saves nothing: this writes the token itself.
+ * @param {{ _id: unknown, email: string, name: string }} user
+ * @returns {Promise<void>}
+ */
+export async function sendVerification(user) {
+  const rawToken = crypto.randomBytes(32).toString('hex')
+  const now = new Date()
+  await User.updateOne(
+    { _id: user._id },
+    {
+      $set: {
+        emailVerificationTokenHash: hashToken(rawToken),
+        emailVerificationExpires: new Date(now.getTime() + VERIFICATION_TTL_MS),
+        emailVerificationSentAt: now,
+      },
+    },
+  )
+  await trySend({
+    to: user.email,
+    subject: 'Confirm your email for Nimbus CRM',
+    text: `Hi ${user.name},\n\nConfirm your email address to sign in:\n${appUrl()}/verify-email?token=${rawToken}\n\nThe link works once and expires in 24 hours. If you did not sign up, ignore this mail.\n`,
+  })
+}
+
+/**
+ * Single use: the token is cleared by the same atomic update that verifies the account.
+ * @param {string} token
+ * @returns {Promise<void>}
+ * @throws {import('../utils/http.js').AppError} 400 INVALID_VERIFICATION_TOKEN
+ */
+export async function verifyEmail(token) {
+  const verified = await User.findOneAndUpdate(
+    { emailVerificationTokenHash: hashToken(token), emailVerificationExpires: { $gt: new Date() } },
+    {
+      $set: { isEmailVerified: true },
+      $unset: { emailVerificationTokenHash: '', emailVerificationExpires: '' },
+    },
+    { returnDocument: 'after' },
+  )
+  if (!verified) throw badRequest('This verification link is invalid or has expired.', 'INVALID_VERIFICATION_TOKEN')
+}
+
+/**
+ * Asks for a new link. Answers the same for an unknown address, a verified one and one asked too soon, so it reveals
+ * nothing; the cooldown is one conditional write, so parallel requests send one mail.
+ * @param {string} email
+ * @returns {Promise<void>}
+ */
+export async function resendVerification(email) {
+  const cutoff = new Date(Date.now() - RESEND_COOLDOWN_MS)
+  const user = await User.findOneAndUpdate(
+    {
+      email,
+      isEmailVerified: false,
+      $or: [{ emailVerificationSentAt: { $exists: false } }, { emailVerificationSentAt: { $lte: cutoff } }],
+    },
+    { $set: { emailVerificationSentAt: new Date() } },
+    { returnDocument: 'after' },
+  )
+  if (user) await sendVerification(user)
+}
+
+/**
+ * @param {string} email
+ * @param {string} rawToken
+ * @returns {Promise<boolean>}
+ */
+export const sendPasswordReset = (email, rawToken) =>
+  trySend({
+    to: email,
+    subject: 'Reset your Nimbus CRM password',
+    text: `Reset your password:\n${appUrl()}/reset-password?token=${rawToken}\n\nThe link expires in 15 minutes. If you did not ask for it, ignore this mail.\n`,
+  })
+
+/**
+ * @param {string} email
+ * @param {string} rawToken
+ * @param {string} orgName
+ * @returns {Promise<boolean>}
+ */
+export const sendInvite = (email, rawToken, orgName) =>
+  trySend({
+    to: email,
+    subject: `You are invited to ${orgName} on Nimbus CRM`,
+    text: `You have been invited to join ${orgName}.\nAccept the invite:\n${appUrl()}/invite/${rawToken}\n\nThe link expires in 7 days.\n`,
+  })

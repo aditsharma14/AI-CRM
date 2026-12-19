@@ -1248,3 +1248,17 @@ change has no new test (the existing config tests cover parsing). The bench scri
 **Honest limits:** the hung-AI chat takes more than twice `AI_TIMEOUT_MS` (18 s with 8 s) and has no single deadline: open. `/health` does not check the database. The Groq drill was not re-run after the metric fix (unit test only). The Mongo fix was written with its test in one step, not shown failing first.
 
 **Next:** Phase 7, email and verification.
+
+---
+
+## 2026-12-20 · 97-98 plan, Phase 7: email
+
+**Goal:** close the two email gaps in CLAUDE.md section 9 (no verification, no sending). Decision: [ADR 0035](docs/adr/0035-email-through-a-port-with-verification-reset-and-invite-links.md).
+
+**Changed:** `emailService.js` (one `sendEmail`, console or SMTP through nodemailer), `config/email.js` (checked at boot; production with email on needs SMTP), `authEmailService.js` (verification token, resend with a one-a-minute cooldown, reset and invite mails). With `EMAIL_ENABLED=true`: register answers 202 with no session, sign-in is 403 `EMAIL_NOT_VERIFIED` until the link is used, reset and invite go by mail (an invite whose mail fails falls back to the link in the admin's response). Frontend: `/verify-email`, the check-your-email notice with resend. `docker-compose.mail.yml` (Mailpit), `scripts/smoke-mail.mjs`, a CI step in the `docker` job. Dependencies: nodemailer; dev: smtp-server, mailparser.
+
+**Verified:** `tests/email-verification.test.js` (19 tests through a real SMTP sink), frontend `EmailVerification.test.jsx`; the smoke against real Mailpit in the compose stack passed all 11 steps (`docs/evidence/mail/smoke-mail-mailpit.txt`); the api log held no token.
+
+**Honest limits:** only Mailpit was used, no real provider (owner task 11). Verify and resend have no limit beyond the cooldown and the general limiter. Registration still reveals a known email (`EMAIL_TAKEN`).
+
+**Next:** Phase 8, the audit prompt and `after.md` stubs, then stop for the owner's fresh audit.

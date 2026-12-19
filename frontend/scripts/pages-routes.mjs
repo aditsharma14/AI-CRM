@@ -15,4 +15,5 @@ export const STATIC_ROUTES = [
   'reset-password',
   'settings',
   'tasks',
+  'verify-email',
 ]

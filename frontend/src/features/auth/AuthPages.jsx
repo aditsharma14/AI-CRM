@@ -17,6 +17,7 @@ import { demoUi } from '../../lib/demo.js'
 import { PASSWORD_HINT } from '../../lib/password.js'
 import { apiErrorMessage } from '../../lib/utils.js'
 import { acceptInviteSchema, forgotSchema, loginSchema, registerSchema, resetSchema } from '../../schemas/auth.js'
+import { CheckEmail } from './VerifyEmailPages.jsx'
 
 const linkClasses = 'text-primary'
 
@@ -28,6 +29,8 @@ export function LoginPage() {
   const { SignIn: DemoSignIn } = demoUi()
   const demoAccounts = useDemoAccounts(Boolean(DemoSignIn))
   const [serverError, setServerError] = useState(null)
+  // A sign-in refused as unconfirmed offers the mail again instead of a dead end.
+  const [unconfirmed, setUnconfirmed] = useState(null)
   // A page that sends the user here (e.g. after a password reset) can pass a one-time notice in router state.
   const [notice, setNotice] = useState(() => location.state?.notice ?? null)
   const dismissNotice = useCallback(() => setNotice(null), [])
@@ -49,9 +52,12 @@ export function LoginPage() {
       await login(values)
       navigate(location.state?.from?.pathname ?? '/', { replace: true })
     } catch (err) {
+      if (err?.response?.data?.error?.code === 'EMAIL_NOT_VERIFIED') return setUnconfirmed(values.email)
       setServerError(apiErrorMessage(err))
     }
   }
+
+  if (unconfirmed) return <CheckEmail email={unconfirmed} />
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
@@ -109,6 +115,7 @@ export function RegisterOrgPage() {
   const { registerOrg } = useSession()
   const navigate = useNavigate()
   const [serverError, setServerError] = useState(null)
+  const [sentTo, setSentTo] = useState(null)
   const {
     register,
     handleSubmit,
@@ -118,12 +125,15 @@ export function RegisterOrgPage() {
   const onSubmit = async (values) => {
     setServerError(null)
     try {
-      await registerOrg(values)
+      const result = await registerOrg(values)
+      if (result.verificationRequired) return setSentTo(values.email)
       navigate('/', { replace: true })
     } catch (err) {
       setServerError(apiErrorMessage(err))
     }
   }
+
+  if (sentTo) return <CheckEmail email={sentTo} />
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>

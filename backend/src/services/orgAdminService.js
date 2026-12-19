@@ -9,6 +9,7 @@ import { assertCanAssign, assertNotSelf, manageableRoles, memberMissOrForbidden 
 import { assertReferencesInOrg, scopedPopulate } from '../policies/references.js'
 import { badRequest, notFound } from '../utils/http.js'
 import { hashToken } from '../utils/tokens.js'
+import { sendInvite } from './authEmailService.js'
 
 /** @typedef {import('../types/index.js').Role} Role */
 /** @typedef {import('../types/index.js').AuthUser} AuthUser */
@@ -79,13 +80,16 @@ export async function inviteMember(actor, { email, role }) {
   })
   await org.save()
 
-  // Same dev-mode stand-in as authService.forgotPassword — no email
-  // provider wired up yet, so the invite link is logged instead. Never in production.
+  // With email on the invite goes by mail. If that send fails, the inviting admin gets the link instead (this response is
+  // the only place it ever appears), so the invite is never lost. With email off, development prints the link too;
+  // production never does.
+  if (env.emailEnabled) {
+    return (await sendInvite(email, rawToken, org.name)) ? null : { inviteUrl: `/invite/${rawToken}` }
+  }
   if (env.nodeEnv !== 'production') {
     console.log(`[orgAdminService] Invite link for ${email}: /invite/${rawToken}`)
   }
-
-  return env.emailEnabled ? null : { inviteUrl: `/invite/${rawToken}` }
+  return { inviteUrl: `/invite/${rawToken}` }
 }
 
 /**

@@ -51,7 +51,7 @@ One box per task of the [plan](plan.md); ticked with the commit subject when fin
 - [x] Coverage gates: frontend 90/85 (measured 94.47/87.54), AI 95 (already), backend middleware and routes 95 (measured 98.99 and 100)
 - [x] Property tests (cursor, ownership model, stage counters, idempotency, token bucket)
 - [x] Fuzz the Docker stack; 0 x 5xx; output saved (5,556 cases, docs/evidence/fuzz/)
-- [ ] Phase 5 gates green, pushed, CI and Security green
+- [x] Phase 5 gates green, pushed, CI and Security green
 
 ## Phase 6
 
@@ -61,20 +61,20 @@ One box per task of the [plan](plan.md); ticked with the commit subject when fin
 - [x] Alerts and runbooks: dead webhook deliveries, Groq fallback rate (`WebhookDeadDeliveries`, `AiProviderFallbacks`, promtool cases)
 - [x] Drills: Mongo down (fixed and re-run), Qdrant down, hung AI, Groq down to Ollama (write-ups in docs/runbooks/drills/; open: AI chat deadline, readiness, Groq re-run)
 - [x] Dashboard running totals: not done, no bench shows a gain (nothing measured, nothing changed)
-- [ ] Phase 6 gates green, pushed, CI and Security green
+- [x] Phase 6 gates green, pushed, CI and Security green (CI, Security, Pages green on the push)
 
 ## Phase 7
 
-- [ ] Email port (console, SMTP) and Mailpit
-- [ ] Verification on register and invite; resend limiter; demo accounts pre-verified
-- [ ] Reset and invite links by email; production token-log guard kept
-- [ ] e2e through Mailpit; CLAUDE.md section 9 gaps 1 and 2
-- [ ] Phase 7 gates green, pushed, CI and Security green
+- [x] Email port (console, SMTP) and Mailpit (`emailService.js`, `docker-compose.mail.yml`, ADR 0035)
+- [x] Verification on register; invite acceptance and demo accounts verified at creation; resend limiter (one a minute per account)
+- [x] Reset and invite links by email; production token-log guard kept (tests)
+- [x] Mail smoke through Mailpit (`scripts/smoke-mail.mjs`, docs/evidence/mail/, CI docker job); CLAUDE.md section 9 gaps rewritten
+- [x] Phase 7 gates green (backend, frontend, e2e 52, lint, typecheck, format, docs); push and CI below
 
 ## Phase 8
 
-- [ ] audit-prompt.md written
-- [ ] after.md drafted
+- [x] audit-prompt.md written
+- [x] after.md drafted
 - [ ] STOP: owner runs the fresh audit
 - [ ] Round 1 findings fixed (S0 to S2, test first)
 - [ ] Round 2 / 3 as needed

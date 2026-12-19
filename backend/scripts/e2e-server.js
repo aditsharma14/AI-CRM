@@ -26,6 +26,9 @@ Object.assign(process.env, {
   RATE_LIMIT_MAX: '1000000',
   // The reset spec walks Forgot password, which the UI offers only with email on. (Email off: frontend unit tests.)
   EMAIL_ENABLED: 'true',
+  // Reset and invite by mail, but sign-up is not gated: every spec registers through the UI and expects to land in the app.
+  // Verification itself is covered by the component tests and scripts/smoke-mail.mjs against Mailpit (ADR 0035).
+  EMAIL_REQUIRE_VERIFICATION: 'false',
   // The AI lead brief against the AI service Playwright starts (scripts/ai-serve.mjs, fake provider).
   AI_ENABLED: 'true',
   AI_SERVICE_URL: `http://127.0.0.1:${process.env.E2E_AI_PORT ?? '5057'}`,

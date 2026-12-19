@@ -5,9 +5,11 @@ import bcrypt from 'bcrypt'
 
 import Organization from '../models/Organization.js'
 import User from '../models/User.js'
-import { badRequest, unauthorized } from '../utils/http.js'
+import { badRequest, forbidden, unauthorized } from '../utils/http.js'
 import { hashToken } from '../utils/tokens.js'
+import { sendVerification } from './authEmailService.js'
 import { expiredEntries, familyOf, isExpired, issueSession, REFRESH_REUSE_GRACE_MS } from './authSession.js'
+import { verificationRequired } from './emailService.js'
 import { recordLoginSuccess, reserveLoginAttempt } from './loginThrottleService.js'
 
 export { acceptInvite, forgotPassword, resetPassword } from './authRecoveryService.js'
@@ -20,7 +22,7 @@ export { MAX_REFRESH_FAMILIES, REFRESH_REUSE_GRACE_MS } from './authSession.js'
 
 /**
  * @param {import('../schemas/auth.js').RegisterOrgInput} input
- * @returns {Promise<Session>}
+ * @returns {Promise<Session | { verificationRequired: true }>} With email on, no session: the owner confirms the address first.
  * @throws {import('../utils/http.js').AppError} 400 EMAIL_TAKEN
  */
 export async function registerOrg({ orgName, name, email, password }) {
@@ -29,7 +31,8 @@ export async function registerOrg({ orgName, name, email, password }) {
 
   // The org, its owner, the org's ownerId and the first session commit together, so a failure
   // partway never leaves an org without an owner.
-  return Organization.db.transaction(async (session) => {
+  const mustVerify = verificationRequired()
+  const created = await Organization.db.transaction(async (session) => {
     // Array form: it's the only way Model.create takes a session.
     // Boundary casts: create([one doc]) resolves to exactly that one document, but tsc only sees the
     // array overload's loosely typed, possibly-undefined element (as in crudService.create).
@@ -38,15 +41,20 @@ export async function registerOrg({ orgName, name, email, password }) {
     )
     const user = /** @type {UserDoc} */ (
       (
-        await User.create([{ orgId: org._id, name, email, password, role: 'owner', isEmailVerified: true }], {
+        await User.create([{ orgId: org._id, name, email, password, role: 'owner', isEmailVerified: !mustVerify }], {
           session,
         })
       )[0]
     )
     org.ownerId = user._id
     await org.save({ session })
-    return issueSession(user, { session })
+    return { id: user._id, session: mustVerify ? null : await issueSession(user, { session }) }
   })
+  if (!created.session) {
+    await sendVerification({ _id: created.id, email, name })
+    return { verificationRequired: true }
+  }
+  return created.session
 }
 
 /**
@@ -70,6 +78,10 @@ export async function login({ email, password }, { ip }) {
   // One message for both, so the answer doesn't reveal which emails are registered.
   if (!user || !ok) throw unauthorized('Invalid email or password.', 'INVALID_CREDENTIALS')
   await recordLoginSuccess({ email, ip })
+  // Checked after the password, so only its owner learns the account is unconfirmed.
+  if (verificationRequired() && !user.isEmailVerified) {
+    throw forbidden('Confirm your email address first: we sent you a link.', 'EMAIL_NOT_VERIFIED')
+  }
   return issueSession(user)
 }
 

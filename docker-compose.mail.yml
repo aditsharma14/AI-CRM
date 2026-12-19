@@ -1,0 +1,22 @@
+# Email on, for development and the mail smoke test: `docker compose -f docker-compose.yml -f docker-compose.mail.yml up -d`.
+# Adds Mailpit (a throwaway SMTP server with a web inbox on http://localhost:8025) and points the api at it, with
+# verification, reset and invite mail switched on (docs/adr/0035). Not part of the base stack and not for production.
+services:
+  mailpit:
+    image: axllent/mailpit:v1.29
+    ports:
+      # Loopback only: the inbox shows every link the api mails.
+      - '127.0.0.1:8025:8025'
+    environment:
+      MP_MAX_MESSAGES: '200'
+  api:
+    depends_on:
+      mailpit:
+        condition: service_started
+    environment:
+      EMAIL_ENABLED: 'true'
+      EMAIL_TRANSPORT: smtp
+      SMTP_HOST: mailpit
+      SMTP_PORT: '1025'
+      EMAIL_FROM: Nimbus CRM <no-reply@nimbus.test>
+      APP_URL: http://localhost:8080

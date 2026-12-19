@@ -19,9 +19,14 @@ export const acceptInvite = z.object({ token: z.string().min(1), name: personNam
 
 export const forgotPassword = z.object({ email })
 
+export const verifyEmail = z.object({ token: z.string().min(1) })
+
+export const resendVerification = z.object({ email })
+
 export const resetPassword = z.object({ token: z.string().min(1), password })
 
 /** @typedef {z.infer<typeof registerOrg>} RegisterOrgInput */
 /** @typedef {z.infer<typeof login>} LoginInput */
 /** @typedef {z.infer<typeof acceptInvite>} AcceptInviteInput */
+/** @typedef {z.infer<typeof verifyEmail>} VerifyEmailInput */
 /** @typedef {z.infer<typeof resetPassword>} ResetPasswordInput */
