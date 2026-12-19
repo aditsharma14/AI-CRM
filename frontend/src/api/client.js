@@ -1,3 +1,4 @@
+// @ts-check
 // Axios instance, access-token holder, the refresh-on-401 interceptor, and idempotent writes (one key per mutation).
 import axios from 'axios'
 
@@ -8,15 +9,19 @@ export const api = axios.create({
 
 // The access token lives in memory only (never localStorage) to limit XSS
 // blast radius — SessionContext is the only thing that calls this setter.
+/** @type {string | null} */
 let accessToken = null
+/** @param {string | null} token */
 export const setAccessToken = (token) => {
   accessToken = token
 }
+/** @returns {string | null} */
 export const getAccessToken = () => accessToken
 
 // SessionContext registers this once, so a failed refresh can trigger a
 // logout/redirect without client.js importing React context (no cycle).
 let onUnauthorized = () => {}
+/** @param {() => void} fn */
 export const setOnUnauthorized = (fn) => {
   onUnauthorized = fn
 }
@@ -33,13 +38,15 @@ api.interceptors.request.use((config) => {
  * the same key. Any other answer the server gave is final.
  * @param {(config: import('axios').AxiosRequestConfig) => Promise<import('axios').AxiosResponse>} send
  * @param {{ retries?: number, delayMs?: number }} [options] delayMs doubles on each retry.
+ * @returns {Promise<import('axios').AxiosResponse>}
  */
 export async function idempotent(send, { retries = 2, delayMs = 300 } = {}) {
   const config = { headers: { 'Idempotency-Key': crypto.randomUUID() } }
   for (let attempt = 0; ; attempt++) {
     try {
       return await send(config)
-    } catch (error) {
+    } catch (err) {
+      const error = /** @type {import('axios').AxiosError<any>} */ (err)
       const inProgress = error.response?.data?.error?.code === 'IDEMPOTENCY_IN_PROGRESS'
       if ((error.response && !inProgress) || attempt >= retries) throw error
       await new Promise((resolve) => setTimeout(resolve, delayMs * 2 ** attempt))
@@ -50,13 +57,19 @@ export async function idempotent(send, { retries = 2, delayMs = 300 } = {}) {
 /** Resources whose POST takes an Idempotency-Key. A create anywhere else is sent once, never retried. */
 const IDEMPOTENT_CREATES = new Set(['leads', 'deals'])
 
-/** @returns {Promise<unknown>} The created record. */
+/**
+ * @param {string} resource
+ * @param {unknown} payload
+ * @returns {Promise<unknown>} The created record.
+ */
 export async function createRecord(resource, payload) {
+  /** @param {import('axios').AxiosRequestConfig} [config] */
   const send = (config) => api.post(`/${resource}`, payload, config)
   const res = IDEMPOTENT_CREATES.has(resource) ? await idempotent(send) : await send()
   return res.data.data
 }
 
+/** @type {Promise<string> | null} */
 let refreshPromise = null
 
 /**
@@ -84,8 +97,9 @@ export function refreshAccessToken() {
 
 api.interceptors.response.use(
   (response) => response,
-  async (error) => {
-    const { config, response } = error
+  async (/** @type {import('axios').AxiosError} */ error) => {
+    const { response } = error
+    const config = /** @type {import('axios').InternalAxiosRequestConfig & { _retried?: boolean }} */ (error.config)
     const isAuthRoute = config?.url?.startsWith('/auth/')
 
     if (response?.status !== 401 || isAuthRoute || config._retried) {

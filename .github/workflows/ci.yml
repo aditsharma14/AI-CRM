@@ -29,6 +29,8 @@ jobs:
       - run: npm run docs:test
       - run: npm run docs:check
       - run: npm run isolation:test
+      - run: npm run size:test
+      - run: npm run size:check
       # The observability stack's files, with the tools that will load them (free images; docs/slo.md).
       - name: Prometheus config, rules and the alert unit tests (promtool)
         run: |

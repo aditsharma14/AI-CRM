@@ -44,3 +44,4 @@ table below ([checker](../../scripts/ci/check-doc-links.mjs)). The system as a w
 | [0031](0031-production-on-one-arm-vm-compose-overlay-caddy-and-secured-datastores.md) | Production on one ARM VM: a compose overlay, Caddy, and secured datastores (97-98 plan, phase 1) | Operations, Security |
 | [0032](0032-a-seeded-demo-mode-read-only-where-it-matters-reset-every-night.md) | A seeded demo mode: read-only where it matters, reset every night (97-98 plan, phase 2) | Operations, Security |
 | [0033](0033-real-ai-groq-with-an-ollama-fallback-and-local-hugging-face-models.md) | Real AI: Groq with an Ollama fallback, and local Hugging Face models (97-98 plan, phase 3) | AI, Operations |
+| [0034](0034-every-source-file-is-type-checked-and-under-300-lines.md) | Every backend source file is type-checked and every source file is under 300 lines (97-98 plan, phase 4) | Quality |

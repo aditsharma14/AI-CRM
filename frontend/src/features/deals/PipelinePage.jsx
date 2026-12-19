@@ -9,14 +9,15 @@ import { api } from '../../api/client.js'
 import { moveStage } from '../../api/mutations.js'
 import { DataTable } from '../../components/DataTable.jsx'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
-import { FormField, inputClasses } from '../../components/FormField.jsx'
+import { FormField } from '../../components/FormField.jsx'
 import { ConfirmDialog, Modal } from '../../components/Modal.jsx'
 import { Toast } from '../../components/Toast.jsx'
 import { Badge } from '../../components/ui/Badge.jsx'
 import { Button } from '../../components/ui/Button.jsx'
+import { fieldClasses as inputClasses } from '../../components/ui/field-classes.js'
 import { PageHeader } from '../../components/ui/PageHeader.jsx'
 import { Select } from '../../components/ui/Select.jsx'
-import { useSession } from '../../context/SessionContext.jsx'
+import { useSession } from '../../context/useSession.js'
 import {
   useCrudQuery,
   useCursorPagination,

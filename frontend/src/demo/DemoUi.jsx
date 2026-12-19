@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 
 import { ErrorAlert } from '../components/ErrorAlert.jsx'
 import { Button } from '../components/ui/Button.jsx'
-import { useSession } from '../context/SessionContext.jsx'
+import { useSession } from '../context/useSession.js'
 import { apiErrorMessage } from '../lib/utils.js'
 import { DEMO_ACCOUNTS } from './seed.js'
 

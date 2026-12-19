@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 import { makeUser, ORG } from '../../tests/factories.js'
 import { renderWithProviders } from '../../tests/render.jsx'
 import { API, ok, server } from '../../tests/server.js'
-import { useSession } from '../context/SessionContext.jsx'
+import { useSession } from '../context/useSession.js'
 import DashboardPage from './dashboard/DashboardPage.jsx'
 import SettingsPage from './settings/SettingsPage.jsx'
 

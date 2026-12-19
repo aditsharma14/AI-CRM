@@ -1,9 +1,13 @@
+// @ts-check
 // useMediaQuery: a live CSS media query. Its own file (not hooks.js) so the first load, which imports hooks.js, doesn't carry it.
 import { useSyncExternalStore } from 'react'
 
 /**
  * Whether a CSS media query matches, live. Without `matchMedia` (jsdom, an old browser, the server) it answers `fallback`,
  * so a component picks its desktop layout there unless told otherwise.
+ * @param {string} query
+ * @param {boolean} [fallback]
+ * @returns {boolean}
  */
 export function useMediaQuery(query, fallback = false) {
   return useSyncExternalStore(

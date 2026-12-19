@@ -1,3 +1,4 @@
+// @ts-check
 // Generic reusable hooks: useCrudQuery, useDebounce, useDisclosure, usePaginationState, useClickOutside,
 // useMutationError, usePipelineStages, useAppConfig.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -12,9 +13,10 @@ import { apiErrorMessage, SAVE_FAILED, splitFieldErrors } from './lib/utils.js'
  * list/create/update/delete behavior from one call, e.g.:
  *   const leads = useCrudQuery('leads')
  *   const { data } = leads.useList({ status: 'new' })
+ * @param {string} resource
  */
 export function useCrudQuery(resource) {
-  const useList = (params = {}) =>
+  const useList = (/** @type {Record<string, unknown>} */ params = {}) =>
     useQuery({
       queryKey: [resource, 'list', params],
       queryFn: async () => (await api.get(`/${resource}`, { params })).data,
@@ -23,7 +25,7 @@ export function useCrudQuery(resource) {
   const useCreate = () => {
     const queryClient = useQueryClient()
     return useMutation({
-      mutationFn: (payload) => createRecord(resource, payload),
+      mutationFn: (/** @type {unknown} */ payload) => createRecord(resource, payload),
       onSuccess: () => queryClient.invalidateQueries({ queryKey: [resource] }),
     })
   }
@@ -31,7 +33,8 @@ export function useCrudQuery(resource) {
   const useUpdate = () => {
     const queryClient = useQueryClient()
     return useMutation({
-      mutationFn: async ({ id, ...payload }) => (await api.patch(`/${resource}/${id}`, payload)).data.data,
+      mutationFn: async (/** @type {{ id: string } & Record<string, unknown>} */ { id, ...payload }) =>
+        (await api.patch(`/${resource}/${id}`, payload)).data.data,
       onSuccess: () => queryClient.invalidateQueries({ queryKey: [resource] }),
     })
   }
@@ -39,7 +42,7 @@ export function useCrudQuery(resource) {
   const useRemove = () => {
     const queryClient = useQueryClient()
     return useMutation({
-      mutationFn: async (id) => (await api.delete(`/${resource}/${id}`)).data.data,
+      mutationFn: async (/** @type {string} */ id) => (await api.delete(`/${resource}/${id}`)).data.data,
       onSuccess: () => queryClient.invalidateQueries({ queryKey: [resource] }),
     })
   }
@@ -70,7 +73,7 @@ export function useOpenFromUrl(resource, openRecord) {
       .finally(() => {
         if (cancelled) return
         setParams(
-          (current) => {
+          (/** @type {URLSearchParams} */ current) => {
             current.delete('open')
             return current
           },
@@ -83,6 +86,12 @@ export function useOpenFromUrl(resource, openRecord) {
   }, [resource, id, setParams])
 }
 
+/**
+ * @template T
+ * @param {T} value
+ * @param {number} [delay]
+ * @returns {T}
+ */
 export function useDebounce(value, delay = 300) {
   const [debounced, setDebounced] = useState(value)
   useEffect(() => {
@@ -105,12 +114,14 @@ export function useDisclosure(initial = false) {
  * on page 3 can't land on an empty page. Derived during render rather than
  * reset in an effect, so the stale page is never requested.
  *   const { page, limit, setPage } = usePaginationState({ q, status })
+ * @param {Record<string, unknown>} [filters]
+ * @param {{ limit?: number }} [options]
  */
 export function usePaginationState(filters = {}, { limit = 20 } = {}) {
   const key = JSON.stringify(filters)
   const [chosen, setChosen] = useState({ key, page: 1 })
   const page = chosen.key === key ? chosen.page : 1
-  const setPage = useCallback((next) => setChosen({ key, page: next }), [key])
+  const setPage = useCallback((/** @type {number} */ next) => setChosen({ key, page: next }), [key])
   return { page, limit, setPage }
 }
 
@@ -121,13 +132,16 @@ export function usePaginationState(filters = {}, { limit = 20 } = {}) {
  *   const pager = useCursorPagination({ q, status })
  *   useList({ cursor: pager.cursor, limit: pager.limit, q, status })
  *   <DataTable cursorPager={{ ...pager, hasMore: meta.hasMore, onNext: () => pager.next(meta.nextCursor) }} />
+ * @param {Record<string, unknown>} [filters]
+ * @param {{ limit?: number }} [options]
  */
 export function useCursorPagination(filters = {}, { limit = 20 } = {}) {
   const key = JSON.stringify(filters)
-  const [chosen, setChosen] = useState({ key, stack: [] })
+  const [chosen, setChosen] = useState({ key, stack: /** @type {string[]} */ ([]) })
   const stack = chosen.key === key ? chosen.stack : []
   const next = useCallback(
-    (nextCursor) => nextCursor && setChosen((c) => ({ key, stack: [...(c.key === key ? c.stack : []), nextCursor] })),
+    (/** @type {string | undefined} */ nextCursor) =>
+      nextCursor && setChosen((c) => ({ key, stack: [...(c.key === key ? c.stack : []), nextCursor] })),
     [key],
   )
   const prev = useCallback(() => setChosen((c) => ({ key, stack: (c.key === key ? c.stack : []).slice(0, -1) })), [key])
@@ -140,11 +154,13 @@ export function useCursorPagination(filters = {}, { limit = 20 } = {}) {
  *   const ref = useRef(null)
  *   useClickOutside(ref, () => setOpen(false))
  *   <div ref={ref}>...menu...</div>
+ * @param {import('react').RefObject<HTMLElement | null>} ref
+ * @param {() => void} onOutsideClick
  */
 export function useClickOutside(ref, onOutsideClick) {
   useEffect(() => {
-    const handleClick = (event) => {
-      if (ref.current && !ref.current.contains(event.target)) onOutsideClick()
+    const handleClick = (/** @type {MouseEvent} */ event) => {
+      if (ref.current && !ref.current.contains(/** @type {Node} */ (event.target))) onOutsideClick()
     }
     document.addEventListener('mousedown', handleClick)
     return () => document.removeEventListener('mousedown', handleClick)
@@ -159,6 +175,7 @@ export function useClickOutside(ref, onOutsideClick) {
  * forFields(names) moves a 400's issues for those fields under the fields:
  *   const { fieldErrors, message } = saveError.forFields(['password'])
  *   <FormField error={errors.password ?? fieldErrors.password}> … <ErrorAlert message={message} />
+ * @param {...import('@tanstack/react-query').UseMutationResult<any, any, any, any>} mutations
  */
 export function useMutationError(...mutations) {
   // Several can have failed; show the one the user triggered last.
@@ -167,7 +184,7 @@ export function useMutationError(...mutations) {
   return {
     error,
     message: error ? apiErrorMessage(error, { serverError: SAVE_FAILED }) : null,
-    forFields: (fields) => splitFieldErrors(error, fields, { serverError: SAVE_FAILED }),
+    forFields: (/** @type {string[]} */ fields) => splitFieldErrors(error, fields, { serverError: SAVE_FAILED }),
     reset: () => mutations.forEach((m) => m.reset()),
   }
 }
@@ -186,9 +203,9 @@ export function usePipelineStages() {
   })
   const stages = useMemo(() => [...(data ?? [])].sort((a, b) => a.order - b.order), [data])
   // A deal can sit in a stage the org has since removed: show its raw key.
-  const labelFor = useCallback((key) => stages.find((s) => s.key === key)?.label ?? key, [stages])
+  const labelFor = useCallback((/** @type {string} */ key) => stages.find((s) => s.key === key)?.label ?? key, [stages])
   const positionOf = useCallback(
-    (key) => {
+    (/** @type {string} */ key) => {
       const i = stages.findIndex((s) => s.key === key)
       return i === -1 ? stages.length : i
     },

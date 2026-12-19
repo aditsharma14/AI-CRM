@@ -278,6 +278,7 @@ Read in [backend/src/config/index.js](backend/src/config/index.js) (`GIT_COMMIT`
    (`CHECKED_FOLDERS` is `['src']`, enforced by `scripts/check-ts-optin.js`).
    Request types come from Zod via `z.infer`. Patterns, escape hatches and the migration steps are in
    [docs/conventions.md](docs/conventions.md). The frontend opts in per file (test helpers, `constants.js`); same rules.
+10. **No source file in `backend/src` or `AI/app` is over 300 lines** (`npm run size:check`, [ADR 0034](docs/adr/0034-every-source-file-is-type-checked-and-under-300-lines.md)); split by job, re-export from the old module.
 
 ## 8. Workflow rules for Claude
 

@@ -1220,3 +1220,17 @@ change has no new test (the existing config tests cover parsing). The bench scri
 **Honest limits:** Groq's free tier is 8,000 tokens a minute and 100 requests a day on the 20b model; eval latencies include waits for it; the Ollama run had one 35-minute case, undiagnosed; the refusal cut 0.72 comes from 32 golden questions; no real Groq-down drill yet (Phase 6).
 
 **Next:** Phase 4, code quality (ts-check everywhere, file splits).
+
+---
+
+## 2026-12-19 · 97-98 plan, Phase 4: code quality
+
+**Goal:** every backend file type-checked, no file over 300 lines, no lint suppressions in JS. Decision: [ADR 0034](docs/adr/0034-every-source-file-is-type-checked-and-under-300-lines.md).
+
+**Changed:** `// @ts-check` on all of `backend/src` (`CHECKED_FOLDERS` is `['src']`) with typed request helpers `actorOf`, `param`, `validatedQuery`; twelve services split by job with their exports kept (import, chat, webhook, auth, agent tools, org admin, rag index, deals, brief, job, lead score, agent); `npm run size:check` in the `repo` job; frontend `api`, `lib`, `context` and `hooks.js` checked (13 to 24 files); the three react-refresh disables removed by moving `useSession`, `useNotifications` and `inputClasses`.
+
+**Verified:** backend 1607 passed (2 skipped), frontend 1019, e2e 52, pytest 319 (1 skipped); lint, typecheck, format and docs checks clean. Outputs: `docs/evidence/baseline/backend-after-phase4.txt`, `other-after-phase4.txt`.
+
+**Honest limits:** frontend `components`, `layouts` and `features` are not type-checked yet (about 115 errors in components and layouts alone); the Python `type: ignore` and `noqa` comments in AI/app stay, each with a reason.
+
+**Next:** Phase 5, mutation scores and test depth.

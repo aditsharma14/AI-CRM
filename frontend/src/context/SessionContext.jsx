@@ -1,20 +1,32 @@
+// @ts-check
 // Auth + active org + role + permission-check state.
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { api, setAccessToken, setOnUnauthorized } from '../api/client.js'
 import { hasPermission } from '../lib/constants.js'
 import { queryClient } from '../lib/queryClient.js'
+import { SessionContext } from './sessionContextObject.js'
 
-const SessionContext = createContext(null)
-
+/**
+ * @param {{ children: import('react').ReactNode }} props
+ * @returns {import('react').JSX.Element}
+ */
 export function SessionProvider({ children }) {
-  const [user, setUser] = useState(null)
+  const [user, setUser] = useState(/** @type {import('./sessionContextObject.js').SessionUser | null} */ (null))
   const [isBootstrapping, setIsBootstrapping] = useState(true)
 
-  const applySession = useCallback(({ accessToken, user: nextUser }) => {
-    setAccessToken(accessToken)
-    setUser(nextUser)
-  }, [])
+  const applySession = useCallback(
+    (
+      /** @type {{ accessToken: string, user: import('./sessionContextObject.js').SessionUser }} */ {
+        accessToken,
+        user: nextUser,
+      },
+    ) => {
+      setAccessToken(accessToken)
+      setUser(nextUser)
+    },
+    [],
+  )
 
   const clearSession = useCallback(() => {
     setAccessToken(null)
@@ -56,7 +68,7 @@ export function SessionProvider({ children }) {
   }, [clearSession])
 
   const login = useCallback(
-    async (credentials) => {
+    async (/** @type {{ email: string, password: string }} */ credentials) => {
       const { data } = await api.post('/auth/login', credentials)
       applySession(data.data)
     },
@@ -64,7 +76,7 @@ export function SessionProvider({ children }) {
   )
 
   const registerOrg = useCallback(
-    async (payload) => {
+    async (/** @type {Record<string, unknown>} */ payload) => {
       const { data } = await api.post('/auth/register-org', payload)
       applySession(data.data)
     },
@@ -72,7 +84,7 @@ export function SessionProvider({ children }) {
   )
 
   const acceptInvite = useCallback(
-    async (payload) => {
+    async (/** @type {Record<string, unknown>} */ payload) => {
       const { data } = await api.post('/auth/accept-invite', payload)
       applySession(data.data)
     },
@@ -84,12 +96,20 @@ export function SessionProvider({ children }) {
     clearSession()
   }, [clearSession])
 
-  const can = useCallback((resource, action) => (user ? hasPermission(user.role, resource, action) : false), [user])
+  const can = useCallback(
+    (/** @type {string} */ resource, /** @type {string} */ action) =>
+      user ? hasPermission(user.role, resource, action) : false,
+    [user],
+  )
 
   // Settings' Profile tab calls this after a successful PATCH /org/me so the
   // header avatar/name update immediately, instead of waiting for the next
   // login or silent refresh to pick up the change.
-  const updateLocalUser = useCallback((patch) => setUser((prev) => (prev ? { ...prev, ...patch } : prev)), [])
+  const updateLocalUser = useCallback(
+    (/** @type {Partial<import('./sessionContextObject.js').SessionUser>} */ patch) =>
+      setUser((prev) => (prev ? { ...prev, ...patch } : prev)),
+    [],
+  )
 
   const value = useMemo(
     () => ({
@@ -109,14 +129,4 @@ export function SessionProvider({ children }) {
   )
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
-}
-
-// Context modules conventionally export both the provider and its hook —
-// this trades a slightly slower Fast Refresh for not splitting one small,
-// cohesive concern across two files.
-// eslint-disable-next-line react-refresh/only-export-components
-export function useSession() {
-  const ctx = useContext(SessionContext)
-  if (!ctx) throw new Error('useSession must be used within a SessionProvider')
-  return ctx
 }

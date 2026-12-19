@@ -14,7 +14,9 @@
     "licenses": "node scripts/ci/check-licenses.mjs",
     "actions:pinned": "node scripts/ci/check-actions-pinned.mjs",
     "docs:test": "node --test scripts/ci/check-doc-links.test.mjs",
-    "isolation:test": "node --test scripts/ci/ai-isolation.test.mjs"
+    "isolation:test": "node --test scripts/ci/ai-isolation.test.mjs",
+    "size:check": "node scripts/ci/check-file-size.mjs",
+    "size:test": "node --test scripts/ci/check-file-size.test.mjs"
   },
   "devDependencies": {
     "autocannon": "8.0.0",

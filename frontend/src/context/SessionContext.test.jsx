@@ -8,7 +8,7 @@ import { renderWithProviders } from '../../tests/render.jsx'
 import { API, fail, ok, server } from '../../tests/server.js'
 import { api, getAccessToken } from '../api/client.js'
 import { queryClient } from '../lib/queryClient.js'
-import { useSession } from './SessionContext.jsx'
+import { useSession } from './useSession.js'
 
 /** Renders the session's visible state and hands the live context back to the test. */
 function mountSession(options) {

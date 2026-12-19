@@ -2,19 +2,13 @@
 // Invite-token lifecycle, team/member/role mutations, org config.
 import crypto from 'node:crypto'
 
-import mongoose from 'mongoose'
-
 import { env } from '../config/index.js'
-import Deal from '../models/Deal.js'
-import DealStageTotal from '../models/DealStageTotal.js'
 import Organization from '../models/Organization.js'
 import User from '../models/User.js'
 import { assertCanAssign, assertNotSelf, manageableRoles, memberMissOrForbidden } from '../policies/membership.js'
 import { assertReferencesInOrg, scopedPopulate } from '../policies/references.js'
-import { badRequest, conflict, notFound } from '../utils/http.js'
-import { closesOf } from '../utils/pipeline.js'
+import { badRequest, notFound } from '../utils/http.js'
 import { hashToken } from '../utils/tokens.js'
-import { emitEvent } from './outboxService.js'
 
 /** @typedef {import('../types/index.js').Role} Role */
 /** @typedef {import('../types/index.js').AuthUser} AuthUser */
@@ -206,137 +200,6 @@ export async function deleteTeam(orgId, teamId) {
 // ---- Pipeline stages ----
 
 /**
- * @param {string} orgId
- * @returns {Promise<OrgDoc['pipelineStages']>}
- * @throws {AppError} 404
- */
-export async function getPipelineStages(orgId) {
-  const org = await Organization.findById(orgId).select('pipelineStages')
-  if (!org) throw notFound('Organization not found.')
-  return org.pipelineStages
-}
-
-/**
- * @param {string} orgId
- * @param {import('../schemas/org.js').PipelineStagesInput} stages
- * @returns {Promise<OrgDoc['pipelineStages']>}
- * @throws {AppError} 404
- */
-export async function updatePipelineStages(orgId, stages) {
-  // Stored flagged: a client that doesn't know `closes` and sends won/lost gets them flagged, so the key fallback is
-  // never needed for an org that has saved its pipeline. A flag the client sent (null included) is kept as sent.
-  const flagged = stages.map((stage) => {
-    const closes = closesOf(stage)
-    return closes === null && stage.closes === undefined ? stage : { ...stage, closes }
-  })
-  // One transaction: read the stages, refuse to drop one that holds deals, write the new list and bump the revision.
-  // A deal entering a stage at the same time writes the revision too (dealsService.claimStage), so of the two one
-  // conflicts and the transaction reruns it against the other's result.
-  return Organization.db.transaction(async (session) => {
-    const current = await Organization.findById(orgId).select('pipelineStages').session(session)
-    if (!current) throw notFound('Organization not found.')
-    const kept = new Set(flagged.map((s) => s.key))
-    const removed = current.pipelineStages.map((s) => s.key).filter((key) => !kept.has(key))
-    if (removed.length) {
-      const held = await Deal.aggregate([
-        { $match: { orgId: new mongoose.Types.ObjectId(String(orgId)), stageKey: { $in: removed } } },
-        { $group: { _id: '$stageKey', deals: { $sum: 1 } } },
-        { $sort: { _id: 1 } },
-      ]).session(session)
-      if (held.length) {
-        const list = held.map((h) => `"${h._id}" has ${h.deals} deal${h.deals === 1 ? '' : 's'}`).join(', ')
-        throw conflict(`Move the deals out before removing the stage: ${list}.`, 'STAGE_IN_USE')
-      }
-      // Only empty stages get here, so their counter rows are all zero: leave nothing behind.
-      await DealStageTotal.deleteMany({ orgId, stageKey: { $in: removed } }, { session })
-    }
-    const org = await Organization.findByIdAndUpdate(
-      orgId,
-      { pipelineStages: flagged, $inc: { pipelineRev: 1 } },
-      { returnDocument: 'after', runValidators: true, session, select: '+pipelineRev' },
-    )
-    if (!org) throw notFound('Organization not found.')
-    // The stage list is announced in the same transaction as it is written (outboxService).
-    await emitEvent(
-      {
-        orgId,
-        type: 'pipeline.updated',
-        aggregateType: 'pipeline',
-        aggregateId: orgId,
-        version: org.pipelineRev,
-        payload: { stages: org.pipelineStages },
-      },
-      { session },
-    )
-    return org.pipelineStages
-  })
-}
-
-// ---- Email templates ----
-
-/**
- * @param {string} orgId
- * @returns {Promise<OrgDoc['emailTemplates']>}
- * @throws {AppError} 404
- */
-export async function listEmailTemplates(orgId) {
-  const org = await Organization.findById(orgId).select('emailTemplates')
-  if (!org) throw notFound('Organization not found.')
-  return org.emailTemplates
-}
-
-/**
- * @param {string} orgId
- * @param {import('../schemas/org.js').EmailTemplateInput} template
- * @returns {Promise<OrgDoc['emailTemplates'][number] | undefined>} The new template.
- * @throws {AppError} 404
- */
-export async function createEmailTemplate(orgId, template) {
-  const org = await Organization.findByIdAndUpdate(
-    orgId,
-    { $push: { emailTemplates: template } },
-    { returnDocument: 'after' },
-  )
-  if (!org) throw notFound('Organization not found.')
-  return org.emailTemplates.at(-1)
-}
-
-/**
- * @param {string} orgId
- * @param {string} templateId
- * @param {import('../schemas/org.js').EmailTemplateUpdateInput} updates
- * @returns {Promise<OrgDoc['emailTemplates'][number]>}
- * @throws {AppError} 404
- */
-export async function updateEmailTemplate(orgId, templateId, updates) {
-  const org = await Organization.findOne({ _id: orgId, 'emailTemplates._id': templateId })
-  if (!org) throw notFound('Email template not found.')
-  const template = org.emailTemplates.id(templateId)
-  // Unreachable for the same reason as in updateTeam; narrows the type.
-  if (!template) throw notFound('Email template not found.')
-  Object.assign(template, updates)
-  await org.save()
-  return template
-}
-
-/**
- * @param {string} orgId
- * @param {string} templateId
- * @returns {Promise<void>}
- * @throws {AppError} 404
- */
-export async function deleteEmailTemplate(orgId, templateId) {
-  // Same as deleteTeam: an unknown template id is a 404, not a no-op.
-  const org = await Organization.findOneAndUpdate(
-    { _id: orgId, 'emailTemplates._id': templateId },
-    { $pull: { emailTemplates: { _id: templateId } } },
-  )
-  if (!org) throw notFound('Email template not found.')
-}
-
-// ---- "Me" — the signed-in user's own profile ----
-
-/**
  * @param {string} userId
  * @param {import('../schemas/org.js').ProfileUpdateInput} input
  * @returns {Promise<UserDoc>}
@@ -367,3 +230,12 @@ export async function changePassword(userId, { currentPassword, newPassword }) {
   user.set('refreshTokens', []) // force re-login everywhere, same as a reset-password flow
   await user.save()
 }
+
+export {
+  createEmailTemplate,
+  deleteEmailTemplate,
+  getPipelineStages,
+  listEmailTemplates,
+  updateEmailTemplate,
+  updatePipelineStages,
+} from './orgSettingsService.js'

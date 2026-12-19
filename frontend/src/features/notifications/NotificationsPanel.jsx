@@ -1,19 +1,7 @@
 // The notifications bell with its unread count, and the query behind it. The panel's content is NotificationsList.jsx.
-import { useQuery } from '@tanstack/react-query'
 import { Bell } from 'lucide-react'
 
-import { api } from '../../api/client.js'
-
-/** The latest notifications and `meta.unreadCount` for the bell badge. */
-// eslint-disable-next-line react-refresh/only-export-components
-export function useNotifications() {
-  return useQuery({
-    queryKey: ['notifications', 'list'],
-    queryFn: async () => (await api.get('/notifications', { params: { limit: 10 } })).data,
-    // No WebSockets yet — polling every 30s is the deliberate, simple stand-in.
-    refetchInterval: 30_000,
-  })
-}
+import { useNotifications } from './useNotifications.js'
 
 /** The bell icon + unread-count badge in AppLayout's header. Spreads its props so it can be a Radix trigger. */
 export function NotificationsBell(props) {

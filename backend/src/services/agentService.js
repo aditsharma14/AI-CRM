@@ -280,22 +280,4 @@ export async function reject(actor, id) {
   return view(claimed)
 }
 
-/**
- * The actions of a thread's messages, for a reload: state and summary only.
- * @param {AuthUser} actor
- * @param {unknown[]} ids
- * @returns {Promise<{ id: string, tool: string, summary: string, state: string, expiresAt: Date }[]>}
- */
-export async function actionsByIds(actor, ids) {
-  if (!ids.length) return []
-  const rows = await AgentAction.find({ _id: { $in: ids }, orgId: actor.orgId, userId: actor.id }).lean()
-  const now = Date.now()
-  return rows.map((a) => ({
-    id: String(a._id),
-    tool: a.tool,
-    summary: a.summary,
-    // A pending one past its time reads as expired, so the card does not offer a confirm that would answer 410.
-    state: a.state === 'pending' && a.expiresAt.getTime() <= now ? 'expired' : a.state,
-    expiresAt: a.expiresAt,
-  }))
-}
+export { actionsByIds } from './agentActionQueries.js'

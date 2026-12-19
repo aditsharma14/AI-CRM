@@ -7,10 +7,11 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'reac
 
 import { api } from '../../api/client.js'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
-import { FormField, inputClasses } from '../../components/FormField.jsx'
+import { FormField } from '../../components/FormField.jsx'
 import { Toast } from '../../components/Toast.jsx'
 import { Button } from '../../components/ui/Button.jsx'
-import { useSession } from '../../context/SessionContext.jsx'
+import { fieldClasses as inputClasses } from '../../components/ui/field-classes.js'
+import { useSession } from '../../context/useSession.js'
 import { useAppConfig, useDemoAccounts, useMutationError } from '../../hooks.js'
 import { demoUi } from '../../lib/demo.js'
 import { PASSWORD_HINT } from '../../lib/password.js'

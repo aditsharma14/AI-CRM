@@ -6,7 +6,7 @@ import { CheckCheck, Inbox } from 'lucide-react'
 import { api } from '../../api/client.js'
 import { Loader } from '../../components/ui/Loader.jsx'
 import { cn, formatDateTime } from '../../lib/utils.js'
-import { useNotifications } from './NotificationsPanel.jsx'
+import { useNotifications } from './useNotifications.js'
 
 export default function NotificationsList({ onClose }) {
   const { data, isLoading } = useNotifications()

@@ -1,0 +1,96 @@
+// @ts-check
+// Joining by invite and recovering a password: accept an invite, request a reset, set a new password.
+import crypto from 'node:crypto'
+
+import { env } from '../config/index.js'
+import Organization from '../models/Organization.js'
+import User from '../models/User.js'
+import { badRequest } from '../utils/http.js'
+import { hashToken } from '../utils/tokens.js'
+import { isDemoOrg, issueSession } from './authSession.js'
+
+/** @typedef {import('./authSession.js').Session} Session */
+/** @typedef {import('./authSession.js').UserDoc} UserDoc */
+
+/**
+ * @param {import('../schemas/auth.js').AcceptInviteInput} input
+ * @returns {Promise<Session>}
+ * @throws {import('../utils/http.js').AppError} 400 INVALID_INVITE | EMAIL_TAKEN
+ */
+export async function acceptInvite({ token, name, password }) {
+  const hash = hashToken(token)
+  const org = await Organization.findOne({ 'inviteTokens.tokenHash': hash }).select('+inviteTokens')
+  const invite = org?.inviteTokens.find((t) => t.tokenHash === hash)
+  if (!org || !invite || invite.expiresAt < new Date()) {
+    throw badRequest('This invite is invalid or has expired.', 'INVALID_INVITE')
+  }
+
+  const existing = await User.findOne({ email: invite.email })
+  if (existing) throw badRequest('An account with this email already exists.', 'EMAIL_TAKEN')
+
+  // Consuming the invite, creating the user and the first session commit together. The invite is
+  // consumed by a conditional $pull, so of two parallel accepts only one can match it; the other
+  // (retried after the write conflict) finds it gone.
+  return Organization.db.transaction(async (session) => {
+    const consumed = await Organization.updateOne(
+      { _id: org._id, 'inviteTokens.tokenHash': hash },
+      { $pull: { inviteTokens: { tokenHash: hash } } },
+      { session },
+    )
+    if (consumed.modifiedCount !== 1) throw badRequest('This invite is invalid or has expired.', 'INVALID_INVITE')
+    // Boundary cast, as in registerOrg.
+    const user = /** @type {UserDoc} */ (
+      (
+        await User.create(
+          [{ orgId: org._id, name, email: invite.email, password, role: invite.role, isEmailVerified: true }],
+          { session },
+        )
+      )[0]
+    )
+    return issueSession(user, { session })
+  })
+}
+
+/**
+ * @param {string} email
+ * @returns {Promise<void>} Resolves the same whether or not the email exists.
+ */
+export async function forgotPassword(email) {
+  const user = await User.findOne({ email })
+  if (!user) return // never reveal whether an email is registered
+  // A demo account's password stays what the README says: no token, nothing logged, and the answer looks the same.
+  if (env.demoMode && (await isDemoOrg(user.orgId))) return
+
+  const rawToken = crypto.randomBytes(32).toString('hex')
+  user.passwordResetTokenHash = hashToken(rawToken)
+  user.passwordResetExpires = new Date(Date.now() + 15 * 60 * 1000)
+  await user.save()
+
+  // No transactional email provider is wired up yet — logging the link is
+  // the dev-mode stand-in until one is (S2.6). Never in production: logs
+  // are kept and shipped, and this line holds a live token.
+  if (env.nodeEnv !== 'production') {
+    console.log(`[authService] Password reset link for ${email}: /reset-password?token=${rawToken}`)
+  }
+}
+
+/**
+ * @param {import('../schemas/auth.js').ResetPasswordInput} input
+ * @returns {Promise<void>}
+ * @throws {import('../utils/http.js').AppError} 400 INVALID_RESET_TOKEN
+ */
+export async function resetPassword({ token, password }) {
+  const hash = hashToken(token)
+  const user = await User.findOne({
+    passwordResetTokenHash: hash,
+    passwordResetExpires: { $gt: new Date() },
+  }).select('+passwordResetTokenHash +passwordResetExpires +refreshTokens')
+
+  if (!user) throw badRequest('This reset link is invalid or has expired.', 'INVALID_RESET_TOKEN')
+
+  user.password = password
+  user.passwordResetTokenHash = undefined
+  user.passwordResetExpires = undefined
+  user.set('refreshTokens', []) // force re-login on every device
+  await user.save()
+}

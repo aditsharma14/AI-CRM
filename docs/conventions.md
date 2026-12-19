@@ -11,9 +11,8 @@ The backend stays JavaScript and has no build step. [backend/tsconfig.json](../b
 `no-undefined-types`) apply to the same folders.
 
 **Status:**
-- **Checked:** `src/types`, `src/utils`, `src/policies`, `src/schemas`, `src/models`, `src/services`.
+- **Checked:** all of `backend/src` (`CHECKED_FOLDERS` is `['src']`; [ADR 0034](adr/0034-every-source-file-is-type-checked-and-under-300-lines.md)).
 - **Strict-checked test helper:** [tests/factories.js](../backend/tests/factories.js).
-- **Not yet checked:** `src/routes`, `src/middleware`, `src/config`, `src/app.js`, `src/server.js`.
 
 **Migrating a folder:**
 1. Add `// @ts-check` as the first line of every file in it.
@@ -58,6 +57,12 @@ The backend stays JavaScript and has no build step. [backend/tsconfig.json](../b
   [User.js](../backend/src/models/User.js)).
 - Type aggregation rows with a cast on `aggregate(...).exec()` (see
   [insightsService.js](../backend/src/services/insightsService.js)).
+
+## File size
+
+No source file in `backend/src` or `AI/app` is over 300 lines; `npm run size:check` (the `repo` CI job) fails otherwise
+([ADR 0034](adr/0034-every-source-file-is-type-checked-and-under-300-lines.md)). Split by job and re-export from the old
+module so callers do not change.
 
 ## Tests
 

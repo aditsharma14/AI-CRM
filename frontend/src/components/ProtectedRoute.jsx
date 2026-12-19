@@ -4,7 +4,7 @@
 // just sees empty/error states until they log in (see AppLayout's guest banner).
 import { Outlet } from 'react-router-dom'
 
-import { useSession } from '../context/SessionContext.jsx'
+import { useSession } from '../context/useSession.js'
 import { Loader } from './ui/Loader.jsx'
 
 /** @param {{ roles?: string[] }} props Omit roles to admit every signed-in role (and guests). */

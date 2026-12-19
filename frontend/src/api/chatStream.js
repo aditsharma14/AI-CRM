@@ -1,3 +1,4 @@
+// @ts-check
 // The chat stream: POST /api/v1/ai/chat read with fetch + ReadableStream (EventSource cannot POST or send an
 // Authorization header, ADR 0019). Same-origin, same bearer token, and the same single-flight refresh as axios on a 401.
 import { getAccessToken, refreshAccessToken } from './client.js'
@@ -19,6 +20,11 @@ export class ChatStreamError extends Error {
   }
 }
 
+/**
+ * @param {unknown} body
+ * @param {AbortSignal} [signal]
+ * @returns {Promise<Response>}
+ */
 const open = (body, signal) => {
   const token = getAccessToken()
   return fetch('/api/v1/ai/chat', {
@@ -34,6 +40,10 @@ const open = (body, signal) => {
   })
 }
 
+/**
+ * @param {Response} res
+ * @returns {Promise<ChatStreamError>}
+ */
 async function failure(res) {
   const seconds = Number(res.headers.get('retry-after'))
   const retryAfter = Number.isFinite(seconds) && seconds > 0 ? seconds : null

@@ -3,7 +3,7 @@ import { useState } from 'react'
 
 import { PageHeader } from '../../components/ui/PageHeader.jsx'
 import { Tabs } from '../../components/ui/Tabs.jsx'
-import { useSession } from '../../context/SessionContext.jsx'
+import { useSession } from '../../context/useSession.js'
 import ImportExportTab from './ImportExportTab.jsx'
 import IntegrationsTab from './IntegrationsTab.jsx'
 import MembersTab from './MembersTab.jsx'

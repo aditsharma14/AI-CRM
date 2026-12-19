@@ -1,3 +1,4 @@
+// @ts-check
 // TanStack QueryClient instance and default cache/retry options.
 import { QueryClient } from '@tanstack/react-query'
 

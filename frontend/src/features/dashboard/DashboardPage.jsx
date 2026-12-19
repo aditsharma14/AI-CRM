@@ -10,7 +10,7 @@ import { EmptyState } from '../../components/ui/EmptyState.jsx'
 import { Loader } from '../../components/ui/Loader.jsx'
 import { PageHeader } from '../../components/ui/PageHeader.jsx'
 import { Tabs } from '../../components/ui/Tabs.jsx'
-import { useSession } from '../../context/SessionContext.jsx'
+import { useSession } from '../../context/useSession.js'
 import { usePipelineStages } from '../../hooks.js'
 import { cn, formatCurrency, formatDateTime } from '../../lib/utils.js'
 

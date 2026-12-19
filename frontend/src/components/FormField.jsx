@@ -1,15 +1,6 @@
 // Input wrapper with label, error and help text.
 import { cloneElement, isValidElement, useId } from 'react'
 
-import { fieldClasses } from './ui/field-classes.js'
-
-// Kept beside FormField since it's the input styling half of the same label/error/hint convention; the look itself is
-// ui/field-classes.js, shared with Input, Select and Combobox.
-// eslint-disable-next-line react-refresh/only-export-components
-export function inputClasses(hasError) {
-  return fieldClasses(hasError)
-}
-
 /**
  * Wires its one input to the label (an id is generated if neither `htmlFor` nor the input has one) and to the
  * error or hint below it, through aria-invalid and aria-describedby, so screen readers read the message.

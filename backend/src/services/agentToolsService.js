@@ -1,214 +1,21 @@
 // @ts-check
-// The chat agent's tools. The AI service proposes a call; this file runs it as the signed-in user, through the same
-// services and policies as the HTTP routes (orgId from the token, ownership, permissions), so the agent can never see or
-// do more than the user could. Read tools return a minimal shape (no emails, phones, owners or ids: the model refers to
-// records by `ref`). Write tools never write: they freeze their arguments into an AgentAction for the user to confirm,
-// and `executeAction` is the only place a confirmed one runs, through the normal services.
+// The agent's tool registry: read tools answer at once, write tools only propose (a confirm card), and
+// executeAction runs a confirmed proposal as the confirming user. Support is agentToolSupport, reads agentReadTools.
 import AgentAction from '../models/AgentAction.js'
-import { Company, Contact, Lead } from '../models/CRM.js'
-import Deal from '../models/Deal.js'
 import { missOrForbidden, scopeFor } from '../policies/ownership.js'
 import { toolArgs } from '../schemas/agent.js'
-import { badRequest, forbidden, notFound } from '../utils/http.js'
-import { hasPermission } from '../utils/permissions.js'
+import { badRequest, notFound } from '../utils/http.js'
 import * as activities from './activitiesService.js'
+import { getDeal, getLead, listActivities, pipelineSummary, searchRecords } from './agentReadTools.js'
+import { clip, MODELS, need, resolve, safeMessage } from './agentToolSupport.js'
 import * as deals from './dealsService.js'
-import * as insights from './insightsService.js'
-import { crud as leads } from './leadsService.js'
 import { crud as notes } from './notesService.js'
-import { stageGroups } from './stageTotalsService.js'
+
+export { RefTable, safeMessage } from './agentToolSupport.js'
 
 /** @typedef {import('../types/index.js').AuthUser} AuthUser */
-/** @typedef {'lead' | 'deal' | 'contact' | 'company'} RecordType */
-/** @typedef {{ ok: true, result: unknown } | { ok: false, error: string }} ToolOutcome */
-
-const MODELS = /** @type {Record<RecordType, import('mongoose').Model<Record<string, unknown>>>} */ (
-  /** @type {unknown} */ ({ lead: Lead, deal: Deal, contact: Contact, company: Company })
-)
-const TITLE_MAX = 120
-const clip = (/** @type {unknown} */ s, max = TITLE_MAX) => String(s ?? '').slice(0, max)
-
-/**
- * The numbers the model uses for records in one request. `ref` 1 is the first record any tool returned. A ref the table
- * did not hand out resolves to nothing, so the model cannot name a record the user's own queries did not return.
- */
-export class RefTable {
-  constructor() {
-    /** @type {{ type: RecordType, id: string, title: string }[]} */
-    this.rows = []
-  }
-
-  /**
-   * @param {RecordType} type
-   * @param {unknown} id
-   * @param {string} title
-   * @returns {number}
-   */
-  add(type, id, title) {
-    const key = String(id)
-    const at = this.rows.findIndex((r) => r.type === type && r.id === key)
-    if (at >= 0) return at + 1
-    this.rows.push({ type, id: key, title })
-    return this.rows.length
-  }
-
-  /**
-   * @param {number} ref
-   * @returns {{ type: RecordType, id: string, title: string } | undefined}
-   */
-  get(ref) {
-    return this.rows[ref - 1]
-  }
-}
-
-/**
- * A tool failure the model may read (and the user may see in the step chip): short, and never a stack or a query.
- * @param {unknown} err
- * @returns {string}
- */
-export function safeMessage(err) {
-  const e = /** @type {{ status?: number, message?: string }} */ (err)
-  return typeof e?.status === 'number' && e.status < 500 && e.message ? clip(e.message, 200) : 'That step failed.'
-}
-
-/**
- * @param {AuthUser} actor
- * @param {'read' | 'write'} action
- * @returns {void}
- * @throws {import('../utils/http.js').AppError} 403
- */
-function need(actor, action) {
-  if (!hasPermission(actor.role, 'crm', action)) throw forbidden(`Your role cannot ${action} CRM records.`)
-}
-
-/**
- * @param {RefTable} refs
- * @param {number} ref
- * @param {RecordType[]} allowed
- * @returns {{ type: RecordType, id: string, title: string }}
- */
-function resolve(refs, ref, allowed) {
-  const row = refs.get(ref)
-  if (!row) throw notFound(`There is no record numbered ${ref} in this conversation. Search for it first.`)
-  if (!allowed.includes(row.type)) throw badRequest(`Record ${ref} is a ${row.type}, not a ${allowed.join(' or ')}.`)
-  return row
-}
-
-/**
- * @param {unknown} d
- * @returns {string | undefined}
- */
-const day = (d) => (d instanceof Date ? d.toISOString().slice(0, 10) : undefined)
-
-/**
- * @param {AuthUser} actor
- * @param {RefTable} refs
- * @param {{ query: string, types?: RecordType[] }} args
- * @returns {Promise<{ ref: number, type: RecordType, title: string }[]>}
- */
-async function searchRecords(actor, refs, args) {
-  need(actor, 'read')
-  const found = await insights.search(String(actor.orgId), args.query, 5)
-  const wanted = args.types ?? ['lead', 'deal', 'contact', 'company']
-  /** @type {{ ref: number, type: RecordType, title: string }[]} */
-  const out = []
-  /** @type {[RecordType, { _id: unknown, name?: string | null, title?: string | null }[]][]} */
-  const groups = [
-    ['lead', found.leads],
-    ['deal', found.deals],
-    ['contact', found.contacts],
-    ['company', found.companies],
-  ]
-  for (const [type, rows] of groups) {
-    if (!wanted.includes(type)) continue
-    for (const row of rows) {
-      const title = clip(row.name ?? row.title)
-      out.push({ ref: refs.add(type, row._id, title), type, title })
-    }
-  }
-  return out
-}
-
-/**
- * @param {AuthUser} actor
- * @param {RefTable} refs
- * @param {{ ref: number }} args
- * @returns {Promise<Record<string, unknown> | Record<string, unknown>[]>}
- */
-async function getLead(actor, refs, args) {
-  need(actor, 'read')
-  const row = resolve(refs, args.ref, ['lead'])
-  const lead = await leads.getById(actor, row.id)
-  return {
-    ref: args.ref,
-    type: 'lead',
-    title: clip(lead.name),
-    status: lead.status,
-    score: lead.score ?? null,
-    source: lead.source ? clip(lead.source, 60) : null,
-    createdAt: day(lead.createdAt),
-  }
-}
-
-/**
- * @param {AuthUser} actor
- * @param {RefTable} refs
- * @param {{ ref: number }} args
- * @returns {Promise<Record<string, unknown> | Record<string, unknown>[]>}
- */
-async function getDeal(actor, refs, args) {
-  need(actor, 'read')
-  const row = resolve(refs, args.ref, ['deal'])
-  const deal = await deals.getById(actor, row.id)
-  return {
-    ref: args.ref,
-    type: 'deal',
-    title: clip(deal.title),
-    stage: deal.stageKey,
-    status: deal.status,
-    value: deal.value,
-    currency: deal.currency,
-    createdAt: day(deal.createdAt),
-  }
-}
-
-/**
- * @param {AuthUser} actor
- * @param {RefTable} refs
- * @param {{ ref: number }} args
- * @returns {Promise<Record<string, unknown> | Record<string, unknown>[]>}
- */
-async function listActivities(actor, refs, args) {
-  need(actor, 'read')
-  const row = resolve(refs, args.ref, ['lead', 'deal', 'contact', 'company'])
-  const { items } = await activities.list(actor, { page: 1, limit: 10, entityType: row.type, entityId: row.id })
-  return items.map((a) => ({
-    type: a.type,
-    title: clip(a.title),
-    status: a.status,
-    due: day(a.dueDate ?? a.startAt),
-  }))
-}
-
-/**
- * @param {AuthUser} actor
- * @returns {Promise<Record<string, unknown>>}
- */
-async function pipelineSummary(actor) {
-  need(actor, 'read')
-  const [{ stages }, groups] = await Promise.all([deals.pipelineOf(actor.orgId), stageGroups(actor.orgId)])
-  return {
-    stages: stages.map((s) => {
-      const mine = groups.filter((g) => g._id.stageKey === s.key)
-      return {
-        key: s.key,
-        name: clip(s.label, 60),
-        count: mine.reduce((n, g) => n + g.count, 0),
-        value: mine.map((g) => ({ currency: g._id.currency, total: g.value })),
-      }
-    }),
-  }
-}
+/** @typedef {import('./agentToolSupport.js').RecordType} RecordType */
+/** @typedef {import('./agentToolSupport.js').ToolOutcome} ToolOutcome */
 
 /**
  * Freezes a proposal. The target is checked now (it exists in the org and the user may change it) so an impossible
@@ -248,7 +55,7 @@ async function mustBeWritable(actor, type, id) {
 
 /**
  * @typedef {object} ToolContext
- * @property {RefTable} refs
+ * @property {import('./agentToolSupport.js').RefTable} refs
  * @property {import('mongoose').Types.ObjectId} [threadId]
  * @property {number} ttlMs
  * @property {string[]} proposed Filled with the ids of the actions this run created.

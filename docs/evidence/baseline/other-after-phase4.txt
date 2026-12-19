@@ -1,0 +1,4 @@
+Phase 4: frontend npm test: 76 files, 1019 passed. e2e:
+  52 passed (3.0m)
+pytest in AI/: 319 passed, 1 skipped
+frontend @ts-check files in src: 13 before, 24 after (api, lib, context, hooks)

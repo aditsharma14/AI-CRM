@@ -1,3 +1,4 @@
+// @ts-check
 // The shell's overlays (mobile drawer, account menu, notifications) are Radix, in a lazy chunk so the first load stays
 // small. They are navigation, so their first tap must not wait on a download: the chunk is requested once the page has
 // painted and the browser is idle, and again (a no-op once started) on the first sign that someone is about to use one.

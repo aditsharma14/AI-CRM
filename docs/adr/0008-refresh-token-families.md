@@ -13,11 +13,11 @@ refreshing at once would present the same token twice and look like theft.
   `/api/v1/auth`, stored hashed with its own `expiresAt`.
 - **Families.** A login starts one; `backend/src/services/authService.js::refresh` marks the presented token rotated and adds
   the next to the same family, with atomic updates.
-- **Grace.** A rotated token presented within `backend/src/services/authService.js::REFRESH_REUSE_GRACE_MS` (10 s) gets a
+- **Grace.** A rotated token presented within `backend/src/services/authSession.js::REFRESH_REUSE_GRACE_MS` (10 s) gets a
   sibling in the same family. Later, it revokes the whole family and logs one `refresh_token_reuse` warning with ids only.
 - **Logout** (`backend/src/services/authService.js::logout`) revokes the family. A password reset clears every token.
-- **Cap.** At most `backend/src/services/authService.js::MAX_REFRESH_FAMILIES` (10) families per user; a login that would
-  start an 11th revokes the oldest (`backend/src/services/authService.js::makeRoomForFamily`). A refresh is never capped.
+- **Cap.** At most `backend/src/services/authSession.js::MAX_REFRESH_FAMILIES` (10) families per user; a login that would
+  start an 11th revokes the oldest (`backend/src/services/authSession.js::makeRoomForFamily`). A refresh is never capped.
 - Every write prunes expired entries first.
 
 ## Alternatives rejected
