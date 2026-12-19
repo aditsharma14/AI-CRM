@@ -1,0 +1,25 @@
+2026-12-19T11:59:52Z	INFO	[vulndb] Need to update DB
+2026-12-19T11:59:52Z	INFO	[vulndb] Downloading vulnerability DB...
+2026-12-19T11:59:52Z	INFO	[vulndb] Downloading artifact...	repo="mirror.gcr.io/aquasec/trivy-db:2"
+2026-12-19T12:00:39Z	INFO	[vulndb] Artifact successfully downloaded	repo="mirror.gcr.io/aquasec/trivy-db:2"
+2026-12-19T12:00:39Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-12-19T12:00:39Z	INFO	[secret] Secret scanning is enabled
+2026-12-19T12:00:39Z	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
+2026-12-19T12:00:39Z	INFO	[secret] Please see https://trivy.dev/docs/v0.77/guide/scanner/secret#recommendation for faster secret detection
+2026-12-19T12:00:40Z	INFO	Detected OS	family="alpine" version="3.21.3"
+2026-12-19T12:00:40Z	INFO	[alpine] Detecting vulnerabilities...	os_version="3.21" repository="3.21" pkg_num=68
+2026-12-19T12:00:41Z	INFO	Number of language-specific files	num=0
+2026-12-19T12:00:41Z	WARN	This OS version is no longer supported by the distribution	family="alpine" version="3.21.3"
+2026-12-19T12:00:41Z	WARN	The vulnerability detection may be insufficient because security updates are not provided
+
+Report Summary
+
+┌──────────────────────────────────────┬────────┬─────────────────┬─────────┐
+│                Target                │  Type  │ Vulnerabilities │ Secrets │
+├──────────────────────────────────────┼────────┼─────────────────┼─────────┤
+│ nimbus-frontend:scan (alpine 3.21.3) │ alpine │        0        │    -    │
+└──────────────────────────────────────┴────────┴─────────────────┴─────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+

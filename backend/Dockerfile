@@ -1,4 +1,6 @@
 FROM node:24-alpine
+# Patch what the pinned base has since had fixes for (Trivy fails the build on fixed HIGH/CRITICAL findings, e.g. busybox).
+RUN apk upgrade --no-cache
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
