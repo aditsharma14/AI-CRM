@@ -10,7 +10,7 @@ Read this before changing anything. Overview: [readme.md](readme.md). History: [
  browser ───────────────────────────▶ Express API (backend/, :5000) ──read/write, queue AI jobs──▶ MongoDB
  (frontend/, Vite :5173 / nginx :8080)                                                   claim, lease │
                                      FastAPI AI service (AI/, :8000) ◀──X-Internal-Token── worker(s) (backend/src/worker.js)
-                                       ▲  │  └──▶ provider: fake | Ollama (local)     jobs: briefs, search-index updates
+                                       ▲  │  └──▶ provider: fake | Groq (free tier) → Ollama     jobs: briefs, search-index updates
                     chat: SSE, same token  │  └──▶ Qdrant (:6333, no host port): vectors, every search filtered by org
                    (Express → AI, ADR 0018)└── POST /api/v1/ai/chat streams the answer to the browser
 ```
@@ -59,7 +59,7 @@ Read this before changing anything. Overview: [readme.md](readme.md). History: [
 | [frontend/src/lib/](frontend/src/lib/) | `constants.js` (enums + permission mirror), `queryClient.js`, `utils.js` |
 | [frontend/src/layouts/](frontend/src/layouts/) | `AppLayout` (shell, nav, guest banner), `AuthLayout` |
 | [frontend/src/demo/](frontend/src/demo/) | Pages demo only (MSW handlers + seed); never in a normal build ([check-no-demo.mjs](frontend/scripts/check-no-demo.mjs)) |
-| [AI/app/](AI/app/) | FastAPI service: `lead_brief/` (models, prompt, validation, retry), `agent/` (planning step, strict tool arguments, fake policy), `scoring/` (JSON model loader, features), `providers/` (fake, ollama); evals in [AI/evals/](AI/evals/); training and notebooks in [AI/scoring/](AI/scoring/) and [AI/notebooks/](AI/notebooks/) |
+| [AI/app/](AI/app/) | FastAPI service: `lead_brief/` (models, prompt, validation, retry), `agent/` (planning step, strict tool arguments, fake policy), `scoring/` (JSON model loader, features), `providers/` (fake, groq, ollama, the fallback wrapper and the free-tier token bucket), `rag/` (local Hugging Face embedder and reranker through fastembed); evals in [AI/evals/](AI/evals/); training and notebooks in [AI/scoring/](AI/scoring/) and [AI/notebooks/](AI/notebooks/) |
 
 ## 3. API contract
 
@@ -192,7 +192,7 @@ cd backend  && npm install && npm run dev     # :5000, GET /health; `npm run wor
 cd frontend && npm install && npm run dev     # :5173, proxies /api → :5000
 cd frontend && npm run build                  # production bundle → frontend/dist
 cd AI && python -m venv .venv && .venv/Scripts/activate && pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000     # fake provider; AI_PROVIDER=ollama for a local model (docs/ai.md)
+uvicorn app.main:app --reload --port 8000     # fake provider; AI_PROVIDER=ollama or groq for a real model (docs/ai.md)
 docker compose up --build                     # client, api, worker, ai, mongo; :8080. See Docker below.
 ```
 
@@ -220,6 +220,7 @@ docker compose up --build                     # client, api, worker, ai, mongo; 
 | `QDRANT_API_KEY`, `APP_ENV` | AI | `APP_ENV=production`: a Qdrant URL and key are required; else no | yes (the `api-key` header on every Qdrant call; [ADR 0031](docs/adr/0031-production-on-one-arm-vm-compose-overlay-caddy-and-secured-datastores.md)) |
 | `PUBLIC_ORIGIN`, `MONGO_ROOT_PASSWORD`, `MONGO_APP_PASSWORD`, `MONGO_BACKUP_PASSWORD`, `MONGO_KEYFILE`, `OCI_BACKUP_BUCKET` | compose prod overlay, `deploy/` | all but the bucket (compose refuses without them) | yes (names in [deploy/.env.production.example](deploy/.env.production.example)) |
 | `AI_INTERNAL_TOKEN`, `AI_PROVIDER`, `OLLAMA_URL`, `OLLAMA_MODEL`, `AI_TIMEOUT_MS`, `AI_PRICE_*` | AI | token: yes | yes ([docs/ai.md](docs/ai.md)) |
+| `GROQ_API_KEY`, `GROQ_MODEL`, `GROQ_AGENT_MODEL`, `GROQ_RPM`, `GROQ_TPM`, `AI_FALLBACK_PROVIDER` (`none` or `ollama`, never `fake`), `AI_EMBEDDER` (`hf`), `RAG_RERANKER` (`hf-cross-encoder`), `HF_EMBED_MODEL`, `HF_RERANK_MODEL`, `RAG_MIN_SCORE` | AI | `AI_PROVIDER=groq`: the key (a free one; read from the environment only, never logged); the prod overlay requires it | yes (Groq with an Ollama fallback and local Hugging Face models: [ADR 0033](docs/adr/0033-real-ai-groq-with-an-ollama-fallback-and-local-hugging-face-models.md); `RAG_MIN_SCORE` defaults to the value measured for the chosen reranker) |
 
 Read in [backend/src/config/index.js](backend/src/config/index.js) (`GIT_COMMIT`: [app.js](backend/src/app.js)); listed in [backend/.env.example](backend/.env.example) and [AI/.env.example](AI/.env.example). The frontend reads none.
 

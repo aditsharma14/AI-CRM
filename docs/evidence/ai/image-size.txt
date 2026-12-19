@@ -1,0 +1,5 @@
+ai image size, same measure (docker images), 2026-12-19
+before (fake/ollama only, no fastembed): 395MB (ai-crm-ai:latest), 395MB (nimbus-ai:scan)
+after (fastembed + onnxruntime + two baked models): 899MB (nimbus-ai:phase3)
+uid: 10001
+models dir in image: 152M	/opt/models

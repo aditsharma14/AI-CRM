@@ -1,0 +1,9 @@
+ok   GROQ_API_KEY missing: refused, and named
+== what the overlay publishes and how it runs
+client 127.0.0.1:8080->8080
+ok   only 127.0.0.1:8080 is published
+ok   api and worker: NODE_ENV=production, TRUST_PROXY=2
+ok   every long-running service: restart, memory limit, log cap
+ok   mongo runs with a keyfile and auth
+ok   ai: groq, falling back to ollama, with the hf embedder and reranker
+config proofs passed

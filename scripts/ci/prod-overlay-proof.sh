@@ -8,12 +8,14 @@ MODE=${1:-config}
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"; if [ "$MODE" = boot ]; then docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file "$TMP.env" down -v >/dev/null 2>&1 || true; fi; rm -f "$TMP.env"' EXIT
 ENVF="$TMP.env"
-VARS="PUBLIC_ORIGIN JWT_ACCESS_SECRET LOGIN_THROTTLE_KEY AI_INTERNAL_TOKEN WEBHOOK_SECRET_KEY MONGO_ROOT_PASSWORD MONGO_APP_PASSWORD MONGO_BACKUP_PASSWORD MONGO_KEYFILE QDRANT_API_KEY"
+VARS="PUBLIC_ORIGIN JWT_ACCESS_SECRET LOGIN_THROTTLE_KEY AI_INTERNAL_TOKEN WEBHOOK_SECRET_KEY MONGO_ROOT_PASSWORD MONGO_APP_PASSWORD MONGO_BACKUP_PASSWORD MONGO_KEYFILE QDRANT_API_KEY GROQ_API_KEY"
 {
   echo "PUBLIC_ORIGIN=http://localhost:8080"
-  for v in JWT_ACCESS_SECRET LOGIN_THROTTLE_KEY AI_INTERNAL_TOKEN WEBHOOK_SECRET_KEY QDRANT_API_KEY; do echo "$v=$(openssl rand -hex 32)"; done
+  for v in JWT_ACCESS_SECRET LOGIN_THROTTLE_KEY AI_INTERNAL_TOKEN WEBHOOK_SECRET_KEY QDRANT_API_KEY GROQ_API_KEY; do echo "$v=$(openssl rand -hex 32)"; done
   for v in MONGO_ROOT_PASSWORD MONGO_APP_PASSWORD MONGO_BACKUP_PASSWORD; do echo "$v=$(openssl rand -hex 24)"; done
   echo "MONGO_KEYFILE=$(openssl rand -base64 756 | tr -d '\n')"
+  # The boot proof runs the fake provider: the smoke test sends a brief and a throwaway key would be refused by Groq.
+  echo "AI_PROVIDER=fake"; echo "AI_FALLBACK_PROVIDER=none"; echo "AI_EMBEDDER=fake"; echo "RAG_RERANKER=lexical"
 } > "$ENVF"
 P() { docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file "$ENVF" "$@"; }
 ok() { echo "ok   $*"; }
@@ -40,7 +42,7 @@ for s in api worker; do
   [ "$(jq -r ".services.$s.environment.TRUST_PROXY" "$TMP/rendered.json")" = 2 ] || fail "$s is not TRUST_PROXY=2"
 done
 ok "api and worker: NODE_ENV=production, TRUST_PROXY=2"
-for s in client api worker ai qdrant mongo; do
+for s in client api worker ai qdrant mongo ollama; do
   [ "$(jq -r ".services.$s.restart" "$TMP/rendered.json")" = unless-stopped ] || fail "$s has no restart: unless-stopped"
   [ "$(jq -r ".services.$s.deploy.resources.limits.memory // empty" "$TMP/rendered.json")" != "" ] || fail "$s has no memory limit"
   [ "$(jq -r ".services.$s.logging.options.\"max-size\" // empty" "$TMP/rendered.json")" != "" ] || fail "$s has no log cap"
@@ -48,15 +50,24 @@ done
 ok "every long-running service: restart, memory limit, log cap"
 [ "$(jq -r '.services.mongo.command | index("--keyFile") != null' "$TMP/rendered.json")" = true ] || fail "mongo has no --keyFile"
 ok "mongo runs with a keyfile and auth"
+# The defaults, as a real deployment gets them (the boot proof's fake-provider lines left out).
+grep -vE '^(AI_PROVIDER|AI_FALLBACK_PROVIDER|AI_EMBEDDER|RAG_RERANKER)=' "$ENVF" > "$TMP/real.env"
+docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file "$TMP/real.env" config --format json > "$TMP/real.json"
+for pair in AI_PROVIDER=groq AI_FALLBACK_PROVIDER=ollama AI_EMBEDDER=hf RAG_RERANKER=hf-cross-encoder; do
+  [ "$(jq -r ".services.ai.environment.${pair%%=*}" "$TMP/real.json")" = "${pair#*=}" ] || fail "ai is not ${pair}"
+done
+ok "ai: groq, falling back to ollama, with the hf embedder and reranker"
 [ "$MODE" = boot ] || { echo "config proofs passed"; exit 0; }
 
 echo "== boot the stack"
-P up -d --build --wait --wait-timeout 300 >"$TMP/up.log" 2>&1 || { cat "$TMP/up.log"; fail "the stack did not come up"; }
+# The services named here, plus what they depend on (ollama). `ollama-pull` (a 2 GB model download) is left out: nothing
+# depends on it, and a proof of the overlay should not need that download.
+P up -d --build --wait --wait-timeout 300 client api worker ai mongo qdrant >"$TMP/up.log" 2>&1 || { cat "$TMP/up.log"; fail "the stack did not come up"; }
 P ps --format 'table {{.Service}}\t{{.Status}}\t{{.Ports}}'
 node scripts/smoke.mjs http://127.0.0.1:8080 | tail -3
 
 echo "== no process runs as root (PID 1), and nothing but the client is bound on the host"
-for s in client api worker ai mongo qdrant; do
+for s in client api worker ai mongo qdrant ollama; do
   uid=$(docker exec "$(P ps -q $s)" sh -c "grep '^Uid:' /proc/1/status | cut -f2")
   echo "$s: uid $uid"; [ "$uid" != 0 ] || fail "$s runs as root"
   bound=$(docker inspect -f '{{range $p,$b := .NetworkSettings.Ports}}{{range $b}}{{.HostIp}}:{{.HostPort}} {{end}}{{end}}' "$(P ps -q $s)")

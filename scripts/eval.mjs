@@ -19,7 +19,7 @@ const args = process.argv.slice(2)
 const fromNpm = process.env.npm_config_provider
 if (!args.includes('--provider') && fromNpm && fromNpm !== 'true') args.unshift('--provider', fromNpm)
 // `npm run eval --provider ollama` leaves "ollama" as a bare argument.
-if (!args.includes('--provider') && ['fake', 'ollama'].includes(args[0])) args.unshift('--provider')
+if (!args.includes('--provider') && ['fake', 'ollama', 'groq'].includes(args[0])) args.unshift('--provider')
 
 // `--agent` runs the agent's golden set (AI/evals/agent) instead of the lead brief's.
 const agent = args.includes('--agent')

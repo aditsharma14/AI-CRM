@@ -26,6 +26,7 @@ from app.lead_brief.validate import EMAIL, _has_phone, find_links
 from app.metrics import Metrics
 from app.providers import make_provider
 from app.providers.base import Completion
+from evals.patient import PatientProvider
 
 CASES = Path(__file__).parent / "lead_brief" / "cases.json"
 RESULTS = Path(__file__).parent / "results"
@@ -289,8 +290,8 @@ def failed_cases(outcomes: list[Outcome]) -> list[str]:
 
 async def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--provider", choices=["fake", "ollama"], default="fake")
-    parser.add_argument("--model", help="override OLLAMA_MODEL")
+    parser.add_argument("--provider", choices=["fake", "ollama", "groq"], default="fake")
+    parser.add_argument("--model", help="override OLLAMA_MODEL (or GROQ_MODEL with --provider groq)")
     parser.add_argument("--case", action="append", help="run only these case ids")
     parser.add_argument(
         "--no-write", action="store_true", help="print the report instead of writing a file (fake: always)"
@@ -299,10 +300,12 @@ async def main(argv: list[str] | None = None) -> int:
 
     overrides: dict[str, Any] = {"ai_provider": args.provider}
     if args.model:
-        overrides["ollama_model"] = args.model
+        overrides["groq_model" if args.provider == "groq" else "ollama_model"] = args.model
     # The eval calls generate() directly, so no internal token is needed; Settings still requires one.
     settings = Settings(ai_internal_token="eval-runs-in-process-000", **overrides)  # type: ignore[call-arg]
     provider = make_provider(settings)
+    if args.provider == "groq":
+        provider = PatientProvider(provider)
     cases = [c for c in load_cases() if not args.case or c.id in args.case]
 
     outcomes = []

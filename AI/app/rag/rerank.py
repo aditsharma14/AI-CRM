@@ -2,7 +2,9 @@
 cross-encoder is a small local model, installed by hand (`pip install sentence-transformers`) and never required."""
 
 import asyncio
-from typing import Protocol
+import math
+from collections.abc import Callable
+from typing import Any, Protocol
 
 from app.config import Settings
 from app.rag.store import Hit
@@ -53,9 +55,37 @@ class CrossEncoderReranker:
         return [1 / (1 + math.exp(-float(r))) for r in raw]
 
 
+class HfCrossEncoderReranker:
+    """A small cross-encoder run by fastembed's ONNX runtime (no torch). Raw logits become 0..1 with a sigmoid, the
+    scale the lexical one and `rag_min_score` use. Loads on first use, in a worker thread."""
+
+    name = "hf-cross-encoder"
+
+    def __init__(self, model: str, model_factory: Callable[[], Any] | None = None) -> None:
+        self._model_name = model
+        self._factory = model_factory or self._load
+        self._model: Any = None
+
+    def _load(self) -> Any:
+        from fastembed.rerank.cross_encoder import TextCrossEncoder  # noqa: PLC0415
+
+        return TextCrossEncoder(model_name=self._model_name)
+
+    def _run(self, query: str, hits: list[Hit]) -> list[float]:
+        if self._model is None:
+            self._model = self._factory()
+        raw = self._model.rerank_pairs([(query, f"{h.title}\n{h.text}") for h in hits])
+        return [1 / (1 + math.exp(-max(-60.0, min(60.0, float(r))))) for r in raw]
+
+    async def score(self, query: str, hits: list[Hit]) -> list[float]:
+        if not hits:
+            return []
+        return await asyncio.to_thread(self._run, query, hits)
+
+
 def make_reranker(settings: Settings) -> Reranker:
-    return (
-        CrossEncoderReranker(settings.rag_cross_encoder_model)
-        if settings.rag_reranker == "cross-encoder"
-        else LexicalReranker()
-    )
+    if settings.rag_reranker == "cross-encoder":
+        return CrossEncoderReranker(settings.rag_cross_encoder_model)
+    if settings.rag_reranker == "hf-cross-encoder":
+        return HfCrossEncoderReranker(settings.hf_rerank_model)
+    return LexicalReranker()

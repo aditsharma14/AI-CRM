@@ -14,8 +14,9 @@ for arm64).
 ## 1. The VM
 
 - **Shape:** `VM.Standard.A1.Flex`, 4 OCPU and 24 GB (the Always Free allowance), Ubuntu 24.04 (aarch64), a 100 GB boot
-  volume. Memory limits in [docker-compose.prod.yml](../docker-compose.prod.yml) add up to 11.25 GB on purpose: room for
-  Ollama and the Hugging Face models that arrive with the real-AI phase.
+  volume. Memory limits in [docker-compose.prod.yml](../docker-compose.prod.yml) add up to 17.25 GB of the 24: the
+  `ollama` service (6 GB, the fallback model) and the `ai` service (4 GB, with the two Hugging Face models baked in) are
+  the big ones.
 - **Firewall, two layers, ports 80 and 443 only to the world.**
   1. The subnet's security list (or a network security group): ingress TCP 80 and 443 from `0.0.0.0/0`, and TCP 22
      **only from your own address**. Nothing else.
@@ -44,6 +45,12 @@ cp deploy/.env.production.example deploy/.env.production && chmod 600 deploy/.en
 Fill every name in `deploy/.env.production` with the command in its comment (`openssl rand -hex 32` and friends). The file
 is git-ignored and stays on the VM; **copy it to your password manager too**, because `WEBHOOK_SECRET_KEY` and the Mongo
 passwords cannot be recovered from the running stack. `PUBLIC_ORIGIN` must be the `https://` address visitors use.
+
+`GROQ_API_KEY` is a free key from console.groq.com (no card). Without it compose refuses to render, because the AI
+service answers with Groq and falls back to Ollama on this VM when Groq is rate limited, slow or down
+([ADR 0033](adr/0033-real-ai-groq-with-an-ollama-fallback-and-local-hugging-face-models.md)). The first `up` also
+pulls the fallback model once (`ollama-pull`, about 2 GB), so it needs the network for that download and takes longer.
+The Hugging Face models are already inside the `ai` image.
 
 ## 4. First boot
 

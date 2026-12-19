@@ -19,21 +19,21 @@ One box per task of the [plan](plan.md); ticked with the commit subject when fin
 - [x] e2e: each demo role
 - [x] Docker stack really seeded; counts saved under docs/evidence/
 - [x] readme Live demo, ADR 0032, CLAUDE.md section 6, deploy env names, OWNER-TASKS
-- [ ] Phase 2 gates green, pushed, CI and Security green
+- [x] Phase 2 gates green, pushed, CI and Security green (e3dd890; CI 50494724988, Security 50494724998)
 
 ## Phase 3
 
-- [ ] Groq provider (complete, agent_step, stream_chat), errors, token bucket; models pinned from /models
-- [ ] Fallback chain with metric and log; production refuses fake
-- [ ] fastembed embedder and reranker; models baked at build; image sizes before and after
-- [ ] Per-embedder Qdrant collections and switch-over test
-- [ ] Privacy test on the Groq bundle; security.md and ai.md
-- [ ] Evals on fake and ollama saved; groq if key present
-- [ ] Weekly eval workflow
-- [ ] AI coverage at least 95%, then add the gate
-- [ ] Prod overlay: groq, ollama service, hf; images, trivy, arm64 re-run
-- [ ] ADR 0033, CLAUDE.md section 1 and 6, docs, WORKLOG
-- [ ] Phase 3 gates green, pushed, CI and Security green
+- [x] Groq provider (complete, agent_step, stream_chat), errors, token bucket; models pinned from /models
+- [x] Fallback chain with metric and log; production refuses fake
+- [x] fastembed embedder and reranker; models baked at build; image sizes before and after
+- [x] Per-embedder Qdrant collections and switch-over test
+- [x] Privacy test on the Groq bundle; security.md and ai.md
+- [x] Evals on fake and ollama saved; groq if key present
+- [x] Weekly eval workflow
+- [x] AI coverage at least 95%, then add the gate
+- [x] Prod overlay: groq, ollama service, hf; images, trivy, arm64 re-run
+- [x] ADR 0033, CLAUDE.md section 1 and 6, docs, WORKLOG
+- [x] Phase 3 gates green, pushed, CI and Security green
 
 ## Phase 4
 

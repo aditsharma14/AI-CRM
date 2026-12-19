@@ -69,6 +69,27 @@ The chat's tools and confirm cards ([ADR 0025](adr/0025-agent-plans-in-ai-execut
 | Personal data in what the model sees | Tool results are titles, statuses, values and refs: no emails, phones, user names or ids | [agent.test.js](../backend/tests/agent.test.js) ("a tool result goes to the AI service as the minimal bundle…") |
 | A tampered or leaking lead-score model | JSON with a sha256, refused on mismatch; features are counts and ages, an outcome column is refused by the request model and the loader | [test_scoring.py](../AI/tests/test_scoring.py), [lead-score.test.js](../backend/tests/lead-score.test.js) |
 
+## Hosted model: data flow and the DPDP Act
+
+With `AI_PROVIDER=groq` ([ADR 0033](adr/0033-real-ai-groq-with-an-ollama-fallback-and-local-hugging-face-models.md)) a
+lead brief or a chat question goes to Groq over HTTPS. This is the only place tenant data leaves the deployment.
+
+| What | Detail | Proof |
+|---|---|---|
+| What is sent | The minimal bundle only: the lead's name, company, website, status, score, source, dates; up to 20 history items (id, kind, type, title, text, date, status); the chat question and the retrieved titles and text. No email, phone, user name, organisation id or other id | [test_groq_privacy.py](../AI/tests/test_groq_privacy.py) (an extra field is a 422 and nothing is sent), [ai.md](ai.md#what-leaves-the-api) |
+| The key | `GROQ_API_KEY`, environment only; in the `Authorization` header and nowhere else (no log line, error message, response or trace) | [test_groq.py](../AI/tests/test_groq.py) ("test_no_error_message_ever_contains_the_key_or_the_request"), [gitleaks in security.yml](../.github/workflows/security.yml) |
+| Search | Embedding and reranking run inside the AI container (local ONNX models baked into the image, `HF_HUB_OFFLINE=1`): record text is never sent anywhere for search | [image-offline-embed.txt](evidence/ai/image-offline-embed.txt) |
+| Fallback | When Groq is rate limited, slow or down, the same bundle goes to Ollama on the same VM instead; nothing else changes | [test_fallback.py](../AI/tests/test_fallback.py) |
+| Choosing not to send | `AI_PROVIDER=ollama` keeps everything on the machine | [ai.md](ai.md#providers-and-the-model) |
+
+**DPDP Act 2023 (India), what this means for an operator.** Sending a lead's name, company and notes to Groq is
+disclosure of personal data to a processor outside India, so the operator (the data fiduciary) should: tell users in the
+privacy notice that AI features are processed by a hosted model provider; check Groq's current data-processing terms and
+retention for the account in use (not verified from Groq's pages for this document, which only checked its API limits and
+model list); keep real customer data out of a demo (the demo's data is synthetic: [ADR 0032](adr/0032-a-seeded-demo-mode-read-only-where-it-matters-reset-every-night.md));
+and switch AI off (`AI_ENABLED=false`) or use Ollama only where the notice cannot be given. This is an engineering
+note, not legal advice.
+
 ## Supply chain and CI scans
 
 The decisions behind this section: [ADR 0010](adr/0010-hardening-and-security-scans.md); all ADRs: [index](adr/README.md).

@@ -28,3 +28,37 @@ jobs:
           echo "MONGO_TOOLS_DIR=$RUNNER_TEMP/mongodb-database-tools-ubuntu2204-x86_64-100.10.0/bin" >> "$GITHUB_ENV"
       - run: npx vitest run tests/backup.test.js
         working-directory: backend
+
+  # The real-model evals (ADR 0033): the lead brief and the agent against Groq's free tier. It needs the repository secret
+  # GROQ_API_KEY; without it every step is skipped and the job is green, so a fork or an unconfigured repo is not red.
+  # The results are uploaded as an artifact, never committed by CI: copy a run you want to keep into AI/evals/results/.
+  groq-evals:
+    runs-on: ubuntu-latest
+    env:
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+    defaults:
+      run:
+        working-directory: AI
+    steps:
+      - name: Skip when there is no key
+        if: env.GROQ_API_KEY == ''
+        run: echo "GROQ_API_KEY is not set; the Groq evals are skipped."
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        if: env.GROQ_API_KEY != ''
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        if: env.GROQ_API_KEY != ''
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: AI/requirements-dev.txt
+      - if: env.GROQ_API_KEY != ''
+        run: pip install -r requirements-dev.txt
+      - if: env.GROQ_API_KEY != ''
+        run: python -m evals.run --provider groq
+      - if: env.GROQ_API_KEY != ''
+        run: python -m evals.agent.run --provider groq
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: env.GROQ_API_KEY != ''
+        with:
+          name: groq-evals
+          path: AI/evals/results/

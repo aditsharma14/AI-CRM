@@ -15,7 +15,7 @@ Done items move to the table at the bottom.
 | 6 | Optional: add the repository secrets `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS` (and the variable `DEPLOY_PATH`) to turn on deploys from GitHub | auto deploy | [deploy-ssh.yml](../.github/workflows/deploy-ssh.yml) |
 | 7 | Set the repository variable `DEPLOY_URL` to the https address | uptime probe | [uptime.yml](../.github/workflows/uptime.yml) |
 | 8 | Optional: add the two new CI jobs (`prod-overlay`, `arm64`) to the required checks in the repository ruleset once they have been green for a while | CI gate | [ci.md](ci.md) |
-| 9 | `GROQ_API_KEY` for the real-AI phase: put it in `AI/.env` locally and, for deploys, in `deploy/.env.production` (a free key; never committed) | Phase 3 | [ai.md](ai.md) |
+| 9 | `GROQ_API_KEY` in `deploy/.env.production` on the VM (a free key; the production overlay refuses to start without it), and optionally as the repository secret `GROQ_API_KEY` so the weekly Groq evals run. It is already in `AI/.env` locally | the live demo with real AI | [deploy.md §3](deploy.md#3-the-code-and-the-secrets), [ai.md](ai.md#groq-the-hosted-provider-free-tier-and-the-fallback) |
 | 10 | For the hosted demo: set `DEMO_MODE=true`, `DEMO_SEED_ALLOWED=true` and the seven `DEMO_PASSWORD_*` values in `deploy/.env.production`, run `docker compose … exec api node scripts/seed-demo.js` once, then put the public URL in the readme's "hosted demo" section | the live demo | [ADR 0032](adr/0032-a-seeded-demo-mode-read-only-where-it-matters-reset-every-night.md) |
 
 ## Done

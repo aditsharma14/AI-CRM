@@ -104,6 +104,13 @@ services:
       # The search index for the chat (ADR 0016): the AI service's own store, never MongoDB.
       QDRANT_URL: http://qdrant:6333
       AI_EMBEDDER: ${AI_EMBEDDER:-fake}
+      RAG_RERANKER: ${RAG_RERANKER:-lexical}
+      # Real models (ADR 0033): AI_PROVIDER=groq needs GROQ_API_KEY; AI_FALLBACK_PROVIDER=ollama takes over when Groq
+      # is rate limited, slow or down. The key comes from the environment (or AI/.env), never from this file.
+      AI_FALLBACK_PROVIDER: ${AI_FALLBACK_PROVIDER:-none}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-20b}
+      GROQ_AGENT_MODEL: ${GROQ_AGENT_MODEL:-openai/gpt-oss-120b}
       AI_METRICS_HOST: 0.0.0.0
       OTEL_ENABLED: ${OTEL_ENABLED:-false}
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318

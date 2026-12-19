@@ -54,7 +54,7 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: ruff check .
       - run: ruff format --check .
-      - run: pytest
+      - run: pytest --cov=app --cov-fail-under=95
 
   backend:
     runs-on: ubuntu-latest

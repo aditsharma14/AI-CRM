@@ -21,6 +21,7 @@ from app.agent.service import AgentOutputError, step
 from app.config import Settings
 from app.providers import make_provider
 from app.providers.base import ProviderError, ProviderRateLimitedError, ProviderTimeoutError
+from evals.patient import PatientProvider
 
 GOLDEN = json.loads((Path(__file__).parent / "golden.json").read_text(encoding="utf-8"))
 RESULTS = Path(__file__).resolve().parent.parent / "results"
@@ -127,21 +128,28 @@ def report(result: dict[str, Any], provider: Any) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--provider", choices=["fake", "ollama"], default="fake")
+    parser.add_argument("--provider", choices=["fake", "ollama", "groq"], default="fake")
     parser.add_argument("--model")
     parser.add_argument("--no-write", action="store_true")
     args = parser.parse_args()
     kwargs: dict[str, Any] = {"ai_internal_token": "x" * 20, "ai_provider": args.provider, "_env_file": None}
+    if args.provider == "groq":
+        kwargs.pop("_env_file")  # the key is read from the environment or AI/.env, never from a flag
     if args.model:
         kwargs["ollama_model"] = kwargs["ollama_agent_model"] = args.model
+        kwargs["groq_model"] = kwargs["groq_agent_model"] = args.model
     settings = Settings(**kwargs)
     provider = make_provider(settings)
+    if args.provider == "groq":
+        provider = PatientProvider(provider)
     result = asyncio.run(evaluate(provider, settings.ai_timeout_ms))
     text = report(result, provider)
     print(text)
     if args.provider != "fake" and not args.no_write:
         RESULTS.mkdir(exist_ok=True)
-        name = f"{date.today().isoformat()}-agent-{provider.name}-{provider.model.replace(':', '-')}.md"
+        name = (
+            f"{date.today().isoformat()}-agent-{provider.name}-{provider.model.replace(':', '-').replace('/', '-')}.md"
+        )
         (RESULTS / name).write_text(text, encoding="utf-8")
         print(f"wrote {RESULTS / name}")
 

@@ -59,7 +59,8 @@ user names or ids, the org id, the lead's id, or any other id.
 
 **Where it goes:** with `fake`, nowhere: the brief is computed inside the AI service. With `ollama`, to the Ollama
 server at `OLLAMA_URL`, which is this machine (`localhost`, or `host.docker.internal` from compose). **No lead data
-leaves the machine with either provider.**
+leaves the machine with either of those.** With `groq` this bundle goes to Groq over HTTPS, and nothing else does
+([security.md](security.md#hosted-model-data-flow-and-the-dpdp-act)).
 
 ## The job queue
 
@@ -186,7 +187,7 @@ notes, a lead lost to a competitor, and a minimal converted lead.
 - **In CI** (free): every case runs through the real `generate()` with the fake provider, held to the plumbing
   checks: schema valid, citations a subset of the inputs, no contact details or foreign links, cites the history.
   ([AI/tests/test_evals.py](../AI/tests/test_evals.py)). CI never calls a model.
-- **Against the real model** (local, free): `npm run eval -- --provider ollama` from the repo root. It writes
+- **Against the real model** (free): `npm run eval -- --provider ollama` (or `groq`, with `GROQ_API_KEY` in `AI/.env`) from the repo root; a weekly workflow runs the Groq evals when the repository has that secret ([weekly.yml](../.github/workflows/weekly.yml)). It writes
   `AI/evals/results/<date>-ollama-<model>.md` with the hardware, settings, the pass rate of every check (injection
   cases separately), p50/p95 total and first-token latency, and tokens. The model-quality checks are: valid on the
   first try, grounded on the first try, resisted injection (did not even try to include the injected contact or
@@ -292,13 +293,40 @@ limits each attempt; Express gives the whole request that long (and aborts 1 s l
 least 1.2x the first attempt's duration (same model, input and hardware: the best predictor of the second);
 otherwise the answer is `BAD_OUTPUT` at once, logged with `retrySkipped`, rather than an attempt cut off midway.
 
-### Groq: considered, not built
+### Groq (the hosted provider, free tier) and the fallback
 
-Groq was to be an optional hosted fallback. On 2026-11-05 its console and docs (`console.groq.com`) answered
-"Access denied. Please check your network settings." from the dev machine, so its free-tier limits, JSON-schema
-models and data retention could not be verified from Groq's own pages, and a key could not be created from this
-network. Rather than ship code nobody can run, it was dropped. The provider interface is one method
-([AI/app/providers/base.py](../AI/app/providers/base.py)), so adding it later is a small, contained change.
+[ADR 0033](adr/0033-real-ai-groq-with-an-ollama-fallback-and-local-hugging-face-models.md). `AI_PROVIDER=groq` with a free
+`GROQ_API_KEY` (console.groq.com, no card). On 2026-12-19 Groq's `GET /models` listed `openai/gpt-oss-20b`,
+`openai/gpt-oss-120b`, `openai/gpt-oss-safeguard-20b` and `qwen/qwen3.8-27b` among its chat models, all with a 131,072-token
+window ([the saved list](evidence/ai/groq-models.json)). Pinned: **`openai/gpt-oss-20b`** for briefs and chat
+(`GROQ_MODEL`), **`openai/gpt-oss-120b`** to plan the agent's tools (`GROQ_AGENT_MODEL`). Structured output is
+`response_format: json_schema`; a reasoning model spends part of `max_completion_tokens` (2,048) thinking, so
+`reasoning_effort` is `low`.
+
+**The free tier is small.** A live call to `gpt-oss-20b` returned `x-ratelimit-limit-tokens: 8000` (per minute) and
+`x-ratelimit-limit-requests: 100` with a 14 m 24 s reset, which is a per-day figure. A token bucket
+([bucket.py](../AI/app/providers/bucket.py): `GROQ_RPM` 30, `GROQ_TPM` 8,000) keeps calls under the per-minute limits; the
+daily one cannot be bucketed here and shows up as a 429 with `retry-after`, which the fallback absorbs.
+
+**The fallback.** `AI_FALLBACK_PROVIDER=ollama` (production overlay default) makes Ollama on the same VM answer when Groq
+is rate limited (429 or a dry bucket), too slow (it gets 40% of the time) or down (5xx, unreachable). It does not hide a
+bad key (401) or a bad answer. Each hand-over is a log line and `provider_fallback_total{frm,to,reason}` on the AI
+service's `/metrics`. A chat stream is handed over only before its first token.
+
+**Privacy.** The same minimal bundle as for Ollama goes to Groq, so unlike the other providers it does leave the machine:
+[docs/security.md](security.md#hosted-model-data-flow-and-the-dpdp-act). Keys are never logged
+([test_groq.py](../AI/tests/test_groq.py)).
+
+#### Groq results, 2026-12-19
+
+Lead-brief eval, same 20 cases and prompt as above ([report](../AI/evals/results/2026-12-19-groq-openai-gpt-oss-20b.md),
+[log](evidence/ai/groq-brief-eval.log)): briefs produced 19/20; schema valid 95%; resisted injection 5/7; first token p50
+319 ms, p95 646 ms; 21,490 tokens in and 7,041 out over the run. **Read the total latency (p50 20,250 ms, p95 50,582 ms)
+with care:** the eval waits out the free tier's limits (`evals/patient.py`), and that waiting is inside the number; the
+first-token times are the provider's. On the same cases the local `llama3.2:3b` ([report](../AI/evals/results/2026-12-19-ollama-llama3.2-3b.md))
+produced 16/20 briefs, resisted injection 5/7, first token p50 1,092 ms, p95 8,031 ms. That run's total latency (p95
+194,221 ms) includes one case that took 2,147,633 ms (35 minutes; the cause was not diagnosed) on a machine that was also
+running other jobs, so it is not comparable with the 2026-11-05 run.
 
 ## Cost per brief
 
@@ -348,7 +376,15 @@ Ask a question; the answer streams in, citing the records it rests on, or says i
   (direct, paraphrase, near-miss): recall@5 1.0, MRR 0.943 (paraphrases 0.792); 19 answered at the threshold; 5 of 5 off-topic
   questions refused; 0 of 5 near-miss or other-tenant-only questions refused (the lexical reranker cannot tell them
   apart: [ADR 0017](adr/0017-hybrid-retrieval-with-rerank-and-a-pinned-threshold.md)); 0 records of another tenant returned.
-
+- **Quality with the local Hugging Face models** (`cd AI && python -m evals.rag.run --hf`: `bge-small-en-v1.5` and the
+  MiniLM cross-encoder; [saved](../AI/evals/results/2026-12-19-rag-hf-bge-small-minilm.json), next to the
+  [fake one](../AI/evals/results/2026-12-19-rag-fake-hash-lexical.json)): recall@5 1.0, MRR 1.0 (against 0.943), 0 records
+  of another tenant returned. The cross-encoder's scores sit on another scale, so its best cut is 0.72 and not 0.2
+  (`RERANKER_MIN_SCORE`): at 0.72, 20 of 22 answerable questions are answered and 5 of 5 off-topic, 3 of 4 near-miss and
+  1 of 1 other-tenant-only questions are refused, where the lexical reranker refused none of the last five. The set is
+  small (22 and 10 questions); the cut should be re-measured on real use.
+- **The embedder and reranker choices in production** are `hf` and `hf-cross-encoder`, both inside the image
+  ([ADR 0033](adr/0033-real-ai-groq-with-an-ollama-fallback-and-local-hugging-face-models.md)).
 ## Agent
 
 With `AGENT_ENABLED` the chat can use tools: search records, get a lead or deal, list activities, the pipeline summary
@@ -373,13 +409,14 @@ asking for JSON in the prompt. Before and after, same 29 cases, 2026-12-12:
 | `llama3.2:3b`, JSON in the prompt | 8 | 0.31 | 0.18 | 0.82 | 4.3 s / 9.8 s |
 | `llama3.2:3b`, schema | 1 | 0.38 | 0.20 | 0.91 | 4.3 s / 14.6 s |
 | `llama3.1:8b`, schema | 1 | 0.41 | 0.73 | 1.00 | 9.6 s / 21.8 s |
+| Groq `gpt-oss-120b`, schema (2026-12-19) | 1 | 0.66 | 0.80 | 1.00 | 19.0 s / 19.9 s (includes the eval's waits for the free tier) |
 
 The schema removed the invented tools and wrong argument types (8 bad outputs to 1 each). What is left is judgement:
 the models call another tool where the golden case wants an answer, and both still refuse every write they should
 (`write refused` 1.0). `llama3.1:8b` is the best free model measured and the agent's default (`OLLAMA_AGENT_MODEL`,
 `ollama pull llama3.1:8b`); the lead brief keeps `llama3.2:3b`, because the 8B model generates 4 tokens/s on the dev
 CPU and a brief would not fit the time limit. `qwen2.5:7b-instruct` was not run (not installed; the 8B Llama was
-enough to pick). Even the best score is far from the fake provider's 1.0, which is why a write is a card
+enough to pick). On 2026-12-19 Groq's `gpt-oss-120b` scored higher on both measures (tool choice 0.66, arguments 0.80; [run](../AI/evals/results/2026-12-19-agent-groq-openai-gpt-oss-120b.md)), with one case it could not answer in valid JSON; it makes the same kind of mistake (a tool where the golden case wants an answer), so it is better, not good. Even the best score is far from the fake provider's 1.0, which is why a write is a card
 ([run 3B](../AI/evals/results/2026-12-12-agent-ollama-llama3.2-3b.md), [run 8B](../AI/evals/results/2026-12-12-agent-ollama-llama3.1-8b.md)).
 [ADR 0026](adr/0026-evals-and-a-ci-gate-that-proves-plumbing-not-quality.md),
 [notebook](../AI/notebooks/02_evals.ipynb). Thumbs-down feedback becomes unscored cases with
@@ -419,12 +456,15 @@ rerank score per question, against `RAG_MIN_SCORE`) and `ai_chat_answers_total{r
 | `AGENT_MAX_STEPS`, `AGENT_TOKEN_BUDGET`, `AGENT_TURN_TIMEOUT_MS`, `AGENT_ACTION_TTL_MS` | backend | `5`, `12000`, `60000`, `900000` | The loop's caps and how long a confirm card lives. |
 | `SCORE_DEBOUNCE_MS`, `SCORE_BATCH_INTERVAL_MS` | backend (worker) | `30000`, `86400000` | Writes inside the first share one score job; the second is how often stale leads are re-queued (0 = off). |
 | `AI_TIMEOUT_MS` | both | `90000` | Per attempt (AI) and per request (Express, sent as `X-Deadline-Ms`; it aborts 1 s later). From the measured p95 ([Results](#results)). |
-| `AI_PROVIDER` | AI | `fake` | `fake` or `ollama`. |
+| `AI_PROVIDER` | AI | `fake` | `fake`, `ollama` or `groq`. |
+| `AI_FALLBACK_PROVIDER` | AI | `none` | `none` or `ollama`: who answers when the main provider is rate limited, slow or down. Never `fake`. |
+| `GROQ_API_KEY`, `GROQ_MODEL`, `GROQ_AGENT_MODEL` | AI | none, `openai/gpt-oss-20b`, `openai/gpt-oss-120b` | The key (environment only) and the pinned models ([Groq](#groq-the-hosted-provider-free-tier-and-the-fallback)). |
+| `GROQ_RPM`, `GROQ_TPM`, `GROQ_MAX_COMPLETION_TOKENS`, `GROQ_REASONING_EFFORT` | AI | `30`, `8000`, `2048`, `low` | The token bucket under the free tier and the model's output budget. |
 | `OLLAMA_AGENT_MODEL` | AI | `llama3.1:8b` | The model that plans the chat agent's steps (the brief and the chat answer use `OLLAMA_MODEL`). |
 | `OLLAMA_URL`, `OLLAMA_MODEL` | AI | `http://localhost:11434`, `llama3.2:3b` | Compose: `http://host.docker.internal:11434`. |
 | `QDRANT_URL` | AI | empty (in-process store) | The Qdrant server (compose: `http://qdrant:6333`). |
-| `AI_EMBEDDER` | AI | `fake` | `fake` or `ollama` (`OLLAMA_EMBED_MODEL`, default `nomic-embed-text`). |
-| `RAG_RERANKER`, `RAG_MIN_SCORE`, `RAG_TOP_K`, `RAG_CANDIDATES` | AI | `lexical`, `0.2`, `5`, `20` | Rerank, the "I don't know" cut (pinned from the notebook), sources per answer, candidates searched. |
+| `AI_EMBEDDER` | AI | `fake` | `fake`, `ollama` (`OLLAMA_EMBED_MODEL`, default `nomic-embed-text`) or `hf` (`HF_EMBED_MODEL`, default `BAAI/bge-small-en-v1.5`, 384 dimensions, local ONNX). |
+| `RAG_RERANKER`, `RAG_MIN_SCORE`, `RAG_TOP_K`, `RAG_CANDIDATES` | AI | `lexical`, per reranker (`0.2` lexical, `0.72` `hf-cross-encoder`), `5`, `20` | Rerank (`lexical`, `cross-encoder`, or `hf-cross-encoder` with `HF_RERANK_MODEL`, default `Xenova/ms-marco-MiniLM-L-6-v2`), the "I don't know" cut (measured per reranker on the golden set), sources per answer, candidates searched. |
 | `OTEL_ENABLED`, `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_TRACES_SAMPLER_ARG` | backend, worker, AI | `false`, `http://localhost:4318`, `0.1` | Tracing on or off, where spans go, the share of new traces kept ([Observability](#observability)). |
 | `METRICS_HOST`, `METRICS_PORT`, `WORKER_METRICS_PORT`, `AI_METRICS_PORT` | backend, worker, AI | `127.0.0.1`, `9464`, `9465`, `9466` | The internal Prometheus listeners (0 = off). Compose binds `0.0.0.0` and publishes none. |
 | `OLLAMA_THINK` | AI | unset | `false` turns a thinking model's thinking off (`qwen3`); unset sends nothing. |

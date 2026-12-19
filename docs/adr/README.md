@@ -43,3 +43,4 @@ table below ([checker](../../scripts/ci/check-doc-links.mjs)). The system as a w
 | [0030](0030-testing-strategy-property-mutation-fuzz-and-chaos.md) | Testing beyond examples: property tests, mutation runs, API fuzzing and chaos (phase 10) | Operations |
 | [0031](0031-production-on-one-arm-vm-compose-overlay-caddy-and-secured-datastores.md) | Production on one ARM VM: a compose overlay, Caddy, and secured datastores (97-98 plan, phase 1) | Operations, Security |
 | [0032](0032-a-seeded-demo-mode-read-only-where-it-matters-reset-every-night.md) | A seeded demo mode: read-only where it matters, reset every night (97-98 plan, phase 2) | Operations, Security |
+| [0033](0033-real-ai-groq-with-an-ollama-fallback-and-local-hugging-face-models.md) | Real AI: Groq with an Ollama fallback, and local Hugging Face models (97-98 plan, phase 3) | AI, Operations |

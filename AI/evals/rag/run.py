@@ -3,10 +3,11 @@ The notebook (notebooks/01_rag.ipynb) calls these functions; tests/test_rag_eval
 
 import asyncio
 import json
+import sys
 from pathlib import Path
 
-from app.rag.embeddings import HashEmbedder
-from app.rag.rerank import LexicalReranker
+from app.rag.embeddings import Embedder, HashEmbedder
+from app.rag.rerank import LexicalReranker, Reranker
 from app.rag.retrieve import retrieve
 from app.rag.store import Store
 from app.rag.text import chunk
@@ -15,8 +16,8 @@ GOLDEN = json.loads((Path(__file__).parent / "golden.json").read_text(encoding="
 ORG, OTHER_ORG = "golden-org", "other-org"
 
 
-async def build_store() -> Store:
-    embedder = HashEmbedder()
+async def build_store(embedder: Embedder | None = None) -> Store:
+    embedder = embedder or HashEmbedder()
     store = Store("", embedder.id, embedder.dim)
     # A second tenant holds the same records, plus look-alikes of its own (`other_org_records`): none may ever surface.
     for org, records in ((ORG, GOLDEN["records"]), (OTHER_ORG, GOLDEN["records"] + GOLDEN["other_org_records"])):
@@ -34,8 +35,9 @@ async def build_store() -> Store:
     return store
 
 
-async def evaluate() -> dict:
-    embedder, reranker, store = HashEmbedder(), LexicalReranker(), await build_store()
+async def evaluate(embedder: Embedder | None = None, reranker: Reranker | None = None) -> dict:
+    embedder, reranker = embedder or HashEmbedder(), reranker or LexicalReranker()
+    store = await build_store(embedder)
     own_ids = {r["id"] for r in GOLDEN["records"]}
     leaks = 0
 
@@ -102,4 +104,13 @@ def run() -> dict:
 
 
 if __name__ == "__main__":
-    print(json.dumps(run(), indent=2))
+    # `python -m evals.rag.run --hf` measures the local Hugging Face models on the same golden set (docs/ai.md).
+    if "--hf" in sys.argv:
+        from app.config import Settings
+        from app.rag.embeddings import make_embedder
+        from app.rag.rerank import make_reranker
+
+        s = Settings(ai_internal_token="x" * 20, ai_embedder="hf", rag_reranker="hf-cross-encoder", _env_file=None)  # type: ignore[call-arg]
+        print(json.dumps(asyncio.run(evaluate(make_embedder(s), make_reranker(s))), indent=2))
+    else:
+        print(json.dumps(run(), indent=2))

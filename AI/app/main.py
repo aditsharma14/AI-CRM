@@ -52,11 +52,14 @@ def create_app(
 ) -> FastAPI:
     """Builds the app; tests pass their own settings and provider instead of reading the environment."""
     settings = settings or get_settings()
-    provider = provider or make_provider(settings)
+    metrics = Metrics()
+    provider = provider or make_provider(
+        settings,
+        on_fallback=lambda frm, to, reason: metrics.inc("provider_fallback_total", frm=frm, to=to, reason=reason),
+    )
     embedder = embedder or make_embedder(settings)
     store = store or Store(settings.qdrant_url, embedder.id, embedder.dim, settings.qdrant_api_key.get_secret_value())
     reranker = reranker or make_reranker(settings)
-    metrics = Metrics()
     ai_metrics = AiMetrics()
     logging.getLogger("app").setLevel(logging.INFO)
     app = FastAPI(title="Nimbus CRM AI service", docs_url=None, redoc_url=None, openapi_url=None)

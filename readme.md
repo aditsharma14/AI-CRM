@@ -100,6 +100,12 @@ AI_PROVIDER=ollama docker compose up --build
 The brief is then written by the local model; no lead data leaves your machine. On a CPU a brief takes a while
 (the card says so). Measure it with `npm run eval -- --provider ollama` ([docs/ai.md](docs/ai.md#evals)).
 
+Or use Groq's free tier for speed: `AI_PROVIDER=groq` with a free `GROQ_API_KEY` in `AI/.env`, and
+`AI_FALLBACK_PROVIDER=ollama` so a rate limit or an outage falls back to the local model. The brief's minimal bundle then
+leaves your machine (what and why: [docs/security.md](docs/security.md#hosted-model-data-flow-and-the-dpdp-act)).
+Search for the chat can use two small local models with `AI_EMBEDDER=hf` and `RAG_RERANKER=hf-cross-encoder`
+([ADR 0033](docs/adr/0033-real-ai-groq-with-an-ollama-fallback-and-local-hugging-face-models.md)).
+
 ### Traces, metrics and dashboards (optional)
 
 ```bash
@@ -146,7 +152,8 @@ pytest                     # the tests and the eval cases on the fake provider
 - `backend/.env.example` — every variable the API reads: Mongo URI, JWT secret and TTLs, CORS
   origin, `TRUST_PROXY`, `EMAIL_ENABLED`, rate limits, log level, `GIT_COMMIT`.
 - `AI/.env.example` — the shared `AI_INTERNAL_TOKEN` (also in `backend/.env` with `AI_ENABLED=true`), the provider
-  (`fake` or `ollama`), the Ollama URL and model, the time limit. No API keys: nothing here is paid.
+  (`fake`, `ollama` or `groq`), the fallback, the Ollama URL and model, the time limit. The one key is Groq's, and it is
+  free (no card); nothing here is paid.
 - The frontend needs none: it always calls same-origin `/api/v1`.
 
 ## Auth model

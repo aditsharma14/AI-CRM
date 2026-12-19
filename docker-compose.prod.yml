@@ -65,9 +65,73 @@ services:
       APP_ENV: production
       AI_INTERNAL_TOKEN: ${AI_INTERNAL_TOKEN:?set AI_INTERNAL_TOKEN}
       QDRANT_API_KEY: ${QDRANT_API_KEY:?set QDRANT_API_KEY}
+      # Real AI (ADR 0033): Groq's free tier, Ollama on this VM when Groq is rate limited, slow or down, and the local
+      # Hugging Face models (baked into the image) for search. The fake provider is never the fallback.
+      # Overridable only so a proof of the overlay (scripts/ci/prod-overlay-proof.sh) can run on the fake provider.
+      AI_PROVIDER: ${AI_PROVIDER:-groq}
+      AI_FALLBACK_PROVIDER: ${AI_FALLBACK_PROVIDER:-ollama}
+      GROQ_API_KEY: ${GROQ_API_KEY:?set GROQ_API_KEY (a free key from console.groq.com)}
+      AI_EMBEDDER: ${AI_EMBEDDER:-hf}
+      RAG_RERANKER: ${RAG_RERANKER:-hf-cross-encoder}
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: llama3.2:3b
+      # One local model for the fallback: a second (8b) would not fit beside the first in the ollama service's memory.
+      OLLAMA_AGENT_MODEL: llama3.2:3b
+    depends_on:
+      ollama:
+        condition: service_healthy
+    extra_hosts: !reset []
     deploy:
       resources:
         limits: { memory: 4g }
+
+  # The fallback model server (arm64 image). Models live in the `ollama-models` volume; nothing is published. The one-shot
+  # below pulls the model once (it needs the network that one time), after which this runs without it.
+  # Not root, as every other container: a one-shot hands the volume to uid 10003 first (the same pattern as qdrant-init).
+  ollama-init:
+    image: ollama/ollama:0.40.24
+    user: '0:0'
+    entrypoint: ['sh', '-c', 'chown -R 10003:10003 /data']
+    volumes:
+      - ollama-models:/data
+    restart: 'no'
+    logging: *logging
+
+  ollama:
+    image: ollama/ollama:0.40.24
+    restart: unless-stopped
+    logging: *logging
+    user: '10003:10003'
+    depends_on:
+      ollama-init:
+        condition: service_completed_successfully
+    environment:
+      HOME: /data
+      OLLAMA_MODELS: /data/models
+      OLLAMA_KEEP_ALIVE: 30m
+      OLLAMA_HOST: 0.0.0.0:11434
+    volumes:
+      - ollama-models:/data
+    healthcheck:
+      test: ['CMD', 'ollama', 'list']
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits: { memory: 6g }
+
+  ollama-pull:
+    image: ollama/ollama:0.40.24
+    restart: 'no'
+    logging: *logging
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ['ollama', 'pull', 'llama3.2:3b']
+    depends_on:
+      ollama:
+        condition: service_healthy
 
   # The upstream image runs as root. Here it runs as uid 10002: this one-shot (the only root step, and it exits) hands the
   # data volume to that uid first. Same image as `qdrant` below, so keep the two tags together.
@@ -151,3 +215,6 @@ services:
     deploy:
       resources:
         limits: { memory: 3g }
+
+volumes:
+  ollama-models:

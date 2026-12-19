@@ -23,9 +23,18 @@ class ProviderTimeoutError(Exception):
 class ProviderRateLimitedError(Exception):
     """The provider said 429. Express turns this into AI_RATE_LIMITED."""
 
+    def __init__(self, message: str = "", retry_after: float | None = None) -> None:
+        super().__init__(message)
+        # Seconds the provider asked us to wait (its retry-after header), when it said.
+        self.retry_after = retry_after
+
 
 class ProviderError(Exception):
     """Anything else (unreachable, 5xx, model not installed). Messages never carry request content or keys."""
+
+
+class ProviderUnavailableError(ProviderError):
+    """The provider is down or unreachable (a 5xx, a refused connection). A fallback provider may take over."""
 
 
 class Provider(Protocol):

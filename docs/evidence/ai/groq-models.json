@@ -1,0 +1,65 @@
+{
+  "fetched": "2026-12-19",
+  "source": "GET https://api.groq.com/openai/v1/models",
+  "models": [
+    {
+      "id": "allam-2-7b",
+      "context_window": 4096,
+      "active": true
+    },
+    {
+      "id": "canopylabs/orpheus-arabic-saudi",
+      "context_window": 4000,
+      "active": true
+    },
+    {
+      "id": "canopylabs/orpheus-v1-english",
+      "context_window": 4000,
+      "active": true
+    },
+    {
+      "id": "meta-llama/llama-prompt-guard-2-22m",
+      "context_window": 512,
+      "active": true
+    },
+    {
+      "id": "meta-llama/llama-prompt-guard-2-86m",
+      "context_window": 512,
+      "active": true
+    },
+    {
+      "id": "openai/gpt-oss-120b",
+      "context_window": 131072,
+      "active": true
+    },
+    {
+      "id": "openai/gpt-oss-20b",
+      "context_window": 131072,
+      "active": true
+    },
+    {
+      "id": "openai/gpt-oss-safeguard-20b",
+      "context_window": 131072,
+      "active": true
+    },
+    {
+      "id": "qwen/qwen3.8-27b",
+      "context_window": 131072,
+      "active": true
+    },
+    {
+      "id": "whisper-large-v3",
+      "context_window": 448,
+      "active": true
+    },
+    {
+      "id": "whisper-large-v3-turbo",
+      "context_window": 448,
+      "active": true
+    }
+  ],
+  "observed_rate_limit_headers_gpt_oss_20b": {
+    "x-ratelimit-limit-requests": "100 (reset window 14m24s: a per-day figure)",
+    "x-ratelimit-limit-tokens": "8000 (per minute)"
+  }
+}

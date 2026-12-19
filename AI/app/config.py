@@ -6,6 +6,10 @@ from typing import Literal
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# The "I don't know" cut per reranker, each the plateau centre on the golden set (evals/rag/run.py; the lexical one is
+# also pinned to the notebook by tests/test_rag_eval.py). The scores of the two kinds are not on one scale.
+RERANKER_MIN_SCORE = {"lexical": 0.2, "cross-encoder": 0.2, "hf-cross-encoder": 0.72}
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
@@ -18,8 +22,25 @@ class Settings(BaseSettings):
     # never reachable unauthenticated by mistake.
     ai_internal_token: SecretStr = Field(min_length=16)
 
-    # fake: deterministic, offline (tests, CI, compose, the demo). ollama: a real model running locally.
-    ai_provider: Literal["fake", "ollama"] = "fake"
+    # fake: deterministic, offline (tests, CI, compose, the demo). ollama: a real model running locally. groq: Groq's
+    # free tier over HTTPS (needs GROQ_API_KEY; the minimal bundle leaves the machine: docs/security.md, docs/ai.md).
+    ai_provider: Literal["fake", "ollama", "groq"] = "fake"
+    # What answers when the main provider is rate limited, times out or is down. "fake" is not a choice here on
+    # purpose: a canned answer must never stand in for a model in production.
+    ai_fallback_provider: Literal["none", "ollama"] = "none"
+
+    # Groq (ADR 0033). The key comes from the environment only. Models are pinned (chosen from GET /models, saved in
+    # docs/evidence/ai/groq-models.json): a smaller one for briefs and chat, a larger one to plan the agent's tools.
+    groq_api_key: SecretStr = SecretStr("")
+    groq_url: str = "https://api.groq.com/openai/v1"
+    groq_model: str = "openai/gpt-oss-20b"
+    groq_agent_model: str = "openai/gpt-oss-120b"
+    # The free tier's allowance as seen in its rate-limit headers; the bucket keeps us under it (providers/bucket.py).
+    groq_rpm: int = Field(default=30, ge=1, le=10_000)
+    groq_tpm: int = Field(default=8000, ge=100, le=1_000_000)
+    # Reasoning models spend part of this on thinking before the answer, so it is larger than ai_max_output_tokens.
+    groq_max_completion_tokens: int = Field(default=2048, ge=256, le=32_000)
+    groq_reasoning_effort: Literal["low", "medium", "high"] = "low"
 
     ollama_url: str = "http://localhost:11434"
     # Picked for a CPU-only laptop (docs/ai.md): 2 GB, Hindi among its official languages.
@@ -35,19 +56,24 @@ class Settings(BaseSettings):
 
     # RAG (docs/ai.md#chat). Embedder: fake-hash (CI, demo) or Ollama's nomic-embed-text. Qdrant: empty means an
     # in-process store (tests, a single-process dev run); compose sets the server's URL.
-    ai_embedder: Literal["fake", "ollama"] = "fake"
+    ai_embedder: Literal["fake", "ollama", "hf"] = "fake"
     ollama_embed_model: str = "nomic-embed-text"
     qdrant_url: str = ""
     # Sent as the `api-key` header on every Qdrant call. Empty (development) sends nothing.
     qdrant_api_key: SecretStr = SecretStr("")
     # lexical: the small built-in reranker (CI). cross-encoder: a local sentence-transformers model, installed by hand.
-    rag_reranker: Literal["lexical", "cross-encoder"] = "lexical"
+    rag_reranker: Literal["lexical", "cross-encoder", "hf-cross-encoder"] = "lexical"
     rag_cross_encoder_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    # Local ONNX models through fastembed (no GPU, no network at run time once baked into the image: ADR 0033).
+    hf_embed_model: str = "BAAI/bge-small-en-v1.5"
+    hf_embed_dim: int = Field(default=384, ge=8, le=4096)
+    hf_rerank_model: str = "Xenova/ms-marco-MiniLM-L-6-v2"
     rag_top_k: int = Field(default=5, ge=1, le=20)
     rag_candidates: int = Field(default=20, ge=5, le=100)
     # Below this rerank score for the best chunk the chat says it does not know. Chosen from the golden set in
     # AI/notebooks/01_rag.ipynb; tests/test_rag_eval.py fails if the notebook's numbers and this value part.
-    rag_min_score: float = Field(default=0.2, ge=0, le=1)
+    # Unset: the value measured for the chosen reranker (RERANKER_MIN_SCORE below); set it to override.
+    rag_min_score: float = Field(default=-1.0, le=1)
 
     # Observability (docs/DESIGN.md#observability). Traces are off unless OTEL_ENABLED=true; the metrics listener is a
     # port of its own (never 8000), 0 turns it off, and the host is loopback unless compose sets 0.0.0.0.
@@ -65,6 +91,18 @@ class Settings(BaseSettings):
     # USD per million tokens. Zero: both providers are free. A paid hosted model needs only these and a provider.
     ai_price_input_per_mtok: float = Field(default=0.0, ge=0)
     ai_price_output_per_mtok: float = Field(default=0.0, ge=0)
+
+    @model_validator(mode="after")
+    def _default_refusal_threshold(self) -> "Settings":
+        if self.rag_min_score < 0:
+            self.rag_min_score = RERANKER_MIN_SCORE[self.rag_reranker]
+        return self
+
+    @model_validator(mode="after")
+    def _groq_needs_a_key(self) -> "Settings":
+        if self.ai_provider == "groq" and not self.groq_api_key.get_secret_value():
+            raise ValueError("GROQ_API_KEY is required when AI_PROVIDER=groq")
+        return self
 
     @model_validator(mode="after")
     def _production_needs_a_secured_qdrant(self) -> "Settings":

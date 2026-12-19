@@ -1206,3 +1206,17 @@ change has no new test (the existing config tests cover parsing). The bench scri
 **Honest limits:** the hosted URL does not exist until the owner deploys (OWNER-TASKS #10). Old Qdrant vectors of a reset organisation stay unreachable but are not deleted.
 
 **Next:** Phase 3, real AI (Groq, Ollama fallback, local Hugging Face models).
+
+---
+
+## 2026-12-19 · 97-98 plan, Phase 3: real AI
+
+**Goal:** real models without a paid API: Groq's free tier with an Ollama fallback, local Hugging Face models for search. Decision: [ADR 0033](docs/adr/0033-real-ai-groq-with-an-ollama-fallback-and-local-hugging-face-models.md).
+
+**Changed:** `AI/app/providers/` gained `groq.py`, `bucket.py` (free-tier token bucket) and `fallback.py`; `rag/embeddings.py` and `rag/rerank.py` gained the fastembed `hf` embedder and `hf-cross-encoder` reranker; per-reranker refusal cut; the AI image bakes both models in; the prod overlay defaults to Groq + Ollama + hf and adds an `ollama` service; evals take `--provider groq` (`evals/patient.py` waits out the free tier); weekly Groq eval job that skips without the secret; AI coverage gate 95% in CI.
+
+**Verified:** AI pytest 320 passed, 1 skipped (98% coverage); a Groq 400 that carries the model's text (`json_validate_failed`, `tool_use_failed`) is a bad answer, found by the live agent eval. Live Groq brief eval (19/20 briefs), Ollama brief eval (16/20), agent eval on `gpt-oss-120b` (tool choice 0.66), RAG with the local models (recall@5 1.0, MRR 1.0 against 0.943); image 395 MB to 899 MB, works with the network off, Trivy clean. Evidence in [docs/evidence/ai/](docs/evidence/ai/).
+
+**Honest limits:** Groq's free tier is 8,000 tokens a minute and 100 requests a day on the 20b model; eval latencies include waits for it; the Ollama run had one 35-minute case, undiagnosed; the refusal cut 0.72 comes from 32 golden questions; no real Groq-down drill yet (Phase 6).
+
+**Next:** Phase 4, code quality (ts-check everywhere, file splits).
