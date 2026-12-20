@@ -63,6 +63,7 @@ export function notFoundHandler(req, _res, next) {
 /**
  * What this handler looks at on whatever was thrown: nothing is assumed beyond these optional fields.
  * @typedef {{ name?: string, type?: string, code?: unknown, path?: string, kind?: string, message?: string,
+ *   status?: number, expose?: boolean,
  *   issues?: ReadonlyArray<{ path: ReadonlyArray<PropertyKey>, message: string }>,
  *   errors?: Record<string, { name?: string, kind?: string, message?: string, properties?: { enumValues: string[] } }> }} Thrown
  */
@@ -90,6 +91,23 @@ export function errorHandler(thrown, req, res, _next) {
   if (err.type === 'entity.parse.failed') return sendError(res, 400, 'VALIDATION_ERROR', 'body: malformed JSON.')
   if (err.type === 'entity.too.large') {
     return sendError(res, 413, 'PAYLOAD_TOO_LARGE', 'body: the request body is too large.')
+  }
+
+  // body-parser refusing a charset or a Content-Encoding it can't decode: the client's mistake (415), not a bug, so a
+  // warning without the error object (audit R1-04; found by Schemathesis, it was a 500).
+  if (err.type === 'charset.unsupported' || err.type === 'encoding.unsupported') {
+    ;(req.log ?? logger).warn({ type: err.type }, 'unsupported charset or content-encoding')
+    return sendError(
+      res,
+      415,
+      'UNSUPPORTED_MEDIA_TYPE',
+      'The request body uses a charset or Content-Encoding that is not supported.',
+    )
+  }
+
+  // A body that claims a Content-Encoding but isn't valid gzip, deflate or brotli: body-parser marks it a 400 it is safe to say.
+  if (err.status === 400 && err.expose === true && /^(Z_|ERR_)/.test(String(err.code))) {
+    return sendError(res, 400, 'BAD_REQUEST', 'body: could not be decoded.')
   }
 
   // Mongoose schema validation: one "field: message" per failing path, sorted, like validate()'s Zod output.

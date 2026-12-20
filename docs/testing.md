@@ -102,6 +102,10 @@ Findings, each with a failing test first and then the fix:
 2. `GET /search?q=` containing U+2028 was a 500: the deal title filter was built with `new RegExp`, whose source writes U+2028 as an
    escape MongoDB 7.0.24's PCRE refuses. Now a `$regex` string (`tests/insights.test.js`). The end-to-end cases of that test were not
    red before the fix (the in-memory mongod accepts the pattern); the mechanism test is.
+3. Audit round 1 (R1-04), a case Schemathesis can generate with its `Content-Type` and `Content-Encoding` header strategies: a charset body-parser cannot decode
+   (`charset=iso-8859-1`) or an unknown `Content-Encoding` was a 500 logged at error level, and an invalid gzip, deflate or brotli body too. Now 415
+   `UNSUPPORTED_MEDIA_TYPE` (a warning in the log, without the error object) and 400 `BAD_REQUEST` ([content-type.test.js](../backend/tests/content-type.test.js),
+   `backend/src/middleware/errorHandler.js::errorHandler`). The next Docker-stack fuzz run covers it; no new run is claimed here.
 
 **Against the Docker stack (Phase 5).** The same spec was fuzzed through nginx on `:8080` against the compose stack (base file only:
 client, api, worker, ai on the fake provider, mongo, qdrant), signed in as a throwaway registered owner, with the `/api` rate limit
