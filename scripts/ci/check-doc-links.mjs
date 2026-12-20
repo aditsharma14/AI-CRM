@@ -92,6 +92,42 @@ function declares(text, name) {
   return patterns.some((p) => new RegExp(p, 'm').test(text))
 }
 
+const AUDIT_REPORT = /^docs\/evidence\/final\/audit\/round-\d+\.md$/
+const SHORT_ROOTS = ['backend/src', 'backend', 'AI/app', 'AI', 'frontend/src']
+
+/**
+ * Where a `path::symbol` citation points. Audit reports are an outside reviewer's words and are kept verbatim, so they
+ * cite `services/x.js` or a bare `x.js` as they read it in the source; those are found under the source trees (a bare
+ * name must be unique there). Everywhere else a citation must be the full path from the repository root.
+ * @param {string} root
+ * @param {string} file the document
+ * @param {string} cited
+ * @returns {string}
+ */
+function resolveCitation(root, file, cited) {
+  const full = path.join(root, cited)
+  if (fs.existsSync(full) || !AUDIT_REPORT.test(path.relative(root, file).split(path.sep).join('/'))) return full
+  for (const prefix of SHORT_ROOTS) {
+    const hit = path.join(root, prefix, cited)
+    if (fs.existsSync(hit) && fs.statSync(hit).isFile()) return hit
+  }
+  if (!cited.includes('/')) {
+    const matches = []
+    const walk = (dir) => {
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        if (e.name === 'node_modules') continue
+        const p = path.join(dir, e.name)
+        if (e.isDirectory()) walk(p)
+        else if (e.name === cited) matches.push(p)
+      }
+    }
+    for (const prefix of SHORT_ROOTS.slice(0, 1))
+      if (fs.existsSync(path.join(root, prefix))) walk(path.join(root, prefix))
+    if (matches.length === 1) return /** @type {string} */ (matches[0])
+  }
+  return full
+}
+
 export function checkDocs(root = process.cwd()) {
   const errors = []
   const rel = (f) => path.relative(root, f).split(path.sep).join('/')
@@ -141,7 +177,7 @@ export function checkDocs(root = process.cwd()) {
       for (const code of codes) {
         const c = /^([^\s:]+\.[A-Za-z0-9]+)::(.+)$/.exec(code)
         if (!c) continue
-        const dest = path.join(root, c[1])
+        const dest = resolveCitation(root, file, c[1])
         if (!fs.existsSync(dest) || fs.statSync(dest).isDirectory()) {
           fail(file, n, `citation ${code}: no such file ${c[1]}`)
           continue

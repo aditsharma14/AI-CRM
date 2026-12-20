@@ -144,3 +144,29 @@ test('only the scoped files are read (WORKLOG, CONTRIBUTING, bench, AI) and node
     [],
   )
 })
+
+test('an audit report may cite a source file by its short path, but the file and symbol must exist', () => {
+  const report = 'docs/evidence/final/audit/round-1.md'
+  assert.deepEqual(
+    messages({
+      [report]: '`middleware/auth.js::auth` and `thing.js::thing`',
+      'backend/src/middleware/auth.js': 'export function auth() {}',
+      'backend/src/services/thing.js': 'export const thing = 1',
+    }),
+    [],
+  )
+  assert.equal(
+    messages({ [report]: '`middleware/auth.js::nope`', 'backend/src/middleware/auth.js': 'export function auth() {}' })
+      .length,
+    1,
+  )
+  assert.equal(messages({ [report]: '`missing.js::x`' }).length, 1)
+})
+
+test('any other document still needs the full path from the repository root', () => {
+  const out = messages({
+    'docs/a.md': '`middleware/auth.js::auth`',
+    'backend/src/middleware/auth.js': 'export function auth() {}',
+  })
+  assert.equal(out.length, 1)
+})
