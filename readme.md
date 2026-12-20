@@ -25,9 +25,11 @@ in Ollama.
 
 I designed this project and I own it: the architecture, the tenancy and permission rules, and the habit of measuring
 before optimising. I built it with an AI coding assistant and say so plainly. I wrote the requirements and the rules it
-works under ([the project brief](CLAUDE.md)), reviewed what it produced, and put every change through a pull request that
-had to pass CI before I merged it. The tests, the benchmarks and the list of known issues are there so that none of it
-has to be taken on trust.
+works under ([the project brief](CLAUDE.md)), reviewed what it produced, and checked every change locally (lint, types, format,
+docs and the affected test suites) before it went straight to `main`. CI runs on every push to `main`, and a red `main` is
+fixed forward at once ([the workflow](CONTRIBUTING.md#workflow)). Pull requests were required until #29; today only
+Dependabot opens them. The tests, the benchmarks and the list of known issues are there so that none of it has to be taken
+on trust.
 
 ## The live demo
 
