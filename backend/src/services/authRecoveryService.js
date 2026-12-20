@@ -9,6 +9,7 @@ import { badRequest } from '../utils/http.js'
 import { hashToken } from '../utils/tokens.js'
 import { sendPasswordReset } from './authEmailService.js'
 import { isDemoOrg, issueSession } from './authSession.js'
+import { verificationRequired } from './emailService.js'
 
 /** @typedef {import('./authSession.js').Session} Session */
 /** @typedef {import('./authSession.js').UserDoc} UserDoc */
@@ -78,7 +79,8 @@ export async function forgotPassword(email) {
 
 /**
  * @param {import('../schemas/auth.js').ResetPasswordInput} input
- * @returns {Promise<void>}
+ * @returns {Promise<{ emailVerified: boolean, message: string }>} Whoever holds the token owns the mailbox, so it is
+ *   safe to tell them when the address is still unconfirmed (they can't sign in until it is) and what to do (audit R1-21).
  * @throws {import('../utils/http.js').AppError} 400 INVALID_RESET_TOKEN
  */
 export async function resetPassword({ token, password }) {
@@ -94,4 +96,11 @@ export async function resetPassword({ token, password }) {
     { returnDocument: 'after' },
   )
   if (!user) throw badRequest('This reset link is invalid or has expired.', 'INVALID_RESET_TOKEN')
+  const emailVerified = !verificationRequired() || user.isEmailVerified
+  return {
+    emailVerified,
+    message: emailVerified
+      ? 'Password changed. Sign in with your new password.'
+      : 'Password changed. Your email address is not confirmed yet, so you cannot sign in until it is: sign in once, then ask for a new link.',
+  }
 }

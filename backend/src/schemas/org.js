@@ -3,10 +3,20 @@
 import { z } from 'zod'
 
 import { closesOf } from '../utils/pipeline.js'
-import { currency, email, objectId, password, personName } from '../utils/validators.js'
+import {
+  AVATAR_URL_MAX,
+  currency,
+  email,
+  objectId,
+  orgName,
+  password,
+  personName,
+  TEMPLATE_BODY_MAX,
+  title,
+} from '../utils/validators.js'
 
 export const orgProfileUpdate = z
-  .object({ name: z.string().trim().min(2).optional(), currency: currency.optional() })
+  .object({ name: orgName.optional(), currency: currency.optional() })
   .refine((v) => v.name !== undefined || v.currency !== undefined, 'send name, currency or both')
 
 // 'owner' is deliberately absent: ownership is transferred, never assigned.
@@ -16,16 +26,16 @@ export const memberInvite = z.object({ email, role: assignableRole })
 
 export const memberRoleUpdate = z.object({ role: assignableRole })
 
-export const teamCreate = z.object({ name: z.string().trim().min(1) })
+export const teamCreate = z.object({ name: title })
 
 export const teamUpdate = z.object({
-  name: z.string().trim().min(1).optional(),
+  name: title.optional(),
   memberIds: z.array(objectId).optional(),
 })
 
 const pipelineStage = z.object({
-  key: z.string().trim().min(1),
-  label: z.string().trim().min(1),
+  key: z.string().trim().min(1).max(40),
+  label: title,
   order: z.number(),
   // Which stages close a deal is config: exactly one closes as won, at least one as lost. null says "closes
   // nothing" on purpose; leaving it out is read as the won/lost keys' old meaning (closesOf).
@@ -44,16 +54,16 @@ export const pipelineStagesUpdate = z.array(pipelineStage).superRefine((stages, 
 })
 
 export const emailTemplateCreate = z.object({
-  name: z.string().trim().min(1),
-  subject: z.string().trim().min(1),
-  body: z.string().trim().min(1),
+  name: title,
+  subject: title,
+  body: z.string().trim().min(1).max(TEMPLATE_BODY_MAX),
 })
 
 export const emailTemplateUpdate = emailTemplateCreate.partial()
 
 export const profileUpdate = z.object({
   name: personName.optional(),
-  avatarUrl: z.string().trim().optional(),
+  avatarUrl: z.string().trim().max(AVATAR_URL_MAX).optional(),
 })
 
 export const passwordChange = z.object({ currentPassword: z.string().min(1), newPassword: password })

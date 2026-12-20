@@ -71,7 +71,7 @@ const SUITES = [
       ['blank optionals are omitted', { name: 'Acme', email: '', phone: '', source: '' }, true],
       ['name empty', { name: '' }, false],
       ['name only whitespace', { name: '   ' }, false],
-      ['name very long (no limit on a lead)', { name: chars(500) }, true],
+      ['name 500 characters (over the 200 cap)', { name: chars(500) }, false],
       ['email malformed', { name: 'Acme', email: 'not-an-email' }, false],
       ['email padded and upper case', { name: 'Acme', email: '  A@ACME.CO ' }, true],
       ['phone 5 characters', { name: 'Acme', phone: '12345' }, false],
@@ -515,5 +515,98 @@ describe('the explained differences are all in use', () => {
       SUITES.flatMap((s) => s.rows.filter((r) => r[2] !== (r[3] ?? r[2])).map((r) => `${s.name}|${r[0]}`)),
     )
     expect([...Object.keys(DIFFERENCES)].filter((k) => !used.has(k))).toEqual([])
+  })
+})
+
+// Free text has a cap on both sides (audit R1-18): a name, title, label or subject is at most 200 characters, a description
+// 2,000, an email template's body 10,000. One more character is refused by the form and by the API alike.
+const TITLE_MAX = 200
+const TEXT_MAX = 2000
+const TEMPLATE_BODY_MAX = 10_000
+describe.each([
+  ['lead name', leads.leadSchema, backendLeads.leadCreate, (v) => ({ name: v }), TITLE_MAX],
+  ['lead source', leads.leadSchema, backendLeads.leadCreate, (v) => ({ name: 'Acme', source: v }), TITLE_MAX],
+  ['contact name', crm.contactSchema, backendCrm.contactCreate, (v) => ({ name: v }), TITLE_MAX],
+  ['contact job title', crm.contactSchema, backendCrm.contactCreate, (v) => ({ name: 'Jo', title: v }), TITLE_MAX],
+  ['company name', crm.companySchema, backendCrm.companyCreate, (v) => ({ name: v }), TITLE_MAX],
+  ['company domain', crm.companySchema, backendCrm.companyCreate, (v) => ({ name: 'Acme', domain: v }), TITLE_MAX],
+  ['company industry', crm.companySchema, backendCrm.companyCreate, (v) => ({ name: 'Acme', industry: v }), TITLE_MAX],
+  [
+    'deal title',
+    deals.dealSchema,
+    backendDeals.dealCreate,
+    (v) => ({ title: v, value: '1', stageKey: 'new' }),
+    TITLE_MAX,
+    (v) => ({ ...v, value: 1 }),
+  ],
+  [
+    'task title',
+    activities.taskSchema,
+    backendActivities.activityCreate,
+    (v) => ({ title: v }),
+    TITLE_MAX,
+    (v) => ({ ...v, type: 'task' }),
+  ],
+  [
+    'task description',
+    activities.taskSchema,
+    backendActivities.activityCreate,
+    (v) => ({ title: 'Call', description: v }),
+    TEXT_MAX,
+    (v) => ({ ...v, type: 'task' }),
+  ],
+  [
+    'event title',
+    activities.eventSchema,
+    backendActivities.activityCreate,
+    (v) => ({ title: v, startAt: '2026-06-15T09:00' }),
+    TITLE_MAX,
+    (v) => ({ ...v, type: 'event' }),
+  ],
+  [
+    'organisation name (register)',
+    auth.registerSchema,
+    backendAuth.registerOrg,
+    (v) => ({ orgName: v, name: 'Sam', email: 'sam@acme.co', password: 'correct-horse' }),
+    TITLE_MAX,
+  ],
+  [
+    'organisation name (settings)',
+    org.orgSchema,
+    backendOrg.orgProfileUpdate,
+    (v) => ({ name: v, currency: 'USD' }),
+    TITLE_MAX,
+  ],
+  ['team name', org.teamSchema, backendOrg.teamCreate, (v) => ({ name: v }), TITLE_MAX],
+  [
+    'template name',
+    org.templateSchema,
+    backendOrg.emailTemplateCreate,
+    (v) => ({ name: v, subject: 'S', body: 'B' }),
+    TITLE_MAX,
+  ],
+  [
+    'template subject',
+    org.templateSchema,
+    backendOrg.emailTemplateCreate,
+    (v) => ({ name: 'N', subject: v, body: 'B' }),
+    TITLE_MAX,
+  ],
+  [
+    'template body',
+    org.templateSchema,
+    backendOrg.emailTemplateCreate,
+    (v) => ({ name: 'N', subject: 'S', body: v }),
+    TEMPLATE_BODY_MAX,
+  ],
+])('length cap: %s', (_name, fe, be, build, max, api = (v) => v) => {
+  it.each([
+    [max, true],
+    [max + 1, false],
+    [90_000, false],
+  ])('%i characters -> accepted: %s, on both sides', (n, ok) => {
+    const input = build(chars(n))
+    expect(fe.safeParse(input).success, `frontend with ${n}`).toBe(ok)
+    expect(be.safeParse(api(input)).success, `backend with ${n}`).toBe(ok)
   })
 })

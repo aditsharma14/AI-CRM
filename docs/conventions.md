@@ -44,10 +44,10 @@ The backend stays JavaScript and has no build step. [backend/tsconfig.json](../b
   `user?: AuthUser` to `Express.Request` via `declare global`.
 
 ### Escape hatches
-- No `any`, `@ts-ignore` or `@ts-nocheck`.
+- No new `any`, and no `@ts-ignore` or `@ts-nocheck`. The `any` that remain in `backend/src` JSDoc types (32 in 19 files when the ratchet was made, audit round 1) are counted per file in [any-baseline.json](../scripts/ci/any-baseline.json); `npm run any:check` fails when a file holds more, or fewer (lower the baseline when you remove one).
 - If something must be forced, use a cast `/** @type {X} */ (expr)` with a `// Boundary cast:` comment saying why.
 - Prefer `@ts-expect-error <reason>` over `@ts-ignore`.
-- **Current count:** 0 `any`, 0 ignores, 0 expect-errors, 11 boundary casts (`grep -rn 'Boundary cast' backend/src`):
+- **Current count:** 32 `any` (the ratchet above), 0 ignores, 0 expect-errors, 11 boundary casts (`grep -rn 'Boundary cast' backend/src`):
   `crudService` ×3 (generic `T`), `authService` ×5 (env JWT secret and TTL, three `create([doc], { session })` results),
   `validators` ×2, `dealsService` ×1 (closing key).
 

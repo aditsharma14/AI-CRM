@@ -2,15 +2,25 @@
 // Contact, company and note request schemas — validators plus z.infer input types.
 import { z } from 'zod'
 
-import { listQuery, objectId, optionalEmail, optionalEnum, optionalObjectId, phone } from '../utils/validators.js'
+import {
+  listQuery,
+  objectId,
+  optionalEmail,
+  optionalEnum,
+  optionalObjectId,
+  optionalTitle,
+  phone,
+  title,
+} from '../utils/validators.js'
 
 export const contactCreate = z.object({
-  name: z.string().trim().min(1),
+  name: title,
   email: optionalEmail,
   phone,
-  title: z.string().trim().optional(),
+  title: optionalTitle,
   companyId: optionalObjectId,
-  tags: z.array(z.string()).optional(),
+  // At most 20 tags of 50 characters: a request can't hang a book of text on one contact.
+  tags: z.array(z.string().trim().max(50)).max(20).optional(),
   // Accepted from everyone; the ownership policy drops it for members.
   ownerId: optionalObjectId,
 })
@@ -18,9 +28,9 @@ export const contactCreate = z.object({
 export const contactUpdate = contactCreate.partial()
 
 export const companyCreate = z.object({
-  name: z.string().trim().min(1),
-  domain: z.string().trim().toLowerCase().optional(),
-  industry: z.string().trim().optional(),
+  name: title,
+  domain: z.string().trim().toLowerCase().max(200).optional(),
+  industry: optionalTitle,
   size: optionalEnum(['1-10', '11-50', '51-200', '201-1000', '1000+']),
   ownerId: optionalObjectId,
 })

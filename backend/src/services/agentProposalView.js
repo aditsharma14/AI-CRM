@@ -5,7 +5,7 @@
 /** @typedef {{ label: string, value: string }} Detail */
 
 /**
- * @param {{ tool: string, args?: Record<string, any> }} action
+ * @param {{ tool: string, args?: Record<string, unknown> }} action
  * @returns {Detail[]}
  */
 export function proposalDetails({ tool, args = {} }) {

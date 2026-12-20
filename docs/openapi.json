@@ -384,10 +384,12 @@
                   },
                   "title": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "maxLength": 200
                   },
                   "description": {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 2000
                   },
                   "assigneeId": {
                     "anyOf": [
@@ -770,10 +772,12 @@
                   },
                   "title": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "maxLength": 200
                   },
                   "description": {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 2000
                   },
                   "assigneeId": {
                     "type": "string"
@@ -3917,7 +3921,8 @@
                 "properties": {
                   "orgName": {
                     "type": "string",
-                    "minLength": 2
+                    "minLength": 2,
+                    "maxLength": 200
                   },
                   "name": {
                     "type": "string",
@@ -4744,13 +4749,16 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "maxLength": 200
                   },
                   "domain": {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 200
                   },
                   "industry": {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 200
                   },
                   "size": {
                     "anyOf": [
@@ -5092,13 +5100,16 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "maxLength": 200
                   },
                   "domain": {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 200
                   },
                   "industry": {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 200
                   },
                   "size": {
                     "type": "string",
@@ -5614,7 +5625,8 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "maxLength": 200
                   },
                   "email": {
                     "anyOf": [
@@ -5641,7 +5653,8 @@
                     ]
                   },
                   "title": {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 200
                   },
                   "companyId": {
                     "anyOf": [
@@ -5654,9 +5667,11 @@
                     ]
                   },
                   "tags": {
+                    "maxItems": 20,
                     "type": "array",
                     "items": {
-                      "type": "string"
+                      "type": "string",
+                      "maxLength": 50
                     }
                   },
                   "ownerId": {
@@ -5988,7 +6003,8 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "maxLength": 200
                   },
                   "email": {
                     "type": "string",
@@ -6001,15 +6017,18 @@
                     "maxLength": 20
                   },
                   "title": {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 200
                   },
                   "companyId": {
                     "type": "string"
                   },
                   "tags": {
+                    "maxItems": 20,
                     "type": "array",
                     "items": {
-                      "type": "string"
+                      "type": "string",
+                      "maxLength": 50
                     }
                   },
                   "ownerId": {
@@ -6829,7 +6848,8 @@
                 "properties": {
                   "title": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "maxLength": 200
                   },
                   "value": {
                     "type": "number",
@@ -7353,7 +7373,8 @@
                 "properties": {
                   "title": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "maxLength": 200
                   },
                   "value": {
                     "type": "number",
@@ -7715,14 +7736,16 @@
                     "minLength": 1
                   },
                   "wonLostReason": {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 2000
                   },
                   "fields": {
                     "type": "object",
                     "properties": {
                       "title": {
                         "type": "string",
-                        "minLength": 1
+                        "minLength": 1,
+                        "maxLength": 200
                       },
                       "value": {
                         "type": "number",
@@ -10544,7 +10567,8 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "maxLength": 200
                   },
                   "email": {
                     "anyOf": [
@@ -10571,7 +10595,8 @@
                     ]
                   },
                   "source": {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 200
                   },
                   "status": {
                     "type": "string",
@@ -10916,7 +10941,8 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "maxLength": 200
                   },
                   "email": {
                     "type": "string",
@@ -10929,7 +10955,8 @@
                     "maxLength": 20
                   },
                   "source": {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 200
                   },
                   "status": {
                     "type": "string",
@@ -11268,7 +11295,8 @@
                 "type": "object",
                 "properties": {
                   "title": {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 200
                   },
                   "value": {
                     "type": "number",
@@ -13055,7 +13083,8 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "minLength": 2
+                    "minLength": 2,
+                    "maxLength": 200
                   },
                   "currency": {
                     "type": "string",
@@ -13360,15 +13389,18 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "maxLength": 200
                   },
                   "subject": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "maxLength": 200
                   },
                   "body": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "maxLength": 10000
                   }
                 },
                 "required": ["name", "subject", "body"]
@@ -13538,15 +13570,18 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "maxLength": 200
                   },
                   "subject": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "maxLength": 200
                   },
                   "body": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "maxLength": 10000
                   }
                 }
               }
@@ -13712,6 +13747,303 @@
         "x-permission": "pipeline:configure"
       }
     },
+    "/api/v1/org/invites": {
+      "get": {
+        "operationId": "get_api_v1_org_invites",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-permission": "members:manage"
+      }
+    },
+    "/api/v1/org/invites/{id}": {
+      "delete": {
+        "operationId": "delete_api_v1_org_invites_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-permission": "members:manage"
+      }
+    },
     "/api/v1/org/me": {
       "patch": {
         "operationId": "patch_api_v1_org_me",
@@ -13861,7 +14193,8 @@
                     "maxLength": 120
                   },
                   "avatarUrl": {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 2048
                   }
                 }
               }
@@ -14958,11 +15291,13 @@
                   "properties": {
                     "key": {
                       "type": "string",
-                      "minLength": 1
+                      "minLength": 1,
+                      "maxLength": 40
                     },
                     "label": {
                       "type": "string",
-                      "minLength": 1
+                      "minLength": 1,
+                      "maxLength": 200
                     },
                     "order": {
                       "type": "number"
@@ -15279,7 +15614,8 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "maxLength": 200
                   }
                 },
                 "required": ["name"]
@@ -15449,7 +15785,8 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "maxLength": 200
                   },
                   "memberIds": {
                     "type": "array",

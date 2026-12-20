@@ -127,6 +127,18 @@ describe('a demo visitor may not change who can sign in, or the workspace’s se
     expect(await user.comparePassword(PASSWORDS.DEMO_PASSWORD_OWNER)).toBe(true)
   })
 
+  it('the profile: name and avatar (a demo account is shared by every visitor; audit R1-19)', async () => {
+    const before = await User.findOne({ email: 'owner@nimbus-demo.example.com' })
+    denied(await request(app).patch('/api/v1/org/me').set(o()).send({ name: 'Defaced by a visitor' }), 'profile name')
+    denied(
+      await request(app).patch('/api/v1/org/me').set(o()).send({ avatarUrl: 'https://evil.example/x.png' }),
+      'profile avatar',
+    )
+    const after = await User.findOne({ email: 'owner@nimbus-demo.example.com' })
+    expect(after.name).toBe(before.name)
+    expect(after.avatarUrl).toBe(before.avatarUrl)
+  })
+
   it('an email cannot be changed through the profile either (the field is not accepted)', async () => {
     await request(app).patch('/api/v1/org/me').set(o()).send({ email: 'mallory@example.com' })
     expect(await User.countDocuments({ email: 'mallory@example.com' })).toBe(0)
@@ -210,7 +222,7 @@ describe('what stays on, so a visitor can try the product', () => {
     expect(moved.status).toBe(200)
     const chat = await request(app).post('/api/v1/ai/chat').set(t).send({ message: 'hello' })
     expect(chat.body.error?.code).not.toBe('DEMO_READ_ONLY')
-    expect((await request(app).patch('/api/v1/org/me').set(t).send({ name: 'Demo Owner' })).status).toBe(200)
+    // The profile is not here any more: a demo account is shared, so its name is not for visitors to change (R1-19).
   })
 })
 

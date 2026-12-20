@@ -107,6 +107,21 @@ export const phone = optional(z.string().trim().min(6).max(20))
 export const NAME_MAX = 120
 export const personName = z.string().trim().min(1).max(NAME_MAX)
 
+// Free text is capped so a request can't store a 90,000-character name (audit R1-18). The frontend's fragments.js has the same numbers
+// and parity.test.js runs both. A name, title, label or subject is a line; a description is a paragraph; a template body is a letter.
+export const TITLE_MAX = 200
+export const TEXT_MAX = 2000
+export const TEMPLATE_BODY_MAX = 10_000
+export const AVATAR_URL_MAX = 2048
+/** A required line of text: a record's name or title, a label, a subject. */
+export const title = z.string().trim().min(1).max(TITLE_MAX)
+/** An organisation's name: two characters at least, a line at most. */
+export const orgName = z.string().trim().min(2).max(TITLE_MAX)
+/** An optional line of text (a blank stays blank, like the other optional text fields here). */
+export const optionalTitle = z.string().trim().max(TITLE_MAX).optional()
+/** An optional paragraph. */
+export const optionalText = z.string().trim().max(TEXT_MAX).optional()
+
 // z.coerce.date() turns '' into an *invalid* Date (rather than failing type
 // checking outright), so the empty-string-to-undefined preprocess still
 // has to run first — same fix, same reason, one more field type.

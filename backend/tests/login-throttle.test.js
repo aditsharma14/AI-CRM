@@ -236,3 +236,33 @@ describe('the answer for an unknown email and a wrong password', () => {
     expect(unknown.body.error).toEqual({ code: 'INVALID_CREDENTIALS', message: 'Invalid email or password.' })
   })
 })
+
+describe('IPv6 visitors are counted by /64 (audit R1-12)', () => {
+  const inSubnet = (i) => `2001:db8:77:${(1).toString(16)}::${(i + 1).toString(16)}` // one /64, a new address each time
+
+  it('50 failures spread over one /64 and many accounts block the whole /64, as 50 from one IPv4 address would', async () => {
+    for (let i = 0; i < LOGIN_LIMITS.ip; i += 1) {
+      expect(await statusFrom(inSubnet(i), uniqueEmail('v6spray'), 'wrong-password')).toBe(401)
+    }
+    expect(await statusFrom(inSubnet(999), uniqueEmail('v6spray'), 'wrong-password')).toBe(429)
+  })
+
+  it('another /64 is not blocked by it', async () => {
+    for (let i = 0; i < LOGIN_LIMITS.ip + 1; i += 1) await statusFrom(inSubnet(i), uniqueEmail('v6a'), 'wrong-password')
+    expect(await statusFrom('2001:db8:78:1::1', uniqueEmail('v6b'), 'wrong-password')).toBe(401)
+  })
+
+  it('the per (account, IP) counter follows the /64 too: six wrong tries from six addresses of one /64 are blocked', async () => {
+    const { email } = await createUserWithPassword(org, { email: uniqueEmail('v6acct') })
+    for (let i = 0; i < LOGIN_LIMITS.accountIp; i += 1) {
+      expect(await statusFrom(`2001:db8:79:1::${i + 1}`, email, 'wrong-password')).toBe(401)
+    }
+    expect(await statusFrom('2001:db8:79:1::ff', email, 'wrong-password')).toBe(429)
+  })
+
+  it('IPv4 is unchanged: 50 failures from one address block it, another address is free', async () => {
+    for (let i = 0; i < LOGIN_LIMITS.ip; i += 1) await statusFrom('198.51.100.9', uniqueEmail('v4'), 'wrong-password')
+    expect(await statusFrom('198.51.100.9', uniqueEmail('v4'), 'wrong-password')).toBe(429)
+    expect(await statusFrom('198.51.100.10', uniqueEmail('v4'), 'wrong-password')).toBe(401)
+  })
+})

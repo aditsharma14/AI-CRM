@@ -40,8 +40,8 @@ export async function logActivity({ orgId, userId, action, entityType, entityId,
 }
 
 /**
- * Audit entry for a bulk action that is not one record's write: a CSV export, a finished import.
- * @param {{ orgId: string | ObjectId, userId: string | ObjectId, action: 'import' | 'export', message: string }} entry
+ * Audit entry for an action that is not one record's write: a CSV export, a finished import, a revoked invite.
+ * @param {{ orgId: string | ObjectId, userId: string | ObjectId, action: 'import' | 'export' | 'invite_revoked', message: string }} entry
  * @param {WriteOptions} [options]
  * @returns {Promise<void>}
  */

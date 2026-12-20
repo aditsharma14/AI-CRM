@@ -18,6 +18,7 @@ import {
   teamCreate,
   teamUpdate,
 } from '../schemas/org.js'
+import * as inviteAdminService from '../services/inviteAdminService.js'
 import * as orgAdminService from '../services/orgAdminService.js'
 import { apiResponse, asyncHandler } from '../utils/http.js'
 
@@ -55,6 +56,23 @@ router.post(
   validate({ body: memberInvite }),
   asyncHandler(async (req, res) => {
     apiResponse(res, await orgAdminService.inviteMember(actorOf(req), req.body), null, 201)
+  }),
+)
+
+router.get(
+  '/invites',
+  requirePermission('members', 'manage'),
+  asyncHandler(async (req, res) => apiResponse(res, await inviteAdminService.listInvites(actorOf(req).orgId))),
+)
+
+router.delete(
+  '/invites/:id',
+  blockInDemo('Revoking invites'),
+  requirePermission('members', 'manage'),
+  validate({ params: idParam }),
+  asyncHandler(async (req, res) => {
+    await inviteAdminService.revokeInvite(actorOf(req), param(req, 'id'))
+    apiResponse(res, null)
   }),
 )
 
@@ -176,6 +194,7 @@ router.delete(
 
 router.patch(
   '/me',
+  blockInDemo('Changing the profile'),
   validate({ body: profileUpdate }),
   asyncHandler(async (req, res) => apiResponse(res, await orgAdminService.updateProfile(actorOf(req).id, req.body))),
 )

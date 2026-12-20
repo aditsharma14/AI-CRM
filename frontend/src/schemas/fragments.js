@@ -23,6 +23,21 @@ export const requiredText = (message) => z.string().trim().min(1, message)
 /** Free text that may be blank. A blank stays '' (not omitted), so clearing the field in an edit really clears it. */
 export const optionalText = z.string().trim().optional()
 
+// Free text is capped like the backend's validators.js (audit R1-18): a name, title, label or subject is a line, a description
+// a paragraph, an email template's body a letter. parity.test.js runs both sides on the same inputs.
+export const TITLE_MAX = 200
+export const TEXT_MAX = 2000
+export const TEMPLATE_BODY_MAX = 10_000
+/**
+ * @param {string} message What the field says when it is empty.
+ * @returns A required, trimmed line of text of at most TITLE_MAX characters.
+ */
+export const title = (message) => requiredText(message).max(TITLE_MAX, `Must be at most ${TITLE_MAX} characters`)
+/** An optional line of text; a blank stays '' like optionalText. */
+export const optionalTitle = z.string().trim().max(TITLE_MAX, `Must be at most ${TITLE_MAX} characters`).optional()
+/** An optional paragraph. */
+export const optionalParagraph = z.string().trim().max(TEXT_MAX, `Must be at most ${TEXT_MAX} characters`).optional()
+
 /** A person's name; 120 is the User model's limit (the backend's NAME_MAX). */
 export const NAME_MAX = 120
 /**

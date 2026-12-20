@@ -719,6 +719,7 @@ export function createDemoApi({ now = () => new Date(), chatDelayMs = 25 } = {})
         createdAt,
       })),
     ]),
+    route('get', '/org/invites', () => [[]]), // the demo sends no invites
     route('get', '/org/teams', () => [db.org.teams]),
     route('get', '/org/pipeline-stages', () => [db.org.pipelineStages]),
     route('get', '/org/email-templates', () => [db.emailTemplates]),

@@ -16,8 +16,9 @@ import { fieldClasses as inputClasses } from '../../components/ui/field-classes.
 import { Loader } from '../../components/ui/Loader.jsx'
 import { useSession } from '../../context/useSession.js'
 import { useDisclosure, useMutationError } from '../../hooks.js'
-import { canManageMember, manageableRoles } from '../../lib/constants.js'
+import { canManageMember, INVITES_KEY, manageableRoles } from '../../lib/constants.js'
 import { inviteSchema, teamSchema } from '../../schemas/org.js'
+import PendingInvites from './PendingInvites.jsx'
 
 const ROLE_VARIANT = { owner: 'success', admin: 'warning', manager: 'default', member: 'default' }
 // Least privilege first, so the invite form's default ('member') is the first option.
@@ -61,6 +62,7 @@ export default function MembersTab() {
     onMutate: () => setInvited(null),
     onSuccess: (data, values) => {
       inviteForm.reset({ email: '', role: 'member' })
+      queryClient.invalidateQueries({ queryKey: INVITES_KEY })
       setInvited({ email: values.email, link: data?.inviteUrl ? `${window.location.origin}${data.inviteUrl}` : null })
     },
   })
@@ -122,6 +124,8 @@ export default function MembersTab() {
       {/* A refused change (e.g. 403 from the policy) must be visible: the
           role select is controlled by server data, so it just snaps back. */}
       <ErrorAlert message={memberError.message} />
+
+      {canManage && <PendingInvites />}
 
       <div>
         <h2 className="mb-3 font-serif text-lg font-semibold">Members</h2>

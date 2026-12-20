@@ -136,6 +136,7 @@ plus a record of what has been resolved. Newest resolutions first.
 
 ## Phase 10 findings (2026-12-13)
 
+- **`backend/src` still has 32 `any` in JSDoc types** (audit round 1, R1-15, which counted 24 with a narrower grep). They stand where TypeScript's generics meet Mongoose's models (`Model<any>` in the CRUD, import, search-index and metrics code), a dynamic tool-argument table in `agentToolsService.js`, and the OpenAPI walker over Zod's and Express's internals. Replacing them one by one is a refactor with no behaviour to prove it by, so the rule was reworded (CLAUDE.md §7.9) and a ratchet added: `npm run any:check` (the `repo` CI job) fails when any file holds more than [any-baseline.json](../scripts/ci/any-baseline.json) allows.
 - **Drill actions open:** Prometheus alert timing was not observed in any drill (no Prometheus run locally); a hung (not dead) AI service, recovery with no restart and Qdrant down were not drilled. See [drills](runbooks/drills/README.md).
 - **Visual baselines for login and register need a refresh** (links in text are now underlined): run the `visual-baselines` workflow after the push.
 - **Tail sampling and the weekly backup job were never run in a real Docker/Actions environment** (no Docker locally); CI is their first run.

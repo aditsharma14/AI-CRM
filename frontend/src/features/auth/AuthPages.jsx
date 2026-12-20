@@ -288,8 +288,12 @@ export function ResetPasswordPage() {
   const [showPasswords, setShowPasswords] = useState(false)
   const reset = useMutation({
     mutationFn: (password) => api.post('/auth/reset-password', { token, password }),
-    onSuccess: () =>
-      navigate('/login', { replace: true, state: { notice: 'Password changed. Sign in with your new password.' } }),
+    // The API says more when the address is still unconfirmed (the user can't sign in until it is, and may need a new link).
+    onSuccess: (res) =>
+      navigate('/login', {
+        replace: true,
+        state: { notice: res?.data?.data?.message ?? 'Password changed. Sign in with your new password.' },
+      }),
   })
   const resetError = useMutationError(reset)
   const {

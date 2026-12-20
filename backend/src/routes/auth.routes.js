@@ -126,8 +126,7 @@ router.post(
   '/reset-password',
   validate({ body: resetPassword }),
   asyncHandler(async (req, res) => {
-    await authService.resetPassword(req.body)
-    apiResponse(res, null)
+    apiResponse(res, await authService.resetPassword(req.body))
   }),
 )
 

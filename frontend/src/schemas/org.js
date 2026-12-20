@@ -3,29 +3,29 @@
 import { z } from 'zod'
 
 import { CURRENCIES } from '../lib/constants.js'
-import { email, passwordRule, personName, requiredText } from './fragments.js'
+import { email, passwordRule, personName, requiredText, TEMPLATE_BODY_MAX, title } from './fragments.js'
 
 export const orgSchema = z.object({
-  name: requiredText('Organization name is required').min(2, 'Organization name is required'),
+  name: title('Organization name is required').min(2, 'Organization name is required'),
   currency: z.enum(CURRENCIES),
 })
 
 export const inviteSchema = z.object({ email, role: z.enum(['admin', 'manager', 'member']) })
 
 export const templateSchema = z.object({
-  name: requiredText('Name is required'),
-  subject: requiredText('Subject is required'),
-  body: requiredText('Body is required'),
+  name: title('Name is required'),
+  subject: title('Subject is required'),
+  body: requiredText('Body is required').max(TEMPLATE_BODY_MAX, `Must be at most ${TEMPLATE_BODY_MAX} characters`),
 })
 
-export const teamSchema = z.object({ name: requiredText('Team name is required') })
+export const teamSchema = z.object({ name: title('Team name is required') })
 
 // The stage editor only renames: key, order and closes travel unchanged, so the API still sees the whole stage list.
 export const stagesSchema = z.object({
   stages: z.array(
     z.object({
       key: z.string(),
-      label: requiredText('Stage name is required'),
+      label: title('Stage name is required'),
       order: z.number(),
       closes: z.enum(['won', 'lost']).nullable().optional(),
     }),

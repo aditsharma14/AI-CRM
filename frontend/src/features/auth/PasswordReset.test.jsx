@@ -97,6 +97,17 @@ describe('Reset password: submitting', () => {
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeInTheDocument()
   })
 
+  it('an account whose address is not confirmed yet is told so, in the toast the API sent (audit R1-21)', async () => {
+    const message =
+      'Password changed. Your email address is not confirmed yet, so you cannot sign in until it is: sign in once, then ask for a new link.'
+    serveReset(() => ok({ emailVerified: false, message }))
+    const user = userEvent.setup()
+    openResetLink()
+    await fillAndSubmit(user)
+
+    expect(await (await toastRegion()).findByText(message)).toBeInTheDocument()
+  })
+
   it('while the request is in flight the button is disabled and says so', async () => {
     let release
     server.use(

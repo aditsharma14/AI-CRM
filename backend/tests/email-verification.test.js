@@ -238,6 +238,33 @@ describe('reset and invite mails', () => {
     await request(app).post('/api/v1/auth/reset-password').send({ token, password: 'brand-new-pass1' }).expect(200)
   })
 
+  it('a reset by an unconfirmed account says the address is still unconfirmed and how to get a new link (audit R1-21)', async () => {
+    const email = address()
+    await register(email)
+    await request(app).post('/api/v1/auth/forgot-password').send({ email }).expect(200)
+    const token = tokenIn(inbox[1], '/reset-password')
+    const res = await request(app).post('/api/v1/auth/reset-password').send({ token, password: 'brand-new-pass1' })
+    expect(res.status).toBe(200)
+    expect(res.body.data.emailVerified).toBe(false)
+    expect(res.body.data.message).toMatch(/not confirmed/i)
+    expect(res.body.data.message).toMatch(/new (confirmation )?link/i)
+
+    const blocked = await request(app).post('/api/v1/auth/login').send({ email, password: 'brand-new-pass1' })
+    expect(blocked.status).toBe(403)
+    expect(blocked.body.error.code).toBe('EMAIL_NOT_VERIFIED')
+    expect(blocked.body.error.message).toMatch(/new link/i)
+  })
+
+  it('a reset by a confirmed account says nothing about confirmation', async () => {
+    const { email, user } = await createUserWithPassword((await seedOrg('Q')).org)
+    await User.updateOne({ _id: user._id }, { isEmailVerified: true })
+    await request(app).post('/api/v1/auth/forgot-password').send({ email }).expect(200)
+    const token = tokenIn(inbox[0], '/reset-password')
+    const res = await request(app).post('/api/v1/auth/reset-password').send({ token, password: 'brand-new-pass1' })
+    expect(res.status).toBe(200)
+    expect(res.body.data).toEqual({ emailVerified: true, message: 'Password changed. Sign in with your new password.' })
+  })
+
   it('an invite goes by mail, the response carries no link, and accepting it signs the invitee in verified', async () => {
     const org = await seedOrg('I')
     const email = address()

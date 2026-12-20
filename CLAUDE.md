@@ -159,6 +159,7 @@ decides *which records*. It is enforced in services, never routes, and mirrored 
 - **Admins are owner-managed:** only the owner grants, revokes or removes admin. Admins manage managers and members.
 - **Nobody acts on themselves:** changing your own role or removing yourself → 403.
 - **The owner is never a target:** 404. `owner` can't be assigned (400).
+- **Pending invites** (`GET /org/invites`, `DELETE /org/invites/:id`, [inviteAdminService.js](backend/src/services/inviteAdminService.js)): needs `members:manage`; the list never holds a token or hash and drops expired invites; a revoke is one role-scoped write with its audit entry (`invite_revoked`), the owner for every role, an admin only for manager and member (an admin invite gives 403, another org's or an unknown id 404). UI: Settings → Members & Teams.
 - **Same pattern as ownership:** one role-scoped atomic write; on a miss, `memberMissOrForbidden` picks 404 or 403.
   Invites follow `assertCanAssign` too. UI mirror: `manageableRoles` / `canManageMember` in [constants.js](frontend/src/lib/constants.js).
 
@@ -174,7 +175,7 @@ decides *which records*. It is enforced in services, never routes, and mirrored 
   capped. Trade-offs in [known-issues](docs/known-issues.md).
   **Login throttle** ([loginThrottleService.js](backend/src/services/loginThrottleService.js), counters in MongoDB so every
   replica shares them): each login counts one attempt on three counters before bcrypt runs, in a fixed 15-minute window:
-  5 per (account, IP), 20 per account across all IPs, 50 per IP across all accounts. Over any of them it is a 429
+  5 per (account, IP), 20 per account across all IPs, 50 per IP across all accounts (an IPv6 visitor is one IP per /64, [ipKey.js](backend/src/utils/ipKey.js)). Over any of them it is a 429
   `LOGIN_RATE_LIMITED` with `Retry-After` (the longest wait). A success clears only the (account, IP) counter and gives
   its attempt back on the other two. Unknown emails are counted and answered like known ones (same 401 message), and cost
   one bcrypt compare against a fixed dummy hash. Passwords are hashed with the native `bcrypt` package (cost 10), not
@@ -276,7 +277,7 @@ Read in [backend/src/config/index.js](backend/src/config/index.js) (`GIT_COMMIT`
    ([conventions](docs/conventions.md#write-and-audit-entry-in-one-transaction)). Callbacks must be safe to rerun.
 7. Keep the envelope: throw `AppError` helpers; never hand-build error JSON or call `res.json` in routes. Log with `req.log`.
 8. Style: Prettier and sorted imports (both enforced), ESM, a one-line purpose comment per file, comments that explain *why*.
-9. **Types are JSDoc checked by `tsc` under `strict`.** No build step and no `any`. Every file in `backend/src` must start with `// @ts-check`
+9. **Types are JSDoc checked by `tsc` under `strict`.** No build step, and no new `any`: the 32 left in JSDoc types (generic Mongoose models, the OpenAPI walker, a few dynamic tool arguments) are a ratchet, `npm run any:check` against [any-baseline.json](scripts/ci/any-baseline.json), which may fall and never rise. Every file in `backend/src` must start with `// @ts-check`
    (`CHECKED_FOLDERS` is `['src']`, enforced by `scripts/check-ts-optin.js`).
    Request types come from Zod via `z.infer`. Patterns, escape hatches and the migration steps are in
    [docs/conventions.md](docs/conventions.md). The frontend opts in per file (test helpers, `constants.js`); same rules.

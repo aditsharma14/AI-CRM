@@ -2,14 +2,14 @@
 // Auth form schemas (sign in, register, accept an invite, forgot and reset password).
 import { z } from 'zod'
 
-import { email, passwordRule, personName, requiredText } from './fragments.js'
+import { email, passwordRule, personName, title } from './fragments.js'
 
 // Sign in only checks that a password was typed: one set before the rule existed must still work (the backend does
 // the same).
 export const loginSchema = z.object({ email, password: z.string().min(1, 'Password is required') })
 
 export const registerSchema = z.object({
-  orgName: requiredText('Organization name is required').min(2, 'Organization name is required'),
+  orgName: title('Organization name is required').min(2, 'Organization name is required'),
   name: personName('Your name is required'),
   email,
   password: passwordRule,

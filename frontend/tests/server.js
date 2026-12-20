@@ -17,6 +17,8 @@ export const server = setupServer(
   http.get('/api/v1/auth/demo', () =>
     Response.json({ success: true, data: { enabled: false, accounts: [] }, error: null, meta: null }),
   ),
+  // Settings → Members lists the pending invites for anyone who manages members; most tests have none.
+  http.get('/api/v1/org/invites', () => Response.json({ success: true, data: [], error: null, meta: null })),
 )
 
 /**

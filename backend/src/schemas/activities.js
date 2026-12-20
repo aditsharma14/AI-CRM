@@ -2,12 +2,12 @@
 // Task/event request schemas — the validators and, via z.infer, the service input types.
 import { z } from 'zod'
 
-import { listQuery, objectId, optionalDate, optionalObjectId } from '../utils/validators.js'
+import { listQuery, objectId, optionalDate, optionalObjectId, optionalText, title } from '../utils/validators.js'
 
 export const activityCreate = z.object({
   type: z.enum(['task', 'event', 'call', 'meeting']),
-  title: z.string().trim().min(1),
-  description: z.string().trim().optional(),
+  title,
+  description: optionalText,
   assigneeId: optionalObjectId,
   linkedTo: z.object({ entityType: z.enum(['lead', 'contact', 'company', 'deal']), entityId: objectId }).optional(),
   dueDate: optionalDate,

@@ -8,6 +8,7 @@ import { env } from '../config/index.js'
 import LoginAttempt from '../models/LoginAttempt.js'
 import { loginThrottled } from '../telemetry/metrics.js'
 import { AppError } from '../utils/http.js'
+import { throttleIpKey } from '../utils/ipKey.js'
 
 /**
  * Failures allowed per window before a 429. Per (account, IP): a person who forgot a password, from one place.
@@ -36,8 +37,10 @@ export function accountHash(email) {
  * @param {Subject} subject
  * @returns {{ accountIp: Counter, account: Counter, ip: Counter }}
  */
-function countersFor({ email, ip }) {
+function countersFor({ email, ip: address }) {
   const hash = accountHash(email)
+  // An IPv6 visitor is counted by its /64, IPv4 by address (utils/ipKey.js).
+  const ip = throttleIpKey(address)
   return {
     accountIp: { key: `account-ip:${hash}:${ip}`, limit: LOGIN_LIMITS.accountIp },
     account: { key: `account:${hash}`, limit: LOGIN_LIMITS.account },

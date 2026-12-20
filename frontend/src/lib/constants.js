@@ -172,3 +172,6 @@ export const IMPORT_FIELDS = {
     ['size', 'Size'],
   ],
 }
+
+/** The react-query key of the pending invites (Settings → Members). */
+export const INVITES_KEY = ['org', 'invites']

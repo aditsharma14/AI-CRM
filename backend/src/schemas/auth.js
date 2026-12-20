@@ -2,10 +2,10 @@
 // Auth request schemas — validators plus z.infer input types for authService.
 import { z } from 'zod'
 
-import { email, password, personName } from '../utils/validators.js'
+import { email, orgName, password, personName } from '../utils/validators.js'
 
 export const registerOrg = z.object({
-  orgName: z.string().trim().min(2),
+  orgName,
   name: personName,
   email,
   password,

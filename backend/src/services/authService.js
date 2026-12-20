@@ -103,7 +103,10 @@ export async function login({ email, password }, { ip }) {
   await recordLoginSuccess({ email, ip })
   // Checked after the password, so only its owner learns the account is unconfirmed.
   if (verificationRequired() && !user.isEmailVerified) {
-    throw forbidden('Confirm your email address first: we sent you a link.', 'EMAIL_NOT_VERIFIED')
+    throw forbidden(
+      'Confirm your email address first: use the link we sent you, or ask for a new link.',
+      'EMAIL_NOT_VERIFIED',
+    )
   }
   return issueSession(user)
 }
