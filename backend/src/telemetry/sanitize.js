@@ -41,6 +41,9 @@ const URL_KEYS = new Set(['url.full', 'http.url', 'http.target', 'url.path'])
 const EMAIL = /[^\s@/?=&]+@[^\s@/?=&]+\.[A-Za-z]{2,}/g
 // A path segment this long is a token or an id, not a route word.
 const LONG_SEGMENT = /^[A-Za-z0-9_.~%-]{20,}$/
+// tracing.js::orgLabel: 12 hex characters of a hash. All digits is possible (about one in 300 labels has a run the phone rule would eat).
+const ORG_LABEL_KEY = 'nimbus.org'
+const ORG_LABEL = /^[0-9a-f]{12}$/
 const PHONE = /\+?\d[\d\s().-]{8,}\d/g
 
 /**
@@ -80,7 +83,8 @@ export function sanitizeAttributes(attrs) {
   const out = {}
   for (const [key, value] of Object.entries(attrs ?? {})) {
     if (!ALLOWED_KEYS.has(key) && !key.startsWith(OWN_PREFIX)) continue
-    if (typeof value === 'string') out[key] = scrubText(URL_KEYS.has(key) ? cleanUrl(value) : value)
+    if (key === ORG_LABEL_KEY && typeof value === 'string' && ORG_LABEL.test(value)) out[key] = value
+    else if (typeof value === 'string') out[key] = scrubText(URL_KEYS.has(key) ? cleanUrl(value) : value)
     else out[key] = value
   }
   return out

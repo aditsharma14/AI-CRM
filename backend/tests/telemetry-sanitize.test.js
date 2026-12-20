@@ -37,6 +37,14 @@ describe('sanitizeAttributes', () => {
     })
     expect(Object.keys(out).sort()).toEqual(['http.route', 'nimbus.org'])
   })
+  // A 12-character hex label is sometimes all digits, which the phone rule reads as a phone number: it flaked
+  // telemetry-process.test.js about once in 300 runs (audit R1-09).
+  it.each(['123456789012', '000000000000', '98765432101a', 'a12345678901'])('keeps the org label %s whole', (label) => {
+    expect(sanitizeAttributes({ 'nimbus.org': label })).toEqual({ 'nimbus.org': label })
+  })
+  it('still scrubs a nimbus.org value that is not an org label', () => {
+    expect(sanitizeAttributes({ 'nimbus.org': 'call +1 555 123 4567' })).toEqual({ 'nimbus.org': 'call [redacted]' })
+  })
   it('strips queries from url attributes and emails or phone numbers from any kept text', () => {
     const out = sanitizeAttributes({
       'http.target': '/api/v1/leads?q=ann@example.com',
