@@ -149,10 +149,13 @@ The README shows two static shields.io badges for `src/services`: **line** cover
 numbers live; other docs link here instead of repeating them.
 
 **Source of the current badges:** the `backend` job's coverage table (the `services` row) in
-[CI run 42119535410](https://github.com/aditsharma14/AI-CRM/actions/runs/42119535410), on `main` after #54
-(2026-11-05). To update: take the `services` row from the latest `main` run's backend log, change both badges and the
-run link above in one docs commit. They aren't live because a live badge needs the number published somewhere (a gist
-and a token secret, or a bot commit back to `main`); the gate already catches a real drop.
+[CI run 50543346169](https://github.com/aditsharma14/AI-CRM/actions/runs/50543346169), on `main` at the audit round 1 follow-ups
+(2026-12-19); the table is saved in [ci-backend-coverage-50543346169.txt](evidence/final/audit/ci-backend-coverage-50543346169.txt).
+`npm run badges:test` (the `repo` job) fails when the README's two numbers differ from the services row of the newest
+`ci-backend-coverage-<run id>.txt` in that folder, or when this section does not link that run. To update: save the `services` row from the
+latest `main` run's backend log as a new file there, change both badges and the run link in one docs commit. They aren't live because a
+live badge needs the number published somewhere (a gist and a token secret, or a bot commit back to `main`); the gate already catches a
+real drop.
 
 Locally: `npm run test:coverage` in `backend/` prints the table and applies the same threshold.
 

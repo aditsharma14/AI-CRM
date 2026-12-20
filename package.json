@@ -15,6 +15,7 @@
     "actions:pinned": "node scripts/ci/check-actions-pinned.mjs",
     "docs:test": "node --test scripts/ci/check-doc-links.test.mjs",
     "isolation:test": "node --test scripts/ci/ai-isolation.test.mjs",
+    "badges:test": "node --test scripts/ci/coverage-badges.test.mjs",
     "size:check": "node scripts/ci/check-file-size.mjs",
     "size:test": "node --test scripts/ci/check-file-size.test.mjs"
   },

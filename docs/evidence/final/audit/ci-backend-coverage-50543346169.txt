@@ -1,0 +1,10 @@
+# Backend coverage table from CI run 50543346169 (job backend, commit aae614d, 2026-12-19). Copied from the job log with the colour codes and timestamps removed.
+ Test Files  95 passed (95)
+      Tests  1668 passed | 1 skipped (1669)
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   96.94 |    89.72 |   97.83 |   98.86 |                   
+ middleware        |   97.47 |    92.05 |   98.07 |   99.04 |                   
+ routes            |   99.22 |    63.63 |     100 |     100 |                   
+ services          |   96.52 |    88.37 |   97.46 |   98.73 |                   

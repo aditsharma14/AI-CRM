@@ -27,6 +27,7 @@ jobs:
       - run: npm ci
       - run: npx prettier --check .
       - run: npm run docs:test
+      - run: npm run badges:test
       - run: npm run docs:check
       - run: npm run isolation:test
       - run: npm run size:test
