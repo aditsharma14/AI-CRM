@@ -20,17 +20,12 @@ plus a record of what has been resolved. Newest resolutions first.
 - **After a password reset, a tab that is already open keeps working for up to 15 minutes.** The reset revokes every
   refresh token, but an access token already in a tab's memory stays valid until it expires (same as role changes, §5).
   The next refresh or reload signs the tab out (the e2e checks this).
-- **Marking a notification read from the bell panel fails silently.** The panel closes on click, so there's nowhere to
-  show the error; the dot just stays. The only mutation without error UI (S1.7 audit).
 - **Search sorts every text match in memory** (S1.9): the org-prefixed text index finds the matches, then they are
   sorted by date (4,258 for "sharma" at 100k leads, 15 ms). Fine now; at 10x data see "At 10x" in
   [bench/sde1-baseline.md](../bench/sde1-baseline.md) (relevance order or Atlas Search).
 - **The Dashboard's lead counts and open-pipeline sum walk every index key of the org** (S1.9: covered, no documents read,
   93 ms p95 at 100k leads and 100k deals). They grow linearly; running totals per org would make them constant, as the
   per-stage deal counters already do.
-- **Mongoose's `new: true` option is deprecated on `findOneAndUpdate`** (it prints a warning in tests and the API
-  log; seen on `updatePipelineStages` in [orgAdminService.js](../backend/src/services/orgAdminService.js) and the CRUD
-  factory). The replacement is `returnDocument: 'after'`, already used by `moveStage`. Switch the rest in one change.
 - **Vitest sometimes fails with "failed to find the runner"** (every file in the run, "no tests") when started right
   after another run on Windows. Seen in `backend/` and `frontend/` after the Dependabot merges (2026-12-05); a rerun
   passes. Cause not found; stale `node_modules` after a lockfile bump was ruled out by `npm ci`. Seen again on
@@ -142,7 +137,6 @@ plus a record of what has been resolved. Newest resolutions first.
 ## Phase 10 findings (2026-12-13)
 
 - **Drill actions open:** Prometheus alert timing was not observed in any drill (no Prometheus run locally); a hung (not dead) AI service, recovery with no restart and Qdrant down were not drilled. See [drills](runbooks/drills/README.md).
-- **No alert for dead webhook deliveries**; the runbook says to look at the endpoint list.
 - **Visual baselines for login and register need a refresh** (links in text are now underlined): run the `visual-baselines` workflow after the push.
 - **Tail sampling and the weekly backup job were never run in a real Docker/Actions environment** (no Docker locally); CI is their first run.
 - **Stryker reports module-level tables as survivors** (static mutants); the accepted ones are listed in [testing.md](testing.md#mutation-testing). Outbox event-type score stays at 66.7% for that reason.
@@ -151,8 +145,6 @@ plus a record of what has been resolved. Newest resolutions first.
 - **Vitest sometimes fails with "failed to find the runner" on a single-file run on Windows (seen 2026-12-19, about half of single-file runs).** The same command passes on rerun and a full-suite run is unaffected; no test result is ever wrong, the run just does not start. Run suites one at a time and rerun on this message. Undiagnosed.
 
 ## Open questions
-- What exactly happens if a token lacked `orgId`? Mongoose likely casts it to `null` and matches nothing. (A token whose
-  org *document* is gone gets a 404; see [missing-org.test.js](../backend/tests/missing-org.test.js).) Not tested.
 - **One backend test failed once, unidentified (2026-11-06).** A local `npm run test:coverage` reported 1 failed of
   682 and took about 31 minutes instead of about 150 s, with nothing else of ours running. The output went through a
   filter that dropped the test's name. Tried since, all 682/682 with the JSON reporter keeping any failure's name:
@@ -165,6 +157,10 @@ plus a record of what has been resolved. Newest resolutions first.
 ## Resolved
 | Date | Issue | Fix |
 |---|---|---|
+| 2026-12-20 | **Marking a notification read from the bell panel failed silently** (the panel closed on click) | the panel stays open, shows the error and offers Retry ("feat(ops): 503 when MongoDB is down, token claims guard, notification retry, fallback metric, alerts, four Docker drills"; [NotificationsList.test.jsx](../frontend/src/features/notifications/NotificationsList.test.jsx) "a failed mark-read stays open, says so, and Retry marks it") |
+| 2026-12-20 | **No alert for dead webhook deliveries** | `WebhookDeadDeliveries` in [rules.yml](../observability/prometheus/rules.yml), with a runbook (same commit subject as the row above) |
+| 2026-12-20 | **What happens when a token lacks `orgId`** (an open question; CLAUDE.md §4 said "not tested") | a token without a valid `orgId`, `sub` and role is a 401 (same commit subject as above; [access-token-claims.test.js](../backend/tests/access-token-claims.test.js)) |
+| 2026-12-13 | **Mongoose's `new: true` option was deprecated** (a warning in the tests and the API log) | `returnDocument: 'after'` everywhere ("fix(api): found by Schemathesis: a malformed Content-Type is a 415 not a 500; a search with U+2028 is not a 500 ($regex string, not a JS RegExp); returnDocument replaces the deprecated new option; fuzz script"); no `new: true` is left in `backend/src` |
 | 2026-12-09 | **Removing a pipeline stage that still held deals left them on an unknown `stageKey`** (the board showed only configured stages) | the removal is refused with 409 `STAGE_IN_USE` while deals sit in it, made atomic by `pipelineRev` ([ADR 0012](adr/0012-refuse-stage-removal-with-pipelinerev.md)); `backfill-orphan-deals.js` repairs old data |
 | 2026-12-10 | **The whole-org Kanban board and the Dashboard's deals per stage missed the 200 ms budget at 100,000 deals** (458 ms and 214 ms p95: one index key read per deal on every request) | per-stage counters (`DealStageTotal`, one row per org, stage and currency) kept by `$inc` in the same transaction as every deal write; both read the few rows instead (118 ms and 93 ms p95); `reconcile-stage-totals.js` is the drift guard; a random-sequence test proves counters equal the grouping ("per-stage counters for the board and the dashboard") |
 | 2026-12-08 | **`query-plans.test.js` failed once in CI** ("dashboard overview: both deal sums", `expected [ { collection: 'deals', …(4) } ] to have a length of 2 but got 1`, CI run 47879569883, attempt 1, the backend job of the responsive DataTable commit; attempt 2 passed) | the test read the queries an endpoint sent from the server's profiler (`system.profile`), and one of the two concurrent `deals` aggregates was not in it. It now takes the commands from the driver's own command events (`monitorCommands` in `tests/setup.js`, `captureCommands()` in the test), which are raised in-process for every command sent, so none can be missing; the plan assertions are unchanged ("fix(test): query plan tests capture commands from the driver, not the server profiler"). **The cause was not reproduced and is not proven:** 0 failures in 54 local runs of the file (30 in a row, then 3 rounds of 8 at once), and in a full `npm run test:coverage` (877 passed, 1 skipped). The idea that `system.profile`, a capped collection (1 MB), evicted the older entry under CI's load does not fit what was measured: one `/dashboard/overview` request writes 8 entries, 9,544 bytes, 0.9% of the cap, the test drops and recreates the collection before each request, and each test file has its own `mongod` (files run one at a time). What is left is that the profiler is a best-effort side channel: that is why the test stopped depending on it, not a finding about why it lost the entry. After the change: 30 of 30 runs pass, 13 of 13 tests, CI green |

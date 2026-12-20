@@ -98,15 +98,16 @@ The decisions behind this section: [ADR 0010](adr/0010-hardening-and-security-sc
 [security.yml](../.github/workflows/security.yml) runs on every push to `main`, on pull requests (Dependabot's
 included) and weekly. Details and the suppression rules: [docs/ci.md](ci.md#security-scans).
 
-- **Phase 10 additions:** licences are checked (`npm run licenses`: GPL, AGPL and SSPL are denied) and an SBOM is produced per run; every workflow action is pinned to a commit SHA (`npm run actions:pinned`); the SSRF guard now has an 80% mutation score ([testing.md](testing.md#mutation-testing)); backups take their URI from the environment only and redact it from every message ([backup.md](backup.md)); a malformed Content-Type is a 415, not a 500; axe finds no violation on any main page ([testing.md](testing.md#accessibility)).
+- **Phase 10 additions:** licences are checked (`npm run licenses`: GPL, AGPL and SSPL are denied) and an SBOM is produced per run; every workflow action is pinned to a commit SHA (`npm run actions:pinned`); the SSRF guard has a 90.61% mutation score ([phase5-scores.txt](evidence/mutation/phase5-scores.txt), [testing.md](testing.md#mutation-testing)); backups take their URI from the environment only and redact it from every message ([backup.md](backup.md)); a malformed Content-Type is a 415, not a 500; axe finds no violation on any main page ([testing.md](testing.md#accessibility)).
 
 ## Gaps
 
 Open, deliberately not hidden (also in [known-issues](known-issues.md)):
 
-1. **No email verification, no email sending** ([CLAUDE.md §9](../CLAUDE.md#9-known-gaps)): anyone can register an org with any address.
-2. **No per-IP limit on registration** beyond the `/api` limiter.
-3. **A token without `orgId`** has no explicit guard ([§4](../CLAUDE.md#4-tenancy)); [missing-org.test.js](../backend/tests/missing-org.test.js) covers an org that was deleted, not a malformed token.
-4. **Log redaction has no dedicated test.** The redact paths are in code only.
-5. **Access tokens live 15 minutes after a role change** (documented, tested only as far as expiry).
-6. **The security jobs are not required checks yet**, like `visual`: they become required after a run of clean weeks.
+1. **No email provider is connected** ([CLAUDE.md §9](../CLAUDE.md#9-known-gaps)). Verification, reset and invite mail are built and proven against Mailpit ([ADR 0035](adr/0035-email-through-a-port-with-verification-reset-and-invite-links.md)); with `EMAIL_ENABLED=false`, the default, anyone can register an org with any address.
+2. **No per-IP limit on registration** beyond the `/api` limiter (the mail limits cover verify and resend only).
+3. **Log redaction has no dedicated test.** The redact paths are in code only.
+4. **Access tokens live 15 minutes after a role change** (documented, tested only as far as expiry).
+5. **The security jobs are not required checks yet**, like `visual`: they become required after a run of clean weeks.
+
+Closed since the first version of this list: a token without a valid `orgId`, `sub` and role is a 401 (2026-12-20, "feat(ops): 503 when MongoDB is down, token claims guard, notification retry, fallback metric, alerts, four Docker drills"; [access-token-claims.test.js](../backend/tests/access-token-claims.test.js)); email verification and sending exist, behind `EMAIL_ENABLED` (2026-12-20, "feat(auth): email through a port (console, SMTP), verification, reset and invite mail, Mailpit smoke in CI; ADR 0035; audit prompt and after.md stubs").
