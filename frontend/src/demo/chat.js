@@ -145,10 +145,14 @@ export function createDemoChat({
     }
   }
 
+  // What the real API shows on the card (backend agentProposalView.js): the stage a deal would move to.
+  const actionDetails = (a) => [{ label: 'Stage', value: a.stageKey }]
+
   const actionView = (a) => ({
     id: a._id,
     tool: a.tool,
     summary: a.summary,
+    details: actionDetails(a),
     state: a.state === 'pending' && new Date(a.expiresAt) <= now() ? 'expired' : a.state,
     expiresAt: a.expiresAt,
   })
@@ -244,7 +248,7 @@ export function createDemoChat({
             }
             if (agentPlan?.proposal) {
               const { _id, tool, summary, state, expiresAt } = agentPlan.proposal
-              send('proposal', { id: _id, tool, summary, state, expiresAt })
+              send('proposal', { id: _id, tool, summary, details: actionDetails(agentPlan.proposal), state, expiresAt })
             }
             for (const word of words) {
               if (signal.aborted) return

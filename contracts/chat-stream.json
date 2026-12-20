@@ -28,7 +28,8 @@
     "tool": "string",
     "summary": "string",
     "state": "string",
-    "expiresAt": "date"
+    "expiresAt": "date",
+    "details": [{ "label": "string", "value": "string" }]
   },
   "step": {
     "id": "string",

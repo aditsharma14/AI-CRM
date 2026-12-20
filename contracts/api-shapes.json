@@ -1114,6 +1114,7 @@
       "summary": "string",
       "state": "string",
       "expiresAt": "date",
+      "details": [{ "label": "string", "value": "string" }],
       "result": {
         "recordType": "string",
         "recordId": "id"
@@ -1131,6 +1132,7 @@
       "summary": "string",
       "state": "string",
       "expiresAt": "date",
+      "details": [{ "label": "string", "value": "string" }],
       "result": "null",
       "error": "null"
     },
