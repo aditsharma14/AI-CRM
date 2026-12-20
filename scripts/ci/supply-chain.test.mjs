@@ -107,3 +107,16 @@ test('the CI docker job checks the built AI image for those files', () => {
   assert.match(ci, /docker compose run --rm --no-deps --entrypoint sh ai/)
   for (const name of ['.coverage', '.hypothesis', 'notebooks']) assert.ok(ci.includes(name), `the check names ${name}`)
 })
+
+test('weekly groq-evals: the no-key skip step runs from the repo root, because nothing is checked out yet', () => {
+  const job = read('.github/workflows/weekly.yml').split(/^ {2}groq-evals:\n/m)[1]
+  assert.ok(job, 'groq-evals job')
+  const skip = job.split(/^ {6}- /m).find((s) => s.includes('Skip when there is no key'))
+  assert.ok(skip, 'skip step')
+  assert.match(
+    skip,
+    /working-directory:\s*\./,
+    'the skip step must not use the AI/ default: it does not exist before checkout',
+  )
+  assert.match(skip, /::notice::/, 'a skip is a notice, not a silent echo')
+})
