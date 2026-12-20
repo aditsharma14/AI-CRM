@@ -7,7 +7,7 @@ services:
   client:
     build: ./frontend
     ports:
-      - '8080:8080'
+      - '127.0.0.1:8080:8080'
     depends_on:
       - api
 
@@ -18,8 +18,9 @@ services:
     env_file:
       - path: ./backend/.env
         required: false
-    # Dev stack: the image defaults to production, which refuses the dev-only secret below. The worker reuses this
-    # block (&api-env).
+    # Dev stack: the image defaults to production, which refuses the dev-only keys below. No JWT secret is published here:
+    # leave JWT_ACCESS_SECRET unset and the api makes a random one at each start (or set one in backend/.env). The worker
+    # reuses this block (&api-env).
     environment: &api-env
       NODE_ENV: development
       MONGO_URI: mongodb://mongo:27017/nimbus-crm?replicaSet=rs0
@@ -29,7 +30,7 @@ services:
       # Reported by /api/v1/health; CI sets it to the commit under test.
       GIT_COMMIT: ${GIT_COMMIT:-dev}
       # Dev-only default; the backend refuses it when NODE_ENV=production. Override with a real one.
-      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-dev-only-compose-secret-change-me}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-}
       # Keys the login throttle's account hash, apart from the token secret. Dev-only; a production boot refuses it.
       LOGIN_THROTTLE_KEY: ${LOGIN_THROTTLE_KEY:-dev-only-compose-throttle-key-change-me}
       # The AI lead brief, through the ai service below. The token is dev-only; a production boot refuses it.
@@ -56,7 +57,7 @@ services:
       DEMO_PASSWORD_NORTHWIND_MANAGER: ${DEMO_PASSWORD_NORTHWIND_MANAGER:-}
       DEMO_PASSWORD_NORTHWIND_MEMBER: ${DEMO_PASSWORD_NORTHWIND_MEMBER:-}
     ports:
-      - '5000:5000'
+      - '127.0.0.1:5000:5000'
     # Healthy only when MongoDB answers (/ready); the image's own HEALTHCHECK (/health) only says the process is up.
     healthcheck:
       test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:5000/ready']

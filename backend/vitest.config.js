@@ -12,7 +12,7 @@ export default defineConfig({
     env: {
       NODE_ENV: 'test',
       MONGO_URI: 'mongodb://unused-tests-connect-in-setup',
-      JWT_ACCESS_SECRET: 'test-access-secret',
+      JWT_ACCESS_SECRET: 'test-access-secret-0123456789abcdef0123',
       CLIENT_ORIGIN: 'http://localhost:5173',
       // The role matrix fires hundreds of requests per file — well past the
       // production limit of 100/min.

@@ -13,7 +13,8 @@ without a test or job says so under [Gaps](#gaps); nothing here is claimed on tr
 | API / worker → AI service (`ai`, uid 10001, no host port) | `X-Internal-Token` | Shared token, minimal bundle, answer re-validated by Express; the API streams the chat ([ADR 0018](adr/0018-chat-streams-from-express-to-the-ai-service.md)) |
 | AI service → Qdrant (no host port) | Vector store client | Every search and delete built with the org filter in one module ([ADR 0016](adr/0016-qdrant-search-index-with-mandatory-org-filter.md)); in production also an API key on every call, and Qdrant runs unprivileged ([ADR 0031](adr/0031-production-on-one-arm-vm-compose-overlay-caddy-and-secured-datastores.md)) |
 | API / worker → MongoDB (no host port in the base compose file) | Driver | Every query scoped by `orgId` |
-| Dev host → MongoDB | `docker-compose.override.yml`, 127.0.0.1 only | Dev only: a deployment uses the base file |
+| Dev host → MongoDB | `docker-compose.override.yml`, 127.0.0.1 only | Dev only: a deployment uses the production overlay, not the base file |
+| Network → the dev stack's client and api | The base `docker-compose.yml` publishes `:8080` and `:5000` on 127.0.0.1 only | Proven by [config-secrets.test.js](../backend/tests/config-secrets.test.js) ("publish the client and the api on the loopback interface only") |
 
 ## STRIDE
 
@@ -21,7 +22,7 @@ without a test or job says so under [Gaps](#gaps); nothing here is claimed on tr
 |---|---|---|---|
 | **S**poofing | Guessing or stuffing passwords | Three-counter login throttle in MongoDB (5 per account+IP, 20 per account, 50 per IP, 15 min), keyed by `LOGIN_THROTTLE_KEY` | [login-throttle.test.js](../backend/tests/login-throttle.test.js), [config-secrets.test.js](../backend/tests/config-secrets.test.js) (production refuses a missing, short, placeholder or JWT-equal key) |
 | | Finding which emails exist | Same 401 for unknown and wrong; one dummy bcrypt compare for unknown emails | [login-timing.test.js](../backend/tests/login-timing.test.js), [login-hashing.test.js](../backend/tests/login-hashing.test.js) |
-| | Forged or weak access tokens | Verified JWT; production refuses a short or placeholder `JWT_ACCESS_SECRET` | [config-secrets.test.js](../backend/tests/config-secrets.test.js), [auth.test.js](../backend/tests/auth.test.js) |
+| | Forged or weak access tokens | Verified JWT. Outside tests the api refuses a short (under 32 characters) or published `JWT_ACCESS_SECRET` ([jwtSecret.js](../backend/src/config/jwtSecret.js)); development with none set generates a random one per start, and the base compose file publishes no secret | [config-secrets.test.js](../backend/tests/config-secrets.test.js), [auth.test.js](../backend/tests/auth.test.js) |
 | | Stolen refresh token replayed | Hashed, rotated, family revoked on reuse past a 10 s grace; httpOnly, Secure, SameSite=strict, path-scoped cookie | [refresh-reuse.test.js](../backend/tests/refresh-reuse.test.js), [production-settings.test.js](../backend/tests/production-settings.test.js) |
 | | A caller posing as the API to the AI service | `X-Internal-Token`, 401 without it; the service refuses to start without a real token | `test_lead_brief.py`, `test_app.py` in [AI/tests/](../AI/tests/) |
 | | Test control port (plants tokens) reachable in production | `e2e-server.js` refuses to start in production | [e2e-server-guard.test.js](../backend/tests/e2e-server-guard.test.js) |

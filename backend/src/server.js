@@ -9,6 +9,10 @@ import { shutdownTelemetry } from './telemetry/sdk.js'
 try {
   await connectDB()
   logger.info('MongoDB connected')
+  if (env.jwtSecretGenerated)
+    logger.warn(
+      'JWT_ACCESS_SECRET is not set: using a random one for this process, so sessions end on restart. Set one in .env to keep them.',
+    )
 
   startMetricsServer({ port: env.metricsPort, host: env.metricsHost, log: logger })
   const server = app.listen(env.port, () => {

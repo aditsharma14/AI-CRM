@@ -13,7 +13,7 @@ const EVENTS = Number(process.argv[2] ?? 300)
 const mongoose = createRequire(new URL('../../backend/package.json', import.meta.url))('mongoose')
 Object.assign(process.env, {
   MONGO_URI: BENCH_URI,
-  JWT_ACCESS_SECRET: 'bench-only',
+  JWT_ACCESS_SECRET: 'bench-only-secret-0123456789abcdef0123456789',
   CLIENT_ORIGIN: 'http://localhost:5173',
   NODE_ENV: 'development',
   WEBHOOK_ALLOW_PRIVATE: 'true',

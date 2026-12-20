@@ -267,7 +267,7 @@ describe('details the mutation run found untested', () => {
   it('a signed token without a subject is a guest, counted against the address', async () => {
     const jwt = (await import('jsonwebtoken')).default
     const app = await instance({ max: 1 })
-    const token = jwt.sign({ role: 'owner' }, 'test-access-secret')
+    const token = jwt.sign({ role: 'owner' }, 'test-access-secret-0123456789abcdef0123')
     await hit(app, { ...IP, Authorization: `Bearer ${token}` })
     expect((await hit(app)).status).toBe(429) // the same address bucket, not one called "u:undefined"
   })

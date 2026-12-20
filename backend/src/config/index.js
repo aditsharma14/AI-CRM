@@ -9,9 +9,10 @@ import mongoose from 'mongoose'
 
 import { ttlToMs } from '../utils/duration.js'
 import { assertEmailReadyForProduction } from './email.js'
+import { resolveJwtSecret } from './jwtSecret.js'
 
 // AI_SERVICE_URL joins this list with the AI proxy (S2.2).
-const REQUIRED = ['MONGO_URI', 'JWT_ACCESS_SECRET', 'CLIENT_ORIGIN']
+const REQUIRED = ['MONGO_URI', 'CLIENT_ORIGIN']
 
 const missing = REQUIRED.filter((key) => !process.env[key])
 if (missing.length) {
@@ -159,12 +160,17 @@ function parseCount(name, raw, fallback, min, max) {
   return n
 }
 
+// Refuses a short or published secret outside tests; development with none gets a random one (config/jwtSecret.js).
+const jwt = resolveJwtSecret(process.env.NODE_ENV || 'development', process.env.JWT_ACCESS_SECRET)
+
 export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   port: Number(process.env.PORT) || 5000,
   // REQUIRED above has already refused a missing one.
   mongoUri: /** @type {string} */ (process.env.MONGO_URI),
-  jwtAccessSecret: /** @type {string} */ (process.env.JWT_ACCESS_SECRET),
+  jwtAccessSecret: jwt.secret,
+  // True when development had none set and made one up: sessions end on restart, and a second api process would not accept the first's tokens.
+  jwtSecretGenerated: jwt.generated,
   // Keys the login throttle's account hash (loginThrottleService.js). Its own secret, so the key that signs tokens is
   // used for nothing else; rotating it only resets the 15-minute counters.
   loginThrottleKey: process.env.LOGIN_THROTTLE_KEY || DEV_LOGIN_THROTTLE_KEY,
@@ -243,18 +249,6 @@ export const env = {
 
 // Same fail-fast rule for a lifetime the cookie code couldn't read.
 ttlToMs(env.refreshTokenTtl)
-
-// The placeholders in .env.example and docker-compose.yml are fine for development, never for production:
-// anyone who has read the repo could sign tokens. (The error never includes the secret.)
-const PLACEHOLDER_SECRETS = ['change-me-access-secret', 'dev-only-compose-secret-change-me']
-if (env.nodeEnv === 'production') {
-  const secret = env.jwtAccessSecret ?? ''
-  if (secret.length < 32 || PLACEHOLDER_SECRETS.includes(secret)) {
-    throw new Error(
-      'JWT_ACCESS_SECRET must be at least 32 characters, and not a placeholder, when NODE_ENV=production.',
-    )
-  }
-}
 
 // The throttle key follows the same rule, and must differ from the JWT secret (one secret, one purpose). Production
 // has no default: an unset or placeholder key is refused. (The error never includes the key.)

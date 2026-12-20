@@ -40,7 +40,7 @@ const baseEnv = {
   // Development, not production: the bench receiver is on 127.0.0.1, which the SSRF guard refuses in production.
   NODE_ENV: 'development',
   MONGO_URI: BENCH_URI,
-  JWT_ACCESS_SECRET: 'bench-only-secret-not-used-for-anything',
+  JWT_ACCESS_SECRET: 'bench-only-secret-not-used-for-anything-0123456789',
   CLIENT_ORIGIN: 'http://localhost:5173',
   WEBHOOK_ALLOW_PRIVATE: 'true',
   AI_ENABLED: 'true',

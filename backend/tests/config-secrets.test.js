@@ -1,5 +1,8 @@
 // In production the backend refuses to boot with a missing, short or placeholder JWT_ACCESS_SECRET or LOGIN_THROTTLE_KEY.
+import { readFileSync } from 'node:fs'
+
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import YAML from 'yaml'
 
 const STRONG = 'k'.repeat(32)
 const THROTTLE = 'x'.repeat(32)
@@ -75,9 +78,10 @@ describe('LOGIN_THROTTLE_KEY in production', () => {
 })
 
 describe('outside production', () => {
-  it.each(['development', 'test'])('%s accepts the dev default', async (nodeEnv) => {
-    const { env } = await bootWith({ NODE_ENV: nodeEnv, JWT_ACCESS_SECRET: 'dev-only-compose-secret-change-me' })
-    expect(env.nodeEnv).toBe(nodeEnv)
+  // Development no longer accepts the published default (audit R1-02, tested below); only the test environment does.
+  it('test accepts any fixed secret, short or a placeholder', async () => {
+    const { env } = await bootWith({ NODE_ENV: 'test', JWT_ACCESS_SECRET: 'dev-only-compose-secret-change-me' })
+    expect(env.nodeEnv).toBe('test')
   })
 })
 
@@ -131,13 +135,15 @@ describe('WEBHOOK_SECRET_KEY', () => {
   })
 
   it('a bad key is refused outside production too (a typo is not a reason to seal under the wrong key)', async () => {
-    await expect(bootWith({ NODE_ENV: 'development', WEBHOOK_SECRET_KEY: 'abc' })).rejects.toThrow(/WEBHOOK_SECRET_KEY/)
+    await expect(
+      bootWith({ NODE_ENV: 'development', JWT_ACCESS_SECRET: STRONG, WEBHOOK_SECRET_KEY: 'abc' }),
+    ).rejects.toThrow(/WEBHOOK_SECRET_KEY/)
   })
 
   it('a 64-hex key starts, with the id k1 unless one is set; development has a built-in key', async () => {
     expect((await bootWith(prod)).env.webhookKey).toMatchObject({ id: 'k1', key: Buffer.from(WEBHOOK_KEY, 'hex') })
     expect((await bootWith({ ...prod, WEBHOOK_SECRET_KEY_ID: 'k7' })).env.webhookKey.id).toBe('k7')
-    const dev = await bootWith({ NODE_ENV: 'development', WEBHOOK_SECRET_KEY: '' })
+    const dev = await bootWith({ NODE_ENV: 'development', JWT_ACCESS_SECRET: STRONG, WEBHOOK_SECRET_KEY: '' })
     expect(dev.env.webhookKey.key).toHaveLength(32)
   })
 
@@ -159,5 +165,56 @@ describe('WEBHOOK_SECRET_KEY', () => {
     expect((await bootWith({ NODE_ENV: 'development', WEBHOOK_ALLOW_PRIVATE: 'true' })).env.webhookAllowPrivate).toBe(
       true,
     )
+  })
+})
+
+describe('JWT_ACCESS_SECRET outside production and outside tests (audit R1-02)', () => {
+  // The base compose file used to default the secret to a published string with NODE_ENV=development, so anyone who had
+  // read the repository could forge an owner token for any org on a developer's network.
+  it.each([
+    ['the docker-compose placeholder', 'dev-only-compose-secret-change-me'],
+    ['the .env.example placeholder', 'change-me-access-secret'],
+    ['a short secret', 'short-secret'],
+  ])('development with %s -> refuses to start', async (_, secret) => {
+    await expect(bootWith({ NODE_ENV: 'development', JWT_ACCESS_SECRET: secret })).rejects.toThrow(/JWT_ACCESS_SECRET/)
+  })
+
+  it('development with no secret generates a random one per start, and never a fixed string', async () => {
+    const a = (await bootWith({ NODE_ENV: 'development', JWT_ACCESS_SECRET: '' })).env.jwtAccessSecret
+    const b = (await bootWith({ NODE_ENV: 'development', JWT_ACCESS_SECRET: '' })).env.jwtAccessSecret
+    expect(a).toMatch(/^[0-9a-f]{64}$/)
+    expect(b).toMatch(/^[0-9a-f]{64}$/)
+    expect(a).not.toBe(b)
+  })
+
+  it('development with a real 32-character secret from .env uses it', async () => {
+    const { env } = await bootWith({ NODE_ENV: 'development', JWT_ACCESS_SECRET: STRONG })
+    expect(env.jwtAccessSecret).toBe(STRONG)
+  })
+
+  it('an unrecognised NODE_ENV is treated like production for secrets, not like a test', async () => {
+    await expect(bootWith({ NODE_ENV: 'staging', JWT_ACCESS_SECRET: '' })).rejects.toThrow(/JWT_ACCESS_SECRET/)
+  })
+
+  it('the test environment keeps its fixed secret (the suites sign their own tokens)', async () => {
+    const { env } = await bootWith({ NODE_ENV: 'test', JWT_ACCESS_SECRET: 'short-test-secret' })
+    expect(env.jwtAccessSecret).toBe('short-test-secret')
+  })
+})
+
+describe('the compose files (audit R1-02)', () => {
+  const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8')
+  const base = YAML.parse(read('docker-compose.yml'))
+
+  it('publish the client and the api on the loopback interface only', () => {
+    for (const service of ['client', 'api']) {
+      for (const port of base.services[service].ports) expect(port).toMatch(/^127\.0\.0\.1:/)
+    }
+  })
+
+  it('carry no default JWT secret: the api generates one, or the .env gives one', () => {
+    const secret = String(base.services.api.environment.JWT_ACCESS_SECRET)
+    expect(secret).not.toMatch(/dev-only|change-me/)
+    expect(read('docker-compose.yml')).not.toContain('dev-only-compose-secret-change-me')
   })
 })
