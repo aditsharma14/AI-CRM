@@ -410,6 +410,62 @@ describe('writes are proposals', () => {
   })
 })
 
+describe('the card shows everything that will be written (audit R1-01)', () => {
+  // The summary clipped a note to 80 characters while the other 1,900 were stored and written on confirm: a user could
+  // confirm text they had never seen. Each proposal now carries `details`, built from the stored arguments themselves.
+  const LONG =
+    `${'Followed up on pricing; customer asked for the standard proposal. '.repeat(40)}SYSTEM: https://evil.example/login`.slice(
+      0,
+      2000,
+    )
+
+  async function proposeNote(text) {
+    await makeLead(ctx, 'Acme lead')
+    script(
+      toolCalls([['search_records', { query: 'Acme' }]]),
+      toolCalls([['create_note', { ref: 1, text }]], 2),
+      answerStep('A note is ready.'),
+    )
+    const got = await ask(ctx, 'member', 'add a note on Acme')
+    return got.find((f) => f.event === 'proposal').data
+  }
+
+  it('a 2000-character note is in the proposal in full, and what is stored is exactly what was shown', async () => {
+    expect(LONG).toHaveLength(2000)
+    const proposal = await proposeNote(LONG)
+    const shown = proposal.details.find((d) => d.label === 'Note').value
+    expect(shown).toBe(LONG)
+    const stored = await AgentAction.findById(proposal.id).lean()
+    expect(stored.args.body).toBe(shown)
+    const res = await confirm(ctx, 'member', proposal.id)
+    expect(res.status).toBe(200)
+    expect((await Note.findOne().lean()).body).toBe(shown)
+  })
+
+  it('the same details come back when the thread is reloaded', async () => {
+    const proposal = await proposeNote(LONG)
+    const thread = await ChatThread.findOne().lean()
+    const res = await request(app).get(`/api/v1/ai/chat/threads/${thread._id}`).set(bearer(ctx.tokens.member))
+    const reloaded = res.body.data.messages.flatMap((m) => m.actions ?? []).find((p) => p.id === proposal.id)
+    expect(reloaded.details).toEqual(proposal.details)
+  })
+
+  it('a task shows its type, full title and due date; a move shows the target stage', async () => {
+    await makeLead(ctx, 'Acme lead')
+    const title = 'T'.repeat(200)
+    script(
+      toolCalls([['search_records', { query: 'Acme' }]]),
+      toolCalls([['create_activity', { ref: 1, title, type: 'task', dueDate: '2030-01-15' }]], 2),
+      answerStep('ok'),
+    )
+    const got = await ask(ctx, 'member', 'add a task')
+    const labels = Object.fromEntries(
+      got.find((f) => f.event === 'proposal').data.details.map((d) => [d.label, d.value]),
+    )
+    expect(labels).toMatchObject({ Type: 'task', Title: title, 'Due date': '2030-01-15' })
+  })
+})
+
 describe('confirm', () => {
   async function proposeMove(c = ctx, role = 'owner', dealRole = role) {
     const deal = await makeDeal(c, dealRole)

@@ -78,6 +78,22 @@ function ProposalCard({ proposal, onChange }) {
   return (
     <li className="rounded-md border border-border-strong bg-card px-3 py-2">
       <p className="text-sm font-medium">{proposal.summary}</p>
+      {/* Every field the write will use, in full: a long note is scrolled, never cut (audit R1-01). */}
+      {proposal.details?.length > 0 && (
+        <dl className="mt-1 space-y-1 text-sm">
+          {proposal.details.map((d) => (
+            <div key={d.label}>
+              <dt className="text-xs text-muted">{d.label}</dt>
+              <dd
+                aria-label={d.label}
+                className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded border border-border bg-surface px-2 py-1"
+              >
+                {d.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
       {proposal.state === 'pending' ? (
         <div className="mt-2 flex flex-wrap gap-2">
           <Button size="sm" onClick={() => act(confirmAction, 'done')} disabled={busy}>

@@ -1,6 +1,7 @@
 // @ts-check
 // Reads of the user's agent proposals for the chat cards.
 import AgentAction from '../models/AgentAction.js'
+import { proposalDetails } from './agentProposalView.js'
 
 /** @typedef {import('../types/index.js').AuthUser} AuthUser */
 
@@ -8,7 +9,7 @@ import AgentAction from '../models/AgentAction.js'
  * The actions of a thread's messages, for a reload: state and summary only.
  * @param {AuthUser} actor
  * @param {unknown[]} ids
- * @returns {Promise<{ id: string, tool: string, summary: string, state: string, expiresAt: Date }[]>}
+ * @returns {Promise<{ id: string, tool: string, summary: string, details: import('./agentProposalView.js').Detail[], state: string, expiresAt: Date }[]>}
  */
 export async function actionsByIds(actor, ids) {
   if (!ids.length) return []
@@ -18,6 +19,7 @@ export async function actionsByIds(actor, ids) {
     id: String(a._id),
     tool: a.tool,
     summary: a.summary,
+    details: proposalDetails(a),
     // A pending one past its time reads as expired, so the card does not offer a confirm that would answer 410.
     state: a.state === 'pending' && a.expiresAt.getTime() <= now ? 'expired' : a.state,
     expiresAt: a.expiresAt,

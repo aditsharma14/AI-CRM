@@ -32,6 +32,52 @@ describe('steps', () => {
   })
 })
 
+describe('a proposed change shows everything it will write (audit R1-01)', () => {
+  it('a 2000-character note is fully in the card, in a scrollable block, before anything is confirmed', () => {
+    const text = `${'x'.repeat(1900)} tail https://evil.example/login`.slice(0, 2000)
+    render(
+      <Proposals
+        proposals={[
+          card({
+            tool: 'create_note',
+            summary: 'Add a note to lead "Acme": xxx',
+            details: [{ label: 'Note', value: text }],
+          }),
+        ]}
+        onChange={vi.fn()}
+      />,
+    )
+    const block = screen.getByLabelText('Note')
+    expect(block.textContent).toBe(text)
+    expect(block.className).toMatch(/overflow-auto/)
+    expect(block.className).toMatch(/max-h-/)
+  })
+
+  it('shows every field of a task, and a card without details still shows its summary', () => {
+    render(
+      <Proposals
+        proposals={[
+          card({
+            id: 'a2',
+            tool: 'create_activity',
+            summary: 'Create a task',
+            details: [
+              { label: 'Type', value: 'task' },
+              { label: 'Title', value: 'Send the deck' },
+              { label: 'Due date', value: '2030-01-15' },
+            ],
+          }),
+          card({ id: 'a3', summary: 'Move deal "Big" to Won' }),
+        ]}
+        onChange={vi.fn()}
+      />,
+    )
+    expect(screen.getByLabelText('Title').textContent).toBe('Send the deck')
+    expect(screen.getByLabelText('Due date').textContent).toBe('2030-01-15')
+    expect(screen.getByText('Move deal "Big" to Won')).toBeInTheDocument()
+  })
+})
+
 describe('a proposed change', () => {
   it('sends nothing until Confirm; Confirm sends an Idempotency-Key and the card turns to Done', async () => {
     const seen = []

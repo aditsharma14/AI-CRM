@@ -9,6 +9,7 @@ import { AgentCall } from '../models/Chat.js'
 import { stepResponse } from '../schemas/agent.js'
 import { AppError, notFound } from '../utils/http.js'
 import { hasPermission } from '../utils/permissions.js'
+import { proposalDetails } from './agentProposalView.js'
 import { executeAction, RefTable, runTool } from './agentToolsService.js'
 import * as aiProxy from './aiProxyService.js'
 
@@ -155,6 +156,7 @@ export async function* runAgent(actor, { question, history, signal, threadId, lo
               id: String(action._id),
               tool: action.tool,
               summary: action.summary,
+              details: proposalDetails(action),
               state: action.state,
               expiresAt: action.expiresAt,
             },
@@ -230,6 +232,7 @@ const view = (a) => ({
   id: String(a._id),
   tool: a.tool,
   summary: a.summary,
+  details: proposalDetails(a),
   state: a.state,
   expiresAt: a.expiresAt,
   result: a.result ? { recordType: a.result.recordType, recordId: String(a.result.recordId) } : null,
