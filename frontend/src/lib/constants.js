@@ -121,6 +121,8 @@ export const SCORE_HOT = 0.66
 export const SCORE_WARM = 0.33
 
 export const LEAD_STATUSES = ['new', 'contacted', 'qualified', 'unqualified', 'converted']
+// What a form may set (the backend's leadCreate): `converted` is only ever set by the convert action.
+export const WRITABLE_LEAD_STATUSES = LEAD_STATUSES.filter((s) => s !== 'converted')
 
 // Webhook event types (the backend's utils/webhookEvents.js; parity.test.js compares the two lists) and the columns a CSV
 // import can fill (the backend's services/importService.js: owner and org are never importable).

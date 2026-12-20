@@ -2,7 +2,7 @@
 // The lead form's schema.
 import { z } from 'zod'
 
-import { LEAD_STATUSES } from '../lib/constants.js'
+import { WRITABLE_LEAD_STATUSES } from '../lib/constants.js'
 import { optionalEmail, optionalText, phone, requiredText } from './fragments.js'
 
 export const leadSchema = z.object({
@@ -10,5 +10,5 @@ export const leadSchema = z.object({
   email: optionalEmail,
   phone,
   source: optionalText,
-  status: z.enum(LEAD_STATUSES).optional(),
+  status: z.enum(WRITABLE_LEAD_STATUSES).optional(),
 })

@@ -160,3 +160,54 @@ describe('atomicity', () => {
     expect((await stateOf(lead._id)).deals).toHaveLength(1)
   })
 })
+
+describe('"converted" is set by convert and by nothing else (audit R1-03)', () => {
+  const patch = (ctx, id, body, role = 'owner') =>
+    request(app).patch(`/api/v1/leads/${id}`).set(bearer(ctx.tokens[role])).send(body)
+
+  it('PATCH status=converted -> 400, the lead stays as it was and has no deal', async () => {
+    const lead = await makeRecord('leads', base.org, base.users.owner)
+    const res = await patch(base, lead._id, { status: 'converted' })
+    expect(res.status).toBe(400)
+    expect(res.body.error.code).toBe('VALIDATION_ERROR')
+    expect(res.body.error.message).toMatch(/^status: /)
+    await expectUntouched(lead._id)
+  })
+
+  it('POST a lead with status=converted -> 400 and nothing is created', async () => {
+    const before = await Lead.countDocuments({ orgId: base.org._id })
+    const res = await request(app)
+      .post('/api/v1/leads')
+      .set(bearer(base.tokens.owner))
+      .send({ name: 'Born converted', status: 'converted' })
+    expect(res.status).toBe(400)
+    expect(await Lead.countDocuments({ orgId: base.org._id })).toBe(before)
+  })
+
+  it.each(['owner', 'manager', 'member'])('a converted lead cannot go back to new, as %s -> 400', async (role) => {
+    const lead = await makeRecord('leads', base.org, base.users[role])
+    expect((await convert(base, lead._id, {}, role)).status).toBe(201)
+    const res = await patch(base, lead._id, { status: 'new' }, role)
+    expect(res.status).toBe(400)
+    expect(res.body.error.code).toBe('ALREADY_CONVERTED')
+    const stored = await Lead.findById(lead._id)
+    expect(stored.status).toBe('converted')
+    expect(stored.convertedToDealId).toBeDefined()
+  })
+
+  it('a converted lead can still be edited without touching its status', async () => {
+    const lead = await makeRecord('leads', base.org, base.users.owner)
+    await convert(base, lead._id, {})
+    const res = await patch(base, lead._id, { name: 'Renamed after convert' })
+    expect(res.status).toBe(200)
+    expect(res.body.data.status).toBe('converted')
+  })
+
+  it('ten parallel converts make exactly one deal', async () => {
+    const lead = await makeRecord('leads', base.org, base.users.owner)
+    const results = await Promise.all(Array.from({ length: 10 }, () => convert(base, lead._id, {})))
+    expect(results.filter((r) => r.status === 201)).toHaveLength(1)
+    for (const r of results.filter((x) => x.status !== 201)) expect([400, 409]).toContain(r.status)
+    expect(await Deal.countDocuments({ convertedFromLeadId: lead._id })).toBe(1)
+  })
+})

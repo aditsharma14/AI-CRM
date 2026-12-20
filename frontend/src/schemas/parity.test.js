@@ -81,6 +81,7 @@ const SUITES = [
       ['phone only whitespace', { name: 'Acme', phone: '      ' }, false],
       ['status unknown', { name: 'Acme', status: 'bogus' }, false],
       ['status empty', { name: 'Acme', status: '' }, false],
+      ['status converted (only convert sets it)', { name: 'Acme', status: 'converted' }, false],
     ],
   },
   {

@@ -4,12 +4,16 @@ import { z } from 'zod'
 
 import { listQuery, objectId, optionalEmail, optionalObjectId, phone } from '../utils/validators.js'
 
+// What a client may write. `converted` is not one of them: only the convert action sets it (it also makes the deal), so a
+// client can't mark a lead converted with no deal behind it. It stays a value to filter and to read (leadList below).
+const WRITABLE_STATUSES = /** @type {const} */ (['new', 'contacted', 'qualified', 'unqualified'])
+
 export const leadCreate = z.object({
   name: z.string().trim().min(1),
   email: optionalEmail,
   phone,
   source: z.string().trim().optional(),
-  status: z.enum(['new', 'contacted', 'qualified', 'unqualified', 'converted']).optional(),
+  status: z.enum(WRITABLE_STATUSES).optional(),
   companyId: optionalObjectId,
   // Accepted from everyone; the ownership policy drops it for members.
   ownerId: optionalObjectId,

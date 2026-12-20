@@ -10575,7 +10575,7 @@
                   },
                   "status": {
                     "type": "string",
-                    "enum": ["new", "contacted", "qualified", "unqualified", "converted"]
+                    "enum": ["new", "contacted", "qualified", "unqualified"]
                   },
                   "companyId": {
                     "anyOf": [
@@ -10933,7 +10933,7 @@
                   },
                   "status": {
                     "type": "string",
-                    "enum": ["new", "contacted", "qualified", "unqualified", "converted"]
+                    "enum": ["new", "contacted", "qualified", "unqualified"]
                   },
                   "companyId": {
                     "type": "string"

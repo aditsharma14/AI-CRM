@@ -46,6 +46,8 @@ const clone = (value) => structuredClone(value)
 const json = (value) => JSON.parse(JSON.stringify(value))
 
 const LEAD_STATUSES = ['new', 'contacted', 'qualified', 'unqualified', 'converted']
+// Writable: only convert sets 'converted' (the backend's leadCreate).
+const LEAD_WRITABLE = LEAD_STATUSES.filter((s) => s !== 'converted')
 const ENTITY_TYPES = ['lead', 'contact', 'company', 'deal']
 const ACTIVITY_TYPES = ['task', 'event', 'call', 'meeting']
 const CLOSING_KEYS = ['won', 'lost']
@@ -320,8 +322,8 @@ export function createDemoApi({ now = () => new Date(), chatDelayMs = 25 } = {})
     for (const field of ['companyId', 'ownerId', 'assigneeId', 'entityId']) {
       if (clean[field] !== undefined && !ID.test(clean[field])) throw badRequest(`${field}: Invalid id`)
     }
-    if (clean.status !== undefined && resource === 'leads' && !LEAD_STATUSES.includes(clean.status))
-      throw badRequest(`status: ${oneOf(LEAD_STATUSES)('')}`)
+    if (clean.status !== undefined && resource === 'leads' && !LEAD_WRITABLE.includes(clean.status))
+      throw badRequest(`status: ${oneOf(LEAD_WRITABLE)('')}`)
     if (clean.type !== undefined && !ACTIVITY_TYPES.includes(clean.type))
       throw badRequest(`type: ${oneOf(ACTIVITY_TYPES)('')}`)
     if (clean.entityType !== undefined && !ENTITY_TYPES.includes(clean.entityType))

@@ -16,7 +16,7 @@ import { fieldClasses as inputClasses } from '../../components/ui/field-classes.
 import { PageHeader } from '../../components/ui/PageHeader.jsx'
 import { useSession } from '../../context/useSession.js'
 import { useCrudQuery, useCursorPagination, useDebounce, useDisclosure, useMutationError } from '../../hooks.js'
-import { canModifyRecord, LEAD_STATUSES } from '../../lib/constants.js'
+import { canModifyRecord, LEAD_STATUSES, WRITABLE_LEAD_STATUSES } from '../../lib/constants.js'
 import { formatDate } from '../../lib/utils.js'
 import { leadSchema } from '../../schemas/leads.js'
 import NotesPanel from '../notes/NotesPanel.jsx'
@@ -86,7 +86,8 @@ export default function LeadsPage() {
   const openEdit = (lead) => {
     dialogError.reset()
     deleteError.reset()
-    reset(lead)
+    // A converted lead keeps its status: the API refuses "converted" as a write, so the form carries none.
+    reset(lead.status === 'converted' ? { ...lead, status: undefined } : lead)
     setEditing(lead)
   }
   const close = () => setEditing(null)
@@ -223,10 +224,10 @@ export default function LeadsPage() {
           <FormField label="Source" htmlFor="lead-source">
             <input id="lead-source" className={inputClasses(false)} {...register('source')} />
           </FormField>
-          {editing?._id && (
+          {editing?._id && editing.status !== 'converted' && (
             <FormField label="Status" htmlFor="lead-status">
               <select id="lead-status" className={inputClasses(false)} {...register('status')}>
-                {LEAD_STATUSES.map((s) => (
+                {WRITABLE_LEAD_STATUSES.map((s) => (
                   <option key={s} value={s}>
                     {s}
                   </option>

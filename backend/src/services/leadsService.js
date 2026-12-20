@@ -20,7 +20,9 @@ export const crud = createCrudService(Lead, {
   activityLabel: 'Lead',
   indexAs: 'lead',
   // A new or edited lead is scored again a little later (debounced); a deleted one has nothing to score.
-  onChange: async (orgId, _before, after, session) => {
+  onChange: async (orgId, before, after, session) => {
+    // A converted lead stays converted: it has a deal. Thrown inside the write's transaction, so nothing is saved.
+    if (before?.status === 'converted' && after && after.status !== 'converted') throw alreadyConverted()
     if (after) await enqueueScore(/** @type {string} */ (orgId), after._id, { session })
   },
   references: (body) => [{ field: 'companyId', model: Company, ids: body.companyId }],
