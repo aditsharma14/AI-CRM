@@ -52,7 +52,15 @@ Targets and scores, first run then now (killed or timed out of all mutants; the 
 | `utils/webhookCrypto.js` (signing) | 80.5% | 93.9% | |
 | `middleware/idempotency.js` | 84.8% | **93.9%** | Phase 5: no-user 400, an answer too large for `saveInside`, the replay Content-Type and the OpenAPI flag are tested |
 | `services/outboxService.js` | 60.0% | **93.6%** | Phase 5: the past-tense table became a call-time function; the 2 survivors are the `eventType` arrow and its `\W` regex |
-| **all targets** | | **92.7%** | the weekly job breaks below 90 |
+| `services/agentProposalView.js` | 60.5% | **100%** | audit R1-16: [agent-proposal-view.test.js](../backend/tests/agent-proposal-view.test.js) |
+| `services/authRecoveryService.js` | 58.1% | **89.5%** | audit R1-16: below 90, so it has its own floor (below) |
+| `services/leadsService.js` | 60.4% | **84.9%** | audit R1-16: below 90, so it has its own floor (below) |
+| **all targets** | | **92.0%** | the weekly job breaks below 90; the three R1-16 files are in the run ([round1-r16-scores.txt](evidence/mutation/round1-r16-scores.txt)) |
+
+**Per-file floors (audit R1-16).** A file that cannot reach 90 has a floor at its measured score in [mutation-floors.json](../scripts/ci/mutation-floors.json), checked after the weekly run by `npm run mutation:floors` ([check-mutation-floors.mjs](../scripts/ci/check-mutation-floors.mjs)): it can rise, never fall. Why these two stay under 90:
+
+- `leadsService.js` (84.9%): 9 of its 16 survivors are module-level options of `createCrudService` (`searchFields`, `populate`, `activityLabel`, `indexAs`, `references`) and the `alreadyConverted` arrow: Stryker's runner reports them as survivors, but applied by hand each one fails tests (`searchFields: []` 1, `populate: {}` 2, `activityLabel: ''` 1, `indexAs: ''` 1, `references` 4, `alreadyConverted` 6 failing tests). Counting them as killed would give 93.4%; the floor does not. Five more are equivalent: `scopeFor(..., '')` for `'write'` and `'delete'` (every non-read action gives the same own-records scope), the `status === 'converted'` pre-check (the conditional write that follows refuses the same convert), `returnDocument: 'after'` (the result is only tested for truthiness). The last two (the `enqueueScore` `after` check, the `{ session }` of the audit write at the end of `remove`) need a fault injected after the last write.
+- `authRecoveryService.js` (89.5%): `invite.expiresAt < new Date()` against `<=` and `!org || !invite` against `!org && !invite` are equivalent (equal milliseconds; an org found by the hash always has the invite); the `$unset` values and `returnDocument` do not change what the reset returns; the message of a lost invite race (`modifiedCount !== 1`) is reached only by a write conflict; `issueSession(user, { session })` and the `$pull` object need a fault inside the transaction.
 
 **Survivors accepted, and why.** Each class below is a reason, not an excuse; the numbers are from the final run.
 

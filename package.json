@@ -16,6 +16,8 @@
     "docs:test": "node --test scripts/ci/check-doc-links.test.mjs",
     "isolation:test": "node --test scripts/ci/ai-isolation.test.mjs",
     "any:check": "node scripts/ci/check-any.mjs",
+    "mutation:floors": "node scripts/ci/check-mutation-floors.mjs",
+    "mutation:floors:test": "node --test scripts/ci/check-mutation-floors.test.mjs",
     "any:test": "node --test scripts/ci/check-any.test.mjs",
     "supply:test": "node --test scripts/ci/supply-chain.test.mjs",
     "badges:test": "node --test scripts/ci/coverage-badges.test.mjs",

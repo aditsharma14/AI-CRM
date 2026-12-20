@@ -34,6 +34,7 @@ jobs:
       - run: npm run badges:test
       - run: npm run supply:test
       - run: npm run any:test
+      - run: npm run mutation:floors:test
       - run: npm run any:check
       - run: npm run docs:check
       - run: npm run isolation:test

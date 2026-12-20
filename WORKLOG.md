@@ -1288,3 +1288,15 @@ change has no new test (the existing config tests cover parsing). The bench scri
 **Honest limits:** R1-16 is not fixed: the three files scored 58 to 61 under Stryker and I did not lower the threshold (`docs/evidence/mutation/round1-scores.txt`). promtool, the Docker, CSP and AI-image checks are proven by CI only (no local Docker). 32 `any` remain, as a ratchet.
 
 **Next:** audit round 2.
+
+---
+
+## 2026-12-20 · Before round 2: groq-evals and R1-16
+
+**Goal:** the owner asked for the weekly `groq-evals` job to skip cleanly without a key, and for the three R1-16 services to reach a 90 mutation score with real tests.
+
+**Changed:** `weekly.yml`: the skip step runs from the repo root (`AI/` does not exist before the checkout) and prints a notice; a test in `scripts/ci/supply-chain.test.mjs` failed first. New tests `auth-recovery-details`, `leads-service-details` (including rollback tests that make the audit write fail), `agent-proposal-view`. Per-file floors (`scripts/ci/mutation-floors.json`, `npm run mutation:floors`, run by the weekly job after Stryker).
+
+**Verified:** manual `workflow_dispatch` run 50628307133: the skip step succeeded and every later step was skipped (the key-present path was not run: the repo has no key). Stryker (`docs/evidence/mutation/round1-r16-scores.txt`): `agentProposalView.js` 100, `authRecoveryService.js` 89.53, `leadsService.js` 84.91; total over all targets 92.00.
+
+**Honest limits:** two files stay under 90 (floors at their measured scores; reasons in `docs/testing.md`); the key-present Groq path is untested.

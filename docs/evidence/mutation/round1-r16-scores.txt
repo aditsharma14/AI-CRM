@@ -1,0 +1,50 @@
+Round 1, R1-16 (2026-12-20): `leadsService.js`, `authRecoveryService.js` and `agentProposalView.js` after new tests (tests/auth-recovery-details.test.js, tests/leads-service-details.test.js, tests/agent-proposal-view.test.js).
+Part 1 is the first run with the new tests (an intermediate step, kept as the record). Part 2 is the final one, `npx stryker run --force --mutate <the three files>`, with every other target's result reused from the incremental file: its `All files` row (92.00) is the total over all targets, and its three file rows are the scores to cite.
+Per-file floors are in scripts/ci/mutation-floors.json (checked by `npm run mutation:floors`); reasons for the survivors are in docs/testing.md.
+
+=== part 1 (full run) ===
+-------------------------|------------------|----------|-----------|------------|----------|----------|
+                         | % Mutation score |          |           |            |          |          |
+File                     |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+-------------------------|--------|---------|----------|-----------|------------|----------|----------|
+All files                |  91.14 |   91.85 |     1058 |         1 |         94 |        9 |        0 |
+ middleware              |  93.69 |   93.69 |      193 |         0 |         13 |        0 |        0 |
+  idempotency.js         |  93.85 |   93.85 |       61 |         0 |          4 |        0 |        0 |
+  rateLimit.js           |  93.62 |   93.62 |      132 |         0 |          9 |        0 |        0 |
+ policies                |  96.27 |   96.27 |      129 |         0 |          5 |        0 |        0 |
+  membership.js          |  89.74 |   89.74 |       35 |         0 |          4 |        0 |        0 |
+  ownership.js           | 100.00 |  100.00 |       46 |         0 |          0 |        0 |        0 |
+  references.js          |  97.96 |   97.96 |       48 |         0 |          1 |        0 |        0 |
+ services                |  85.82 |   86.49 |      224 |         0 |         35 |        2 |        0 |
+  agentProposalView.js   | 100.00 |  100.00 |       38 |         0 |          0 |        0 |        0 |
+  authRecoveryService.js |  84.88 |   86.90 |       73 |         0 |         11 |        2 |        0 |
+  leadsService.js        |  79.25 |   79.25 |       84 |         0 |         22 |        0 |        0 |
+  outboxService.js       |  93.55 |   93.55 |       29 |         0 |          2 |        0 |        0 |
+ utils                   |  91.44 |   92.60 |      512 |         1 |         41 |        7 |        0 |
+  ssrf.js                |  90.61 |   91.95 |      433 |         1 |         38 |        7 |        0 |
+  webhookCrypto.js       |  96.34 |   96.34 |       79 |         0 |          3 |        0 |        0 |
+-------------------------|--------|---------|----------|-----------|------------|----------|----------|
+18:49:54 (32760) 
+=== part 2 (forced, three files) ===
+-------------------------|------------------|----------|-----------|------------|----------|----------|
+                         | % Mutation score |          |           |            |          |          |
+File                     |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+-------------------------|--------|---------|----------|-----------|------------|----------|----------|
+All files                |  92.00 |   92.55 |     1068 |         1 |         86 |        7 |        0 |
+ middleware              |  93.69 |   93.69 |      193 |         0 |         13 |        0 |        0 |
+  idempotency.js         |  93.85 |   93.85 |       61 |         0 |          4 |        0 |        0 |
+  rateLimit.js           |  93.62 |   93.62 |      132 |         0 |          9 |        0 |        0 |
+ policies                |  96.27 |   96.27 |      129 |         0 |          5 |        0 |        0 |
+  membership.js          |  89.74 |   89.74 |       35 |         0 |          4 |        0 |        0 |
+  ownership.js           | 100.00 |  100.00 |       46 |         0 |          0 |        0 |        0 |
+  references.js          |  97.96 |   97.96 |       48 |         0 |          1 |        0 |        0 |
+ services                |  89.66 |   89.66 |      234 |         0 |         27 |        0 |        0 |
+  agentProposalView.js   | 100.00 |  100.00 |       38 |         0 |          0 |        0 |        0 |
+  authRecoveryService.js |  89.53 |   89.53 |       77 |         0 |          9 |        0 |        0 |
+  leadsService.js        |  84.91 |   84.91 |       90 |         0 |         16 |        0 |        0 |
+  outboxService.js       |  93.55 |   93.55 |       29 |         0 |          2 |        0 |        0 |
+ utils                   |  91.44 |   92.60 |      512 |         1 |         41 |        7 |        0 |
+  ssrf.js                |  90.61 |   91.95 |      433 |         1 |         38 |        7 |        0 |
+  webhookCrypto.js       |  96.34 |   96.34 |       79 |         0 |          3 |        0 |        0 |
+-------------------------|--------|---------|----------|-----------|------------|----------|----------|
+19:29:50 (4604) 
