@@ -76,7 +76,7 @@ One box per task of the [plan](plan.md); ticked with the commit subject when fin
 - [x] audit-prompt.md written
 - [x] after.md drafted
 - [ ] STOP: owner runs the fresh audit
-- [ ] Round 1 findings fixed (S0 to S2, test first)
+- [x] Round 1 findings fixed (S0 to S2, test first; R1-16 left as a known issue, see round-1-fixes.md)
 - [ ] Round 2 / 3 as needed
 
 ## Phase 9

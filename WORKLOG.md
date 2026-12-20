@@ -1274,3 +1274,17 @@ change has no new test (the existing config tests cover parsing). The bench scri
 **Verified:** drill re-runs saved in `docs/evidence/drills/` (`2026-12-20-mongo-down-ready.txt`, `2026-12-20-ai-hung-after-deadline.txt`, `2026-12-20-groq-down-rerun.txt`, which shows `provider_fallback_total` from the live listener).
 
 **Next:** the owner supplies round 1's report; fix its S0 to S2; then ask for round 2.
+
+---
+
+## 2026-12-20 · Audit round 1: R1-01 to R1-21
+
+**Goal:** fix every finding of `docs/evidence/final/audit/round-1.md`, test first.
+
+**Changed:** one row per finding in `docs/evidence/final/audit/round-1-fixes.md`. S1/S2: agent proposal details, loopback-only compose ports and no published JWT secret (`jwtSecret.js`), converted-lead status guard, 415/400 for bad charset/encoding/gzip, README and coverage badges from a saved CI run, security.md and known-issues.md brought current. S3/S4: atomic reset-token use, telemetry org label, `ChatAnswersFailing` alert, invite list and revoke, IPv6 /64 login throttle, digest-pinned images, CSP, least-privilege CI and deploy trigger, `any` ratchet, free-text length caps on both sides, demo profile guard, reset message for unconfirmed accounts.
+
+**Verified:** red-then-green runs per fix (saved in the scratchpad batch and cited in the fixes table); backend 1739 passed 2 skipped; frontend full suite passed after fixing two parity test rows; e2e 52 passed; pytest 321 passed, 1 skipped; lint, typecheck, format, docs, size and CI script tests pass. 200-run telemetry evidence in `docs/evidence/final/audit/telemetry-process-200-runs.txt`.
+
+**Honest limits:** R1-16 is not fixed: the three files scored 58 to 61 under Stryker and I did not lower the threshold (`docs/evidence/mutation/round1-scores.txt`). promtool, the Docker, CSP and AI-image checks are proven by CI only (no local Docker). 32 `any` remain, as a ratchet.
+
+**Next:** audit round 2.

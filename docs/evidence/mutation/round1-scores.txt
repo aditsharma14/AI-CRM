@@ -1,0 +1,28 @@
+Stryker run on 2026-12-20 (npm run mutation in backend/): the phase 5 scope plus leadsService.js, authRecoveryService.js and agentProposalView.js. Run took 19 minutes 16 seconds. The three new files are under the 90 break threshold, so they are NOT kept in the gated scope (see docs/known-issues.md).
+
+-------------------------|------------------|----------|-----------|------------|----------|----------|
+                         | % Mutation score |          |           |            |          |          |
+File                     |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+-------------------------|--------|---------|----------|-----------|------------|----------|----------|
+All files                |  86.14 |   87.35 |     1000 |         1 |        145 |       16 |        0 |
+ middleware              |  93.69 |   93.69 |      193 |         0 |         13 |        0 |        0 |
+  idempotency.js         |  93.85 |   93.85 |       61 |         0 |          4 |        0 |        0 |
+  rateLimit.js           |  93.62 |   93.62 |      132 |         0 |          9 |        0 |        0 |
+ policies                |  96.27 |   96.27 |      129 |         0 |          5 |        0 |        0 |
+  membership.js          |  89.74 |   89.74 |       35 |         0 |          4 |        0 |        0 |
+  ownership.js           | 100.00 |  100.00 |       46 |         0 |          0 |        0 |        0 |
+  references.js          |  97.96 |   97.96 |       48 |         0 |          1 |        0 |        0 |
+ services                |  63.60 |   65.87 |      166 |         0 |         86 |        9 |        0 |
+  agentProposalView.js   |  60.53 |   69.70 |       23 |         0 |         10 |        5 |        0 |
+  authRecoveryService.js |  58.14 |   60.98 |       50 |         0 |         32 |        4 |        0 |
+  leadsService.js        |  60.38 |   60.38 |       64 |         0 |         42 |        0 |        0 |
+  outboxService.js       |  93.55 |   93.55 |       29 |         0 |          2 |        0 |        0 |
+ utils                   |  91.44 |   92.60 |      512 |         1 |         41 |        7 |        0 |
+  ssrf.js                |  90.61 |   91.95 |      433 |         1 |         38 |        7 |        0 |
+  webhookCrypto.js       |  96.34 |   96.34 |       79 |         0 |          3 |        0 |        0 |
+-------------------------|--------|---------|----------|-----------|------------|----------|----------|
+17:50:52 (23112) INFO JsonReporter Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/mutation.json
+17:50:52 (23112) ERROR MutationTestReportHelper Final mutation score 86.14 under breaking threshold 90, setting exit code to 1 (failure).
+17:50:52 (23112) INFO MutationTestReportHelper (improve mutation score or set `thresholds.break = null` to prevent this error in the future)
+17:50:52 (23112) INFO HtmlReporter Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/index.html
+17:50:52 (23112) INFO MutationTestExecutor Done in 19 minutes and 16 seconds.
