@@ -138,7 +138,7 @@ services:
   # Vector store for the chat's retrieval: no host port, reachable only by `ai`. Every search carries the org filter
   # (AI/app/rag/store.py). Its data is derived from MongoDB and rebuilt by backend/scripts/reindex-search.js.
   qdrant:
-    image: qdrant/qdrant:v1.17.1
+    image: qdrant/qdrant:v1.17.1@sha256:94728574965d17c6485dd361aa3c0818b325b9016dac5ea6afec7b4b2700865f
     volumes:
       - qdrant-data:/qdrant/storage
     healthcheck:
@@ -150,7 +150,7 @@ services:
   # A one-node replica set, not a standalone server: lead conversion and signup run in transactions,
   # and MongoDB only supports transactions on replica sets.
   mongo:
-    image: mongo:7
+    image: mongo:7@sha256:2e7d41a1f44c2298ee549ab9be485f1e09fc80864b39d55b2a738d7bd8651208
     command: ['--replSet', 'rs0', '--bind_ip_all']
     volumes:
       - mongo-data:/data/db
@@ -175,7 +175,7 @@ services:
   # port (loopback, behind its login); the collector, Jaeger and Prometheus are reachable on the compose network only.
   otel-collector:
     profiles: [observability]
-    image: otel/opentelemetry-collector-contrib:0.167.0
+    image: otel/opentelemetry-collector-contrib:0.167.0@sha256:f563e1c93442c64c14b6922c9ec92ef611b74af509987e17014e685d64f2b8d0
     command: ['--config=/etc/otelcol/config.yml']
     volumes:
       - ./observability/otel-collector.yml:/etc/otelcol/config.yml:ro
@@ -184,13 +184,13 @@ services:
 
   jaeger:
     profiles: [observability]
-    image: jaegertracing/all-in-one:1.62.0
+    image: jaegertracing/all-in-one:1.62.0@sha256:836e9b69c88afbedf7683ea7162e179de63b1f981662e83f5ebb68badadc710f
     environment:
       COLLECTOR_OTLP_ENABLED: 'true'
 
   prometheus:
     profiles: [observability]
-    image: prom/prometheus:v3.1.0
+    image: prom/prometheus:v3.1.0@sha256:6559acbd5d770b15bb3c954629ce190ac3cbbdb2b7f1c30f0385c4e05104e218
     command: ['--config.file=/etc/prometheus/prometheus.yml', '--storage.tsdb.retention.time=7d']
     volumes:
       - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
@@ -199,7 +199,7 @@ services:
 
   grafana:
     profiles: [observability]
-    image: grafana/grafana:11.4.0
+    image: grafana/grafana:11.4.0@sha256:d8ea37798ccc41061a62ab080f2676dda6bf7815558499f901bdb0f533a456fb
     entrypoint: ['/bin/sh', '/entrypoint.sh']
     environment:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}

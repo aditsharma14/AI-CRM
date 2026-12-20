@@ -1,0 +1,7 @@
+﻿tests/telemetry-process.test.js, run 200 times one after another (npx vitest run, from PowerShell), after the org label fix (R1-09)
+started  2026-12-20 16:36:52
+finished 2026-12-20 17:05:51
+runs that completed: 200
+passed: 200
+failed: 0
+starts retried because Vitest failed to find the runner (not counted as runs): 0

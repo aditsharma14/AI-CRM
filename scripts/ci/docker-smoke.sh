@@ -55,6 +55,19 @@ running=$(docker compose ps --status running -q worker | wc -l)
 echo "running: $running"
 [ "$running" -eq "${WORKERS:-1}" ] || { echo "expected ${WORKERS:-1} running worker(s)"; exit 1; }
 
+echo "== the client sends a Content-Security-Policy, and the client and api are published on 127.0.0.1 only"
+csp=$(curl -sSI "$CLIENT/" | tr -d '\r' | grep -i '^content-security-policy:' || true)
+echo "$csp"
+case "$csp" in *"script-src 'self';"*) ;; *) echo "the client sent no CSP with script-src 'self'"; exit 1;; esac
+case "$csp" in *unsafe-eval*) echo "the CSP allows eval"; exit 1;; esac
+csp_api=$(curl -sSI "$CLIENT/api/v1/nope" | tr -d '\r' | grep -ic '^content-security-policy:' || true)
+[ "$csp_api" -ge 1 ] || { echo "the CSP is missing on an /api answer through nginx"; exit 1; }
+for svc in client api; do
+  hosts=$(docker inspect -f '{{range $p, $b := .NetworkSettings.Ports}}{{range $b}}{{.HostIp}} {{end}}{{end}}' "$(docker compose ps -q "$svc")")
+  echo "$svc is published on: $hosts"
+  for h in $hosts; do [ "$h" = "127.0.0.1" ] || { echo "$svc is published on $h, not 127.0.0.1"; exit 1; }; done
+done
+
 echo "== nginx proxies /api to the API"
 proxied=$(curl -sS "$CLIENT/api/v1/nope" | jq -r '.error.code')
 echo "GET $CLIENT/api/v1/nope -> $proxied"

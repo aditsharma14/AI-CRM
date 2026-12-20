@@ -2,7 +2,7 @@
  * Design tokens: every color, size, shadow, layer and timing the UI uses, as CSS variables. tailwind.config.js maps
  * them to classes (bg-surface, text-muted, z-modal, duration-base, ...), so components never write a raw color.
  * Colors are space-separated RGB channels (`--c-*`) so Tailwind opacity modifiers work (bg-primary/10).
- * `:root` is the light theme and `.dark` the dark one (index.html's inline script toggles the class); both must define
+ * `:root` is the light theme and `.dark` the dark one (public/theme-init.js toggles the class); both must define
  * the same `--c-*` set. tokens.test.js checks that, and the WCAG contrast of every text/surface pair.
  */
 :root {

@@ -48,8 +48,9 @@ router.get(
 )
 
 // The chat streams server-sent events: the one route that does not answer with the JSON envelope once it has begun.
-// Anything wrong before the first byte (permission, validation, limits, an unknown thread, the AI down) is still an
-// enveloped error; after it, a failure is an `error` frame. A client that leaves aborts the call to the AI service.
+// Anything wrong before the first byte (permission, validation, limits, an unknown thread) is still an enveloped error;
+// after it, a failure is an `error` frame. The AI being down is an `error` frame too, because the thread and the question are
+// saved and the stream opens before the AI is asked: a 200 the 5xx SLO cannot see, so `ChatAnswersFailing` counts those. A client that leaves aborts the call to the AI service.
 router.post(
   '/chat',
   requirePermission('ai', 'use'),

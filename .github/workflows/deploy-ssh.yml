@@ -21,8 +21,15 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    # A manual run, or a CI run on main that passed.
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    # A manual run, or a CI run that passed for a push to this repository's main. The branch filter above matches the head branch
+    # name only, so a pull request from a fork whose branch is called main would also arrive here: the event and the head
+    # repository are checked as well (audit R1-14).
+    if: >-
+      github.event_name == 'workflow_dispatch' || (
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository )
     env:
       DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
       DEPLOY_USER: ${{ secrets.DEPLOY_USER }}

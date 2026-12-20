@@ -6,3 +6,8 @@ __pycache__/
 .ruff_cache/
 tests/
 evals/
+# Developer leftovers that must never be baked into the image (audit R1-20; the CI docker job checks the built image):
+.coverage
+.hypothesis/
+notebooks/
+.env.*

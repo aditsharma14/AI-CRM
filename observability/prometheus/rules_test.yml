@@ -171,3 +171,32 @@ tests:
             exp_annotations:
               summary: 'The AI service keeps falling back from the main provider (rate limit or outage): answers come from the slower local model'
               runbook: 'docs/runbooks/ai-down.md#provider-fallbacks'
+
+  - interval: 1m
+    name: chat - answers that end in an error frame are answered 200, so a ticket alert counts them (audit R1-10)
+    input_series:
+      - series: 'chat_answers_total{job="api",status="error",refused="false"}'
+        values: '0x5 0+1x20'
+      - series: 'chat_answers_total{job="api",status="complete",refused="false"}'
+        values: '0+10x25'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: ChatAnswersFailing
+        exp_alerts: []
+      - eval_time: 25m
+        alertname: ChatAnswersFailing
+        exp_alerts:
+          - exp_labels: { severity: ticket }
+            exp_annotations:
+              summary: 'Chat answers keep ending in an error frame: the stream was answered 200, so the 5xx SLO cannot see it. The AI service or Qdrant is down or failing'
+              runbook: 'docs/runbooks/ai-down.md#chat-answers-that-end-in-an-error'
+
+  - interval: 1m
+    name: chat - a healthy chat (no error answers) never fires it
+    input_series:
+      - series: 'chat_answers_total{job="api",status="complete",refused="false"}'
+        values: '0+10x60'
+    alert_rule_test:
+      - eval_time: 55m
+        alertname: ChatAnswersFailing
+        exp_alerts: []

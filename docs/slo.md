@@ -16,7 +16,7 @@ p95 is 28 ms at 100k leads ([bench/](../bench/)), so the target leaves room for 
 
 What each SLI does not see, on purpose: a chat that fails before its first token has no first-token time, and a stream that
 ends in an `error` frame was still answered 200, so neither shows in availability; `chat_answers_total{status="error"}` counts
-them (graph it in Explore). A job that is never claimed is not finished yet, and `BriefQueueStuck` pages for it.
+them, and the ticket alert `ChatAnswersFailing` fires on more than 5 in 15 minutes (audit R1-10). A job that is never claimed is not finished yet, and `BriefQueueStuck` pages for it.
 
 ## Measured against the objectives
 

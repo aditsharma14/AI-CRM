@@ -7,6 +7,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Read-only by default: no job here writes to the repository or to its issues, so none asks for more (audit R1-13).
+permissions:
+  contents: read
+
 # A newer push to the same non-main ref (or PR) cancels the run it supersedes.
 concurrency:
   group: ci-${{ github.ref }}
@@ -28,6 +32,9 @@ jobs:
       - run: npx prettier --check .
       - run: npm run docs:test
       - run: npm run badges:test
+      - run: npm run supply:test
+      - run: npm run any:test
+      - run: npm run any:check
       - run: npm run docs:check
       - run: npm run isolation:test
       - run: npm run size:test
@@ -205,6 +212,9 @@ jobs:
           node-version: 24
       - run: docker compose version
       - run: docker compose build
+      # Nothing from a developer's checkout may be in the AI image: coverage data, Hypothesis examples, notebooks, a .env.
+      - run: |
+          docker compose run --rm --no-deps --entrypoint sh ai -c 'cd /app && found=$(ls -A | grep -E "^(\.coverage|\.hypothesis|notebooks|\.env(\..*)?)$" || true); if [ -n "$found" ]; then echo "in the AI image: $found"; exit 1; fi; echo "the AI image holds none of .coverage, .hypothesis, notebooks, .env*"'
       # Returns once mongo is healthy (PRIMARY) and the api, two workers and the client have started. Two workers
       # share one queue: the smoke's brief is claimed by exactly one of them.
       - run: docker compose up -d --scale worker=2

@@ -23,6 +23,19 @@ Lead scores keep their last value. The chat's retrieval comes from Qdrant throug
 
 **Over when:** a chat message streams an answer and the brief queue drains ([queue backlog](queue-backlog.md)).
 
+## Chat answers that end in an error
+
+**Shows as:** the ticket alert `ChatAnswersFailing` (more than 5 answers in 15 minutes with `chat_answers_total{status="error"}` on the API's
+Prometheus listener). With `AGENT_ENABLED=true` the chat plans its first step before it answers, so an AI service or Qdrant that is down shows as a
+`200` stream that ends in an `error` frame (`AI_UNAVAILABLE`), not as a 503: the 5xx availability SLO cannot see it, which is why this alert
+exists (audit R1-10). The question is saved in its thread either way.
+
+1. **Is it the AI service?** `docker compose ps ai`, then the steps under "Shows as" at the top of this page.
+2. **Is it Qdrant?** `docker compose ps qdrant`; a stopped Qdrant fails the retrieval step of every question.
+3. **Is it the provider?** The same alert fires for a wrong or expired `GROQ_API_KEY` when no fallback is configured; see "Provider fallbacks".
+
+**Over when:** the counter stops rising and a chat message streams an answer.
+
 ## Provider fallbacks
 
 **Shows as:** the ticket alert `AiProviderFallbacks` (more than 5 in 15 minutes of `provider_fallback_total`, labelled by

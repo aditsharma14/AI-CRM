@@ -1,0 +1,21 @@
+{
+  "backend/src/demo/build.js": 1,
+  "backend/src/openapi.js": 6,
+  "backend/src/routes/crud.routes.js": 1,
+  "backend/src/routes/integrations.routes.js": 1,
+  "backend/src/services/agentService.js": 2,
+  "backend/src/services/agentToolsService.js": 2,
+  "backend/src/services/aiBriefBundle.js": 2,
+  "backend/src/services/aiBriefService.js": 1,
+  "backend/src/services/chatThreadService.js": 1,
+  "backend/src/services/crudService.js": 3,
+  "backend/src/services/demoSeedService.js": 3,
+  "backend/src/services/importExportService.js": 1,
+  "backend/src/services/importRows.js": 1,
+  "backend/src/services/importService.js": 1,
+  "backend/src/services/leadScoreBatchService.js": 1,
+  "backend/src/services/leadScoreService.js": 1,
+  "backend/src/services/ragIndexService.js": 2,
+  "backend/src/services/ragReindexService.js": 1,
+  "backend/src/telemetry/metricsServer.js": 1
+}

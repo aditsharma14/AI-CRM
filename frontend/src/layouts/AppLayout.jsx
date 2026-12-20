@@ -78,7 +78,7 @@ const warmUp = { onPointerEnter: preloadOverlays, onTouchStart: preloadOverlays,
 
 /**
  * A small "is dark mode on" toggle. It reads/writes the same localStorage
- * key that index.html's inline script reads on first page load, so the
+ * key that public/theme-init.js reads on first page load, so the
  * choice survives a refresh.
  */
 function ThemeToggle() {
