@@ -4,7 +4,7 @@ import crypto from 'node:crypto'
 
 import { env } from '../config/index.js'
 import Organization from '../models/Organization.js'
-import User from '../models/User.js'
+import User, { hashPassword } from '../models/User.js'
 import { badRequest } from '../utils/http.js'
 import { hashToken } from '../utils/tokens.js'
 import { sendPasswordReset } from './authEmailService.js'
@@ -82,17 +82,16 @@ export async function forgotPassword(email) {
  * @throws {import('../utils/http.js').AppError} 400 INVALID_RESET_TOKEN
  */
 export async function resetPassword({ token, password }) {
-  const hash = hashToken(token)
-  const user = await User.findOne({
-    passwordResetTokenHash: hash,
-    passwordResetExpires: { $gt: new Date() },
-  }).select('+passwordResetTokenHash +passwordResetExpires +refreshTokens')
-
+  // Hashed before the write so that the write is one step: the token is consumed by the same conditional update that sets
+  // the password, so of any number of parallel requests with one token exactly one matches (audit R1-08).
+  const hashed = await hashPassword(password)
+  const user = await User.findOneAndUpdate(
+    { passwordResetTokenHash: hashToken(token), passwordResetExpires: { $gt: new Date() } },
+    {
+      $set: { password: hashed, refreshTokens: [] }, // force re-login on every device
+      $unset: { passwordResetTokenHash: '', passwordResetExpires: '' },
+    },
+    { returnDocument: 'after' },
+  )
   if (!user) throw badRequest('This reset link is invalid or has expired.', 'INVALID_RESET_TOKEN')
-
-  user.password = password
-  user.passwordResetTokenHash = undefined
-  user.passwordResetExpires = undefined
-  user.set('refreshTokens', []) // force re-login on every device
-  await user.save()
 }

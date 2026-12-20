@@ -63,9 +63,17 @@ userSchema.index({ 'refreshTokens.hash': 1 })
 
 // Mongoose 9 no longer forwards `next` to async middleware — returning the
 // promise (or, here, implicitly awaiting) is what signals completion.
+/**
+ * The stored form of a password (bcrypt, cost 10). Save hooks use it, and so does a write that bypasses them, such as the
+ * atomic password reset.
+ * @param {string} password
+ * @returns {Promise<string>}
+ */
+export const hashPassword = (password) => bcrypt.hash(password, 10)
+
 userSchema.pre('save', async function hashPasswordIfChanged() {
   if (!this.isModified('password')) return
-  this.password = await bcrypt.hash(this.password, 10)
+  this.password = await hashPassword(this.password)
 })
 
 /** Plain field shape inferred from the schema — what services read and write. */

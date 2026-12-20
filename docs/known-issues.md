@@ -39,7 +39,7 @@ plus a record of what has been resolved. Newest resolutions first.
   a pipe. One observation, not a confirmed cause; not investigated. **Seen 2026-12-11 with a pattern:** every run started
   from the Bash tool (working directory `c:/MyCode/...`, lower-case drive) failed on every file, including files that had just
   passed, while the same command from PowerShell (`C:\MyCode\...`) passed on the first try with the same files. Worth
-  testing whether the drive-letter case of the working directory is the cause.
+  testing whether the drive-letter case of the working directory is the cause. **Seen again 2026-12-20, and the pattern held:** a new test file failed to start six times in a row from the Bash tool, and ran on the first try from the PowerShell tool; Claude now runs Vitest from PowerShell. Still not a confirmed cause.
 - **Chat: a retry after a mid-stream failure repeats the question in the thread** (the first attempt's user message was
   already saved; the history sent to the model only uses complete messages, so the repeat reads as a duplicate question).
   A failure before the stream starts (429, 503) saves nothing.
