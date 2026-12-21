@@ -428,6 +428,35 @@ describe('gaps found by the coverage run', () => {
 })
 
 describe('a job outlives its user', () => {
+  it('a user removed or demoted between two batches stops the job at the next batch (audit R3-03)', async () => {
+    const User = (await import('../src/models/User.js')).default
+    const { RESOURCES } = await import('../src/services/importRows.js')
+    for (const [role, change] of [
+      ['manager', (id) => User.deleteOne({ _id: id })],
+      ['member', (id) => User.updateOne({ _id: id }, { $set: { role: 'viewer' } }, { strict: false })],
+    ]) {
+      await ImportJob.deleteMany({ orgId: ctx.org._id })
+      await Lead.deleteMany({ orgId: ctx.org._id })
+      const { body } = await upload(csv(['A,a@x.test', 'B,b@x.test', 'C,c@x.test', 'D,d@x.test']), { role })
+      await apply(body.data._id, MAP, {}, role)
+      limits.batchSize = 1
+      const real = RESOURCES.lead.crud.create
+      let calls = 0
+      vi.spyOn(RESOURCES.lead.crud, 'create').mockImplementation(async (...args) => {
+        const made = await real(...args)
+        if (++calls === 1) await change(ctx.users[role]._id)
+        return made
+      })
+      await drain({ workerId: 'w' })
+      vi.restoreAllMocks()
+      const job = await ImportJob.findById(body.data._id).lean()
+      expect(job.state).toBe('failed')
+      expect(job.error).toMatchObject({ code: 'IMPORT_USER_GONE' })
+      expect(await Lead.countDocuments({ orgId: ctx.org._id }), 'only the batch before the change').toBe(1)
+      limits.batchSize = 100
+    }
+  })
+
   it('a worker refuses a job whose user was removed or can no longer write, and keeps the rows out', async () => {
     const queue = async (role) => {
       await ImportJob.deleteMany({ orgId: ctx.org._id })

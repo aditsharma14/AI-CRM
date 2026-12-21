@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+ ❯ tests/csv-import-export.test.js (30 tests | 1 failed) 3566ms
+   ❯ a job outlives its user (2)
+     × a user removed or demoted between two batches stops the job at the next batch (audit R3-03) 95ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/csv-import-export.test.js > a job outlives its user > a user removed or demoted between two batches stops the job at the next batch (audit R3-03)
+AssertionError: expected 'done' to be 'failed' // Object.is equality
+
+Expected: "failed"
+Received: "done"
+
+ ❯ tests/csv-import-export.test.js:453:25
+    451|       vi.restoreAllMocks()
+    452|       const job = await ImportJob.findById(body.data._id).lean()
+    453|       expect(job.state).toBe('failed')
+       |                         ^
+    454|       expect(job.error).toMatchObject({ code: 'IMPORT_USER_GONE' })
+    455|       expect(await Lead.countDocuments({ orgId: ctx.org._id }), 'only …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 29 passed (30)
+   Start at  19:02:09
+   Duration  5.52s (tests 67%, import 13%, setup 13%, transform 7%)
+
