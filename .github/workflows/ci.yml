@@ -215,10 +215,10 @@ jobs:
       - run: docker compose build
       # Nothing from a developer's checkout may be in the AI image: coverage data, Hypothesis examples, notebooks, a .env.
       - run: |
-          docker compose run --rm --no-deps --entrypoint sh ai -c 'cd /app && found=$(ls -A | grep -E "^(\.coverage|\.hypothesis|notebooks|\.env(\..*)?)$" || true); if [ -n "$found" ]; then echo "in the AI image: $found"; exit 1; fi; echo "the AI image holds none of .coverage, .hypothesis, notebooks, .env*"'
+          docker compose run --rm --no-deps --entrypoint sh ai -c 'cd /app && found=$(ls -A | grep -E "^(\.coverage|\.hypothesis|notebooks|requirements-dev\.txt|\.env(\..*)?)$" || true); if [ -n "$found" ]; then echo "in the AI image: $found"; exit 1; fi; echo "the AI image holds none of .coverage, .hypothesis, notebooks, requirements-dev.txt, .env*"'
       # The same for the api and worker image: no mutation work copy, report, tests or tool config (audit R2-08).
       - run: |
-          docker compose run --rm --no-deps --entrypoint sh api -c 'cd /app && found=$(ls -A | grep -E "^(\.stryker-tmp|reports|tests|coverage|stryker\.config\.mjs|vitest\..*|eslint\.config\.js)$" || true); if [ -n "$found" ]; then echo "in the api image: $found"; exit 1; fi; echo "the api image holds none of .stryker-tmp, reports, tests, coverage, stryker, vitest or eslint files"'
+          docker compose run --rm --no-deps --entrypoint sh api -c 'cd /app && found=$(ls -A | grep -E "^(\.stryker-tmp|reports|tests|coverage|stryker\.config\.mjs|vitest\..*|eslint\.config\.js|Dockerfile|\.dockerignore|\.env\.example|tsconfig\.json)$" || true); extra=$(ls scripts | grep -E "^(e2e-server|stryker-bridge|check-ts-optin|checked-folders|generate-openapi)\.js$" || true); if [ -n "$found$extra" ]; then echo "in the api image: $found $extra"; exit 1; fi; echo "the api image holds none of the dev files (tests, tool configs, Dockerfile, .env.example, dev scripts)"'
       # Returns once mongo is healthy (PRIMARY) and the api, two workers and the client have started. Two workers
       # share one queue: the smoke's brief is claimed by exactly one of them.
       - run: docker compose up -d --scale worker=2

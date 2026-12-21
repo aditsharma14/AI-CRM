@@ -11,3 +11,5 @@ evals/
 .hypothesis/
 notebooks/
 .env.*
+requirements-dev.txt
+scoring/

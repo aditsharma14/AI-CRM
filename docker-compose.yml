@@ -3,8 +3,17 @@
 # no host port here; docker-compose.override.yml (loaded automatically in dev) publishes :27017 on 127.0.0.1. The AI
 # service answers with the deterministic fake provider; for a real local model, install Ollama,
 # `ollama pull llama3.2:3b`, and set AI_PROVIDER=ollama (readme).
+# No capability, no privilege gain, and a read-only root with a writable /tmp: the processes only read their image and write
+# temp files (audit N4-03, docs/security.md). Repeated in docker-compose.prod.yml, which is the file a deployment is judged by.
+x-hardened: &hardened
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+  read_only: true
+  tmpfs: ['/tmp']
+
 services:
   client:
+    <<: *hardened
     build: ./frontend
     ports:
       - '127.0.0.1:8080:8080'
@@ -12,6 +21,7 @@ services:
       - api
 
   api:
+    <<: *hardened
     build: ./backend
     # Optional, so a fresh clone (or CI) runs without a local .env. Values below override it, because the
     # .env.example values (localhost) are wrong inside the compose network.
@@ -74,6 +84,7 @@ services:
   # Runs queued AI lead-brief jobs (src/worker.js): the api only queues them, so this is the one caller of `ai`. Same
   # image and settings as the api, no port. Any number can run (`--scale worker=N`); they share the queue in mongo.
   worker:
+    <<: *hardened
     build: ./backend
     command: ['node', '--import', './src/telemetry/register.js', 'src/worker.js']
     env_file:
@@ -98,6 +109,7 @@ services:
 
   # Reachable only on the compose network (no host port): the worker is its one caller, with the shared token.
   ai:
+    <<: *hardened
     build: ./AI
     env_file:
       - path: ./AI/.env
