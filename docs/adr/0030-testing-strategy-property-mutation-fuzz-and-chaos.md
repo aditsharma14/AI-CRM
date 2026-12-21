@@ -17,7 +17,7 @@ finds a different kind of bug, and each found at least one.
   schema inliner stripped.
 - **Mutation testing** (Stryker, `npm run mutation` in `backend/`) on the code where a silent change is costly: policies,
   limiter, outbox event types, webhook signing, the SSRF guard, idempotency. It runs on a copy in `.stryker-tmp/`, never in
-  the working tree, and it is **not a CI gate**: a run takes about 20 minutes and its "static mutant" reports are partly
+  the working tree, and it is **not a per-push gate** (a run takes about 20 minutes): the weekly `mutation` job is a gate, failing below a total of 90 or under a per-file floor ([testing.md](../testing.md#mutation-testing)). Its "static mutant" reports are partly
   false. Target 80% per file for policies, limiter and SSRF; the survivors that remain are listed in
   [testing.md](../testing.md#mutation-testing) with a reason each.
 - **API fuzzing** (Schemathesis against an OpenAPI document generated from the Zod schemas, `npm run openapi`; the generated
