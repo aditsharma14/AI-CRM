@@ -3,7 +3,7 @@
 # verification, reset and invite mail switched on (docs/adr/0035). Not part of the base stack and not for production.
 services:
   mailpit:
-    image: axllent/mailpit:v1.29@sha256:757f22b56c1da03570afdb3d259effe5091018008a81bbedc8158cee7e16fdbc
+    image: axllent/mailpit:v1.35@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
     ports:
       # Loopback only: the inbox shows every link the api mails.
       - '127.0.0.1:8025:8025'
