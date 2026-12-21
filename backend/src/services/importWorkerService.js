@@ -4,7 +4,9 @@ import { hostname } from 'node:os'
 
 import { env } from '../config/index.js'
 import ImportJob from '../models/ImportJob.js'
+import User from '../models/User.js'
 import { parseCsv } from '../utils/csv.js'
+import { hasPermission } from '../utils/permissions.js'
 import { logBulk } from './activityLogService.js'
 import { columnsOf, existingKeys, limits, markExisting, readRows, RESOURCES } from './importRows.js'
 
@@ -40,6 +42,7 @@ export async function claimNext(workerId, { leaseMs = env.aiJobLeaseMs } = {}) {
 }
 
 class LeaseLost extends Error {}
+class UserGone extends Error {}
 
 /**
  * Applies a claimed job batch by batch. A batch is one transaction: its records, their audit entries, outbox events and
@@ -50,13 +53,20 @@ class LeaseLost extends Error {}
  */
 export async function runJob(job, { workerId, leaseMs = env.aiJobLeaseMs, log }) {
   const config = RESOURCES[job.resource]
-  const actor = /** @type {AuthUser} */ ({ id: String(job.userId), orgId: String(job.orgId), role: job.role })
+  // The job may wait or resume long after the upload: judge the user as they are now, not as the token said.
+  const user = await User.findOne({ _id: job.userId, orgId: job.orgId }, { role: 1 }).lean()
+  const actor = /** @type {AuthUser} */ ({
+    id: String(job.userId),
+    orgId: String(job.orgId),
+    role: user?.role ?? job.role,
+  })
   const mine = /** @type {import('mongoose').QueryFilter<import('../models/ImportJob.js').ImportJobRecord>} */ ({
     _id: job._id,
     state: 'running',
     lockedBy: workerId,
   })
   try {
+    if (!user || !hasPermission(user.role, 'crm', 'write')) throw new UserGone()
     const columns = columnsOf(job.resource, job.headers, /** @type {ImportMapping} */ (job.mapping))
     const rows = readRows(job.resource, parseCsv(job.csv ?? '').slice(1), columns)
     for (let from = job.progress?.cursor ?? 0; from < rows.length; from += limits.batchSize) {
@@ -115,15 +125,19 @@ export async function runJob(job, { workerId, leaseMs = env.aiJobLeaseMs, log })
   } catch (err) {
     if (err instanceof LeaseLost) return
     log?.error({ err, jobId: String(job._id) }, 'import: job failed')
+    const error =
+      err instanceof UserGone
+        ? { code: 'IMPORT_USER_GONE', message: 'The user who started this import was removed or can no longer write.' }
+        : {
+            code: 'IMPORT_FAILED',
+            message:
+              'The import stopped. Records from the batches before it were kept; import the file again to add the rest.',
+          }
     await ImportJob.updateOne(mine, {
       $set: {
         state: 'failed',
         finishedAt: new Date(),
-        error: {
-          code: 'IMPORT_FAILED',
-          message:
-            'The import stopped. Records from the batches before it were kept; import the file again to add the rest.',
-        },
+        error,
         ...RELEASED,
       },
       $unset: { csv: 1 },

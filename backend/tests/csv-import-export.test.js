@@ -426,3 +426,28 @@ describe('gaps found by the coverage run', () => {
     expect(error).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('a job outlives its user', () => {
+  it('a worker refuses a job whose user was removed or can no longer write, and keeps the rows out', async () => {
+    const queue = async (role) => {
+      await ImportJob.deleteMany({ orgId: ctx.org._id })
+      const { body } = await upload(csv(['Ada,ada@x.test', 'Bob,bob@x.test']), { role })
+      await apply(body.data._id, MAP, {}, role)
+      return body.data._id
+    }
+    const failed = async (id) => (await ImportJob.findById(id).lean()).error
+    const User = (await import('../src/models/User.js')).default
+
+    let id = await queue('member')
+    await User.deleteOne({ _id: ctx.users.member._id })
+    await drain({ workerId: 'w' })
+    expect(await failed(id)).toMatchObject({ code: 'IMPORT_USER_GONE' })
+    expect(await Lead.countDocuments({ orgId: ctx.org._id })).toBe(0)
+
+    id = await queue('manager')
+    await User.updateOne({ _id: ctx.users.manager._id }, { $set: { role: 'viewer' } }, { strict: false })
+    await drain({ workerId: 'w' })
+    expect(await failed(id)).toMatchObject({ code: 'IMPORT_USER_GONE' })
+    expect(await Lead.countDocuments({ orgId: ctx.org._id })).toBe(0)
+  })
+})
