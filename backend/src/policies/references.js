@@ -9,6 +9,8 @@ import { badRequest } from '../utils/http.js'
  * @property {string} field Request field, as the error names it (e.g. 'companyId', 'linkedTo.entityId').
  * @property {import('mongoose').Model<unknown>} model The collection the id must be in.
  * @property {unknown} ids One id, an array of ids, or nothing (undefined / null / '' / []: skipped).
+ * @property {boolean} [lock] Also writes to the referenced documents (a version bump) in the same transaction, so a delete of
+ *   one of them conflicts with this write instead of passing it unseen: a note or activity must not outlive its parent (audit R3-02).
  */
 
 /** What a note or an activity's `linkedTo` may be attached to. */
@@ -43,11 +45,21 @@ export function entityModel(field, entityType) {
  * @throws {import('../utils/http.js').AppError} 400 VALIDATION_ERROR naming the field
  */
 export async function assertReferencesInOrg(orgId, references, { session } = {}) {
-  for (const { field, model, ids } of references) {
+  for (const { field, model, ids, lock } of references) {
     const list = (Array.isArray(ids) ? ids : [ids]).filter((id) => id !== undefined && id !== null && id !== '')
     const distinct = [...new Set(list.map(String))]
     if (!distinct.length) continue
-    const found = await model.countDocuments({ _id: { $in: distinct }, orgId }).session(session ?? null)
+    // A lock is a write, so it conflicts with a concurrent delete; a plain read would not, and a dependent created while
+    // its parent is deleted would be left behind. Nothing but `version` changes (no `updatedAt`).
+    const found = lock
+      ? (
+          await model.updateMany(
+            { _id: { $in: distinct }, orgId },
+            { $inc: { version: 1 } },
+            { session: session ?? undefined, timestamps: false },
+          )
+        ).matchedCount
+      : await model.countDocuments({ _id: { $in: distinct }, orgId }).session(session ?? null)
     if (found !== distinct.length) {
       throw badRequest(`${field}: no such ${model.modelName.toLowerCase()} in your organization.`, 'VALIDATION_ERROR')
     }

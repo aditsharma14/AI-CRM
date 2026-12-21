@@ -21,7 +21,7 @@ export const crud = createCrudService(Activity, {
     const linkedTo = /** @type {{ entityType?: unknown, entityId?: unknown } | undefined} */ (body.linkedTo)
     if (!linkedTo) return []
     const model = entityModel('linkedTo.entityType', linkedTo.entityType)
-    return [{ field: 'linkedTo.entityId', model, ids: linkedTo.entityId }]
+    return [{ field: 'linkedTo.entityId', model, ids: linkedTo.entityId, lock: true }]
   },
 })
 

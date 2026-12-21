@@ -1,0 +1,13 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+lead: {"deleted":50,"noteMade":1,"activityMade":1} of 50
+contact: {"deleted":50,"noteMade":0,"activityMade":0} of 50
+company: {"deleted":50,"noteMade":1,"activityMade":1} of 50
+converts that lost to the delete: 50 of 50
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  18:56:51
+   Duration  12.14s (tests 81%, import 8%, setup 7%, transform 4%)
+

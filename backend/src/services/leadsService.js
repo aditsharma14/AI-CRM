@@ -5,7 +5,7 @@ import AiJob, { ACTIVE_STATES } from '../models/AiJob.js'
 import { Company, Lead } from '../models/CRM.js'
 import { missOrForbidden, scopeFor } from '../policies/ownership.js'
 import { leadList } from '../schemas/leads.js'
-import { badRequest } from '../utils/http.js'
+import { badRequest, notFound } from '../utils/http.js'
 import { labelFor, logActivity, notify } from './activityLogService.js'
 import { createCrudService } from './crudService.js'
 import * as dealsService from './dealsService.js'
@@ -79,7 +79,11 @@ export async function convertToDeal(actor, leadId, dealInput = {}, { beforeCommi
       { status: 'converted', convertedToDealId: deal._id, convertedAt: new Date(), $inc: { version: 1 } },
       { returnDocument: 'after', session },
     )
-    if (!marked) throw alreadyConverted()
+    // No lead left to mark is a delete that won the race, not a conversion that did (audit N4-04).
+    if (!marked)
+      throw (await Lead.exists({ _id: lead._id, orgId }).session(session))
+        ? alreadyConverted()
+        : notFound('Lead not found.')
     await enqueueIndex(orgId, 'lead', lead._id, 'index', { session })
 
     await logActivity(

@@ -18,5 +18,5 @@ export const crud = createCrudService(Note, {
   references: (body) =>
     body.entityId === undefined
       ? []
-      : [{ field: 'entityId', model: entityModel('entityType', body.entityType), ids: body.entityId }],
+      : [{ field: 'entityId', model: entityModel('entityType', body.entityType), ids: body.entityId, lock: true }],
 })

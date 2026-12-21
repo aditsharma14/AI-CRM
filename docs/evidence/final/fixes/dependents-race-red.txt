@@ -1,0 +1,84 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+ ❯ tests/dependents-race.test.js (5 tests | 5 failed) 2100ms
+   ❯ create against a parent that is being deleted (4)
+     × 50 runs: a note and an activity racing a lead delete leave no orphan 607ms
+     × 50 runs: a note and an activity racing a contact delete leave no orphan 36ms
+     × 50 runs: a note and an activity racing a company delete leave no orphan 33ms
+     × the orphan backfill, run as a dry run afterwards, finds nothing 28ms
+   ❯ convert against a lead that is being deleted (1)
+     × 50 runs: two converts and a delete never answer ALREADY_CONVERTED for a lead nobody converted 67ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/dependents-race.test.js > create against a parent that is being deleted > 50 runs: a note and an activity racing a lead delete leave no orphan
+ FAIL  tests/dependents-race.test.js > create against a parent that is being deleted > 50 runs: a note and an activity racing a contact delete leave no orphan
+ FAIL  tests/dependents-race.test.js > create against a parent that is being deleted > 50 runs: a note and an activity racing a company delete leave no orphan
+AssertionError: orphan notes: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ tests/dependents-race.test.js:60:103
+     58|         outcomes.noteMade += n.status === 201 ? 1 : 0
+     59|         outcomes.activityMade += a.status === 201 ? 1 : 0
+     60|         expect(await Note.countDocuments({ entityType: type, entityId:…
+       |                                                                                                       ^
+     61|         expect(
+     62|           await Activity.countDocuments({ 'linkedTo.entityType': type,…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/dependents-race.test.js > create against a parent that is being deleted > the orphan backfill, run as a dry run afterwards, finds nothing
+AssertionError: expected { apply: false, notes: 3, …(1) } to match object { notes: +0, activities: +0 }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "activities": 0,
+-   "notes": 0,
++   "activities": 3,
++   "notes": 3,
+  }
+
+ ❯ tests/dependents-race.test.js:71:62
+     69|
+     70|   it('the orphan backfill, run as a dry run afterwards, finds nothing'…
+     71|     expect(await backfillOrphanDependents({ apply: false })).toMatchOb…
+       |                                                              ^
+     72|   })
+     73| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/dependents-race.test.js > convert against a lead that is being deleted > 50 runs: two converts and a delete never answer ALREADY_CONVERTED for a lead nobody converted
+AssertionError: {"code":"ALREADY_CONVERTED","message":"This lead has already been converted."}: expected 400 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 400
+
+ ❯ tests/dependents-race.test.js:92:62
+     90|         lostToDelete += 1
+     91|         for (const res of [a, b]) {
+     92|           expect(res.status, JSON.stringify(res.body.error)).toBe(404)
+       |                                                              ^
+     93|         }
+     94|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed (5)
+   Start at  18:56:27
+   Duration  4.41s (tests 49%, import 21%, setup 19%, transform 10%)
+
