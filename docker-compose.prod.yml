@@ -29,17 +29,12 @@ x-logging: &logging
     max-size: '10m'
     max-file: '3'
 
-# No capability, no privilege gain, and a read-only root with a writable /tmp: the processes only read their image and write
-# temp files (audit N4-03, docs/security.md). Repeated in docker-compose.prod.yml, which is the file a deployment is judged by.
-x-hardened: &hardened
-  cap_drop: [ALL]
-  security_opt: ['no-new-privileges:true']
-  read_only: true
-  tmpfs: ['/tmp']
+# Hardening (audit N4-03) is inherited from docker-compose.yml, where api, worker, client and ai run with cap_drop ALL,
+# no-new-privileges and a read-only root with a tmpfs /tmp. It is not repeated here: merging two lists of security_opt makes
+# compose refuse the file. scripts/ci/prod-overlay-proof.sh checks the merged result.
 
 services:
   client:
-    <<: *hardened
     restart: unless-stopped
     logging: *logging
     # Replaces the base file's '8080:8080' (a plain override would add to it): loopback only, for the host's Caddy.
@@ -50,7 +45,6 @@ services:
         limits: { memory: 256m }
 
   api:
-    <<: *hardened
     restart: unless-stopped
     logging: *logging
     # No host port at all: the client's nginx reaches the api on the compose network.
@@ -61,7 +55,6 @@ services:
         limits: { memory: 1g }
 
   worker:
-    <<: *hardened
     restart: unless-stopped
     logging: *logging
     environment: *prod-env
@@ -70,7 +63,6 @@ services:
         limits: { memory: 1g }
 
   ai:
-    <<: *hardened
     restart: unless-stopped
     logging: *logging
     environment:

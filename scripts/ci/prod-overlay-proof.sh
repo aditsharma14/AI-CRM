@@ -50,6 +50,12 @@ done
 ok "every long-running service: restart, memory limit, log cap"
 [ "$(jq -r '.services.mongo.command | index("--keyFile") != null' "$TMP/rendered.json")" = true ] || fail "mongo has no --keyFile"
 ok "mongo runs with a keyfile and auth"
+for s in client api worker ai; do
+  [ "$(jq -r ".services.$s.cap_drop | join(\",\")" "$TMP/rendered.json")" = ALL ] || fail "$s does not drop all capabilities"
+  [ "$(jq -r ".services.$s.security_opt | join(\",\")" "$TMP/rendered.json")" = "no-new-privileges:true" ] || fail "$s lacks no-new-privileges"
+  [ "$(jq -r ".services.$s.read_only" "$TMP/rendered.json")" = true ] || fail "$s root filesystem is not read-only"
+done
+ok "client, api, worker, ai: cap_drop ALL, no-new-privileges, read-only root"
 # The defaults, as a real deployment gets them (the boot proof's fake-provider lines left out).
 grep -vE '^(AI_PROVIDER|AI_FALLBACK_PROVIDER|AI_EMBEDDER|RAG_RERANKER)=' "$ENVF" > "$TMP/real.env"
 docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file "$TMP/real.env" config --format json > "$TMP/real.json"
