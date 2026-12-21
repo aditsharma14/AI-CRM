@@ -12,6 +12,7 @@ import { Company, Lead } from '../src/models/CRM.js'
 import LeadScoreJob from '../src/models/LeadScoreJob.js'
 import { ActivityLog } from '../src/models/Logs.js'
 import RagIndexJob from '../src/models/RagIndexJob.js'
+import * as dealsService from '../src/services/dealsService.js'
 import * as leads from '../src/services/leadsService.js'
 import { bearer, makeRecord, seedOrg } from './helpers.js'
 
@@ -294,5 +295,22 @@ describe('a failed audit write rolls the whole write back', () => {
     expect(job.state).toBe('queued')
     expect(job.bundle).toEqual({ t: 1 })
     expect(await RagIndexJob.countDocuments({ recordId: lead._id })).toBe(0)
+  })
+})
+
+describe('converting a lead that is already converted', () => {
+  it('is refused before any deal is built: no deal is even attempted', async () => {
+    const lead = await Lead.create({
+      orgId: a.org._id,
+      name: 'Done lead',
+      ownerId: a.users.owner._id,
+      status: 'converted',
+    })
+    const create = vi.spyOn(dealsService, 'create')
+    await expect(leads.convertToDeal(actorOf(a, 'owner'), String(lead._id), {})).rejects.toMatchObject({
+      status: 400,
+      code: 'ALREADY_CONVERTED',
+    })
+    expect(create).not.toHaveBeenCalled()
   })
 })

@@ -79,3 +79,8 @@ All files                |  92.31 |   92.85 |     1116 |         1 |         86 
 15:13:13 (42636) INFO HtmlReporter Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/index.html
 15:13:13 (42636) INFO MutationTestExecutor Done in 11 minutes and 29 seconds.
 exit 0
+
+## run D: leadsService.js alone, after the already-converted test (leads 85.05; the R1-16 floor test needs at least 84.9)
+File                     |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+All files                |  92.40 |   92.93 |     1117 |         1 |         85 |        7 |        0 |
+  leadsService.js        |  85.05 |   85.05 |       91 |         0 |         16 |        0 |        0 |

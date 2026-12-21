@@ -2,6 +2,6 @@
   "src/policies/membership.js": 100,
   "src/services/agentProposalView.js": 100,
   "src/services/authRecoveryService.js": 89.5,
-  "src/services/leadsService.js": 84.1,
+  "src/services/leadsService.js": 85,
   "src/utils/ssrf.js": 90.9
 }
