@@ -1371,7 +1371,7 @@ and get CI, Security and Pages green on the final commit. Audit round 5 (fresh) 
 - Local runs on f1d23fe, saved in [docs/evidence/final/phase9/](docs/evidence/final/phase9/metrics.txt): frontend 80 files 1091 passed; pytest 321 passed, 1 skipped; e2e 52 passed;
   backend after the new tests 117 files, 1928 passed, 2 skipped.
 - `npm run lint`, `typecheck`, `format:check`, `docs:check`, `size:check`, `any:check` and `mutation:floors:test` pass.
-- CI, Pages on b55820b: success; the final commit's runs are in the reply that closed Phase 9.
+- CI, Security and Pages on 2d151d5: CI run 50853211237, Security run 50853211134, Pages run 50853211204, all success.
 
 **Honest limits:** `leadsService.js` has 0.32 of margin over its floor in CI, and was 88.07 locally (unexplained gap); `rateLimit.js` and
 `references.js` fell since Phase 5 and have no floor; the Schemathesis fuzz was not re-run after the round 1 to 4 fixes (no local Docker).

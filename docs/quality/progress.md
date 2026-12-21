@@ -85,5 +85,5 @@ One box per task of the [plan](plan.md); ticked with the commit subject when fin
 
 - [x] after.md complete
 - [x] CLAUDE.md, known-issues, readme, WORKLOG final
-- [ ] Everything green on main
+- [x] Everything green on main (CI 50853211237, Security 50853211134, Pages 50853211204 on 2d151d5)
 
