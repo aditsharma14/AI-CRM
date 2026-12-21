@@ -1,0 +1,5 @@
+50 iterations (2x convert + delete in parallel): {
+  'convert400/convert400/delete200': 47,
+  'convert400/convert201/delete200': 3
+}
+deals total 3 ; titles with more than one deal (double convert): 0

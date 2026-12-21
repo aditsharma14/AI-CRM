@@ -1,0 +1,4 @@
+50 iterations of parallel DELETE lead + POST note + POST activity
+outcomes { 'delete200/note201/activity201': 50 }
+lead gone AND its note still stored: 50 ; its activity still stored: 50
+notes visible in the org-wide /notes list whose lead is deleted: (sample count of list) 50

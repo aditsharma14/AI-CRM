@@ -1,0 +1,5 @@
+lint exit=0
+typecheck exit=0
+format:check exit=0
+docs:check exit=0
+size:check exit=0

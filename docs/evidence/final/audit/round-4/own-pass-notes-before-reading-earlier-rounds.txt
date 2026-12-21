@@ -1,0 +1,10 @@
+Written 2026-12-21T12:45:05Z, before any earlier round-*.md or *-fixes.md file was opened.
+Independent findings so far:
+I-1 (S2) invite created by an admin stays redeemable after that admin is removed/demoted (t1.mjs: accept -> 200 manager). Invite has no inviter field.
+I-2 (S2) demotion does not take effect for up to 15 min; a demoted admin created a webhook (201) and invited a manager (201) (demoted-admin.txt). With I-1 this is a persistence chain.
+I-3 (S2) DELETE lead in parallel with POST note / POST activity leaves orphans: 50/50 iterations (race-delete-vs-note-activity.txt). Contradicts CLAUDE.md "deleting also deletes its notes and linked activities".
+I-4 (S3) coverage gate 98.65 == measured 98.65 (CI run 50781373243): zero margin; ci.md says gate is measured minus 1.
+I-5 (S3) docs/quality/after.md still "draft", test counts stale (1651/1027/52 vs 1835 in CI).
+I-6 (S3) first request under a hung (paused) MongoDB takes ~45 s to answer 503 (mongo-hung.txt).
+I-7 (S3) api/worker image ships scripts/e2e-server.js, stryker-bridge.js, seed-demo.js, generate-openapi.js etc.
+Held: tenancy sweep (72 cross-org :id calls, lists, search, exports, chat), invite accept x4 parallel (50/50 one winner), idempotency (25 valid iterations), stage-counter reconcile after 60 racing iterations, AI down, worker dead.

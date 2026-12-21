@@ -1,0 +1,4 @@
+queue w/ worker dead 202 {"jobId":"6b291f0ef555a7e51751d6f2"}
+after 4s {"state":"queued"}
+queue stats {"queued":1,"running":0,"oldestQueuedMs":4040}
+after worker restart 2 s {"state":"done","brief":{"summary":"Brief Lead 2 is a new lead from an unknown source. There is no recorded activity yet.","nextAction":{"action":"Call Brief Lead 2 to agree on next steps","dueDate":"2026-12-23"},"followUpEmail":{"subject":"Following

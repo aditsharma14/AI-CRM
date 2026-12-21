@@ -1,0 +1,7 @@
+brief w/ AI down 503 {"code":"AI_UNAVAILABLE","message":"The AI service is not available right now. Try again later."} 192 ms
+ job undefined  
+ job undefined  
+ job undefined  
+ job undefined  
+chat w/ AI down 200 51 ms event: thread data: {"threadId":"6b291efef555a7e51751d6e9"}  event: error data: {"code":"AI_UNAVAILABLE","message":"The AI service is not available right now."}  
+health 200 {"success":true,"data":{"status":"ok","commit":"dev"},"error":null,"meta":null}

@@ -1,0 +1,11 @@
+Observed on the base compose stack (commit 30b3a06), throwaway @audit.test orgs. Scripts: repro/t1.mjs, repro/t19.mjs.
+t1.mjs (admin invites a manager, owner removes the admin):
+  remove admin 200
+  removed admin token -> 401
+  pending invites after removal 200 1
+  invite by removed admin accepted -> 200 manager
+t19.mjs (admin creates a webhook, owner removes the admin, owner creates a lead):
+  admin creates webhook 201
+  owner removes admin 200
+  webhooks after removal: 1 active: true fields: _id,url,description,events,active,secretHint,previousSecretExpiresAt,consecutiveFailures,disabledAt,disabledReason,createdAt,updatedAt   (no creator field)
+  deliveries queued for the removed admin's endpoint: 1 (eventType lead.created, created after the removal)

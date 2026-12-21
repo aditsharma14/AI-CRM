@@ -1,0 +1,4 @@
+backend npm test exit=0
+frontend npm test exit=0
+AI pytest exit=0
+frontend e2e exit=0
