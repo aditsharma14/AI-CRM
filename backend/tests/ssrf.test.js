@@ -352,6 +352,18 @@ describe('classifyAddress, IPv6 details', () => {
     ['164:ff9b::7f00:1', null],
     ['64:fe9b::7f00:1', null],
     // documentation 2001:db8::/32 and Teredo 2001::/32 need all four bytes
+    // Never routed on the internet (audit R3-14): discard-only 100::/64, benchmarking 2001:2::/48, ORCHID 2001:10::/28.
+    ['100::1', 'discard-only (100::/64)'],
+    ['100:0:0:0:ffff:ffff:ffff:ffff', 'discard-only (100::/64)'],
+    ['100:0:0:1::1', null],
+    ['101::1', null],
+    ['2001:2::1', 'benchmarking (2001:2::/48)'],
+    ['2001:2:0:ffff::1', 'benchmarking (2001:2::/48)'],
+    ['2001:2:1::1', null],
+    ['2001:3::1', null],
+    ['2001:10::1', 'ORCHID (2001:10::/28)'],
+    ['2001:1f::1', 'ORCHID (2001:10::/28)'],
+    ['2001:20::1', null],
     ['2001:db8::1', 'documentation'],
     ['2003:db8::1', null],
     ['2001:1b8::1', null],

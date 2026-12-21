@@ -158,6 +158,12 @@ function classifyV6(b) {
   if (at(0) === 0xff) return 'multicast'
   if (at(0) === 0x20 && at(1) === 0x01 && at(2) === 0x0d && at(3) === 0xb8) return 'documentation'
   if (at(0) === 0x20 && at(1) === 0x01 && at(2) === 0 && at(3) === 0) return 'Teredo'
+  // Reserved and never routed: discard-only 100::/64 (RFC 6666), benchmarking 2001:2::/48 (RFC 5180), ORCHID 2001:10::/28.
+  if (at(0) === 0x01 && b.slice(1, 8).every((x) => x === 0)) return 'discard-only (100::/64)'
+  if (at(0) === 0x20 && at(1) === 0x01 && at(2) === 0 && at(3) === 0x02 && at(4) === 0 && at(5) === 0) {
+    return 'benchmarking (2001:2::/48)'
+  }
+  if (at(0) === 0x20 && at(1) === 0x01 && at(2) === 0 && (at(3) & 0xf0) === 0x10) return 'ORCHID (2001:10::/28)'
   return null
 }
 
