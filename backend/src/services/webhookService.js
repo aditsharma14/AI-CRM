@@ -9,6 +9,7 @@ import { conflict, notFound } from '../utils/http.js'
 import { assertPublicUrl } from '../utils/ssrf.js'
 import { newSecret, seal } from '../utils/webhookCrypto.js'
 import { ALL_EVENTS, EVENT_TYPES } from '../utils/webhookEvents.js'
+import { logAdmin } from './activityLogService.js'
 
 /** @typedef {import('../types/index.js').AuthUser} AuthUser */
 /** @typedef {import('mongoose').HydratedDocument<import('../models/WebhookEndpoint.js').WebhookEndpointRecord>} EndpointDoc */
@@ -56,6 +57,36 @@ async function load(actor, id) {
   return doc
 }
 
+/**
+ * The audit entry of an admin action on an endpoint. It names the host only: the path and query of a URL can hold a token,
+ * and the secret never reaches it (audit R2-03).
+ * @param {AuthUser} actor
+ * @param {string} action
+ * @param {{ _id: unknown, url: string }} doc
+ * @param {string} what The message, with `{host}` where the host goes.
+ * @param {import('mongoose').ClientSession} session
+ * @returns {Promise<void>}
+ */
+function audit(actor, action, doc, what, session) {
+  let host = 'an endpoint'
+  try {
+    host = new URL(doc.url).host
+  } catch {
+    // The URL was checked when it was saved; an unreadable one still gets its entry.
+  }
+  return logAdmin(
+    {
+      orgId: actor.orgId,
+      userId: actor.id,
+      action,
+      entityType: 'webhook',
+      entityId: /** @type {import('mongoose').Types.ObjectId} */ (doc._id),
+      message: what.replace('{host}', host),
+    },
+    { session },
+  )
+}
+
 /** @returns {string[]} */
 export const eventTypes = () => [...EVENT_TYPES, ALL_EVENTS]
 
@@ -80,15 +111,24 @@ export async function create(actor, { url, events, description }) {
     throw conflict(`An organization can have at most ${MAX_ENDPOINTS_PER_ORG} webhook endpoints.`, 'LIMIT_REACHED')
   }
   const secret = newSecret()
-  const doc = await WebhookEndpoint.create({
-    orgId: actor.orgId,
-    url,
-    events,
-    description: description ?? '',
-    secrets: [seal(secret, env.webhookKey)],
-    secretHint: secret.slice(-4),
+  return WebhookEndpoint.db.transaction(async (session) => {
+    const [doc] = await WebhookEndpoint.create(
+      [
+        {
+          orgId: actor.orgId,
+          url,
+          events,
+          description: description ?? '',
+          secrets: [seal(secret, env.webhookKey)],
+          secretHint: secret.slice(-4),
+        },
+      ],
+      { session },
+    )
+    if (!doc) throw conflict('The endpoint was not created.', 'CONFLICT')
+    await audit(actor, 'webhook_create', doc, 'Created webhook endpoint {host}', session)
+    return { ...publicView(doc), secret }
   })
-  return { ...publicView(doc), secret }
 }
 
 /**
@@ -110,7 +150,10 @@ export async function update(actor, id, changes) {
     doc.active = changes.active
     if (changes.active) Object.assign(doc, { consecutiveFailures: 0, disabledAt: null, disabledReason: null })
   }
-  await doc.save()
+  await WebhookEndpoint.db.transaction(async (session) => {
+    await doc.save({ session })
+    await audit(actor, 'webhook_update', doc, 'Updated webhook endpoint {host}', session)
+  })
   return publicView(doc)
 }
 
@@ -122,8 +165,18 @@ export async function update(actor, id, changes) {
  */
 export async function remove(actor, id) {
   const doc = await load(actor, id)
-  await WebhookDelivery.deleteMany({ orgId: actor.orgId, endpointId: doc._id })
-  await doc.deleteOne()
+  await WebhookEndpoint.db.transaction(async (session) => {
+    // The delivery log goes with the endpoint, so the trail records how many deliveries it held (audit R2-03).
+    const { deletedCount } = await WebhookDelivery.deleteMany({ orgId: actor.orgId, endpointId: doc._id }, { session })
+    await doc.deleteOne({ session })
+    await audit(
+      actor,
+      'webhook_delete',
+      doc,
+      `Deleted webhook endpoint {host} (${deletedCount} ${deletedCount === 1 ? 'delivery' : 'deliveries'} removed with it)`,
+      session,
+    )
+  })
 }
 
 /**
@@ -149,7 +202,10 @@ export async function rotateSecret(actor, id, { overlapHours }) {
     .filter((s) => s.expiresAt.getTime() > now)
   doc.set('secrets', [{ ...seal(secret, env.webhookKey), createdAt: new Date(now), expiresAt: null }, ...older])
   doc.secretHint = secret.slice(-4)
-  await doc.save()
+  await WebhookEndpoint.db.transaction(async (session) => {
+    await doc.save({ session })
+    await audit(actor, 'webhook_rotate_secret', doc, 'Rotated the signing secret of webhook endpoint {host}', session)
+  })
   return { ...publicView(doc), secret }
 }
 
@@ -179,26 +235,29 @@ export async function listDeliveries(actor, id, { state, limit }) {
  */
 export async function redeliver(actor, id, deliveryId) {
   const endpoint = await load(actor, id)
-  const doc = await WebhookDelivery.findOneAndUpdate(
-    { _id: deliveryId, orgId: actor.orgId, endpointId: endpoint._id, state: { $ne: 'running' } },
-    {
-      $set: {
-        state: 'queued',
-        attempts: 0,
-        nextAttemptAt: new Date(),
-        lastError: null,
-        lastStatus: null,
-        finishedAt: null,
+  return WebhookDelivery.db.transaction(async (session) => {
+    const doc = await WebhookDelivery.findOneAndUpdate(
+      { _id: deliveryId, orgId: actor.orgId, endpointId: endpoint._id, state: { $ne: 'running' } },
+      {
+        $set: {
+          state: 'queued',
+          attempts: 0,
+          nextAttemptAt: new Date(),
+          lastError: null,
+          lastStatus: null,
+          finishedAt: null,
+        },
+        $unset: { expireAt: 1 },
+        $inc: { redeliveries: 1 },
       },
-      $unset: { expireAt: 1 },
-      $inc: { redeliveries: 1 },
-    },
-    { returnDocument: 'after' },
-  )
-    .select('-body -traceparent -lockedBy -lockedUntil')
-    .lean()
-  if (!doc) throw notFound('Delivery not found.')
-  return doc
+      { returnDocument: 'after', session },
+    )
+      .select('-body -traceparent -lockedBy -lockedUntil')
+      .lean()
+    if (!doc) throw notFound('Delivery not found.')
+    await audit(actor, 'webhook_redeliver', endpoint, `Redelivered an event to webhook endpoint {host}`, session)
+    return doc
+  })
 }
 
 /**
@@ -210,10 +269,18 @@ export async function redeliver(actor, id, deliveryId) {
  */
 export async function purgeDead(actor, id) {
   const endpoint = await load(actor, id)
-  const { deletedCount } = await WebhookDelivery.deleteMany({
-    orgId: actor.orgId,
-    endpointId: endpoint._id,
-    state: 'dead',
+  return WebhookDelivery.db.transaction(async (session) => {
+    const { deletedCount } = await WebhookDelivery.deleteMany(
+      { orgId: actor.orgId, endpointId: endpoint._id, state: 'dead' },
+      { session },
+    )
+    await audit(
+      actor,
+      'webhook_purge_dead',
+      endpoint,
+      `Purged ${deletedCount} dead deliveries of webhook endpoint {host}`,
+      session,
+    )
+    return { purged: deletedCount }
   })
-  return { purged: deletedCount }
 }

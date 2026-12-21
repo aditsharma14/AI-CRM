@@ -7,6 +7,7 @@ import DealStageTotal from '../models/DealStageTotal.js'
 import Organization from '../models/Organization.js'
 import { conflict, notFound } from '../utils/http.js'
 import { closesOf } from '../utils/pipeline.js'
+import { logAdmin } from './activityLogService.js'
 import { emitEvent } from './outboxService.js'
 
 /** @typedef {import('../types/index.js').Role} Role */
@@ -26,12 +27,13 @@ export async function getPipelineStages(orgId) {
 }
 
 /**
- * @param {string} orgId
+ * @param {AuthUser} actor
  * @param {import('../schemas/org.js').PipelineStagesInput} stages
  * @returns {Promise<OrgDoc['pipelineStages']>}
  * @throws {AppError} 404
  */
-export async function updatePipelineStages(orgId, stages) {
+export async function updatePipelineStages(actor, stages) {
+  const orgId = actor.orgId
   // Stored flagged: a client that doesn't know `closes` and sends won/lost gets them flagged, so the key fallback is
   // never needed for an org that has saved its pipeline. A flag the client sent (null included) is kept as sent.
   const flagged = stages.map((stage) => {
@@ -77,11 +79,36 @@ export async function updatePipelineStages(orgId, stages) {
       },
       { session },
     )
+    await logAdmin(
+      {
+        orgId,
+        userId: actor.id,
+        action: 'pipeline_update',
+        entityType: 'pipeline',
+        entityId: orgId,
+        message: `Updated the pipeline stages (${org.pipelineStages.map((s) => s.key).join(', ')})`,
+      },
+      { session },
+    )
     return org.pipelineStages
   })
 }
 
 // ---- Email templates ----
+
+/**
+ * @param {AuthUser} actor
+ * @param {string} entityId
+ * @param {string} action
+ * @param {string} message
+ * @param {import('mongoose').ClientSession} session
+ * @returns {Promise<void>}
+ */
+const logTemplate = (actor, entityId, action, message, session) =>
+  logAdmin(
+    { orgId: actor.orgId, userId: actor.id, action, entityType: 'email_template', entityId, message },
+    { session },
+  )
 
 /**
  * @param {string} orgId
@@ -95,52 +122,71 @@ export async function listEmailTemplates(orgId) {
 }
 
 /**
- * @param {string} orgId
+ * @param {AuthUser} actor
  * @param {import('../schemas/org.js').EmailTemplateInput} template
  * @returns {Promise<OrgDoc['emailTemplates'][number] | undefined>} The new template.
  * @throws {AppError} 404
  */
-export async function createEmailTemplate(orgId, template) {
-  const org = await Organization.findByIdAndUpdate(
-    orgId,
-    { $push: { emailTemplates: template } },
-    { returnDocument: 'after' },
-  )
-  if (!org) throw notFound('Organization not found.')
-  return org.emailTemplates.at(-1)
+export async function createEmailTemplate(actor, template) {
+  return Organization.db.transaction(async (session) => {
+    const org = await Organization.findByIdAndUpdate(
+      actor.orgId,
+      { $push: { emailTemplates: template } },
+      { returnDocument: 'after', session },
+    )
+    if (!org) throw notFound('Organization not found.')
+    const created = org.emailTemplates.at(-1)
+    if (created)
+      await logTemplate(
+        actor,
+        String(created._id),
+        'email_template_create',
+        `Created email template "${created.name}"`,
+        session,
+      )
+    return created
+  })
 }
 
 /**
- * @param {string} orgId
+ * @param {AuthUser} actor
  * @param {string} templateId
  * @param {import('../schemas/org.js').EmailTemplateUpdateInput} updates
  * @returns {Promise<OrgDoc['emailTemplates'][number]>}
  * @throws {AppError} 404
  */
-export async function updateEmailTemplate(orgId, templateId, updates) {
-  const org = await Organization.findOne({ _id: orgId, 'emailTemplates._id': templateId })
-  if (!org) throw notFound('Email template not found.')
-  const template = org.emailTemplates.id(templateId)
-  // Unreachable for the same reason as in updateTeam; narrows the type.
-  if (!template) throw notFound('Email template not found.')
-  Object.assign(template, updates)
-  await org.save()
-  return template
+export async function updateEmailTemplate(actor, templateId, updates) {
+  return Organization.db.transaction(async (session) => {
+    const org = await Organization.findOne({ _id: actor.orgId, 'emailTemplates._id': templateId }).session(session)
+    if (!org) throw notFound('Email template not found.')
+    const template = org.emailTemplates.id(templateId)
+    // Unreachable for the same reason as in updateTeam; narrows the type.
+    if (!template) throw notFound('Email template not found.')
+    Object.assign(template, updates)
+    await org.save({ session })
+    await logTemplate(actor, templateId, 'email_template_update', `Updated email template "${template.name}"`, session)
+    return template
+  })
 }
 
 /**
- * @param {string} orgId
+ * @param {AuthUser} actor
  * @param {string} templateId
  * @returns {Promise<void>}
  * @throws {AppError} 404
  */
-export async function deleteEmailTemplate(orgId, templateId) {
-  // Same as deleteTeam: an unknown template id is a 404, not a no-op.
-  const org = await Organization.findOneAndUpdate(
-    { _id: orgId, 'emailTemplates._id': templateId },
-    { $pull: { emailTemplates: { _id: templateId } } },
-  )
-  if (!org) throw notFound('Email template not found.')
+export async function deleteEmailTemplate(actor, templateId) {
+  await Organization.db.transaction(async (session) => {
+    // Same as deleteTeam: an unknown template id is a 404, not a no-op.
+    const org = await Organization.findOneAndUpdate(
+      { _id: actor.orgId, 'emailTemplates._id': templateId },
+      { $pull: { emailTemplates: { _id: templateId } } },
+      { session },
+    )
+    if (!org) throw notFound('Email template not found.')
+    const name = org.emailTemplates.id(templateId)?.name ?? 'a template'
+    await logTemplate(actor, templateId, 'email_template_delete', `Deleted email template "${name}"`, session)
+  })
 }
 
 // ---- "Me" — the signed-in user's own profile ----

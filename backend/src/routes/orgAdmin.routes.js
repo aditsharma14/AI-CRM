@@ -37,9 +37,7 @@ router.patch(
   blockInDemo('Changing the workspace profile'),
   requirePermission('org', 'manage'),
   validate({ body: orgProfileUpdate }),
-  asyncHandler(async (req, res) =>
-    apiResponse(res, await orgAdminService.updateOrgProfile(actorOf(req).orgId, req.body)),
-  ),
+  asyncHandler(async (req, res) => apiResponse(res, await orgAdminService.updateOrgProfile(actorOf(req), req.body))),
 )
 
 // ---- Members ----
@@ -110,7 +108,7 @@ router.post(
   requirePermission('members', 'manage'),
   validate({ body: teamCreate }),
   asyncHandler(async (req, res) =>
-    apiResponse(res, await orgAdminService.createTeam(actorOf(req).orgId, req.body.name), null, 201),
+    apiResponse(res, await orgAdminService.createTeam(actorOf(req), req.body.name), null, 201),
   ),
 )
 
@@ -120,7 +118,7 @@ router.patch(
   requirePermission('members', 'manage'),
   validate({ params: idParam, body: teamUpdate }),
   asyncHandler(async (req, res) =>
-    apiResponse(res, await orgAdminService.updateTeam(actorOf(req).orgId, param(req, 'id'), req.body)),
+    apiResponse(res, await orgAdminService.updateTeam(actorOf(req), param(req, 'id'), req.body)),
   ),
 )
 
@@ -130,7 +128,7 @@ router.delete(
   requirePermission('members', 'manage'),
   validate({ params: idParam }),
   asyncHandler(async (req, res) => {
-    await orgAdminService.deleteTeam(actorOf(req).orgId, param(req, 'id'))
+    await orgAdminService.deleteTeam(actorOf(req), param(req, 'id'))
     apiResponse(res, null)
   }),
 )
@@ -148,7 +146,7 @@ router.patch(
   requirePermission('pipeline', 'configure'),
   validate({ body: pipelineStagesUpdate }),
   asyncHandler(async (req, res) =>
-    apiResponse(res, await orgAdminService.updatePipelineStages(actorOf(req).orgId, req.body)),
+    apiResponse(res, await orgAdminService.updatePipelineStages(actorOf(req), req.body)),
   ),
 )
 
@@ -165,7 +163,7 @@ router.post(
   requirePermission('pipeline', 'configure'),
   validate({ body: emailTemplateCreate }),
   asyncHandler(async (req, res) =>
-    apiResponse(res, await orgAdminService.createEmailTemplate(actorOf(req).orgId, req.body), null, 201),
+    apiResponse(res, await orgAdminService.createEmailTemplate(actorOf(req), req.body), null, 201),
   ),
 )
 
@@ -175,7 +173,7 @@ router.patch(
   requirePermission('pipeline', 'configure'),
   validate({ params: idParam, body: emailTemplateUpdate }),
   asyncHandler(async (req, res) =>
-    apiResponse(res, await orgAdminService.updateEmailTemplate(actorOf(req).orgId, param(req, 'id'), req.body)),
+    apiResponse(res, await orgAdminService.updateEmailTemplate(actorOf(req), param(req, 'id'), req.body)),
   ),
 )
 
@@ -185,7 +183,7 @@ router.delete(
   requirePermission('pipeline', 'configure'),
   validate({ params: idParam }),
   asyncHandler(async (req, res) => {
-    await orgAdminService.deleteEmailTemplate(actorOf(req).orgId, param(req, 'id'))
+    await orgAdminService.deleteEmailTemplate(actorOf(req), param(req, 'id'))
     apiResponse(res, null)
   }),
 )

@@ -7,9 +7,9 @@ import { ActivityLog } from '../models/Logs.js'
 import Organization from '../models/Organization.js'
 import User from '../models/User.js'
 import { assertCanAssign, assertNotSelf, manageableRoles, memberMissOrForbidden } from '../policies/membership.js'
-import { assertReferencesInOrg, scopedPopulate } from '../policies/references.js'
 import { badRequest, notFound } from '../utils/http.js'
 import { hashToken } from '../utils/tokens.js'
+import { logAdmin } from './activityLogService.js'
 import { sendInvite } from './authEmailService.js'
 import { noteRevoked, revoke } from './revocationService.js'
 
@@ -28,20 +28,6 @@ import { noteRevoked, revoke } from './revocationService.js'
  */
 export async function getOrg(orgId) {
   const org = await Organization.findById(orgId)
-  if (!org) throw notFound('Organization not found.')
-  return org
-}
-
-/**
- * @param {string} orgId
- * @param {import('../schemas/org.js').OrgProfileUpdateInput} input
- * @returns {Promise<OrgDoc>}
- * @throws {AppError} 404
- */
-export async function updateOrgProfile(orgId, { name, currency }) {
-  // Only what was sent: a currency-only update must not blank the name.
-  const set = Object.fromEntries(Object.entries({ name, currency }).filter(([, v]) => v !== undefined))
-  const org = await Organization.findByIdAndUpdate(orgId, set, { returnDocument: 'after', runValidators: true })
   if (!org) throw notFound('Organization not found.')
   return org
 }
@@ -70,17 +56,31 @@ export async function inviteMember(actor, { email, role }) {
   const existing = await User.findOne({ email })
   if (existing) throw badRequest('An account with this email already exists.', 'EMAIL_TAKEN')
 
-  const org = await Organization.findById(orgId).select('+inviteTokens')
-  if (!org) throw notFound('Organization not found.')
-
   const rawToken = crypto.randomBytes(32).toString('hex')
-  org.inviteTokens.push({
-    tokenHash: hashToken(rawToken),
-    email,
-    role,
-    expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+  const org = await Organization.db.transaction(async (session) => {
+    const found = await Organization.findById(orgId).select('+inviteTokens').session(session)
+    if (!found) throw notFound('Organization not found.')
+    found.inviteTokens.push({
+      tokenHash: hashToken(rawToken),
+      email,
+      role,
+      expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+    })
+    await found.save({ session })
+    // The invited address and role, never the link (it is a live token).
+    await logAdmin(
+      {
+        orgId,
+        userId: actor.id,
+        action: 'member_invite',
+        entityType: 'invite',
+        entityId: found.inviteTokens.at(-1)?._id ?? orgId,
+        message: `Invited ${email} as ${role}`,
+      },
+      { session },
+    )
+    return found
   })
-  await org.save()
 
   // With email on the invite goes by mail. If that send fails, the inviting admin gets the link instead (this response is
   // the only place it ever appears), so the invite is never lost. With email off, development prints the link too;
@@ -112,11 +112,27 @@ export async function updateMemberRole(actor, userId, role) {
   assertCanAssign(actor, role)
   // One atomic, role-scoped write: a member the actor can't manage is simply
   // not matched, so there's no check-then-write race.
-  const user = await User.findOneAndUpdate(
-    { _id: userId, orgId: actor.orgId, role: { $in: manageableRoles(actor) } },
-    { role },
-    { returnDocument: 'after' },
-  ).select('name email role')
+  const user = await User.db.transaction(async (session) => {
+    const before = await User.findOneAndUpdate(
+      { _id: userId, orgId: actor.orgId, role: { $in: manageableRoles(actor) } },
+      { role },
+      { returnDocument: 'before', session },
+    ).select('name email role')
+    if (!before) return null
+    await logAdmin(
+      {
+        orgId: actor.orgId,
+        userId: actor.id,
+        action: 'member_role_change',
+        entityType: 'member',
+        entityId: before._id,
+        message: `Changed the role of ${before.name} from ${before.role} to ${role}`,
+      },
+      { session },
+    )
+    before.role = role
+    return before
+  })
   if (!user) throw await memberMissOrForbidden(User, actor, userId)
   return user
 }
@@ -143,79 +159,22 @@ export async function removeMember(actor, userId) {
       { session },
     )
     await revoke(removed._id, actor.orgId, { session })
+    await logAdmin(
+      {
+        orgId: actor.orgId,
+        userId: actor.id,
+        action: 'member_remove',
+        entityType: 'member',
+        entityId: removed._id,
+        message: `Removed ${removed.name} (${removed.role})`,
+      },
+      { session },
+    )
     return removed
   })
   if (!user)
     throw await memberMissOrForbidden(User, actor, userId, 'Member not found, or you tried to remove the org owner.')
   noteRevoked(user._id)
-}
-
-// ---- Teams ----
-
-/**
- * @param {string} orgId
- * @returns {Promise<OrgDoc['teams']>}
- * @throws {AppError} 404
- */
-export async function listTeams(orgId) {
-  const org = await Organization.findById(orgId)
-    .select('teams')
-    .populate(scopedPopulate({ path: 'teams.memberIds', select: 'name email' }, orgId))
-  if (!org) throw notFound('Organization not found.')
-  return org.teams
-}
-
-/**
- * @param {string} orgId
- * @param {string} name
- * @returns {Promise<OrgDoc['teams'][number] | undefined>} The new team.
- * @throws {AppError} 404
- */
-export async function createTeam(orgId, name) {
-  const org = await Organization.findByIdAndUpdate(
-    orgId,
-    { $push: { teams: { name, memberIds: [] } } },
-    { returnDocument: 'after' },
-  )
-  if (!org) throw notFound('Organization not found.')
-  return org.teams.at(-1)
-}
-
-/**
- * @param {string} orgId
- * @param {string} teamId
- * @param {import('../schemas/org.js').TeamUpdateInput} input
- * @returns {Promise<OrgDoc['teams'][number]>}
- * @throws {AppError} 400 VALIDATION_ERROR (a member outside the org), 404
- */
-export async function updateTeam(orgId, teamId, { name, memberIds }) {
-  await assertReferencesInOrg(orgId, [{ field: 'memberIds', model: User, ids: memberIds }])
-  const org = await Organization.findOne({ _id: orgId, 'teams._id': teamId })
-  if (!org) throw notFound('Team not found.')
-  const team = org.teams.id(teamId)
-  // Unreachable — the query above only matches an org holding this team —
-  // but it's what lets the checker know `team` isn't null.
-  if (!team) throw notFound('Team not found.')
-  if (name !== undefined) team.name = name
-  if (memberIds !== undefined) team.set('memberIds', memberIds)
-  await org.save()
-  return team
-}
-
-/**
- * @param {string} orgId
- * @param {string} teamId
- * @returns {Promise<void>}
- * @throws {AppError} 404
- */
-export async function deleteTeam(orgId, teamId) {
-  // Matching on the team id too makes "no such team in this org" a miss
-  // (404) in the same atomic write, instead of a silent no-op 200.
-  const org = await Organization.findOneAndUpdate(
-    { _id: orgId, 'teams._id': teamId },
-    { $pull: { teams: { _id: teamId } } },
-  )
-  if (!org) throw notFound('Team not found.')
 }
 
 // ---- Pipeline stages ----
@@ -260,3 +219,4 @@ export {
   updateEmailTemplate,
   updatePipelineStages,
 } from './orgSettingsService.js'
+export { createTeam, deleteTeam, listTeams, updateOrgProfile, updateTeam } from './orgTeamsService.js'

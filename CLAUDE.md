@@ -34,7 +34,7 @@ Read this before changing anything. Overview: [readme.md](readme.md). History: [
 | [backend/src/config/](backend/src/config/) | Env loading, fail-fast check of required vars, `connectDB()`, the pino `logger` |
 | [backend/src/middleware/](backend/src/middleware/) | `auth` (JWT → `req.user`), `guards` (`requirePermission`, `validate`), `errorHandler`, `observability`, `idempotency` (Idempotency-Key, [conventions](docs/conventions.md#idempotency)) |
 | [backend/src/routes/](backend/src/routes/) | HTTP wiring: permission → validation → service → `apiResponse` |
-| [backend/src/services/](backend/src/services/) | Business logic. `crudService` factory, `activityLogService` (sole writer of audit log + notifications, and, through `outboxService`, of the outbox events: [ADR 0022](docs/adr/0022-transactional-outbox-and-the-webhook-relay.md)), `webhookService` / `webhookRelayService` (endpoints; fan-out, leases, backoff), `importService` (CSV import job, streamed export) |
+| [backend/src/services/](backend/src/services/) | Business logic. `crudService` factory, `activityLogService` (sole writer of audit log + notifications, `logAdmin` for admin actions, and, through `outboxService`, of the outbox events: [ADR 0022](docs/adr/0022-transactional-outbox-and-the-webhook-relay.md)), `webhookService` / `webhookRelayService` (endpoints; fan-out, leases, backoff), `importService` (CSV import job, streamed export) |
 | [backend/src/policies/](backend/src/policies/) | `ownership.js` (which records) and `membership.js` (which members), §5. Pure rules + a 403/404 helper each |
 | [docs/adr/](docs/adr/README.md) | One ADR per architecture decision (context, decision, alternatives rejected, consequences, proof). A new decision gets the next number in its commit; [DESIGN.md](docs/DESIGN.md) is the overview. Cite code as `` `path::symbol` `` and tests as `` `path::"title"` `` so the docs check keeps them true |
 | [backend/tests/](backend/tests/) | Vitest + supertest + in-memory Mongo. `helpers.js` seeds orgs/records; `factories.js` (typed) does auth fixtures |
@@ -275,7 +275,7 @@ Read in [backend/src/config/index.js](backend/src/config/index.js) (`GIT_COMMIT`
    function name, never by line number: line numbers go stale.
 6. **Every CRM mutation is logged** through `activityLogService.logActivity` (the CRUD factory does this when given
    `activityLabel`), **in the same transaction as its write**: a failed log write rolls the write back
-   ([conventions](docs/conventions.md#write-and-audit-entry-in-one-transaction)). Callbacks must be safe to rerun.
+   ([conventions](docs/conventions.md#write-and-audit-entry-in-one-transaction)). Callbacks must be safe to rerun. **So is every admin action** (webhooks, invites, roles, removals, teams, pipeline, org profile, email templates), through `logAdmin`: never a secret or token in the message.
 7. Keep the envelope: throw `AppError` helpers; never hand-build error JSON or call `res.json` in routes. Log with `req.log`.
 8. Style: Prettier and sorted imports (both enforced), ESM, a one-line purpose comment per file, comments that explain *why*.
 9. **Types are JSDoc checked by `tsc` under `strict`.** No build step, and no new `any`: the 32 left in JSDoc types (generic Mongoose models, the OpenAPI walker, a few dynamic tool arguments) are a ratchet, `npm run any:check` against [any-baseline.json](scripts/ci/any-baseline.json), which may fall and never rise. Every file in `backend/src` must start with `// @ts-check`

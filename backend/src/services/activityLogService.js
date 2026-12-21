@@ -5,6 +5,7 @@ import { emitForWrite } from './outboxService.js'
 
 /** @typedef {import('mongoose').Types.ObjectId} ObjectId */
 /** @typedef {'lead' | 'contact' | 'company' | 'deal' | 'activity' | 'note' | 'webhook'} LoggedEntity */
+/** @typedef {'webhook' | 'member' | 'invite' | 'team' | 'pipeline' | 'org' | 'email_template'} AdminEntity */
 
 /**
  * @typedef {object} LogEntry
@@ -71,4 +72,16 @@ export function labelFor(doc) {
   if (typeof doc?.title === 'string') return doc.title
   if (typeof doc?.body === 'string' && doc.body) return `${doc.body.slice(0, 40)}…`
   return String(doc?._id ?? '')
+}
+
+/**
+ * Audit entry for an admin action (a webhook, a member, a team, the pipeline, the org profile, an email template): who did
+ * it, to what, and in words, never a secret or a token (audit R2-03). Pass the write's `session`, so the entry rolls back
+ * with the write.
+ * @param {{ orgId: string | ObjectId, userId: string | ObjectId, action: string, entityType: AdminEntity, entityId: string | ObjectId, message: string }} entry
+ * @param {WriteOptions} [options]
+ * @returns {Promise<void>}
+ */
+export async function logAdmin({ orgId, userId, action, entityType, entityId, message }, { session } = {}) {
+  await ActivityLog.create([{ orgId, userId, action, entityType, entityId, message }], { session })
 }
