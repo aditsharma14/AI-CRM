@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+stdout | tests/activity-log-visibility.test.js
+[orgAdminService] Invite link for secret.invitee@visibility.test: /invite/b831998fdfbb3301b08200b8cb4c421d1806e1406a2b4a0420b0e00f50abb2d3
+
+ ❯ tests/activity-log-visibility.test.js (4 tests | 2 failed) 1409ms
+   ❯ GET /notifications/activity-log (4)
+     × manager sees the CRM entries and none of the admin ones 15ms
+     × member sees the CRM entries and none of the admin ones 26ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/activity-log-visibility.test.js > GET /notifications/activity-log > manager sees the CRM entries and none of the admin ones
+ FAIL  tests/activity-log-visibility.test.js > GET /notifications/activity-log > member sees the CRM entries and none of the admin ones
+AssertionError: member_invite: expected [ 'invite_revoked', …(3) ] to not include 'member_invite'
+ ❯ tests/activity-log-visibility.test.js:48:61
+     46|       expect(res.status).toBe(200)
+     47|       const actions = res.body.data.map((e) => e.action)
+     48|       for (const a of ADMIN_ACTIONS) expect(actions, a).not.toContain(…
+       |                                                             ^
+     49|       expect(JSON.stringify(res.body)).not.toContain('secret.invitee')
+     50|       expect(res.body.data.some((e) => /Visible lead/.test(e.message))…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  19:03:03
+   Duration  3.34s (tests 44%, import 22%, setup 22%, transform 11%)

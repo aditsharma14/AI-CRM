@@ -4,9 +4,13 @@ import { ActivityLog, Notification } from '../models/Logs.js'
 import { scopedPopulate } from '../policies/references.js'
 import { notificationList } from '../schemas/notifications.js'
 import { notFound } from '../utils/http.js'
+import { hasPermission } from '../utils/permissions.js'
 import { buildListQuery, paginate } from '../utils/queryBuilder.js'
 
 /** @typedef {import('../types/index.js').AuthUser} AuthUser */
+
+/** What logAdmin writes: the entity types of the admin entries (activityLogService.js::AdminEntity). */
+const ADMIN_ENTITIES = ['webhook', 'member', 'invite', 'team', 'pipeline', 'org', 'email_template']
 /** @typedef {import('../schemas/notifications.js').NotificationListQuery} NotificationListQuery */
 /** @typedef {import('../schemas/notifications.js').ActivityLogQuery} ActivityLogQuery */
 
@@ -64,6 +68,11 @@ export async function markAllRead(actor) {
 export async function activityLog(actor, query) {
   const plan = buildListQuery(query)
   plan.filter.orgId = actor.orgId
+  // The admin entries name invitees, roles and removals: only a role that may manage members reads them (audit R3-06).
+  if (!hasPermission(actor.role, 'members', 'manage')) {
+    plan.filter.entityType = { $nin: ADMIN_ENTITIES }
+    plan.filter.action = { $ne: 'invite_revoked' }
+  }
   const page = await paginate(ActivityLog, plan, scopedPopulate({ path: 'userId', select: 'name' }, actor.orgId))
   // A removed member no longer populates: the name stored at removal stands in, marked as removed (audit R2-02).
   const items = page.items.map((e) =>
