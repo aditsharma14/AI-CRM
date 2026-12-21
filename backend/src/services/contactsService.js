@@ -11,5 +11,6 @@ export const crud = createCrudService(Contact, {
   populate: { path: 'companyId', select: 'name' },
   activityLabel: 'Contact',
   indexAs: 'contact',
+  parentOf: 'contact',
   references: (body) => [{ field: 'companyId', model: Company, ids: body.companyId }],
 })

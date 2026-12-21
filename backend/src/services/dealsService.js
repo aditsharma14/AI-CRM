@@ -25,6 +25,7 @@ const crud = createCrudService(Deal, {
   ],
   activityLabel: 'Deal',
   indexAs: 'deal',
+  parentOf: 'deal',
   references: (body) => [
     { field: 'companyId', model: Company, ids: body.companyId },
     { field: 'contactIds', model: Contact, ids: body.contactIds },

@@ -11,6 +11,7 @@ export const crud = createCrudService(Company, {
   searchFields: ['name'],
   activityLabel: 'Company',
   indexAs: 'company',
+  parentOf: 'company',
   // The name is part of the text of every lead, deal and contact that mentions the company.
   onChange: reindexCompanyDependents,
 })

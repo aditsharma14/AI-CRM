@@ -9,6 +9,7 @@ import { badRequest } from '../utils/http.js'
 import { labelFor, logActivity, notify } from './activityLogService.js'
 import { createCrudService } from './crudService.js'
 import * as dealsService from './dealsService.js'
+import { removeDependents } from './dependentsService.js'
 import { enqueueScore } from './leadScoreService.js'
 import { enqueueIndex } from './ragIndexService.js'
 
@@ -19,6 +20,7 @@ export const crud = createCrudService(Lead, {
   populate: { path: 'companyId', select: 'name' },
   activityLabel: 'Lead',
   indexAs: 'lead',
+  parentOf: 'lead',
   // A new or edited lead is scored again a little later (debounced); a deleted one has nothing to score.
   onChange: async (orgId, before, after, session) => {
     // A converted lead stays converted: it has a deal. Thrown inside the write's transaction, so nothing is saved.
@@ -126,6 +128,7 @@ export async function remove(actor, id) {
     )
     if (!doc) throw await missOrForbidden(Lead, actor, id)
     await AiBrief.deleteMany({ orgId: actor.orgId, leadId: doc._id }, { session })
+    await removeDependents(actor.orgId, 'lead', doc._id, session)
     await enqueueIndex(actor.orgId, 'lead', doc._id, 'delete', { session })
     // Its open jobs end here: a worker still running one finds it no longer running and writes nothing.
     await AiJob.updateMany(

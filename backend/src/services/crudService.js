@@ -6,6 +6,7 @@ import { assertReferencesInOrg, scopedPopulate } from '../policies/references.js
 import { badRequest, notFound } from '../utils/http.js'
 import { buildListQuery, cursorPaginate, paginate } from '../utils/queryBuilder.js'
 import { labelFor, logActivity } from './activityLogService.js'
+import { removeDependents } from './dependentsService.js'
 import { enqueueIndex } from './ragIndexService.js'
 
 /** @typedef {import('../types/index.js').AuthUser} AuthUser */
@@ -28,6 +29,8 @@ import { enqueueIndex } from './ragIndexService.js'
  *   (default: the lowercase label and the record's name, `lead "Acme"`); an activity says `task "Call back"`.
  * @property {import('../models/RagIndexJob.js').RagType} [indexAs] Makes every write queue a search-index update for the
  *   record, in the write's transaction (ragIndexService). Omit it for what the chat does not search.
+ * @property {import('./dependentsService.js').ParentType} [parentOf] A delete also removes the notes and activities that
+ *   point at the record (dependentsService), in the same transaction.
  * @property {(body: Record<string, unknown>) => import('../policies/references.js').Reference[]} [references]
  *   The ids a write body points at; create and update reject any outside the caller's org.
  * @property {(orgId: unknown, before: any, after: any, session: import('mongoose').ClientSession) => Promise<void>} [onChange]
@@ -56,6 +59,7 @@ export function createCrudService(Model, options) {
     references,
     onChange,
     indexAs,
+    parentOf,
   } = options
   const filterableFields = Object.keys(list.filters)
   const sortableFields = list.sort ?? []
@@ -238,6 +242,7 @@ export function createCrudService(Model, options) {
         )
         if (!doc) throw await missOrForbidden(Model, actor, id)
         await onChange?.(actor.orgId, doc, null, tx)
+        if (parentOf) await removeDependents(actor.orgId, parentOf, doc._id, tx)
         if (indexAs)
           await enqueueIndex(
             actor.orgId,
