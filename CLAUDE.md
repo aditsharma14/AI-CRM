@@ -269,9 +269,13 @@ Read in [backend/src/config/index.js](backend/src/config/index.js) (`GIT_COMMIT`
 4. **Never bypass `orgId` or the ownership policy** (§4, §5). New tenant models get a required, indexed `orgId`; new
    owned resources get an `OWNER_FIELD` entry and matrix tests.
 5. **Never log secrets or tokens** (raw tokens, passwords, JWTs, API keys, cookies).
-   *Known dev-only violations, never run in production (tested), removed once email exists:* `forgotPassword` in
-   [authService.js](backend/src/services/authService.js) (reset token) and `inviteMember` in
-   [orgAdminService.js](backend/src/services/orgAdminService.js) (invite token). Do not add more. Cite code by file and
+   *Two dev-only prints remain, on purpose:* with `EMAIL_ENABLED=false` (the default) and `NODE_ENV` not `production`,
+   `forgotPassword` in [authRecoveryService.js](backend/src/services/authRecoveryService.js) prints the reset link and
+   `inviteMember` in [orgAdminService.js](backend/src/services/orgAdminService.js) prints the invite link, each holding a
+   live token, because a developer has no other way to follow the link while no mail provider is connected. Production
+   never prints them, and with `EMAIL_ENABLED=true` the link goes by mail ([ADR 0035](docs/adr/0035-email-through-a-port-with-verification-reset-and-invite-links.md)).
+   Tested: [auth-recovery-details.test.js](backend/tests/auth-recovery-details.test.js) and
+   [dev-token-logs.test.js](backend/tests/dev-token-logs.test.js). Do not add more. Cite code by file and
    function name, never by line number: line numbers go stale.
 6. **Every CRM mutation is logged** through `activityLogService.logActivity` (the CRUD factory does this when given
    `activityLabel`), **in the same transaction as its write**: a failed log write rolls the write back
