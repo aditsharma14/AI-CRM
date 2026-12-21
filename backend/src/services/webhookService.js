@@ -3,6 +3,7 @@
 // query carries actor.orgId; another org's id is a 404 like an unknown one. A secret leaves this file once, in the
 // answer to create or rotate, and is stored sealed.
 import { env } from '../config/index.js'
+import User from '../models/User.js'
 import WebhookDelivery from '../models/WebhookDelivery.js'
 import WebhookEndpoint, { MAX_ENDPOINTS_PER_ORG } from '../models/WebhookEndpoint.js'
 import { conflict, notFound } from '../utils/http.js'
@@ -17,9 +18,10 @@ import { logAdmin } from './activityLogService.js'
 /**
  * What the API shows of an endpoint: never the sealed secrets.
  * @param {EndpointDoc} doc
+ * @param {Map<string, string>} [creators] Names of the members who created endpoints; a removed one has none.
  * @returns {Record<string, unknown>}
  */
-export function publicView(doc) {
+export function publicView(doc, creators = new Map()) {
   const previous = doc.secrets.find((s, i) => i > 0 && s.expiresAt)
   return {
     _id: doc._id,
@@ -27,6 +29,7 @@ export function publicView(doc) {
     description: doc.description,
     events: doc.events,
     active: doc.active,
+    createdBy: doc.createdBy ? { id: String(doc.createdBy), name: creators.get(String(doc.createdBy)) ?? null } : null,
     secretHint: doc.secretHint,
     previousSecretExpiresAt: previous?.expiresAt ?? null,
     consecutiveFailures: doc.consecutiveFailures,
@@ -96,7 +99,14 @@ export const eventTypes = () => [...EVENT_TYPES, ALL_EVENTS]
  */
 export async function list(actor) {
   const docs = await WebhookEndpoint.find({ orgId: actor.orgId }).sort({ createdAt: 1 })
-  return docs.map(publicView)
+  const ids = docs.flatMap((d) => (d.createdBy ? [d.createdBy] : []))
+  const people = ids.length
+    ? await User.find({ _id: { $in: ids }, orgId: actor.orgId })
+        .select('name')
+        .lean()
+    : []
+  const creators = new Map(people.map((p) => [String(p._id), p.name]))
+  return docs.map((d) => publicView(d, creators))
 }
 
 /**
@@ -116,6 +126,7 @@ export async function create(actor, { url, events, description }) {
       [
         {
           orgId: actor.orgId,
+          createdBy: actor.id,
           url,
           events,
           description: description ?? '',

@@ -39,7 +39,7 @@ describe('GET /org/invites', () => {
     expect(emails).toEqual(expect.arrayContaining(['list.one@invite.test', 'list.two@invite.test']))
     expect(emails).not.toContain('list.old@invite.test') // expired: nothing to revoke
     for (const invite of res.body.data) {
-      expect(Object.keys(invite).sort()).toEqual(['createdAt', 'email', 'expiresAt', 'id', 'role'])
+      expect(Object.keys(invite).sort()).toEqual(['createdAt', 'email', 'expiresAt', 'id', 'invitedBy', 'role'])
     }
     expect(JSON.stringify(res.body)).not.toMatch(/tokenHash|"token"/)
   })

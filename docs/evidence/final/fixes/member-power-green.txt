@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+ ❯ tests/org-invites.test.js (10 tests | 1 failed) 2000ms
+   ❯ GET /org/invites (4)
+     × lists the pending invites with an id, address, role and expiry, and never a token or hash 90ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/org-invites.test.js > GET /org/invites > lists the pending invites with an id, address, role and expiry, and never a token or hash
+AssertionError: expected [ 'createdAt', 'email', …(4) ] to deeply equal [ 'createdAt', 'email', …(3) ]
+
+- Expected
++ Received
+
+  [
+    "createdAt",
+    "email",
+    "expiresAt",
+    "id",
++   "invitedBy",
+    "role",
+  ]
+
+ ❯ tests/org-invites.test.js:42:42
+     40|     expect(emails).not.toContain('list.old@invite.test') // expired: n…
+     41|     for (const invite of res.body.data) {
+     42|       expect(Object.keys(invite).sort()).toEqual(['createdAt', 'email'…
+       |                                          ^
+     43|     }
+     44|     expect(JSON.stringify(res.body)).not.toMatch(/tokenHash|"token"/)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 5 passed (6)
+      Tests  1 failed | 100 passed (101)
+   Start at  18:44:47
+   Duration  27.26s (tests 56%, import 21%, setup 20%, transform 3%)
+

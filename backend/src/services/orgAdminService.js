@@ -11,6 +11,7 @@ import { badRequest, notFound } from '../utils/http.js'
 import { hashToken } from '../utils/tokens.js'
 import { logAdmin } from './activityLogService.js'
 import { sendInvite } from './authEmailService.js'
+import { describeTaken, takeBackPower } from './memberPowerService.js'
 import { noteRevoked, revoke } from './revocationService.js'
 
 /** @typedef {import('../types/index.js').Role} Role */
@@ -64,6 +65,7 @@ export async function inviteMember(actor, { email, role }) {
       tokenHash: hashToken(rawToken),
       email,
       role,
+      invitedBy: actor.id,
       expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
     })
     await found.save({ session })
@@ -119,6 +121,9 @@ export async function updateMemberRole(actor, userId, role) {
       { returnDocument: 'before', session },
     ).select('name email role')
     if (!before) return null
+    // Their old tokens name the old role: refused now, and what the lost power planted goes with it (audit N4-01).
+    await revoke(before._id, actor.orgId, { session, role })
+    const taken = await takeBackPower(actor.orgId, before._id, role, session)
     await logAdmin(
       {
         orgId: actor.orgId,
@@ -126,7 +131,7 @@ export async function updateMemberRole(actor, userId, role) {
         action: 'member_role_change',
         entityType: 'member',
         entityId: before._id,
-        message: `Changed the role of ${before.name} from ${before.role} to ${role}`,
+        message: `Changed the role of ${before.name} from ${before.role} to ${role}${describeTaken(taken)}`,
       },
       { session },
     )
@@ -134,6 +139,7 @@ export async function updateMemberRole(actor, userId, role) {
     return before
   })
   if (!user) throw await memberMissOrForbidden(User, actor, userId)
+  noteRevoked(user._id, role)
   return user
 }
 
@@ -159,6 +165,7 @@ export async function removeMember(actor, userId) {
       { session },
     )
     await revoke(removed._id, actor.orgId, { session })
+    const taken = await takeBackPower(actor.orgId, removed._id, null, session)
     await logAdmin(
       {
         orgId: actor.orgId,
@@ -166,7 +173,7 @@ export async function removeMember(actor, userId) {
         action: 'member_remove',
         entityType: 'member',
         entityId: removed._id,
-        message: `Removed ${removed.name} (${removed.role})`,
+        message: `Removed ${removed.name} (${removed.role})${describeTaken(taken)}`,
       },
       { session },
     )

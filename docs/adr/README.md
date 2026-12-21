@@ -47,3 +47,4 @@ table below ([checker](../../scripts/ci/check-doc-links.mjs)). The system as a w
 | [0034](0034-every-source-file-is-type-checked-and-under-300-lines.md) | Every backend source file is type-checked and every source file is under 300 lines (97-98 plan, phase 4) | Quality |
 | [0035](0035-email-through-a-port-with-verification-reset-and-invite-links.md) | Email through one port, with verification, reset and invite links (97-98 plan, phase 7) | Security, Operations |
 | [0036](0036-removing-a-member-revokes-their-token-at-once-and-the-trail-keeps-their-name.md) | Removing a member revokes their token at once, and the audit trail keeps their name (audit round 2) | Security |
+| [0037](0037-removing-or-demoting-a-member-takes-back-what-they-planted.md) | Removing or demoting a member removes their power at once, and what they planted (audit rounds 3 and 4) | Security |

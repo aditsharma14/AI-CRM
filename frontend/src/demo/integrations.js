@@ -119,6 +119,7 @@ export function createIntegrationsDemo({ stamp, now, newId, orgId, existing, cre
     description: h.description,
     events: h.events,
     active: h.active,
+    createdBy: null, // the demo's endpoints are made by a visitor with no account of their own
     secretHint: h.secretHint,
     previousSecretExpiresAt: h.previousSecretExpiresAt,
     consecutiveFailures: h.consecutiveFailures,

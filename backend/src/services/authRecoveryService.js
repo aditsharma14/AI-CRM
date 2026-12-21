@@ -10,6 +10,7 @@ import { hashToken } from '../utils/tokens.js'
 import { sendPasswordReset } from './authEmailService.js'
 import { isDemoOrg, issueSession } from './authSession.js'
 import { verificationRequired } from './emailService.js'
+import { assertInviterStillMayInvite } from './inviteGuard.js'
 
 /** @typedef {import('./authSession.js').Session} Session */
 /** @typedef {import('./authSession.js').UserDoc} UserDoc */
@@ -29,6 +30,7 @@ export async function acceptInvite({ token, name, password }) {
 
   const existing = await User.findOne({ email: invite.email })
   if (existing) throw badRequest('An account with this email already exists.', 'EMAIL_TAKEN')
+  await assertInviterStillMayInvite(org._id, invite)
 
   // Consuming the invite, creating the user and the first session commit together. The invite is
   // consumed by a conditional $pull, so of two parallel accepts only one can match it; the other

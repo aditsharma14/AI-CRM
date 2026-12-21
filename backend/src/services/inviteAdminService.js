@@ -1,6 +1,7 @@
 // @ts-check
 // Pending invites: list them and revoke one, so an invite sent to a mistyped address doesn't stay good for seven days.
 import Organization from '../models/Organization.js'
+import User from '../models/User.js'
 import { manageableRoles } from '../policies/membership.js'
 import { forbidden, notFound } from '../utils/http.js'
 import { logBulk } from './activityLogService.js'
@@ -12,6 +13,7 @@ import { logBulk } from './activityLogService.js'
  * @property {string} id
  * @property {string} email
  * @property {import('../types/index.js').Role} role
+ * @property {{ id: string, name: string | null } | null} invitedBy Who issued it; the name is null once they were removed.
  * @property {Date} expiresAt
  * @property {Date} createdAt
  */
@@ -27,12 +29,20 @@ export async function listInvites(orgId) {
   const org = await Organization.findById(orgId).select('+inviteTokens')
   if (!org) throw notFound('Organization not found.')
   const now = Date.now()
-  return org.inviteTokens
-    .filter((i) => i.expiresAt.getTime() > now)
+  const live = org.inviteTokens.filter((i) => i.expiresAt.getTime() > now)
+  const ids = live.flatMap((i) => (i.invitedBy ? [i.invitedBy] : []))
+  const people = ids.length
+    ? await User.find({ _id: { $in: ids }, orgId })
+        .select('name')
+        .lean()
+    : []
+  const names = new Map(people.map((p) => [String(p._id), p.name]))
+  return live
     .map((i) => ({
       id: String(i._id),
       email: i.email,
       role: i.role,
+      invitedBy: i.invitedBy ? { id: String(i.invitedBy), name: names.get(String(i.invitedBy)) ?? null } : null,
       expiresAt: i.expiresAt,
       createdAt: /** @type {Date} */ (i.createdAt),
     }))

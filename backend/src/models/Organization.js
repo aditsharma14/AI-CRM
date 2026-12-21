@@ -42,6 +42,9 @@ const inviteTokenSchema = new Schema(
     tokenHash: { type: String, required: true },
     email: { type: String, required: true, lowercase: true, trim: true },
     role: { type: String, enum: ['admin', 'manager', 'member'], required: true },
+    // Who issued it. A removal or a demotion pulls the invites its person issued, and acceptInvite refuses one whose issuer
+    // is no longer a member with the power to invite (audit R3-01). Invites from before this field have none.
+    invitedBy: { type: Schema.Types.ObjectId, ref: 'User' },
     expiresAt: { type: Date, required: true },
   },
   { timestamps: true },

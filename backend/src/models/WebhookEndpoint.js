@@ -15,6 +15,8 @@ const webhookEndpointSchema = new Schema(
     // Event types (utils/webhookEvents.js) or "*".
     events: { type: [String], required: true },
     active: { type: Boolean, default: true },
+    // Who created it: removing or demoting that person disables it (audit N4-01). Endpoints from before have none.
+    createdBy: { type: Schema.Types.ObjectId, ref: 'User' },
     secrets: {
       type: [
         new Schema(

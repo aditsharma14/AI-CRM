@@ -1,0 +1,212 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+stdout | tests/member-power.test.js > removing a member > a removed admin's pending invite is refused and gone from the list
+[orgAdminService] Invite link for friend.removed@power.test: /invite/83fb87f2b49c08388499d3a6a26121cee1402eb1a37c895ff77cf5f510a67f7b
+
+stdout | tests/member-power.test.js > removing a member > the audit entry says how many of each were taken back
+[orgAdminService] Invite link for one@power.test: /invite/e40898247d66ddd79df38246ca11999c7ad0e578f6052a1e394ac37328060a30
+
+stdout | tests/member-power.test.js > removing a member > the audit entry says how many of each were taken back
+[orgAdminService] Invite link for two@power.test: /invite/b27d85e13170f83601be611ae1ced8f7d122aa81b3c90344942d16e9bbaca1ae
+
+stdout | tests/member-power.test.js > demoting a member > a demoted admin's invites and webhooks are taken back, and the entry counts them
+[orgAdminService] Invite link for before.demotion@power.test: /invite/9e0b9d6a776f31d94912aea5dacbd835bb588eac48c3639d07da30b9638c2ca8
+
+stdout | tests/member-power.test.js > who made it is shown > GET /org/invites names the inviter, and GET /integrations/webhooks the creator
+[orgAdminService] Invite link for shown@power.test: /invite/e4a018dbd8e0d169a686d875d5e99b7c38812a54c1f4f6ff5b3f730f85dd309a
+
+ ❯ tests/member-power.test.js (12 tests | 9 failed) 2252ms
+   ❯ removing a member (5)
+     × a removed admin's pending invite is refused and gone from the list 342ms
+     × a removed admin's webhook is disabled, keeps its history, and gets no later event 53ms
+     × a removed member's queued import and pending proposal are cancelled 34ms
+     × the audit entry says how many of each were taken back 60ms
+   ❯ demoting a member (4)
+     × a demoted admin is refused at once: webhook, invite and export all fail with the old token 28ms
+     × a token that names the new role still works 38ms
+     × a demoted admin's invites and webhooks are taken back, and the entry counts them 125ms
+   ❯ accepting an invite (2)
+     × is refused when the issuer lost the power to grant that role, even if the invite was not pulled 149ms
+   ❯ who made it is shown (1)
+     × GET /org/invites names the inviter, and GET /integrations/webhooks the creator 51ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/member-power.test.js > removing a member > a removed admin's pending invite is refused and gone from the list
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ tests/member-power.test.js:48:24
+     46|     expect((await removeUser(ctx.users.admin._id)).status).toBe(200)
+     47|     const res = await accept(tokenOf(issued))
+     48|     expect(res.status).toBe(400)
+       |                        ^
+     49|     expect(res.body.error.code).toBe('INVALID_INVITE')
+     50|     expect(await pendingInvites()).toHaveLength(0)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  tests/member-power.test.js > removing a member > a removed admin's webhook is disabled, keeps its history, and gets no later event
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/member-power.test.js:67:27
+     65|     expect((await removeUser(ctx.users.admin._id)).status).toBe(200)
+     66|     const stored = await WebhookEndpoint.findById(id).lean()
+     67|     expect(stored.active).toBe(false)
+       |                           ^
+     68|     expect(stored.disabledReason).toMatch(/removed/)
+     69|     await request(app).post(`${api}/leads`).set(as('owner')).send({ na…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  tests/member-power.test.js > removing a member > a removed member's queued import and pending proposal are cancelled
+AssertionError: expected 'queued' to be 'failed' // Object.is equality
+
+Expected: "failed"
+Received: "queued"
+
+ ❯ tests/member-power.test.js:101:23
+     99|     expect((await removeUser(ctx.users.manager._id)).status).toBe(200)
+    100|     const job = await ImportJob.findById(importJob._id).lean()
+    101|     expect(job.state).toBe('failed')
+       |                       ^
+    102|     expect(job.error.code).toBe('IMPORT_USER_GONE')
+    103|     expect(job.csv).toBeUndefined()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  tests/member-power.test.js > removing a member > the audit entry says how many of each were taken back
+AssertionError: expected 'Removed admin 4 (admin)' to match /took back 2 pending invites, 1 webhook/
+
+- Expected:
+/took back 2 pending invites, 1 webhook/
+
++ Received:
+"Removed admin 4 (admin)"
+
+ ❯ tests/member-power.test.js:113:27
+    111|     await removeUser(ctx.users.admin._id)
+    112|     const entry = await ActivityLog.findOne({ orgId: ctx.org._id, acti…
+    113|     expect(entry.message).toMatch(/took back 2 pending invites, 1 webh…
+       |                           ^
+    114|   })
+    115|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  tests/member-power.test.js > demoting a member > a demoted admin is refused at once: webhook, invite and export all fail with the old token
+AssertionError: expected 201 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 201
+
+ ❯ tests/member-power.test.js:128:42
+    126|   it('a demoted admin is refused at once: webhook, invite and export a…
+    127|     expect((await setRole(ctx.users.admin._id, 'member')).status).toBe…
+    128|     expect((await hook('admin')).status).toBe(401)
+       |                                          ^
+    129|     expect((await invite('admin', 'late@power.test')).status).toBe(401)
+    130|     expect((await request(app).get(`${api}/exports/leads`).set(as('adm…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  tests/member-power.test.js > demoting a member > a token that names the new role still works
+AssertionError: expected 201 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 201
+
+ ❯ tests/member-power.test.js:142:42
+    140|     )
+    141|     expect((await request(app).get(`${api}/leads`).set(bearer(fresh)))…
+    142|     expect((await hook('admin')).status).toBe(401)
+       |                                          ^
+    143|   })
+    144|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  tests/member-power.test.js > demoting a member > a demoted admin's invites and webhooks are taken back, and the entry counts them
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ tests/member-power.test.js:149:52
+    147|     const made = await hook('admin')
+    148|     await setRole(ctx.users.admin._id, 'manager')
+    149|     expect((await accept(tokenOf(issued))).status).toBe(400)
+       |                                                    ^
+    150|     expect((await WebhookEndpoint.findById(made.body.data._id).lean())…
+    151|     const entry = await ActivityLog.findOne({ orgId: ctx.org._id, acti…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  tests/member-power.test.js > accepting an invite > is refused when the issuer lost the power to grant that role, even if the invite was not pulled
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ tests/member-power.test.js:172:40
+    170|       { arrayFilters: [{ 'i.email': 'raw@power.test' }] },
+    171|     )
+    172|     expect((await accept(raw)).status).toBe(400) // an admin may not g…
+       |                                        ^
+    173|   })
+    174|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  tests/member-power.test.js > who made it is shown > GET /org/invites names the inviter, and GET /integrations/webhooks the creator
+AssertionError: expected undefined to deeply equal { Object (id, name) }
+
+- Expected:
+{
+  "id": "6b29264404a257d71183a1f1",
+  "name": "admin 12",
+}
+
++ Received:
+undefined
+
+ ❯ tests/member-power.test.js:186:44
+    184|     await hook('admin')
+    185|     const invites = await request(app).get(`${api}/org/invites`).set(a…
+    186|     expect(invites.body.data[0].invitedBy).toEqual({ id: String(ctx.us…
+       |                                            ^
+    187|     const hooks = await request(app).get(`${api}/integrations/webhooks…
+    188|     expect(hooks.body.data[0].createdBy).toEqual({ id: String(ctx.user…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  9 failed | 3 passed (12)
+   Start at  18:44:39
+   Duration  4.91s (tests 48%, setup 22%, import 21%, transform 9%)
+

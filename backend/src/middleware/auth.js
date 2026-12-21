@@ -37,9 +37,11 @@ export function auth(req, res, next) {
   } catch {
     return next(unauthorized('Invalid or expired access token.'))
   }
-  // A removed member's token is refused at once (audit R2-02). The set is cached in process, so this is no lookup per
-  // request; if it cannot be read the request goes on (the token itself is still valid and signed).
-  isRevoked(actorOf(req).id)
+  // A removed member's token, and a re-roled member's token of the old role, are refused at once (audit R2-02, N4-01). The
+  // set is cached in process, so this is no lookup per request; if it cannot be read in time the request goes on (the token
+  // itself is still valid and signed).
+  const who = actorOf(req)
+  isRevoked(who.id, who.role)
     .then((revoked) => next(revoked ? unauthorized('Invalid or expired access token.') : undefined))
     .catch(() => next())
 }
