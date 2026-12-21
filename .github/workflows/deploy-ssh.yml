@@ -59,7 +59,7 @@ jobs:
           cd "$DEPLOY_PATH"
           PREV=$(git rev-parse HEAD)
           C="docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file deploy/.env.production"
-          smoke() { docker run --rm --network host -v "$PWD/scripts:/s:ro" node:24-alpine node /s/smoke.mjs http://127.0.0.1:8080; }
+          smoke() { docker run --rm --network host -v "$PWD/scripts:/s:ro" node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f node /s/smoke.mjs http://127.0.0.1:8080; }
           git fetch --quiet origin main
           git checkout --quiet "$SHA"
           GIT_COMMIT="$SHA" $C up -d --build --wait --wait-timeout 300

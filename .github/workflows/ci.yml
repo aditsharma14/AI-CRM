@@ -43,7 +43,7 @@ jobs:
       # The observability stack's files, with the tools that will load them (free images; docs/slo.md).
       - name: Prometheus config, rules and the alert unit tests (promtool)
         run: |
-          prom="docker run --rm --entrypoint promtool -v $PWD/observability/prometheus:/p:ro -v $PWD/observability/prometheus/rules.yml:/etc/prometheus/rules.yml:ro prom/prometheus:v3.1.0"
+          prom="docker run --rm --entrypoint promtool -v $PWD/observability/prometheus:/p:ro -v $PWD/observability/prometheus/rules.yml:/etc/prometheus/rules.yml:ro prom/prometheus:v3.1.0@sha256:6559acbd5d770b15bb3c954629ce190ac3cbbdb2b7f1c30f0385c4e05104e218"
           $prom check config /p/prometheus.yml
           $prom check rules /p/rules.yml
           $prom test rules /p/rules_test.yml
@@ -158,7 +158,7 @@ jobs:
   # The image tag must match @playwright/test in frontend/package.json: baselines are Linux PNGs made in this same image.
   visual:
     runs-on: ubuntu-latest
-    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    container: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
     env:
       HOME: /root
     defaults:
@@ -216,6 +216,9 @@ jobs:
       # Nothing from a developer's checkout may be in the AI image: coverage data, Hypothesis examples, notebooks, a .env.
       - run: |
           docker compose run --rm --no-deps --entrypoint sh ai -c 'cd /app && found=$(ls -A | grep -E "^(\.coverage|\.hypothesis|notebooks|\.env(\..*)?)$" || true); if [ -n "$found" ]; then echo "in the AI image: $found"; exit 1; fi; echo "the AI image holds none of .coverage, .hypothesis, notebooks, .env*"'
+      # The same for the api and worker image: no mutation work copy, report, tests or tool config (audit R2-08).
+      - run: |
+          docker compose run --rm --no-deps --entrypoint sh api -c 'cd /app && found=$(ls -A | grep -E "^(\.stryker-tmp|reports|tests|coverage|stryker\.config\.mjs|vitest\..*|eslint\.config\.js)$" || true); if [ -n "$found" ]; then echo "in the api image: $found"; exit 1; fi; echo "the api image holds none of .stryker-tmp, reports, tests, coverage, stryker, vitest or eslint files"'
       # Returns once mongo is healthy (PRIMARY) and the api, two workers and the client have started. Two workers
       # share one queue: the smoke's brief is claimed by exactly one of them.
       - run: docker compose up -d --scale worker=2

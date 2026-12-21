@@ -120,3 +120,61 @@ test('weekly groq-evals: the no-key skip step runs from the repo root, because n
   )
   assert.match(skip, /::notice::/, 'a skip is a notice, not a silent echo')
 })
+
+const WORKFLOWS = fs.readdirSync(new URL('.github/workflows/', root)).filter((f) => f.endsWith('.yml'))
+
+test('every image a workflow runs (docker run, container:) is pinned by digest, with the tag kept (audit R2-07)', () => {
+  let seen = 0
+  for (const file of WORKFLOWS) {
+    for (const line of read(`.github/workflows/${file}`).split('\n')) {
+      if (/^\s*#/.test(line)) continue
+      // Images this repository builds itself (nimbus-*:arm64) are not pulled from anywhere.
+      const run =
+        /docker run\b.*?\s((?:[\w.-]+\.[\w.-]+\/)?[\w.-]+(?:\/[\w.-]+)*:[\w.-]+(?:@sha256:[0-9a-f]{64})?)(?:[\s"']|$)/.exec(
+          line,
+        )
+      const container = /^\s*container:\s*(\S+)/.exec(line)
+      const image = container?.[1] ?? (run && !/\bnimbus-[\w-]+:/.test(run[1]) ? run[1] : null)
+      if (!image) continue
+      seen += 1
+      assert.match(image, /^\S+:\S+@sha256:[0-9a-f]{64}$/, `${file}: ${line.trim()}`)
+    }
+  }
+  assert.ok(seen >= 5, `expected at least 5 pinned workflow images, found ${seen}`)
+})
+
+test('a downloaded archive is checked against a SHA-256 before it is unpacked (audit R2-07)', () => {
+  for (const file of WORKFLOWS) {
+    const text = read(`.github/workflows/${file}`)
+    for (const m of text.matchAll(/curl [^\n]*https?:\/\/[^\n]*\.(?:tgz|tar\.gz|zip)[^\n]*/g)) {
+      assert.doesNotMatch(m[0], /\|\s*(?:tar|sh|bash|unzip)\b/, `${file}: a download piped straight into ${m[0]}`)
+      assert.match(text, /sha256sum -c/, `${file}: a downloaded archive is not verified`)
+    }
+  }
+})
+
+const DEV_ONLY = [
+  '.stryker-tmp',
+  'reports',
+  'tests',
+  'coverage',
+  'stryker.config.mjs',
+  'vitest.config.js',
+  'vitest.mutation.config.js',
+  'eslint.config.js',
+]
+
+test('the api image leaves out the mutation work dir, reports, tests, coverage and the tool configs (audit R2-08)', () => {
+  const ignored = read('backend/.dockerignore')
+    .split('\n')
+    .map((l) => l.trim())
+  for (const name of DEV_ONLY) assert.ok(ignored.includes(name), `backend/.dockerignore lacks ${name}`)
+})
+
+test('the CI docker job checks the built api image for those files (audit R2-08)', () => {
+  const ci = read('.github/workflows/ci.yml')
+  const step = ci.split('\n').find((l) => /compose run .*--entrypoint sh api -c/.test(l))
+  assert.ok(step, 'no step runs a shell in the api image')
+  for (const name of ['\\.stryker-tmp', 'reports', 'tests', 'coverage', 'stryker', 'vitest', 'eslint'])
+    assert.ok(step.includes(name), `the api image check does not look for ${name}`)
+})

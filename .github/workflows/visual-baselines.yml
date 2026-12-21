@@ -13,7 +13,7 @@ jobs:
   baselines:
     runs-on: ubuntu-latest
     # Must match @playwright/test in frontend/package.json, and the `visual` job in ci.yml.
-    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    container: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
     env:
       HOME: /root
     defaults:

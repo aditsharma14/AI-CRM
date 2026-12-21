@@ -5,3 +5,12 @@ node_modules
 !.env.example
 coverage
 npm-debug.log*
+
+# Development only: the mutation work copy and report, the tests, and the tool configs. The image runs the app, not the checks.
+.stryker-tmp
+reports
+tests
+stryker.config.mjs
+vitest.config.js
+vitest.mutation.config.js
+eslint.config.js

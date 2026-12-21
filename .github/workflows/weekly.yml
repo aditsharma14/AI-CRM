@@ -24,7 +24,11 @@ jobs:
         working-directory: backend
       - name: Install MongoDB Database Tools
         run: |
-          curl -fsSL https://fastdl.mongodb.org/tools/db/mongodb-database-tools-ubuntu2204-x86_64-100.10.0.tgz | tar xz -C "$RUNNER_TEMP"
+          # The archive is downloaded, checked against the SHA-256 recorded here (taken from the same download on 2026-12-21),
+          # and only then unpacked: a changed file at that URL fails the job instead of running.
+          curl -fsSL -o "$RUNNER_TEMP/tools.tgz" https://fastdl.mongodb.org/tools/db/mongodb-database-tools-ubuntu2204-x86_64-100.10.0.tgz
+          echo "e92ef9448aeb347216f253ca3cd34ef5490102d4c6269353c799f51b69206e4a  $RUNNER_TEMP/tools.tgz" | sha256sum -c -
+          tar xzf "$RUNNER_TEMP/tools.tgz" -C "$RUNNER_TEMP"
           echo "MONGO_TOOLS_DIR=$RUNNER_TEMP/mongodb-database-tools-ubuntu2204-x86_64-100.10.0/bin" >> "$GITHUB_ENV"
       - run: npx vitest run tests/backup.test.js
         working-directory: backend
