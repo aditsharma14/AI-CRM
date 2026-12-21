@@ -1,9 +1,10 @@
 
  RUN  v5.1.2 C:/MyCode/AI-CRM/backend
 
+hung read failed after 11265 ms with MongoNetworkTimeoutError (socketTimeoutMS 5000)
 
  Test Files  1 passed (1)
       Tests  2 passed (2)
-   Start at  18:53:26
-   Duration  13.50s (tests 93%, setup 7%)
+   Start at  18:54:25
+   Duration  13.31s (tests 93%, setup 7%)
 
