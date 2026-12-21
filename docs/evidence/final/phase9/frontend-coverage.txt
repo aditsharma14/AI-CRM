@@ -1,0 +1,106 @@
+﻿
+> frontend@0.0.0 test:coverage
+> vitest run --coverage
+
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/frontend
+      Coverage enabled with v8
+
+node.exe : Not implemented: navigation to another Document
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Not implemented...nother Document:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Not implemented: navigation to another Document
+
+ Test Files  80 passed (80)
+      Tests  1091 passed (1091)
+   Start at  21:01:02
+   Duration  51.95s (environment 36%, tests 30%, setup 21%, import 10%, worker 1%, transform 1%)
+
+Environment  jsdom was created 80 times · 250.23s total, 36% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   93.42 |    88.38 |   90.08 |   94.94 |                   
+ src               |   79.57 |       75 |   72.72 |   85.18 |                   
+  App.jsx          |   54.76 |        0 |   28.57 |   64.28 | 23,37-62,102-103  
+  hooks.js         |      90 |    84.78 |   89.28 |    92.5 | 46,161-166        
+ src/api           |     100 |    98.21 |   96.29 |     100 |                   
+  chatStream.js    |     100 |    96.77 |     100 |     100 | 90                
+  client.js        |     100 |      100 |   93.33 |     100 |                   
+ src/components    |   93.75 |    87.73 |   92.59 |   93.51 |                   
+  DataTable.jsx    |     100 |    88.75 |     100 |     100 | ...15-230,235,242 
+  FormField.jsx    |     100 |    89.47 |     100 |     100 | 10,13             
+  GlobalSearch.jsx |   88.52 |    86.95 |   78.94 |   88.23 | ...08,145,164-170 
+  ...ctedRoute.jsx |   83.33 |    57.14 |     100 |   83.33 | 23                
+ src/components/ui |   95.79 |     95.8 |   96.07 |   96.36 |                   
+  Combobox.jsx     |   92.45 |    92.15 |   93.33 |   93.87 | 28,90-91          
+  Dialog.jsx       |   83.33 |    86.66 |      75 |   83.33 | 59                
+  a11y.js          |     100 |       50 |     100 |     100 | 4                 
+ src/context       |     100 |    92.85 |     100 |     100 |                   
+  ...onContext.jsx |     100 |    91.66 |     100 |     100 | 113               
+ src/features/ai   |   97.43 |    82.97 |     100 |     100 |                   
+  ...BriefCard.jsx |   97.43 |    82.97 |     100 |     100 | 54-60,97,176-186  
+ src/features/auth |   86.84 |    91.17 |   89.65 |   86.27 |                   
+  AuthPages.jsx    |   84.21 |       92 |   86.95 |   83.52 | 56,130,167-187    
+  ...mailPages.jsx |     100 |    88.88 |     100 |     100 | 32-35             
+ ...tures/calendar |    97.5 |    90.24 |    90.9 |   97.26 |                   
+  CalendarPage.jsx |    97.5 |    90.24 |    90.9 |   97.26 | 135-146           
+ src/features/chat |   93.08 |    84.89 |   91.89 |   96.19 |                   
+  AgentParts.jsx   |   96.96 |    81.81 |     100 |     100 | 28-32,39,68-71    
+  ChatPage.jsx     |   86.27 |    82.75 |   72.72 |   87.23 | ...02-115,160-161 
+  Citations.jsx    |   93.33 |       80 |    87.5 |    92.3 | 14                
+  Composer.jsx     |    92.3 |     90.9 |     100 |     100 | 13                
+  Feedback.jsx     |   96.55 |      100 |     100 |   96.42 | 40                
+  MessageView.jsx  |   88.23 |    95.55 |   76.92 |     100 | 15-17             
+  ThreadList.jsx   |     100 |    93.75 |     100 |     100 | 22                
+  chatApi.js       |     100 |    88.88 |     100 |     100 | 31                
+  useChat.js       |   93.51 |    76.25 |   94.44 |   97.59 | 23,47             
+ ...ures/companies |     100 |    95.65 |     100 |     100 |                   
+  ...aniesPage.jsx |     100 |    95.65 |     100 |     100 | 131               
+ ...tures/contacts |   97.77 |    96.29 |      90 |   97.67 |                   
+  ContactsPage.jsx |   97.77 |    96.29 |      90 |   97.67 | 159               
+ ...ures/dashboard |     100 |    82.75 |     100 |     100 |                   
+  ...boardPage.jsx |     100 |    82.75 |     100 |     100 | ...03,224-228,258 
+ ...features/deals |   84.64 |    74.34 |   77.38 |   89.01 |                   
+  Board.jsx        |    58.1 |    41.07 |   47.05 |   65.51 | ...60-161,196-198 
+  PipelinePage.jsx |   97.61 |    96.49 |   95.83 |     100 | 113,317           
+  useBoard.js      |    93.1 |       80 |     100 |     100 | 27-52             
+ ...features/leads |   96.07 |    94.87 |    92.1 |   95.69 |                   
+  ...etailPage.jsx |   95.83 |    86.95 |    87.5 |   95.45 | 50                
+  LeadsPage.jsx    |      95 |      100 |    90.9 |   94.73 | 38-39,166         
+  history.js       |     100 |    85.71 |     100 |     100 | 11                
+ .../notifications |     100 |    96.29 |     100 |     100 |                   
+  ...ionsPanel.jsx |     100 |     87.5 |     100 |     100 | 24                
+ ...tures/settings |   95.98 |    89.88 |   93.98 |   96.05 |                   
+  ...ExportTab.jsx |   98.48 |    82.35 |   96.87 |   98.38 | 228               
+  ...ationsTab.jsx |   97.36 |    85.45 |   96.96 |   98.48 | 142               
+  MembersTab.jsx   |   96.61 |    96.87 |   92.59 |   96.55 | 89,271            
+  PipelineTab.jsx  |    92.3 |      100 |    87.5 |   91.89 | 62-63,70          
+  ProfileTab.jsx   |   81.81 |     62.5 |      80 |   80.95 | 27-28,37-38       
+ ...features/tasks |   98.07 |    81.81 |   94.11 |   97.95 |                   
+  TasksPage.jsx    |   98.07 |    81.81 |   94.11 |   97.95 | 29                
+ src/layouts       |    92.3 |    96.42 |   83.72 |    92.3 |                   
+  AppLayout.jsx    |   94.44 |    96.22 |   87.09 |   95.16 | 97,294-299        
+  ...lOverlays.jsx |      80 |      100 |      75 |      80 | 38                
+  ...adOverlays.js |   84.61 |      100 |   71.42 |      80 | 10-11             
+ src/lib           |   96.15 |    96.87 |   95.83 |   98.41 |                   
+  constants.js     |   96.66 |    96.29 |     100 |     100 | 59                
+  useMediaQuery.js |   85.71 |      100 |      80 |   83.33 | 20                
+  utils.js         |   96.55 |    96.87 |     100 |     100 | 36                
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 93.42% ( 2076/2222 )
+Branches     : 88.38% ( 1378/1559 )
+Functions    : 90.08% ( 745/827 )
+Lines        : 94.94% ( 1822/1919 )
+================================================================================
+exit 0

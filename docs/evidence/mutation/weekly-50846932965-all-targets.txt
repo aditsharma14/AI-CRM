@@ -1,0 +1,25 @@
+# Weekly mutation run 50846932965 (commit b55820b, 2026-12-21), all-target score table, copied from the CI log (gh run view 50846932965 --log); the run succeeded, floors step included
+Ran 14.83 tests per mutant on average.
+-------------------------|------------------|----------|-----------|------------|----------|----------|
+                         | % Mutation score |          |           |            |          |          |
+File                     |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+-------------------------|--------|---------|----------|-----------|------------|----------|----------|
+All files                |  92.82 |   93.41 |     1189 |         1 |         84 |        8 |        0 |
+ middleware              |  91.35 |   91.79 |      190 |         0 |         17 |        1 |        0 |
+  idempotency.js         |  93.85 |   93.85 |       61 |         0 |          4 |        0 |        0 |
+  rateLimit.js           |  90.21 |   90.85 |      129 |         0 |         13 |        1 |        0 |
+ policies                |  97.16 |   97.16 |      137 |         0 |          4 |        0 |        0 |
+  membership.js          | 100.00 |  100.00 |       39 |         0 |          0 |        0 |        0 |
+  ownership.js           | 100.00 |  100.00 |       46 |         0 |          0 |        0 |        0 |
+  references.js          |  92.86 |   92.86 |       52 |         0 |          4 |        0 |        0 |
+ services                |  89.96 |   89.96 |      242 |         0 |         27 |        0 |        0 |
+  agentProposalView.js   | 100.00 |  100.00 |       38 |         0 |          0 |        0 |        0 |
+  authRecoveryService.js |  90.11 |   90.11 |       82 |         0 |          9 |        0 |        0 |
+  leadsService.js        |  85.32 |   85.32 |       93 |         0 |         16 |        0 |        0 |
+  outboxService.js       |  93.55 |   93.55 |       29 |         0 |          2 |        0 |        0 |
+ utils                   |  93.52 |   94.52 |      620 |         1 |         36 |        7 |        0 |
+  ssrf.js                |  93.42 |   94.71 |      482 |         1 |         27 |        7 |        0 |
+  ssrfHost.js            |  90.77 |   90.77 |       59 |         0 |          6 |        0 |        0 |
+  webhookCrypto.js       |  96.34 |   96.34 |       79 |         0 |          3 |        0 |        0 |
+-------------------------|--------|---------|----------|-----------|------------|----------|----------|
+17:00:54 (2426) INFO MutationTestReportHelper Final mutation score of 92.82 is greater than or equal to break threshold 90

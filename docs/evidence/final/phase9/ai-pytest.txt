@@ -1,0 +1,70 @@
+﻿........................................................................ [ 22%]
+...................................................................s.... [ 44%]
+........................................................................ [ 67%]
+........................................................................ [ 89%]
+..................................                                       [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\anyio\pytest_plugin.py:14
+  C:\MyCode\AI-CRM\AI\.venv\Lib\site-packages\anyio\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+.venv\Lib\site-packages\fastapi\telemetry\_api.py:10
+  C:\MyCode\AI-CRM\AI\.venv\Lib\site-packages\fastapi\telemetry\_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+tests/test_qdrant_key.py::test_the_store_sends_the_key_on_every_call
+  C:\MyCode\AI-CRM\AI\app\rag\store.py:60: UserWarning: Api key is used with an insecure connection.
+    self._client = AsyncQdrantClient(url=url, api_key=api_key or None) if url else AsyncQdrantClient(":memory:")
+
+tests/test_qdrant_key.py::test_the_store_sends_the_key_on_every_call
+tests/test_qdrant_key.py::test_without_a_key_no_header_is_sent
+  C:\MyCode\AI-CRM\AI\.venv\Lib\site-packages\qdrant_client\async_qdrant_remote.py:229: UserWarning: Failed to obtain server version. Unable to check client-server compatibility. Set check_compatibility=False to skip version check.
+    show_warning(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.13.14-final-0 _______________
+
+Name                         Stmts   Miss  Cover
+------------------------------------------------
+app\__init__.py                  0      0   100%
+app\agent\__init__.py            0      0   100%
+app\agent\fake_policy.py        93      4    96%
+app\agent\models.py             75      1    99%
+app\agent\prompt.py             19      0   100%
+app\agent\schema.py             24      1    96%
+app\agent\service.py            88      1    99%
+app\config.py                   67      1    99%
+app\lead_brief\__init__.py       0      0   100%
+app\lead_brief\models.py        42      0   100%
+app\lead_brief\prompt.py        36      0   100%
+app\lead_brief\service.py       94      0   100%
+app\lead_brief\validate.py      95      3    97%
+app\main.py                    161      5    97%
+app\metrics.py                  18      0   100%
+app\providers\__init__.py       18      0   100%
+app\providers\base.py           22      0   100%
+app\providers\bucket.py         38      0   100%
+app\providers\fake.py           54      1    98%
+app\providers\fallback.py       53      0   100%
+app\providers\groq.py          105      0   100%
+app\providers\ollama.py         68      0   100%
+app\rag\__init__.py              0      0   100%
+app\rag\chat.py                 89      2    98%
+app\rag\embeddings.py           72      3    96%
+app\rag\models.py               24      0   100%
+app\rag\rerank.py               61      3    95%
+app\rag\retrieve.py             16      0   100%
+app\rag\store.py               100      1    99%
+app\rag\text.py                 36      0   100%
+app\scoring\__init__.py          0      0   100%
+app\scoring\features.py         19      0   100%
+app\scoring\model.py            72      1    99%
+app\telemetry.py                90      8    91%
+------------------------------------------------
+TOTAL                         1749     35    98%
+321 passed, 1 skipped, 5 warnings in 28.75s
+exit 0

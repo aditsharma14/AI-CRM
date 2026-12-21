@@ -1,0 +1,33 @@
+# Phase 9 metrics, taken on f1d23fe (2026-12-21)
+
+## Largest source files (backend/src, AI/app), lines
+   300 backend/src/config/index.js
+   297 backend/src/services/webhookService.js
+   286 backend/src/services/agentService.js
+   284 backend/src/services/ragIndexService.js
+   269 backend/src/services/dealsService.js
+
+## npm run size:check
+No file in backend/src or AI/app is over 300 lines.
+
+## npm run any:check
+no more `any` in backend/src JSDoc than the baseline (32 in 19 files)
+
+## @ts-check files
+backend/src: 158 of 158 files
+frontend/src: 24 files (13 before, docs/evidence/baseline/other-after-phase4.txt)
+
+## ADRs
+37 (0001 to 0037)
+
+## CI jobs (ci.yml definitions)
+push repo ai backend frontend e2e visual observability docker prod-overlay arm64 
+CI run 50827848140 ran 12 jobs (arm64 is a 3-way matrix), all success
+
+## Property test files
+7
+
+## eslint-disable / ts-ignore in JS source
+0
+## type: ignore / noqa in AI/app
+12
