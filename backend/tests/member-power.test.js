@@ -178,6 +178,21 @@ describe('accepting an invite', () => {
   })
 })
 
+describe('a member joining is on the trail (audit R3-10)', () => {
+  it('accepting an invite writes a member_join entry the owner can read, and a member cannot', async () => {
+    const issued = await invite('admin', 'joiner@power.test', 'member')
+    const joined = await accept(tokenOf(issued))
+    expect(joined.status).toBe(200)
+    const entry = (
+      await request(app).get(`${api}/notifications/activity-log?limit=100`).set(as('owner'))
+    ).body.data.find((e) => e.action === 'member_join')
+    expect(entry.message).toBe('Friend joined as member')
+    expect(entry.entityType).toBe('member')
+    const asMember = await request(app).get(`${api}/notifications/activity-log?limit=100`).set(as('member'))
+    expect(asMember.body.data.some((e) => e.action === 'member_join')).toBe(false)
+  })
+})
+
 describe('who made it is shown', () => {
   it('GET /org/invites names the inviter, and GET /integrations/webhooks the creator', async () => {
     await invite('admin', 'shown@power.test')

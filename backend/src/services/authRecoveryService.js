@@ -7,6 +7,7 @@ import Organization from '../models/Organization.js'
 import User, { hashPassword } from '../models/User.js'
 import { badRequest } from '../utils/http.js'
 import { hashToken } from '../utils/tokens.js'
+import { logAdmin } from './activityLogService.js'
 import { sendPasswordReset } from './authEmailService.js'
 import { isDemoOrg, issueSession } from './authSession.js'
 import { verificationRequired } from './emailService.js'
@@ -50,6 +51,18 @@ export async function acceptInvite({ token, name, password }) {
           { session },
         )
       )[0]
+    )
+    // The join is on the trail as well as the invite (audit R3-10): who came in, with which role, by whose invite.
+    await logAdmin(
+      {
+        orgId: org._id,
+        userId: user._id,
+        action: 'member_join',
+        entityType: 'member',
+        entityId: user._id,
+        message: `${user.name} joined as ${invite.role}`,
+      },
+      { session },
     )
     return issueSession(user, { session })
   })

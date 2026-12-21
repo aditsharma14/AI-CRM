@@ -1,0 +1,30 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+stdout | tests/member-power.test.js > a member joining is on the trail (audit R3-10) > accepting an invite writes a member_join entry the owner can read, and a member cannot
+[orgAdminService] Invite link for joiner@power.test: /invite/44a8b841d6625d3e24652cc982e5f9dc44c6818299b6e9d58b774676caf42c85
+
+ ❯ tests/member-power.test.js (13 tests | 1 failed) 2314ms
+   ❯ a member joining is on the trail (audit R3-10) (1)
+     × accepting an invite writes a member_join entry the owner can read, and a member cannot 99ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/member-power.test.js > a member joining is on the trail (audit R3-10) > accepting an invite writes a member_join entry the owner can read, and a member cannot
+TypeError: Cannot read properties of undefined (reading 'message')
+ ❯ tests/member-power.test.js:189:18
+    187|       (e) => e.action === 'member_join',
+    188|     )
+    189|     expect(entry.message).toBe('Friend joined as member')
+       |                  ^
+    190|     expect(entry.entityType).toBe('member')
+    191|     const asMember = await request(app).get(`${api}/notifications/acti…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 passed (13)
+   Start at  19:05:50
+   Duration  4.30s (tests 56%, import 18%, setup 17%, transform 9%)
+
