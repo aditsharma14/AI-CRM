@@ -83,7 +83,7 @@ One box per task of the [plan](plan.md); ticked with the commit subject when fin
 
 ## Phase 9
 
-- [ ] after.md complete
-- [ ] CLAUDE.md, known-issues, readme, WORKLOG final
+- [x] after.md complete
+- [x] CLAUDE.md, known-issues, readme, WORKLOG final
 - [ ] Everything green on main
 

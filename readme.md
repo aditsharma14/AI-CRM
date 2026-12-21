@@ -9,10 +9,44 @@
 [![Branch coverage: backend services](https://img.shields.io/badge/branches%20(services)-89.37%25-green)](docs/ci.md#coverage)
 
 A multi-tenant sales CRM: leads, contacts, companies, a deals pipeline, tasks, calendar, and org and role management,
-backed by an Express API. One AI feature, the **lead brief**: on a lead's page, a summary, a next step and a draft
-follow-up email written from the lead's history, each claim citing the entries it rests on
-([docs/ai.md](docs/ai.md)). It runs at zero cost: a deterministic fake provider by default, or a free local model
-in Ollama.
+backed by an Express API. Everything runs at zero cost: no paid API anywhere.
+
+**What it does**
+
+- **CRM core:** leads (with a convert-to-deal that is one transaction), deals on a configurable pipeline (board with
+  per-stage totals), contacts, companies, notes, activities, a dashboard and reports; CSV import and a streamed export.
+- **Multi-tenancy and roles:** every query is scoped by the organisation from the signed token; four roles
+  (owner, admin, manager, member), "own records only" for members, and rules for who may re-role or remove whom
+  ([CLAUDE.md §4–5](CLAUDE.md#4-tenancy)). A removed member's token is refused at once ([ADR 0036](docs/adr/0036-removing-a-member-revokes-their-token-at-once-and-the-trail-keeps-their-name.md)).
+- **Audit trail:** every CRM and admin write is logged in the same transaction as the write.
+- **Webhooks:** signed outgoing events through a transactional outbox and a relay with retries and backoff, behind an SSRF guard
+  ([ADR 0022](docs/adr/0022-transactional-outbox-and-the-webhook-relay.md), [ADR 0023](docs/adr/0023-webhook-signing-secrets-and-the-ssrf-guard.md)).
+- **AI, three features** ([docs/ai.md](docs/ai.md)): the **lead brief** (a summary, a next step and a draft follow-up written from the
+  lead's history, each claim citing its sources); the **chat** (`/chat`, streamed, answers from the org's own notes through a vector
+  search that is always filtered by org; with the agent on it can use tools, and every write waits for a confirm card);
+  and a **lead win-probability score** (a small JSON model trained on synthetic data). Providers: a deterministic fake by default,
+  Groq's free tier, or a local Ollama model; embeddings and reranking run locally.
+- **Email** through a port (verification, password reset and invites by mail), proven against Mailpit; no real provider is connected.
+- **Operations:** a seeded demo mode, tracing and metrics (opt-in), SLO alerts and dashboards, backups with a restore drill,
+  runbooks and game-day drills ([docs/runbooks/](docs/runbooks/README.md)).
+
+## Status, honestly
+
+- **Not deployed.** There is no hosted backend; the full stack runs in Docker Compose, and the public demo answers the API in your
+  browser. The production overlay, Caddy file and VM runbook exist and are checked in CI, but the owner has not run them on a server
+  ([docs/deploy.md](docs/deploy.md), [docs/OWNER-TASKS.md](docs/OWNER-TASKS.md)).
+- **No real users yet.** Nothing here has met traffic or data it did not generate itself.
+- **Model quality is measured on small, synthetic sets.** The agent picks the right tool in 0.655 of 29 cases on Groq's free model; the
+  lead score is trained on a synthetic generator ([after.md](docs/quality/after.md#what-is-still-not-proven)).
+- **Audited four times** (round 3 was run by the session that had built the code, so it was not a fresh context; round 4 was); a fifth, fresh round is pending. The findings and fixes of
+  each are in [docs/evidence/final/audit/](docs/evidence/final/audit/round-1.md).
+
+## Quality at a glance
+
+The full before-and-after table, with the saved output behind every number, is [docs/quality/after.md](docs/quality/after.md).
+Backend, frontend and AI tests, an end-to-end suite of real browsers, property tests, a fuzz of the API, mutation testing with
+per-file floors, type checking of every backend file, a 300-line limit per source file, and CI on every push (including an
+ARM image build). The coverage badges above are the `services` row of the newest saved CI run ([docs/ci.md](docs/ci.md#coverage)).
 
 ## Start here
 
@@ -63,14 +97,15 @@ then `node scripts/seed-demo.js` in `backend/`.
 
 ## Architecture
 
-Four services, wired together in [docker-compose.yml](docker-compose.yml):
+The services, wired together in [docker-compose.yml](docker-compose.yml):
 
 | Service    | Path        | Stack                          | Port  |
 |------------|-------------|---------------------------------|-------|
 | `client`   | `frontend/` | React 19 + Vite + Tailwind      | 8080  |
 | `api`      | `backend/`  | Node/Express + Mongoose         | 5000  |
-| `worker`   | `backend/`  | Node (runs queued AI briefs; scale to N) | none |
-| `ai`       | `AI/`       | Python FastAPI (lead brief)     | internal only |
+| `worker`   | `backend/`  | Node (AI briefs, lead scores, webhook relay, imports; scale to N) | none |
+| `ai`       | `AI/`       | Python FastAPI (brief, chat, agent, score) | internal only |
+| `qdrant`   | —           | Qdrant (vector search, org-filtered) | internal only |
 | `mongo`    | —           | MongoDB 7 (dev override only)   | 27017 (127.0.0.1, `docker-compose.override.yml`) |
 
 The client always calls same-origin `/api/v1` — in dev, Vite proxies it to the `api`
@@ -178,5 +213,5 @@ it deploys.
 ```
 frontend/   React app (routes, features, API client) — see frontend/src/App.jsx
 backend/    Express API (routes, services, Mongoose models)
-AI/         FastAPI service: the lead brief (prompt, validation, providers) and its evals
+AI/         FastAPI service: the lead brief, the chat and agent, the lead score (prompts, validation, providers) and their evals
 ```

@@ -1349,3 +1349,31 @@ Record: [round-3-4-fixes.md](docs/evidence/final/audit/round-3-4-fixes.md); one 
 **Next:** CI, Security and Pages green on the final commit; then an owner-run audit round 5. Phase 9 (final `after.md`, final docs) waits for it.
 
 **CI for the fixes:** CI run 50820929780 (all jobs green, including `docker` with the hardened stack and `prod-overlay`), Security run 50820929854 and Pages run 50820929810 on commit fa8d1f5; `src/services` 99.56% lines, 89.37% branches in CI (margin 0.91 over the 98.65 gate). The first push (b3df7ca) failed `prod-overlay` because base and overlay both listed `security_opt`; the hardening now lives in the base file only and the overlay proof checks the merge.
+
+---
+
+## 2026-12-21 · Phase 9: after.md complete and the final docs pass
+
+**Goal:** fill the before-and-after table from saved runs, bring CLAUDE.md, known-issues, the readme and security.md up to date,
+and get CI, Security and Pages green on the final commit. Audit round 5 (fresh) is still pending.
+
+**Changed**
+- The weekly mutation run on f1d23fe (50832281777) **failed its floors step**: `leadsService.js` 84.40 (floor 85), `authRecoveryService.js` 89.01 (89.5) and
+  `ssrf.js` 89.56 (90.9), all touched by the round 3 and 4 fixes. No floor was lowered. Added tests: byte-by-byte rows for the
+  `2001:2::/48`, `2001:10::/28`, NAT64 and mapped-IPv4 rules in `ssrf.test.js`, a new `ssrf-host.test.js`, a convert-versus-delete test
+  and an accept-one-of-two-invites test; `ssrf-host.test.js` and `dependents-race.test.js` joined the Stryker test list; `ssrfHost.js` got a floor
+  (88). Next weekly run (50846932965) passed: 92.82 overall, leads 85.32, authRecovery 90.11, ssrf 93.42, ssrfHost 90.77.
+- `docs/quality/after.md` is complete (headline table, mutation, evals, audit history, what is still not proven).
+- readme: features, honest status (not deployed, no real users), quality pointer, architecture table with qdrant; known-issues: header,
+  stale lint-disable item resolved, rows for audit rounds 1 to 4, mutation items; security.md: the SSRF ranges and the mutation score; testing.md: the mutation table.
+
+**Verified**
+- Local runs on f1d23fe, saved in [docs/evidence/final/phase9/](docs/evidence/final/phase9/metrics.txt): frontend 80 files 1091 passed; pytest 321 passed, 1 skipped; e2e 52 passed;
+  backend after the new tests 117 files, 1928 passed, 2 skipped.
+- `npm run lint`, `typecheck`, `format:check`, `docs:check`, `size:check`, `any:check` and `mutation:floors:test` pass.
+- CI, Pages on b55820b: success; the final commit's runs are in the reply that closed Phase 9.
+
+**Honest limits:** `leadsService.js` has 0.32 of margin over its floor in CI, and was 88.07 locally (unexplained gap); `rateLimit.js` and
+`references.js` fell since Phase 5 and have no floor; the Schemathesis fuzz was not re-run after the round 1 to 4 fixes (no local Docker).
+
+**Next:** the owner runs audit round 5 in a fresh session; then the deploy ([OWNER-TASKS](docs/OWNER-TASKS.md)).
