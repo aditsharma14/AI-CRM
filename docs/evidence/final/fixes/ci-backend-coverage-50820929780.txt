@@ -1,4 +1,0 @@
-# CI run 50820929780 (commit fa8d1f5), backend job: services row and test totals
-^[[2m Test Files ^[[22m ^[[1m^[[32m116 passed^[[39m^[[22m^[[90m (116)^[[39m
-File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
- services          |   97.39 |    89.37 |   98.49 |   99.56 |                   

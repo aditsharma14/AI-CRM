@@ -147,15 +147,15 @@ When coverage rises, raise the threshold with it; never lower it to make a chang
 **Margin over the gate.** CI run 50781373243 measured `src/services` at 98.65% lines, exactly on the gate (audit R3-07). After the
 round 3 and 4 fixes a local `npm run test:coverage` ([backend-coverage-local.txt](evidence/final/fixes/backend-coverage-local.txt),
 1889 passed, 2 skipped) measures **99.56% lines** (branches 89.43%), a margin of 0.91 points over the 98.65 gate, which stays
-where it is. CI run 50820929780 (the commit that made all six jobs green) measured the same `services` row: **99.56% lines, 89.37% branches** ([ci-backend-coverage-50820929780.txt](evidence/final/fixes/ci-backend-coverage-50820929780.txt)), a margin of 0.91 points; the README badges follow that row.
+where it is. CI run [50820929780](https://github.com/aditsharma14/AI-CRM/actions/runs/50820929780) (the commit that made all six jobs green) measured the same `services` row: **99.56% lines, 89.37% branches** ([ci-backend-coverage-50820929780.txt](evidence/final/audit/ci-backend-coverage-50820929780.txt)), a margin of 0.91 points; the README badges follow that row.
 
 The README shows two static shields.io badges for `src/services`: **line** coverage (the gated number) and
 **branch** coverage (not gated), so the line number isn't read as the whole story. The badges are the one place the
 numbers live; other docs link here instead of repeating them.
 
 **Source of the current badges:** the `backend` job's coverage table (the `services` row) in
-[CI run 50781373243](https://github.com/aditsharma14/AI-CRM/actions/runs/50781373243), on `main` at the audit round 2 fixes
-(2026-12-21); the table is saved in [ci-backend-coverage-50781373243.txt](evidence/final/audit/ci-backend-coverage-50781373243.txt).
+[CI run 50820929780](https://github.com/aditsharma14/AI-CRM/actions/runs/50820929780), on `main` at the audit round 3 and 4 fixes
+(2026-12-21); the table is saved in [ci-backend-coverage-50820929780.txt](evidence/final/audit/ci-backend-coverage-50820929780.txt) (the earlier run, 50781373243, measured 98.65% and 88.66%: [its table](evidence/final/audit/ci-backend-coverage-50781373243.txt)).
 `npm run badges:test` (the `repo` job) fails when the README's two numbers differ from the services row of the newest
 `ci-backend-coverage-<run id>.txt` in that folder, or when this section does not link that run. To update: save the `services` row from the
 latest `main` run's backend log as a new file there, change both badges and the run link in one docs commit. They aren't live because a

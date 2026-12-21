@@ -1,0 +1,151 @@
+# Backend coverage table from CI run 50820929780 (job backend, commit fa8d1f5, 2026-12-21). Copied from the job log with the colour codes and timestamps removed.
+ Test Files  116 passed (116)
+      Tests  1890 passed | 1 skipped (1891)
+   Start at  14:25:07
+   Duration  240.08s (tests 82%, import 9%, setup 7%, transform 1%, worker 1%)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   97.61 |    90.47 |   98.64 |   99.45 |                   
+ middleware        |   97.15 |    91.56 |   96.29 |   98.61 |                   
+  auth.js          |   84.21 |    94.11 |      75 |   88.23 | 38,46             
+  contentType.js   |     100 |      100 |     100 |     100 |                   
+  demo.js          |     100 |      100 |     100 |     100 |                   
+  errorHandler.js  |   95.65 |    84.31 |     100 |     100 | 29,88,99,115-125  
+  guards.js        |   95.65 |    91.66 |     100 |     100 | 68                
+  idempotency.js   |     100 |    95.83 |     100 |     100 | 84                
+  observability.js |   96.55 |    85.71 |   91.66 |   96.29 | 36                
+  rateLimit.js     |     100 |    97.61 |     100 |     100 | 36                
+ policies          |     100 |    96.07 |     100 |     100 |                   
+  membership.js    |     100 |      100 |     100 |     100 |                   
+  ownership.js     |     100 |      100 |     100 |     100 |                   
+  references.js    |     100 |     90.9 |     100 |     100 | 59,63             
+ routes            |   99.23 |    63.63 |     100 |     100 |                   
+  ...ies.routes.js |     100 |      100 |     100 |     100 |                   
+  ai.routes.js     |   97.56 |    66.66 |     100 |     100 | 27,73             
+  auth.routes.js   |     100 |     62.5 |     100 |     100 | 68-88             
+  crud.routes.js   |     100 |      100 |     100 |     100 |                   
+  deals.routes.js  |     100 |      100 |     100 |     100 |                   
+  ...rts.routes.js |   95.45 |    66.66 |     100 |     100 | 24-25             
+  index.js         |     100 |      100 |     100 |     100 |                   
+  ...hts.routes.js |     100 |       50 |     100 |     100 | 19                
+  ...ons.routes.js |     100 |      100 |     100 |     100 |                   
+  leads.routes.js  |     100 |      100 |     100 |     100 |                   
+  ...ons.routes.js |     100 |      100 |     100 |     100 |                   
+  ...min.routes.js |     100 |      100 |     100 |     100 |                   
+ services          |   97.39 |    89.37 |   98.49 |   99.56 |                   
+  ...iesService.js |     100 |    96.87 |     100 |     100 | 94                
+  ...LogService.js |     100 |      100 |     100 |     100 |                   
+  ...ionQueries.js |     100 |      100 |     100 |     100 |                   
+  ...oposalView.js |     100 |      100 |     100 |     100 |                   
+  ...tReadTools.js |     100 |    83.33 |     100 |     100 | 57,99             
+  agentService.js  |   98.96 |    90.32 |     100 |     100 | 48-62,110,152,267 
+  ...oolSupport.js |      96 |       80 |     100 |     100 | 16,58-68,88       
+  ...olsService.js |   96.72 |    85.71 |     100 |     100 | 77-95,157,189     
+  aiBriefBundle.js |     100 |    88.88 |     100 |     100 | 78-79,110         
+  ...iefService.js |   98.55 |    84.61 |     100 |     100 | 44,58,189-190     
+  aiJobService.js  |   98.48 |    91.11 |     100 |     100 | 121-146,189       
+  aiJobWorker.js   |   97.87 |    92.59 |     100 |   97.61 | 62                
+  ...oxyService.js |   93.97 |    88.23 |   93.33 |     100 | ...23,213,254-255 
+  ...ailService.js |     100 |      100 |     100 |     100 |                   
+  ...eryService.js |     100 |      100 |     100 |     100 |                   
+  authService.js   |     100 |    94.11 |     100 |     100 | 135,153-167       
+  authSession.js   |     100 |    86.11 |     100 |     100 | 62,69,157,174-179 
+  chatService.js   |   97.89 |    98.86 |      75 |    98.9 | 208               
+  chatSupport.js   |   94.73 |    75.67 |     100 |     100 | ...8,68-96,99,123 
+  ...eadService.js |   97.82 |    82.14 |   94.44 |   97.56 | 69                
+  ...iesService.js |     100 |      100 |     100 |     100 |                   
+  ...ctsService.js |     100 |      100 |     100 |     100 |                   
+  crudService.js   |   98.48 |       98 |     100 |     100 | 76                
+  ...ardService.js |   96.77 |       90 |     100 |     100 | 73                
+  dealsService.js  |   97.36 |    94.33 |     100 |   98.46 | 194               
+  ...ntsService.js |     100 |    88.88 |     100 |     100 | 21                
+  ...setService.js |   94.28 |       80 |    87.5 |   96.77 | 33                
+  ...eedService.js |   98.52 |    93.33 |     100 |     100 | 64,144            
+  ...ntsService.js |     100 |      100 |     100 |     100 |                   
+  emailService.js  |     100 |     87.5 |     100 |     100 | 52                
+  ...ncyService.js |   93.87 |       85 |     100 |    97.5 | 106               
+  ...ortService.js |      90 |    83.33 |     100 |     100 | 51-52             
+  importRows.js    |     100 |     90.9 |     100 |     100 | 62-84,134         
+  importService.js |   98.14 |    85.36 |     100 |     100 | ...,84,97,135,178 
+  ...kerService.js |   96.38 |    80.85 |     100 |     100 | ...94-122,131,213 
+  ...htsService.js |    97.5 |    84.61 |     100 |     100 | 40-72             
+  ...minService.js |   96.15 |     87.5 |     100 |     100 | 30,45             
+  inviteGuard.js   |     100 |      100 |     100 |     100 |                   
+  ...tchService.js |     100 |      100 |     100 |     100 |                   
+  ...oreService.js |     100 |    87.09 |     100 |     100 | ...92-196,204,226 
+  leadsService.js  |     100 |    96.29 |     100 |     100 | 27                
+  ...tleService.js |     100 |      100 |     100 |     100 |                   
+  ...tleService.js |     100 |      100 |     100 |     100 |                   
+  ...werService.js |     100 |      100 |     100 |     100 |                   
+  notesService.js  |     100 |      100 |     100 |     100 |                   
+  ...onsService.js |     100 |      100 |     100 |     100 |                   
+  ...minService.js |   95.31 |    86.66 |     100 |     100 | 32,63-79,201      
+  ...ngsService.js |   90.41 |    72.22 |     100 |     100 | ...,67,84-179,202 
+  ...amsService.js |   90.69 |    68.18 |     100 |     100 | 28-83,103,128     
+  outboxService.js |     100 |    83.33 |     100 |     100 | 74                
+  ...dexService.js |   96.62 |    85.71 |     100 |   97.43 | 178-180           
+  ...dexService.js |   95.83 |    93.33 |     100 |     100 | 26                
+  ...essService.js |   83.33 |      100 |      75 |      90 | 31                
+  ...ionService.js |   96.77 |    86.66 |   88.88 |     100 | 55                
+  ...alsService.js |     100 |       90 |     100 |     100 | 26                
+  ...verService.js |   98.48 |    90.74 |    90.9 |     100 | 49,85-88,149,183  
+  ...layService.js |    96.2 |    85.36 |     100 |     100 | ...88,133,192-196 
+  ...ookService.js |   97.46 |    94.87 |     100 |     100 | 139,268           
+ utils             |    97.8 |    94.38 |   99.16 |   98.95 |                   
+  clientError.js   |     100 |      100 |     100 |     100 |                   
+  csv.js           |     100 |      100 |     100 |     100 |                   
+  currencies.js    |     100 |      100 |     100 |     100 |                   
+  cursor.js        |     100 |      100 |     100 |     100 |                   
+  demo.js          |     100 |      100 |     100 |     100 |                   
+  duration.js      |     100 |      100 |     100 |     100 |                   
+  http.js          |     100 |      100 |     100 |     100 |                   
+  ipKey.js         |     100 |       96 |     100 |     100 | 14                
+  permissions.js   |     100 |      100 |     100 |     100 |                   
+  pipeline.js      |     100 |      100 |     100 |     100 |                   
+  queryBuilder.js  |   85.36 |    79.59 |     100 |   89.18 | 53-56             
+  ssrf.js          |   97.46 |    92.63 |     100 |     100 | ...81-111,125,223 
+  ssrfHost.js      |     100 |      100 |     100 |     100 |                   
+  tokens.js        |     100 |      100 |     100 |     100 |                   
+  validators.js    |     100 |      100 |     100 |     100 |                   
+  webhookCrypto.js |     100 |      100 |     100 |     100 |                   
+  webhookEvents.js |     100 |      100 |     100 |     100 |                   
+  webhookHttp.js   |   95.65 |    83.33 |   88.88 |     100 | 42                
+-------------------|---------|----------|---------|---------|-------------------
+Post job cleanup.
+Cache hit occurred on the primary key node-cache-Linux-x64-npm-30b1e9f57ac3648714abd0a2f06b7b1af1461208e29a6be9fe73c6e7bea2f4d6, not saving cache.
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/d21323e6-0939-49a5-a1c5-c8989f05b10c' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/AI-CRM/AI-CRM
+Removing SSH command configuration
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Removing HTTP extra header
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Removing includeIf entries pointing to credentials config files
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+includeif.gitdir:/home/runner/work/AI-CRM/AI-CRM/.git.path
+includeif.gitdir:/home/runner/work/AI-CRM/AI-CRM/.git/worktrees/*.path
+includeif.gitdir:/github/workspace/.git.path
+includeif.gitdir:/github/workspace/.git/worktrees/*.path
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AI-CRM/AI-CRM/.git.path
+/home/runner/work/_temp/git-credentials-e132a55d-1fd8-499b-9693-c6f011c4b493.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AI-CRM/AI-CRM/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-e132a55d\-1fd8\-499b\-9693\-c6f011c4b493\.config
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AI-CRM/AI-CRM/.git/worktrees/*.path
+/home/runner/work/_temp/git-credentials-e132a55d-1fd8-499b-9693-c6f011c4b493.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AI-CRM/AI-CRM/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-e132a55d\-1fd8\-499b\-9693\-c6f011c4b493\.config
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+/github/runner_temp/git-credentials-e132a55d-1fd8-499b-9693-c6f011c4b493.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-e132a55d\-1fd8\-499b\-9693\-c6f011c4b493\.config
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+/github/runner_temp/git-credentials-e132a55d-1fd8-499b-9693-c6f011c4b493.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-e132a55d\-1fd8\-499b\-9693\-c6f011c4b493\.config
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Removing credentials config '/home/runner/work/_temp/git-credentials-e132a55d-1fd8-499b-9693-c6f011c4b493.config'
+Cleaning up orphan processes
