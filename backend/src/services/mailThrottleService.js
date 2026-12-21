@@ -3,6 +3,7 @@
 // one. They share the login throttle's MongoDB counters (so every replica agrees) and its 15-minute fixed window. A
 // request over a limit is a 429 for everyone alike, whether or not the address has an account, so the limit leaks nothing.
 import { AppError } from '../utils/http.js'
+import { throttleIpKey } from '../utils/ipKey.js'
 import { accountHash, countAttempt } from './loginThrottleService.js'
 
 /** Requests allowed per 15-minute window. Resend: per address, and per IP across addresses. Verify: per IP only (no account is known until the token matches). */
@@ -34,7 +35,7 @@ async function reserve(counters) {
 export const reserveResend = ({ email, ip }) =>
   reserve([
     { key: `mail-resend-account:${accountHash(email)}`, limit: MAIL_LIMITS.resendAccount },
-    { key: `mail-resend-ip:${ip}`, limit: MAIL_LIMITS.resendIp },
+    { key: `mail-resend-ip:${throttleIpKey(ip)}`, limit: MAIL_LIMITS.resendIp },
   ])
 
 /**
@@ -42,4 +43,5 @@ export const reserveResend = ({ email, ip }) =>
  * @returns {Promise<void>}
  * @throws {AppError} 429 RATE_LIMITED
  */
-export const reserveVerify = ({ ip }) => reserve([{ key: `mail-verify-ip:${ip}`, limit: MAIL_LIMITS.verifyIp }])
+export const reserveVerify = ({ ip }) =>
+  reserve([{ key: `mail-verify-ip:${throttleIpKey(ip)}`, limit: MAIL_LIMITS.verifyIp }])

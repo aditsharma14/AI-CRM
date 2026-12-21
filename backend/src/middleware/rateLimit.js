@@ -12,6 +12,7 @@ import { logger } from '../config/logger.js'
 import RateLimitCounter from '../models/RateLimitCounter.js'
 import { rateLimitFailOpen } from '../telemetry/metrics.js'
 import { AppError } from '../utils/http.js'
+import { throttleIpKey } from '../utils/ipKey.js'
 
 const SLACK_MS = 60_000
 
@@ -31,7 +32,8 @@ function visitor(req) {
       // An invalid or expired token is a guest here; the auth middleware refuses it later.
     }
   }
-  return { key: `ip:${req.ip}`, demo: false }
+  // An IPv6 visitor counts by its /64 (audit R2-05): one host can use any address of it.
+  return { key: `ip:${throttleIpKey(req.ip ?? '')}`, demo: false }
 }
 
 /**

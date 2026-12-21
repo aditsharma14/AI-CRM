@@ -41,9 +41,10 @@ describe('limiter overshoot', () => {
           fc.integer({ min: 1, max: 250 }),
           fc.integer({ min: 0, max: 2 ** 31 - 1 }),
           async (limit, instances, requests, seed) => {
-            // A fresh address per iteration: an earlier iteration's instances still hold unflushed counts and flush them
+            // A fresh visitor per iteration: an earlier iteration's instances still hold unflushed counts and flush them
             // (to the key they counted) up to a second later, which must not land on this iteration's counter.
-            const address = `2001:db8::${(run += 1).toString(16)}`
+            // A /64 of its own: the limiter counts an IPv6 visitor by its /64 (audit R2-05), so addresses of one /64 would share a counter.
+            const address = `2001:db8:${(run += 1).toString(16)}::1`
             const apps = []
             for (let i = 0; i < instances; i++) apps.push(await instance(limit))
             let state = seed || 1
