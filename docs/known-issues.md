@@ -44,8 +44,6 @@ plus a record of what has been resolved. Newest resolutions first.
 - **Chat: a retry after a mid-stream failure repeats the question in the thread** (the first attempt's user message was
   already saved; the history sent to the model only uses complete messages, so the repeat reads as a duplicate question).
   A failure before the stream starts (429, 503) saves nothing.
-- **[#19] Pipeline save is two calls (move-stage, then update), not atomic;** revisit with a single endpoint or transaction in
-  S2.7. (S1.3b made the UI resync after a partial failure, and a retry doesn't repeat the move.)
 - **A hard load of a demo route with a parameter answers HTTP 404** (`/AI-CRM/leads/<id>`, `/AI-CRM/invite/<token>`).
   GitHub Pages has no rewrites, so only a file can answer 200; the demo build writes one per route without a
   parameter ([pages-routes.mjs](../frontend/scripts/pages-routes.mjs)), and these fall through to `404.html`, which
@@ -66,7 +64,6 @@ plus a record of what has been resolved. Newest resolutions first.
 - **`POST /auth/register-org`, invite acceptance and password reset are not throttled per account.** Registration answers a known address exactly as a new one (202, and the address's owner is mailed) only while email verification is on; with email off, or `EMAIL_REQUIRE_VERIFICATION=false`, there is no way to tell the owner, so it still answers `EMAIL_TAKEN` and reveals that the address is registered. Invite acceptance answers `EMAIL_TAKEN` to whoever holds a valid invite token. Only `/api`'s general limit (shared, approximate)
   applies to them.
 - **Email (ADR 0035) is proven against Mailpit only.** A real SMTP provider is untested (an owner task), and a lost mail locks a new owner out until a resend (at most five a window per address, 20 per IP, [mailThrottleService.js](../backend/src/services/mailThrottleService.js)). Token guessing on `POST /auth/verify-email` is limited to 30 a window per IP. The client's nginx access log holds the `?token=` of a verification or reset link for its retention.
-- **The 2026-12-20 Mongo-down fix (503 `SERVICE_UNAVAILABLE`, 3 s timeouts) was first written with its test in one step and never seen failing.** It was verified by the Docker drill, and the audit asked for better: [error-contract.test.js](../backend/tests/error-contract.test.js) now has a test through a real route with a real driver error and one on `connectDB`'s options; both were run against the code before the fix and fail there (the route answered 500).
 - **The `/api` rate limiter is approximate.** It is shared through MongoDB (every API process adds its count to one counter), but a process counts in memory and flushes in batches of limit/10 (or once a second), so with N processes a visitor can pass up to about N × limit/10 requests over the limit in a window. Limits under 20 are counted exactly, one write per request. If MongoDB is unreachable the limiter lets requests through (warning, `api_rate_limit_fail_open_total`). [ADR 0028](adr/0028-a-shared-api-rate-limiter-counted-in-process-and-flushed-in-batches.md).
 - **A stack with no worker leaves briefs queued.** The API only queues; if no `worker` runs (an old compose file, a
   worker crash loop), jobs stay `queued` and the card keeps polling every 5 s. The owners' `GET /ai/queue/stats`
@@ -75,8 +72,6 @@ plus a record of what has been resolved. Newest resolutions first.
   request per 5 s per open card. A push (SSE) would remove both.
 - **At the AI limit, two concurrent requests can both be refused** (insert, then count): the safe direction; neither
   is let through over the limit.
-- **Mongoose warns that `new: true` is deprecated** (`returnDocument: 'after'`): the job service uses the new option;
-  the older services (crud, orgAdmin, notifications) still pass `new`. Harmless until a Mongoose major.
 - **Refresh-token reuse detection has a 10 s blind spot, by design.** A rotated token presented again within
   `REFRESH_REUSE_GRACE_MS` (10 s) of its rotation gets a sibling token instead of revoking the family, so two tabs
   refreshing together don't sign each other out. The cost: a stolen token replayed within those 10 s is not caught.
@@ -118,16 +113,10 @@ plus a record of what has been resolved. Newest resolutions first.
   repeated `PATCH /:id` writes a second "Updated" audit entry ([conventions](conventions.md#idempotency)).
 - **Idempotency in the demo stores only successes and never answers 409:** a demo error is the same on every retry,
   and MSW answers one request at a time.
-- **The ESLint toolchain has one moderate advisory, dev only** (#30): minimatch ReDoS, GHSA-g3hv-75wg-m249, under
-  `eslint` 10.14 (backend 7 findings, frontend 4, all the same chain). Nothing shipped is affected: `npm audit
-  --omit=dev` is clean in both. npm's only fixes are majors (eslint back to 9, `eslint-plugin-jsdoc` to 64), so they
-  wait for a separate low-priority PR; until then the risk is a slow lint on a hostile glob, on a dev machine or in CI.
+- **The lint and test toolchains have dev-only advisories** (#30, re-counted 2026-12-21 with `npm audit`: backend 9 findings, 4 of them critical, frontend 3, one critical): `cross-spawn`, `semver` and `minimatch` under `eslint`, `eslint-plugin-jsdoc` and their plugins (the first note named minimatch only: GHSA-g3hv-75wg-m249). Nothing shipped is affected: `npm audit --omit=dev` finds 0 in both. npm's fixes are majors for some of them, so they wait for Dependabot's PRs; the risk until then is on a developer machine or in CI (a hostile glob or argument on Windows).
 - **Chat index: a stale vector can outlive a failed job** (phase 4). An index job that fails four times leaves the record's
   old text searchable until its next write or `node scripts/reindex-search.js --apply`. A tombstone for each deleted record stays
   in the index forever ([ADR 0016](adr/0016-qdrant-search-index-with-mandatory-org-filter.md)).
-- **Chat quality is measured only on the fake provider** (phase 4): the lexical reranker's threshold (0.2) guards off-topic questions only; near-miss ones are answered from a wrong own-org record (never another tenant's). Near-miss refusal is 0 of 5 on the golden set: phase 8 adds a grounding check (a local judge or the cross-encoder) and measures it there.
-  The Ollama embedder and the cross-encoder were not run on the golden set here; re-run the notebook and pin a new `RAG_MIN_SCORE` first.
-- **The chat has no UI or demo handler yet** (phase 5), and its route is not in `contracts/`.
 
 ### Lint disables (S1.7 audit)
 - No `react-hooks` rule is disabled anywhere in the frontend (the one in `GlobalSearch` was #12).
@@ -139,9 +128,7 @@ plus a record of what has been resolved. Newest resolutions first.
 
 - **`backend/src` still has 32 `any` in JSDoc types** (audit round 1, R1-15, which counted 24 with a narrower grep). They stand where TypeScript's generics meet Mongoose's models (`Model<any>` in the CRUD, import, search-index and metrics code), a dynamic tool-argument table in `agentToolsService.js`, and the OpenAPI walker over Zod's and Express's internals. Replacing them one by one is a refactor with no behaviour to prove it by, so the rule was reworded (CLAUDE.md §7.9) and a ratchet added: `npm run any:check` (the `repo` CI job) fails when any file holds more than [any-baseline.json](../scripts/ci/any-baseline.json) allows.
 - **`leadsService.js` (84.9%) and `authRecoveryService.js` (89.5%) score under the mutation target of 90** (audit R1-16; `agentProposalView.js` reached 100%). They are in the weekly run with their own floors ([mutation-floors.json](../scripts/ci/mutation-floors.json)); the survivors are classified in [testing.md](testing.md#mutation-testing) and the run is saved in [round1-r16-scores.txt](evidence/mutation/round1-r16-scores.txt). Most of leads' survivors are module-level options Stryker cannot switch (each fails tests when applied by hand); the rest need a fault injected inside a transaction.
-- **Drill actions open:** Prometheus alert timing was not observed in any drill (no Prometheus run locally); a hung (not dead) AI service, recovery with no restart and Qdrant down were not drilled. See [drills](runbooks/drills/README.md).
-- **Visual baselines for login and register need a refresh** (links in text are now underlined): run the `visual-baselines` workflow after the push.
-- **Tail sampling and the weekly backup job were never run in a real Docker/Actions environment** (no Docker locally); CI is their first run.
+- **Drill actions open:** Prometheus alert timing was not observed in any drill (no Prometheus run locally; the rules are proven by `promtool test rules` in CI), and recovery with no restart was not drilled. The hung AI service and Qdrant down were drilled on 2026-12-20. See [drills](runbooks/drills/README.md).
 - **Stryker reports module-level tables as survivors** (static mutants); the accepted ones are listed in [testing.md](testing.md#mutation-testing). Outbox event-type score stays at 66.7% for that reason.
 - **Production trace sampling is undecided** (phase 11).
 - **Chaos step-down test flaked once under full-suite load (2026-12-19).** `backend/tests/chaos/stepdown.test.js` ("every answer is a success or a clean error envelope, and lead, audit entry and outbox event stay in step") failed once in a full backend run; the same suite passed on the immediate rerun ([backend-after-phase1.txt](evidence/baseline/backend-after-phase1.txt)) and the file passed 3 of 3 alone. The failure text was not saved, so it is undiagnosed; the JSON reporter output is kept for any later failure.
@@ -160,6 +147,13 @@ plus a record of what has been resolved. Newest resolutions first.
 ## Resolved
 | Date | Issue | Fix |
 |---|---|---|
+| 2026-12-21 | **Tail sampling and the weekly backup job had never run in a real Docker/Actions environment** | the `docker` job's observability smoke checks tail sampling on every push ([ci.md](ci.md)), and the weekly workflow's `backup-roundtrip` job ran green on 2026-12-21 (run 50628307133) |
+| 2026-12-21 | **The chat has no UI or demo handler yet** (and its route was not in `contracts/`) | the `/chat` page ([ChatPage.jsx](../frontend/src/features/chat/ChatPage.jsx)), the demo's stream ([chat.js](../frontend/src/demo/chat.js)) and [chat-stream.json](../contracts/chat-stream.json) all exist; closed since phase 5 and named stale by audit round 2 (R1-07, "docs: known-issues.md has no entry that is both open and resolved") |
+| 2026-12-21 | **Chat quality was measured only on the fake provider** (near-miss refusal 0 of 5; the cross-encoder was not run) | the HF embedder and cross-encoder were run on the golden set ([2026-12-19-rag-hf-bge-small-minilm.json](../AI/evals/results/2026-12-19-rag-hf-bge-small-minilm.json): MRR 1.0, 3 of 4 near-miss questions refused at the pinned `RAG_MIN_SCORE` 0.72; [ai.md](ai.md)) |
+| 2026-12-21 | **Mongoose warned that `new: true` is deprecated** (the job service) | `returnDocument: 'after'` everywhere, and [static-rules.test.js](../backend/tests/static-rules.test.js) forbids the old option (see the 2026-12-13 row for the commit) |
+| 2026-12-21 | **[#19] The pipeline save was two calls (move-stage, then update), not atomic** | a stage change with edited details is one request: [PipelinePage.errors.test.jsx](../frontend/src/features/deals/PipelinePage.errors.test.jsx) "a stage change with edited details is ONE request (move-stage with the fields), never two" |
+| 2026-12-21 | **Visual baselines for login and register needed a refresh** | the `visual` job passes against the committed baselines (CI run 50635918992, job `visual`: success) |
+| 2026-12-21 | **The 2026-12-20 Mongo-down fix was written with its test in one step and never seen failing** | [error-contract.test.js](../backend/tests/error-contract.test.js) has a test through a real route with a real driver error and one on `connectDB`'s options; both were run against the code before the fix and failed there (the route answered 500) |
 | 2026-12-20 | **Marking a notification read from the bell panel failed silently** (the panel closed on click) | the panel stays open, shows the error and offers Retry ("feat(ops): 503 when MongoDB is down, token claims guard, notification retry, fallback metric, alerts, four Docker drills"; [NotificationsList.test.jsx](../frontend/src/features/notifications/NotificationsList.test.jsx) "a failed mark-read stays open, says so, and Retry marks it") |
 | 2026-12-20 | **No alert for dead webhook deliveries** | `WebhookDeadDeliveries` in [rules.yml](../observability/prometheus/rules.yml), with a runbook (same commit subject as the row above) |
 | 2026-12-20 | **What happens when a token lacks `orgId`** (an open question; CLAUDE.md §4 said "not tested") | a token without a valid `orgId`, `sub` and role is a 401 (same commit subject as above; [access-token-claims.test.js](../backend/tests/access-token-claims.test.js)) |

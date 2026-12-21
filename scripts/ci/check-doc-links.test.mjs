@@ -170,3 +170,40 @@ test('any other document still needs the full path from the repository root', ()
   })
   assert.equal(out.length, 1)
 })
+
+const KNOWN = (open, resolved) =>
+  `# Known issues\n\n## Open findings\n${open}\n\n## Resolved\n| Date | Issue | Fix |\n|---|---|---|\n${resolved}\n`
+
+test('known-issues: an item listed both as open and as resolved is reported (audit R1-07, R2)', () => {
+  const out = messages({
+    'docs/known-issues.md': KNOWN(
+      '- **The chat has no UI or demo handler yet** (phase 5), and its route is not in contracts.',
+      '| 2026-12-12 | **The chat has no UI or demo handler yet** | built |',
+    ),
+  })
+  assert.equal(out.length, 1)
+  assert.match(out[0], /both open and resolved/)
+})
+
+test('known-issues: the same code token in an open and a resolved title is reported', () => {
+  const out = messages({
+    'docs/known-issues.md': KNOWN(
+      '- **Mongoose warns that `new: true` is deprecated** (the job service uses the new option).',
+      "| 2026-12-13 | **Mongoose's `new: true` option was deprecated** | `returnDocument` |",
+    ),
+  })
+  assert.equal(out.length, 1)
+  assert.match(out[0], /both open and resolved/)
+})
+
+test('known-issues: different items, and a section with no table, pass', () => {
+  assert.deepEqual(
+    messages({
+      'docs/known-issues.md': KNOWN(
+        '- **Search sorts every text match in memory** (S1.9).',
+        '| 2026-12-13 | **The board missed its budget** | counters |',
+      ),
+    }),
+    [],
+  )
+})

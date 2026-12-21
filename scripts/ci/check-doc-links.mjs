@@ -200,6 +200,44 @@ export function checkDocs(root = process.cwd()) {
     }
 
     if (/(?:^|\/)docs\/adr\/\d{4}-[^/]+\.md$/.test(rel(file))) checkAdr(file, doc, text0(file))
+    if (rel(file) === 'docs/known-issues.md') checkKnownIssues(file, text0(file))
+  }
+
+  // An item cannot be open and resolved at once (audit R1-07, R2): the bold titles of the open entries (everything before the
+  // "Resolved" heading) are compared with those of the Resolved table. They match when they share an inline-code token, or
+  // when at least 80% of the words of the shorter one occur in the other.
+  function checkKnownIssues(file, text) {
+    const at = text.search(/^## Resolved\s*$/m)
+    if (at < 0) return
+    const titles = (part, pattern) =>
+      [...part.matchAll(pattern)].map((m) => ({
+        title: m[1],
+        line: text.slice(0, text.indexOf(m[0])).split('\n').length,
+      }))
+    const open = titles(text.slice(0, at), /^- \*\*(.+?)\*\*/gm)
+    const resolved = titles(text.slice(at), /^\|[^|]*\|\s*\*\*(.+?)\*\*/gm)
+    const words = (t) =>
+      new Set(
+        t
+          .toLowerCase()
+          .replace(/`[^`]*`/g, ' ')
+          .match(/[a-z0-9]{3,}/g) ?? [],
+      )
+    const codes = (t) => new Set([...t.matchAll(/`([^`]+)`/g)].map((m) => m[1]))
+    const same = (a, b) => {
+      if ([...codes(a)].some((c) => codes(b).has(c))) return true
+      const [x, y] = [words(a), words(b)]
+      const shared = [...x].filter((w) => y.has(w)).length
+      return Math.min(x.size, y.size) >= 3 && shared / Math.min(x.size, y.size) >= 0.8
+    }
+    for (const o of open)
+      for (const r of resolved)
+        if (same(o.title, r.title))
+          fail(
+            file,
+            o.line,
+            `"${o.title.slice(0, 70)}" is both open and resolved (Resolved row: "${r.title.slice(0, 70)}")`,
+          )
   }
 
   function text0(file) {
