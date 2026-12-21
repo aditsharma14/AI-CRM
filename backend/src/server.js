@@ -5,6 +5,7 @@ import { connectDB, env } from './config/index.js'
 import { logger } from './config/logger.js'
 import { startMetricsServer } from './telemetry/metricsServer.js'
 import { shutdownTelemetry } from './telemetry/sdk.js'
+import { handleClientError } from './utils/clientError.js'
 
 try {
   await connectDB()
@@ -19,6 +20,8 @@ try {
     // trustProxy in the startup line, so the logs show which hop count it runs with.
     logger.info({ port: env.port, nodeEnv: env.nodeEnv, trustProxy: env.trustProxy }, 'listening')
   })
+  // A request Node refuses before Express (oversized headers) gets the envelope too (audit N4-05).
+  server.on('clientError', handleClientError)
   // Spans still in the batch are sent before the process ends.
   for (const signal of ['SIGTERM', 'SIGINT']) {
     process.on(signal, () => {
