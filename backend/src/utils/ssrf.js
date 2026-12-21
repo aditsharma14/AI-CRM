@@ -1,8 +1,7 @@
 // @ts-check
 // The SSRF guard for outgoing webhooks: which addresses a URL may point at. Used twice, on purpose: assertPublicUrl
 // when an endpoint is saved (a fast, kind error) and guardedLookup when the connection is made (the one that counts: a
-// name can resolve to something else between the two, and the address checked is the address connected to).
-// Addresses are parsed with node:net and by hand, never matched with a pattern.
+// name can resolve to something else between the two, and the address checked is the address connected to). Addresses are parsed, never matched with a pattern.
 import { lookup as dnsLookup } from 'node:dns/promises'
 import { isIP } from 'node:net'
 
@@ -142,6 +141,13 @@ function classifyV6(b) {
   // An IPv4 address carried inside an IPv6 one is judged as the IPv4 address it is.
   if (b.slice(0, 10).every((x) => x === 0) && at(10) === 255 && at(11) === 255) return classifyV4(b.slice(12)) ?? null
   if (b.slice(0, 12).every((x) => x === 0)) return classifyV4(b.slice(12)) ?? 'IPv4-compatible address'
+  // Never public: SIIT (::ffff:0:0:0/96, RFC 2765) and local-use NAT64 (64:ff9b:1::/48, RFC 8215).
+  if (b.slice(0, 8).every((x) => x === 0) && at(8) === 0xff && at(9) === 0xff && at(10) === 0 && at(11) === 0) {
+    return 'IPv4-translated (::ffff:0:0:0/96)'
+  }
+  if (at(0) === 0 && at(1) === 0x64 && at(2) === 0xff && at(3) === 0x9b && at(4) === 0 && at(5) === 1) {
+    return 'local-use NAT64 (64:ff9b:1::/48)'
+  }
   if (at(0) === 0 && at(1) === 0x64 && at(2) === 0xff && at(3) === 0x9b && b.slice(4, 12).every((x) => x === 0)) {
     return classifyV4(b.slice(12)) ?? null
   }
@@ -169,15 +175,9 @@ export function classifyAddress(address) {
   return 'not an IP address'
 }
 
-/** Names that mean "this machine or the cloud's metadata service", whatever they resolve to. */
-/** @returns {string[]} */
-function blockedNames() {
-  return ['localhost', 'metadata', 'metadata.google.internal', 'instance-data']
-}
-/** @returns {string[]} */
-function blockedSuffixes() {
-  return ['.localhost', '.internal', '.local', '.localdomain', '.home.arpa']
-}
+// Names that mean "this machine or the cloud's metadata service", whatever they resolve to.
+const blockedNames = () => ['localhost', 'metadata', 'metadata.google.internal', 'instance-data']
+const blockedSuffixes = () => ['.localhost', '.internal', '.local', '.localdomain', '.home.arpa']
 
 /**
  * @param {string} hostname

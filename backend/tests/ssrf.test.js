@@ -325,7 +325,18 @@ describe('classifyAddress, IPv6 details', () => {
     // NAT64 64:ff9b::/96 only with every other group zero
     ['64:ff9b::7f00:1', 'loopback'],
     ['64:ff9b::a00:1', 'private (10.0.0.0/8)'],
-    ['64:ff9b:1::7f00:1', null],
+    // RFC 8215 local-use NAT64, 64:ff9b:1::/48 (audit R2): blocked whatever it carries; the next /48 is not
+    ['64:ff9b:1::7f00:1', 'local-use NAT64 (64:ff9b:1::/48)'],
+    ['64:ff9b:1::a9fe:a9fe', 'local-use NAT64 (64:ff9b:1::/48)'],
+    ['64:ff9b:1:ffff:ffff:ffff:ffff:ffff', 'local-use NAT64 (64:ff9b:1::/48)'],
+    ['64:ff9b:2::7f00:1', null],
+    ['64:ff9b:0:1::7f00:1', null],
+    // RFC 2765 SIIT, ::ffff:0:0:0/96 (audit R2): blocked whatever it carries; a nearby prefix is not
+    ['::ffff:0:7f00:1', 'IPv4-translated (::ffff:0:0:0/96)'],
+    ['::ffff:0:a9fe:a9fe', 'IPv4-translated (::ffff:0:0:0/96)'],
+    ['::ffff:0:808:808', 'IPv4-translated (::ffff:0:0:0/96)'],
+    ['::ffff:1:7f00:1', null],
+    ['0:0:0:1:ffff:0:7f00:1', null],
     ['64:ff9a::7f00:1', null],
     ['63:ff9b::7f00:1', null],
     ['64:ff9b::1:0:7f00:1', null],
