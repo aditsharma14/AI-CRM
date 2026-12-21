@@ -78,7 +78,8 @@ One box per task of the [plan](plan.md); ticked with the commit subject when fin
 - [ ] STOP: owner runs the fresh audit
 - [x] Round 1 findings fixed (S0 to S2, test first; R1-16 left as a known issue, see round-1-fixes.md)
 - [x] Round 2 fixed (fix(data): deleting a record deletes its notes and linked activities ... (R2-01) through test(mutation): leads back above its R1-16 floor, and the round 2 fixes record (R2-06); see round-2-fixes.md)
-- [ ] Round 3 (owner runs it in a fresh session)
+- [x] Rounds 3 and 4 run (owner); every finding fixed, test first, see [round-3-4-fixes.md](../evidence/final/audit/round-3-4-fixes.md)
+- [ ] Round 5 (owner runs it in a fresh session, before Phase 9)
 
 ## Phase 9
 

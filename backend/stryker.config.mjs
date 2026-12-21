@@ -12,6 +12,7 @@ export default {
     'src/services/outboxService.js',
     'src/utils/webhookCrypto.js',
     'src/utils/ssrf.js',
+    'src/utils/ssrfHost.js',
     'src/services/leadsService.js',
     'src/services/authRecoveryService.js',
     'src/services/agentProposalView.js',

@@ -1,0 +1,100 @@
+
+> backend@1.0.0 test:coverage
+> vitest run --coverage
+
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+      Coverage enabled with v8
+
+(node:40672) Warning: The 'import-in-the-middle' hook has already been initialized
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:45792) [MONGOOSE] Warning: Mongoose: `Document.prototype.validateSync()` is deprecated and will be removed in Mongoose 10. Use `Document.prototype.validate()` instead.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:45792) [MONGOOSE] Warning: Mongoose: `Document.prototype.validateSync()` is deprecated and will be removed in Mongoose 10. Use `Document.prototype.validate()` instead.
+(node:45792) [MONGOOSE] Warning: Mongoose: `Document.prototype.validateSync()` is deprecated and will be removed in Mongoose 10. Use `Document.prototype.validate()` instead.
+
+ Test Files  116 passed (116)
+      Tests  1889 passed | 2 skipped (1891)
+   Start at  19:24:18
+   Duration  541.91s (tests 69%, setup 17%, import 13%, transform 1%)
+
+    Isolate  116 workers spawned · ~150ms startup each (spawn + environment, per file)
+             at least ~17.26s faster with isolate: false — reuses workers across files instead of one per file
+
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   97.05 |    89.63 |   97.67 |   98.95 |                   
+ middleware        |   97.15 |    91.56 |   96.29 |   98.61 |                   
+  auth.js          |   84.21 |    94.11 |      75 |   88.23 | 38,46             
+  errorHandler.js  |   95.65 |    84.31 |     100 |     100 | 29,88,99,115-125  
+  guards.js        |   95.65 |    91.66 |     100 |     100 | 68                
+  idempotency.js   |     100 |    95.83 |     100 |     100 | 84                
+  observability.js |   96.55 |    85.71 |   91.66 |   96.29 | 36                
+  rateLimit.js     |     100 |    97.61 |     100 |     100 | 36                
+ policies          |     100 |    96.07 |     100 |     100 |                   
+  references.js    |     100 |     90.9 |     100 |     100 | 59,63             
+ routes            |   99.23 |    63.63 |     100 |     100 |                   
+  ai.routes.js     |   97.56 |    66.66 |     100 |     100 | 27,73             
+  auth.routes.js   |     100 |     62.5 |     100 |     100 | 68-88             
+  ...rts.routes.js |   95.45 |    66.66 |     100 |     100 | 24-25             
+  ...hts.routes.js |     100 |       50 |     100 |     100 | 19                
+ services          |   97.43 |    89.43 |   98.49 |   99.56 |                   
+  ...iesService.js |     100 |    96.87 |     100 |     100 | 94                
+  ...tReadTools.js |     100 |    83.33 |     100 |     100 | 57,99             
+  agentService.js  |   98.96 |    90.32 |     100 |     100 | 48-62,110,152,267 
+  ...oolSupport.js |      96 |       80 |     100 |     100 | 16,58-68,88       
+  ...olsService.js |   96.72 |    85.71 |     100 |     100 | 77-95,157,189     
+  aiBriefBundle.js |     100 |    88.88 |     100 |     100 | 78-79,110         
+  ...iefService.js |   98.55 |    84.61 |     100 |     100 | 44,58,189-190     
+  aiJobService.js  |   98.48 |    91.11 |     100 |     100 | 121-146,189       
+  aiJobWorker.js   |   97.87 |    92.59 |     100 |   97.61 | 62                
+  ...oxyService.js |   93.97 |    88.23 |   93.33 |     100 | ...23,213,254-255 
+  authService.js   |     100 |    94.11 |     100 |     100 | 135,153-167       
+  authSession.js   |     100 |    86.11 |     100 |     100 | 62,69,157,174-179 
+  chatService.js   |   97.89 |    98.86 |      75 |    98.9 | 208               
+  chatSupport.js   |   94.73 |    75.67 |     100 |     100 | ...8,68-96,99,123 
+  ...eadService.js |   97.82 |    82.14 |   94.44 |   97.56 | 69                
+  crudService.js   |   98.48 |       98 |     100 |     100 | 76                
+  ...ardService.js |   96.77 |       90 |     100 |     100 | 73                
+  dealsService.js  |   97.36 |    94.33 |     100 |   98.46 | 194               
+  ...ntsService.js |     100 |    88.88 |     100 |     100 | 21                
+  ...setService.js |   94.28 |       80 |    87.5 |   96.77 | 33                
+  ...eedService.js |   98.52 |    93.33 |     100 |     100 | 64,144            
+  emailService.js  |     100 |     87.5 |     100 |     100 | 52                
+  ...ncyService.js |   93.87 |       85 |     100 |    97.5 | 106               
+  ...ortService.js |      90 |    83.33 |     100 |     100 | 51-52             
+  importRows.js    |     100 |     90.9 |     100 |     100 | 62-84,134         
+  importService.js |   98.14 |    85.36 |     100 |     100 | ...,84,97,135,178 
+  ...kerService.js |   96.38 |    80.85 |     100 |     100 | ...94-122,131,213 
+  ...htsService.js |    97.5 |    84.61 |     100 |     100 | 40-72             
+  ...minService.js |   96.15 |     87.5 |     100 |     100 | 30,45             
+  ...oreService.js |     100 |    87.09 |     100 |     100 | ...92-196,204,226 
+  leadsService.js  |     100 |    96.29 |     100 |     100 | 27                
+  ...minService.js |   95.31 |    86.66 |     100 |     100 | 32,63-79,201      
+  ...ngsService.js |   90.41 |    72.22 |     100 |     100 | ...,67,84-179,202 
+  ...amsService.js |   90.69 |    68.18 |     100 |     100 | 28-83,103,128     
+  outboxService.js |     100 |    83.33 |     100 |     100 | 74                
+  ...dexService.js |   96.62 |    85.71 |     100 |   97.43 | 178-180           
+  ...dexService.js |   95.83 |    93.33 |     100 |     100 | 26                
+  ...essService.js |   83.33 |      100 |      75 |      90 | 31                
+  ...ionService.js |   96.77 |    86.66 |   88.88 |     100 | 55                
+  ...alsService.js |     100 |       90 |     100 |     100 | 26                
+  ...verService.js |   98.48 |    90.74 |    90.9 |     100 | 49,85-88,149,183  
+  ...layService.js |   97.46 |     87.8 |     100 |     100 | 53,87-88,133,192  
+  ...ookService.js |   97.46 |    94.87 |     100 |     100 | 139,268           
+ utils             |   93.88 |     90.1 |   92.96 |   95.22 |                   
+  ipKey.js         |     100 |       96 |     100 |     100 | 14                
+  queryBuilder.js  |   85.36 |    79.59 |     100 |   89.18 | 53-56             
+  ssrf.js          |   97.76 |    93.39 |     100 |     100 | ...94-124,138,271 
+  ssrfHost.js      |       0 |        0 |       0 |       0 | 11-50             
+  webhookHttp.js   |   95.65 |    83.33 |   88.88 |     100 | 42                
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 97.05% ( 3392/3495 )
+Branches     : 89.63% ( 2024/2258 )
+Functions    : 97.67% ( 799/818 )
+Lines        : 98.95% ( 2940/2971 )
+================================================================================

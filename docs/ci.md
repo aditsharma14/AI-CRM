@@ -144,6 +144,11 @@ and 100%: [docs/evidence/baseline/backend-coverage-phase5.txt](evidence/baseline
 [docs/evidence/baseline/frontend-coverage-phase5.txt](evidence/baseline/frontend-coverage-phase5.txt)); the AI job gates at 95%.
 When coverage rises, raise the threshold with it; never lower it to make a change pass.
 
+**Margin over the gate.** CI run 50781373243 measured `src/services` at 98.65% lines, exactly on the gate (audit R3-07). After the
+round 3 and 4 fixes a local `npm run test:coverage` ([backend-coverage-local.txt](evidence/final/fixes/backend-coverage-local.txt),
+1889 passed, 2 skipped) measures **99.56% lines** (branches 89.43%), a margin of 0.91 points over the 98.65 gate, which stays
+where it is. The margin on CI is the `services` row of the first run after the fixes (WORKLOG); the README badges follow that row.
+
 The README shows two static shields.io badges for `src/services`: **line** coverage (the gated number) and
 **branch** coverage (not gated), so the line number isn't read as the whole story. The badges are the one place the
 numbers live; other docs link here instead of repeating them.

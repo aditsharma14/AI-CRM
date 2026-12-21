@@ -6,6 +6,7 @@ import { lookup as dnsLookup } from 'node:dns/promises'
 import { isIP } from 'node:net'
 
 import { badRequest } from './http.js'
+import { blockedName, isDigits, literalOf, looksNumeric } from './ssrfHost.js'
 
 /** @typedef {(hostname: string) => Promise<string[]>} Resolver */
 
@@ -19,20 +20,6 @@ const systemResolver = async (hostname) =>
  */
 function unsafe(message) {
   return badRequest(message, 'UNSAFE_URL')
-}
-
-/**
- * @param {string} part
- * @param {number} radix
- * @returns {boolean} Every character is a digit of that radix (and there is at least one).
- */
-function isDigits(part, radix) {
-  if (!part) return false
-  for (const ch of part.toLowerCase()) {
-    const v = parseInt(ch, 16)
-    if (Number.isNaN(v) || v >= radix) return false
-  }
-  return true
 }
 
 /**
@@ -179,41 +166,6 @@ export function classifyAddress(address) {
   const v4 = parseIPv4(address)
   if (v4) return classifyV4(v4)
   return 'not an IP address'
-}
-
-// Names that mean "this machine or the cloud's metadata service", whatever they resolve to.
-const blockedNames = () => ['localhost', 'metadata', 'metadata.google.internal', 'instance-data']
-const blockedSuffixes = () => ['.localhost', '.internal', '.local', '.localdomain', '.home.arpa']
-
-/**
- * @param {string} hostname
- * @returns {string | null}
- */
-function blockedName(hostname) {
-  const lower = hostname.toLowerCase()
-  const name = lower.endsWith('.') ? lower.slice(0, -1) : lower
-  if (blockedNames().includes(name) || blockedSuffixes().some((s) => name.endsWith(s))) return 'internal name'
-  return null
-}
-
-/**
- * @param {string} host A literal IP host, bare or in brackets.
- * @returns {string}
- */
-function literalOf(host) {
-  return host.startsWith('[') && host.endsWith(']') ? host.slice(1, -1) : host
-}
-
-/**
- * Whether a host is an address in disguise ("2130706433", "0x7f000001"): every part of it is a number.
- * @param {string} host
- * @returns {boolean}
- */
-function looksNumeric(host) {
-  return host.split('.').every((p) => {
-    const hex = p.toLowerCase().startsWith('0x')
-    return p.length > 0 && isDigits(hex ? p.slice(2) : p, hex ? 16 : 10)
-  })
 }
 
 /**

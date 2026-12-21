@@ -1314,3 +1314,36 @@ change has no new test (the existing config tests cover parsing). The bench scri
 **Honest limits:** the first push turned CI red (leads floor test) and the first weekly run failed on its floors step: leads scored 83.18 in CI against 84.1 locally; fixed forward, then the next weekly run passed. The `src/services` line coverage is 98.65, exactly at its gate. The email pre-registration case is documented, not fixed. No local Docker: the api-image check ran only in CI.
 
 **Next:** the owner runs audit round 3 (`docs/quality/audit-prompt.md`, N = 3).
+
+---
+
+## 2026-12-21 · Audit rounds 3 and 4: every open finding fixed
+
+**Goal:** fix every finding open at `30b3a06` (round 3, not fresh-context; round 4, independent): three S2, five S3, the S4s.
+Record: [round-3-4-fixes.md](docs/evidence/final/audit/round-3-4-fixes.md); one new decision,
+[ADR 0037](docs/adr/0037-removing-or-demoting-a-member-takes-back-what-they-planted.md).
+
+**Changed**
+- A removed or demoted member's power goes at once and so does what they planted: `invitedBy` on invites, `createdBy` on
+  webhooks, `takeBackPower` in the removal's or role change's transaction (invites pulled, webhooks disabled, queued imports
+  failed, pending proposals rejected, counts in the audit entry), a revocation row that carries the new role so the old token is
+  refused, and `acceptInvite` re-checks the issuer (R3-01, N4-01).
+- A note or activity create writes to its parent in its own transaction, so a delete conflicts with it; a convert that lost to a
+  delete is a 404 (R3-02, N4-04). The import worker re-reads the user in every batch (R3-03).
+- The revocation reload keeps a noted revocation and times out (R3-04, R3-05); the Mongo client has `socketTimeoutMS`,
+  `connectTimeoutMS` and `maxTimeMS`, and a hung read now fails in 11.3 s instead of 45.7 s (N4-02).
+- Admin audit entries need `members:manage` to read (R3-06); joining is audited (R3-10); `throttleIpKey` hex-mapped and `::`
+  (R3-11); SSRF `100::/64`, `2001:2::/48`, `2001:10::/28` (R3-14); an oversized request line or headers get the envelope in the
+  api and nginx (N4-05). `ssrf.js` was over the size rule and its host checks moved to `ssrfHost.js`.
+- Containers drop capabilities and run read-only (N4-03); the api and AI images lose dev files (R3-12); the MongoDB tools use the
+  vendor feed's version and hash (R3-08); docs say the weekly mutation job is a gate (R3-09); `after.md` numbers refreshed and the
+  weekly all-target score saved (R3-13).
+
+**Verified (local, saved under [docs/evidence/final/fixes/](docs/evidence/final/fixes/))**
+- Each fix has a red run (the new test failing on the old code) and a green run, listed in the record.
+- Backend `npm run test:coverage`: 1889 passed, 2 skipped; `src/services` 99.56% lines (gate 98.65, margin 0.91), branches 89.43%.
+- Frontend 1091 passed; `pytest` in `AI/` 321 passed, 1 skipped; `npm run e2e` 52 passed.
+- `npm run lint`, `typecheck`, `format:check`, `docs:check`, `size:check` pass.
+- Not run locally (no Docker by rule): the hardened stack, the image check and the nginx change; the CI `docker` job proves them.
+
+**Next:** CI, Security and Pages green on the final commit; then an owner-run audit round 5. Phase 9 (final `after.md`, final docs) waits for it.

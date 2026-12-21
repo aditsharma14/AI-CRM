@@ -4,6 +4,12 @@ Everything known to be wrong, missing or unverified that isn't a top-level gap i
 plus a record of what has been resolved. Newest resolutions first.
 
 ## Open findings (verified 2026-10-29, updated 2026-11-03; GitHub issue numbers in brackets)
+- **Invites and webhooks made before audit rounds 3 and 4 have no recorded creator** (`invitedBy`, `createdBy`: [ADR 0037](adr/0037-removing-or-demoting-a-member-takes-back-what-they-planted.md)). Removing or demoting their maker cannot take them back; invites expire within 7 days, an old webhook stays until the owner reviews the list (the creator column reads empty). `acceptInvite` lets an invite with no recorded issuer through.
+- **A hung MongoDB still holds the first request about 11 s** (5 s socket timeout, then the driver's one retry on a fresh connection, 3 s connect timeout and server selection; measured 11.3 s, [evidence](evidence/final/fixes/mongo-hang-green.txt); it was 45.7 s). Turning the retry off would make it 5 s but also stop the retry that rides out a primary step-down, so it stays on.
+- **Audit round 3 and 4 code changes touch files with mutation floors** (`leadsService.js`, `ssrf.js`, `references.js`): the next weekly run decides whether their floors still hold; no new local mutation run was made for this change set.
+- **The container hardening (`read_only`, `cap_drop`) was proven by CI, not locally** (no local Docker by rule); a service that needs a writable path other than `/tmp` fails the CI `docker` job and is fixed forward.
+- **Caddy's own header limits are not tested** (N4-05): the api and nginx answer an oversized request line in the envelope; Caddy in front of them answers with its own default.
+- **A note or activity created against a parent that a concurrent delete takes is refused as a 400 `VALIDATION_ERROR`, not a 404** (R3-02): the create reports a missing parent like any other missing reference, which keeps the existing contract; only a convert that lost to a delete answers 404.
 - **Webhook delivery is about ten sequential round trips** (phase 10, [docs/capacity.md](capacity.md#worker)): a worker delivers 26 events a
   second and four deliver about 120 (1,200 events, on battery power). Fan-out used to be the bottleneck (two journalled
   writes per event, repeated by every worker) and is batched. What remains per delivery is the claim (three reads and a

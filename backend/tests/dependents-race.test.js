@@ -73,7 +73,7 @@ describe('create against a parent that is being deleted', () => {
 })
 
 describe('convert against a lead that is being deleted', () => {
-  it(`${RUNS} runs: two converts and a delete never answer ALREADY_CONVERTED for a lead nobody converted`, async () => {
+  it('50 runs: two converts and a delete never answer ALREADY_CONVERTED for a lead nobody converted', async () => {
     let lostToDelete = 0
     for (let i = 0; i < RUNS; i++) {
       const lead = await Lead.create({ orgId: ctx.org._id, name: `Convert race ${i}`, ownerId: ctx.users.owner._id })
