@@ -3,5 +3,6 @@
   "src/services/agentProposalView.js": 100,
   "src/services/authRecoveryService.js": 89.5,
   "src/services/leadsService.js": 85,
-  "src/utils/ssrf.js": 90.9
+  "src/utils/ssrf.js": 90.9,
+  "src/utils/ssrfHost.js": 88
 }

@@ -314,3 +314,32 @@ describe('converting a lead that is already converted', () => {
     expect(create).not.toHaveBeenCalled()
   })
 })
+
+describe('a convert that finds no lead left to mark', () => {
+  const lose = (lead, { remove }) =>
+    vi.spyOn(Lead, 'findOneAndUpdate').mockImplementationOnce(async (_filter, _update, options) => {
+      // Deleted inside the same transaction, so that the follow-up read sees the deletion as a retried convert would.
+      if (remove) await Lead.deleteOne({ _id: lead._id }).session(options.session)
+      return null
+    })
+
+  it('says "not found" when the lead was deleted meanwhile, even though other leads exist in the org', async () => {
+    await Lead.create({ orgId: a.org._id, name: 'Bystander', ownerId: a.users.owner._id })
+    const lead = await Lead.create({ orgId: a.org._id, name: 'Deleted midway', ownerId: a.users.owner._id })
+    lose(lead, { remove: true })
+    await expect(leads.convertToDeal(actorOf(a, 'owner'), String(lead._id), {})).rejects.toMatchObject({
+      status: 404,
+      code: 'NOT_FOUND',
+      message: 'Lead not found.',
+    })
+  })
+
+  it('says "already converted" when the lead is still there', async () => {
+    const lead = await Lead.create({ orgId: a.org._id, name: 'Beaten to it', ownerId: a.users.owner._id })
+    lose(lead, { remove: false })
+    await expect(leads.convertToDeal(actorOf(a, 'owner'), String(lead._id), {})).rejects.toMatchObject({
+      status: 400,
+      code: 'ALREADY_CONVERTED',
+    })
+  })
+})

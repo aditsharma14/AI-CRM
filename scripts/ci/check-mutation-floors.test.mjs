@@ -23,4 +23,6 @@ test('the floors file lists the three R1-16 files, none under the 2026-12-20 mea
   assert.ok(floors['src/services/leadsService.js'] >= 84.9)
   assert.ok(floors['src/services/authRecoveryService.js'] >= 89.5)
   assert.ok(floors['src/services/agentProposalView.js'] >= 100)
+  assert.ok(floors['src/utils/ssrf.js'] >= 90.9)
+  assert.ok(floors['src/utils/ssrfHost.js'] >= 88)
 })

@@ -23,6 +23,8 @@ export default defineConfig({
       'tests/outbox.test.js',
       'tests/webhook-crypto.test.js',
       'tests/ssrf.test.js',
+      'tests/ssrf-host.test.js',
+      'tests/dependents-race.test.js',
       'tests/lead-convert.test.js',
       'tests/auth.test.js',
       'tests/reset-token-race.test.js',

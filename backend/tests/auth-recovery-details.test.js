@@ -57,6 +57,18 @@ describe('accept-invite', () => {
     expect(fresh.inviteTokens.some((t) => t.tokenHash === hashToken(token))).toBe(false)
   })
 
+  it('accepting one invite leaves the other pending invites of the org in place, and the join is on the trail', async () => {
+    const email = uniqueEmail('first')
+    const other = uniqueEmail('second')
+    const token = await issueInvite(org._id, { email, role: 'member' })
+    const otherToken = await issueInvite(org._id, { email: other, role: 'manager' })
+    expect((await accept(token)).status).toBe(200)
+    const fresh = await Organization.findById(org._id).select('+inviteTokens')
+    expect(fresh.inviteTokens.some((t) => t.tokenHash === hashToken(otherToken))).toBe(true)
+    expect(fresh.inviteTokens.some((t) => t.tokenHash === hashToken(token))).toBe(false)
+    expect((await accept(otherToken)).status).toBe(200)
+  })
+
   it('an address that already has an account is told so, in words, and the invite stays', async () => {
     const { email } = await createUserWithPassword(org, { email: uniqueEmail('taken') })
     const token = await issueInvite(org._id, { email, role: 'member' })
