@@ -48,16 +48,31 @@ export async function updatePipelineStages(actor, stages) {
     if (!current) throw notFound('Organization not found.')
     const kept = new Set(flagged.map((s) => s.key))
     const removed = current.pipelineStages.map((s) => s.key).filter((key) => !kept.has(key))
-    if (removed.length) {
+    // A stage that stays but changes what it closes would leave its deals won or lost in a stage that no longer closes (or
+    // open in one that now does), and the reports count by status: refused like a removal (audit R2-04).
+    const nextCloses = new Map(flagged.map((s) => [s.key, closesOf(s)]))
+    const reclassified = current.pipelineStages
+      .filter((s) => nextCloses.has(s.key) && closesOf(s) !== nextCloses.get(s.key))
+      .map((s) => s.key)
+    /**
+     * @param {string[]} keys
+     * @returns {Promise<string>} The stages among `keys` that hold deals, with their counts.
+     */
+    const heldIn = async (keys) => {
       const held = await Deal.aggregate([
-        { $match: { orgId: new mongoose.Types.ObjectId(String(orgId)), stageKey: { $in: removed } } },
+        { $match: { orgId: new mongoose.Types.ObjectId(String(orgId)), stageKey: { $in: keys } } },
         { $group: { _id: '$stageKey', deals: { $sum: 1 } } },
         { $sort: { _id: 1 } },
       ]).session(session)
-      if (held.length) {
-        const list = held.map((h) => `"${h._id}" has ${h.deals} deal${h.deals === 1 ? '' : 's'}`).join(', ')
-        throw conflict(`Move the deals out before removing the stage: ${list}.`, 'STAGE_IN_USE')
-      }
+      return held.map((h) => `"${h._id}" has ${h.deals} deal${h.deals === 1 ? '' : 's'}`).join(', ')
+    }
+    if (reclassified.length) {
+      const list = await heldIn(reclassified)
+      if (list) throw conflict(`Move the deals out before changing what a stage closes: ${list}.`, 'STAGE_IN_USE')
+    }
+    if (removed.length) {
+      const list = await heldIn(removed)
+      if (list) throw conflict(`Move the deals out before removing the stage: ${list}.`, 'STAGE_IN_USE')
       // Only empty stages get here, so their counter rows are all zero: leave nothing behind.
       await DealStageTotal.deleteMany({ orgId, stageKey: { $in: removed } }, { session })
     }
