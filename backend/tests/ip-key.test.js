@@ -30,8 +30,21 @@ describe('throttleIpKey', () => {
     expect(throttleIpKey('2001:db9:1:2::1')).not.toBe(throttleIpKey('2001:db8:1:2::1'))
   })
 
+  it('treats the hex form of an IPv4-mapped address as the IPv4 address it carries (audit R3-11)', () => {
+    expect(throttleIpKey('::ffff:102:304')).toBe('1.2.3.4')
+    expect(throttleIpKey('::ffff:506:708')).toBe('5.6.7.8')
+    expect(throttleIpKey('0:0:0:0:0:ffff:cb00:7107')).toBe('203.0.113.7')
+    expect(throttleIpKey('::FFFF:CB00:7107')).toBe('203.0.113.7')
+    expect(throttleIpKey('::ffff:102:304')).not.toBe(throttleIpKey('::ffff:506:708'))
+  })
+
+  it('gives :: and ::1 and the rest of 0::/64 a key each, not one shared bucket (audit R3-11)', () => {
+    const keys = ['::', '::1', '::2', '::ffff', '0:0:0:0:1::'].map(throttleIpKey)
+    expect(new Set(keys).size).toBe(keys.length)
+    expect(throttleIpKey('::1')).toBe('0:0:0:0:0:0:0:1')
+  })
+
   it('expands :: correctly, and drops a zone id', () => {
-    expect(throttleIpKey('::1')).toBe('0:0:0:0::/64')
     expect(throttleIpKey('fe80::1%eth0')).toBe('fe80:0:0:0::/64')
     expect(throttleIpKey('2001:db8::')).toBe('2001:db8:0:0::/64')
   })

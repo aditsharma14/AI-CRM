@@ -21,7 +21,19 @@ export function throttleIpKey(ip) {
   const left = groups(head)
   const right = tail === undefined ? [] : groups(tail)
   const missing = 8 - left.length - right.length
-  const all = tail === undefined ? left : [...left, ...Array(Math.max(missing, 0)).fill('0'), ...right]
-  const prefix = all.slice(0, 4).map((g) => parseInt(g, 16).toString(16))
-  return `${prefix.join(':')}::/64`
+  const all = (tail === undefined ? left : [...left, ...Array(Math.max(missing, 0)).fill('0'), ...right]).map((g) =>
+    parseInt(g, 16),
+  )
+  // The same mapped address in its hex form (`::ffff:102:304`, as a proxy may write it) is the IPv4 address it carries.
+  if (all.slice(0, 5).every((g) => g === 0) && all[5] === 0xffff) {
+    const [hi = 0, lo = 0] = all.slice(6)
+    return [hi >> 8, hi & 255, lo >> 8, lo & 255].join('.')
+  }
+  // 0::/64 is no visitor's own network: `::`, `::1` and the other addresses there are single hosts, so each keeps its own
+  // key and does not share a bucket with the rest (audit R3-11).
+  if (all.slice(0, 4).every((g) => g === 0)) return all.map((g) => g.toString(16)).join(':')
+  return `${all
+    .slice(0, 4)
+    .map((g) => g.toString(16))
+    .join(':')}::/64`
 }
