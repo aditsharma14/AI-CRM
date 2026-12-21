@@ -1,0 +1,2 @@
+\2d56bb351383f7a42ffb866666631da8b7bcd82503b273e0c16d3be201ad12c1 *C:\\Users\\ADITSH~1\\AppData\\Local\\Temp/mt/t.tgz
+vendor feed (https://downloads.mongodb.org/tools/db/release.json) 100.20.1 ubuntu2204 x86_64: 2d56bb351383f7a42ffb866666631da8b7bcd82503b273e0c16d3be201ad12c1
