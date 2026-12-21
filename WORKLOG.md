@@ -1347,3 +1347,5 @@ Record: [round-3-4-fixes.md](docs/evidence/final/audit/round-3-4-fixes.md); one 
 - Not run locally (no Docker by rule): the hardened stack, the image check and the nginx change; the CI `docker` job proves them.
 
 **Next:** CI, Security and Pages green on the final commit; then an owner-run audit round 5. Phase 9 (final `after.md`, final docs) waits for it.
+
+**CI for the fixes:** CI run 50820929780 (all jobs green, including `docker` with the hardened stack and `prod-overlay`), Security run 50820929854 and Pages run 50820929810 on commit fa8d1f5; `src/services` 99.56% lines, 89.37% branches in CI (margin 0.91 over the 98.65 gate). The first push (b3df7ca) failed `prod-overlay` because base and overlay both listed `security_opt`; the hardening now lives in the base file only and the overlay proof checks the merge.
