@@ -29,6 +29,7 @@ export default defineConfig({
       'tests/agent.test.js',
       'tests/auth-recovery-details.test.js',
       'tests/leads-service-details.test.js',
+      'tests/cascade-delete.test.js',
       'tests/agent-proposal-view.test.js',
       'tests/email-verification.test.js',
     ],

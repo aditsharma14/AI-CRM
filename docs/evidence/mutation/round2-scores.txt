@@ -1,0 +1,81 @@
+# Round 2 mutation scores (Stryker, 2026-12-21). Run A: ssrf.js + membership.js before the new tests; run B: ssrf.js after; run C: leadsService.js + membership.js after.
+
+## r2
+                         | % Mutation score |          |           |            |          |          |
+File                     |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+-------------------------|--------|---------|----------|-----------|------------|----------|----------|
+All files                |  91.04 |   91.58 |     1097 |         1 |        101 |        7 |        0 |
+ middleware              |  93.60 |   93.60 |      190 |         0 |         13 |        0 |        0 |
+  idempotency.js         |  93.85 |   93.85 |       61 |         0 |          4 |        0 |        0 |
+  rateLimit.js           |  93.48 |   93.48 |      129 |         0 |          9 |        0 |        0 |
+ policies                |  96.27 |   96.27 |      129 |         0 |          5 |        0 |        0 |
+  membership.js          |  89.74 |   89.74 |       35 |         0 |          4 |        0 |        0 |
+  ownership.js           | 100.00 |  100.00 |       46 |         0 |          0 |        0 |        0 |
+  references.js          |  97.96 |   97.96 |       48 |         0 |          1 |        0 |        0 |
+ services                |  89.53 |   89.53 |      231 |         0 |         27 |        0 |        0 |
+  agentProposalView.js   | 100.00 |  100.00 |       38 |         0 |          0 |        0 |        0 |
+  authRecoveryService.js |  89.53 |   89.53 |       77 |         0 |          9 |        0 |        0 |
+  leadsService.js        |  84.47 |   84.47 |       87 |         0 |         16 |        0 |        0 |
+  outboxService.js       |  93.55 |   93.55 |       29 |         0 |          2 |        0 |        0 |
+ utils                   |  89.69 |   90.73 |      547 |         1 |         56 |        7 |        0 |
+  ssrf.js                |  88.66 |   89.85 |      468 |         1 |         53 |        7 |        0 |
+  webhookCrypto.js       |  96.34 |   96.34 |       79 |         0 |          3 |        0 |        0 |
+-------------------------|--------|---------|----------|-----------|------------|----------|----------|
+14:36:18 (4388) INFO JsonReporter Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/mutation.json
+14:36:18 (4388) INFO MutationTestReportHelper Final mutation score of 91.04 is greater than or equal to break threshold 90
+14:36:18 (4388) INFO HtmlReporter Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/index.html
+14:36:18 (4388) INFO MutationTestExecutor Done in 16 minutes and 46 seconds.
+
+## r2b
+                         | % Mutation score |          |           |            |          |          |
+File                     |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+-------------------------|--------|---------|----------|-----------|------------|----------|----------|
+All files                |  91.82 |   92.35 |     1110 |         1 |         92 |        7 |        0 |
+ middleware              |  93.60 |   93.60 |      190 |         0 |         13 |        0 |        0 |
+  idempotency.js         |  93.85 |   93.85 |       61 |         0 |          4 |        0 |        0 |
+  rateLimit.js           |  93.48 |   93.48 |      129 |         0 |          9 |        0 |        0 |
+ policies                |  96.27 |   96.27 |      129 |         0 |          5 |        0 |        0 |
+  membership.js          |  89.74 |   89.74 |       35 |         0 |          4 |        0 |        0 |
+  ownership.js           | 100.00 |  100.00 |       46 |         0 |          0 |        0 |        0 |
+  references.js          |  97.96 |   97.96 |       48 |         0 |          1 |        0 |        0 |
+ services                |  88.55 |   88.55 |      232 |         0 |         30 |        0 |        0 |
+  agentProposalView.js   | 100.00 |  100.00 |       38 |         0 |          0 |        0 |        0 |
+  authRecoveryService.js |  89.53 |   89.53 |       77 |         0 |          9 |        0 |        0 |
+  leadsService.js        |  82.24 |   82.24 |       88 |         0 |         19 |        0 |        0 |
+  outboxService.js       |  93.55 |   93.55 |       29 |         0 |          2 |        0 |        0 |
+ utils                   |  91.65 |   92.72 |      559 |         1 |         44 |        7 |        0 |
+  ssrf.js                |  90.93 |   92.15 |      480 |         1 |         41 |        7 |        0 |
+  webhookCrypto.js       |  96.34 |   96.34 |       79 |         0 |          3 |        0 |        0 |
+-------------------------|--------|---------|----------|-----------|------------|----------|----------|
+15:01:01 (44976) INFO JsonReporter Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/mutation.json
+15:01:01 (44976) INFO MutationTestReportHelper Final mutation score of 91.82 is greater than or equal to break threshold 90
+15:01:01 (44976) INFO HtmlReporter Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/index.html
+15:01:01 (44976) INFO MutationTestExecutor Done in 23 minutes and 3 seconds.
+exit 0
+
+## r2c
+                         | % Mutation score |          |           |            |          |          |
+File                     |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+-------------------------|--------|---------|----------|-----------|------------|----------|----------|
+All files                |  92.31 |   92.85 |     1116 |         1 |         86 |        7 |        0 |
+ middleware              |  93.60 |   93.60 |      190 |         0 |         13 |        0 |        0 |
+  idempotency.js         |  93.85 |   93.85 |       61 |         0 |          4 |        0 |        0 |
+  rateLimit.js           |  93.48 |   93.48 |      129 |         0 |          9 |        0 |        0 |
+ policies                |  99.25 |   99.25 |      133 |         0 |          1 |        0 |        0 |
+  membership.js          | 100.00 |  100.00 |       39 |         0 |          0 |        0 |        0 |
+  ownership.js           | 100.00 |  100.00 |       46 |         0 |          0 |        0 |        0 |
+  references.js          |  97.96 |   97.96 |       48 |         0 |          1 |        0 |        0 |
+ services                |  89.31 |   89.31 |      234 |         0 |         28 |        0 |        0 |
+  agentProposalView.js   | 100.00 |  100.00 |       38 |         0 |          0 |        0 |        0 |
+  authRecoveryService.js |  89.53 |   89.53 |       77 |         0 |          9 |        0 |        0 |
+  leadsService.js        |  84.11 |   84.11 |       90 |         0 |         17 |        0 |        0 |
+  outboxService.js       |  93.55 |   93.55 |       29 |         0 |          2 |        0 |        0 |
+ utils                   |  91.65 |   92.72 |      559 |         1 |         44 |        7 |        0 |
+  ssrf.js                |  90.93 |   92.15 |      480 |         1 |         41 |        7 |        0 |
+  webhookCrypto.js       |  96.34 |   96.34 |       79 |         0 |          3 |        0 |        0 |
+-------------------------|--------|---------|----------|-----------|------------|----------|----------|
+15:13:13 (42636) INFO JsonReporter Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/mutation.json
+15:13:13 (42636) INFO MutationTestReportHelper Final mutation score of 92.31 is greater than or equal to break threshold 90
+15:13:13 (42636) INFO HtmlReporter Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/index.html
+15:13:13 (42636) INFO MutationTestExecutor Done in 11 minutes and 29 seconds.
+exit 0

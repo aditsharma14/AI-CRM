@@ -1,4 +1,4 @@
-// Mutation testing (manual / weekly, never a CI gate): `npm run mutation` (all targets) or
+// Mutation testing (manual, and a weekly gate in weekly.yml: total and per-file floors; never a per-push gate): `npm run mutation` (all targets) or
 // `npm run mutation -- --mutate src/policies/ownership.js`. Incremental: the previous result is reused, so a rerun
 // tests only mutants whose code or tests changed. docs/testing.md has the scores and the accepted survivors.
 /** @type {import('@stryker-mutator/api/core').PartialStrykerOptions} */

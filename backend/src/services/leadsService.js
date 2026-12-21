@@ -20,7 +20,6 @@ export const crud = createCrudService(Lead, {
   populate: { path: 'companyId', select: 'name' },
   activityLabel: 'Lead',
   indexAs: 'lead',
-  parentOf: 'lead',
   // A new or edited lead is scored again a little later (debounced); a deleted one has nothing to score.
   onChange: async (orgId, before, after, session) => {
     // A converted lead stays converted: it has a deal. Thrown inside the write's transaction, so nothing is saved.
