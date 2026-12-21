@@ -1,0 +1,114 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+ ❯ tests/revocation-reload.test.js (7 tests | 7 failed) 1387ms
+   ❯ a revocation noted while a reload is reading (2)
+     × is still refused when the read lands without it 15ms
+     × keeps the role a demoted member was given, not just the fact 2ms
+   ❯ a reload that hangs or fails (5)
+     × a hung read is given up after the timeout and the last set is kept 1ms
+     × a rejected read keeps the last set too 1ms
+     × a request is answered while the read hangs, instead of waiting for it 1ms
+     × a request is answered when the read fails (fail open) 430ms
+     × the read carries a server-side time limit 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/revocation-reload.test.js > a revocation noted while a reload is reading > is still refused when the read lands without it
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/revocation-reload.test.js:40:33
+     38|     release()
+     39|     await reading
+     40|     expect(await isRevoked(ID)).toBe(true)
+       |                                 ^
+     41|   })
+     42|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  tests/revocation-reload.test.js > a revocation noted while a reload is reading > is still refused when the read lands without it
+ FAIL  tests/revocation-reload.test.js > a revocation noted while a reload is reading > keeps the role a demoted member was given, not just the fact
+ FAIL  tests/revocation-reload.test.js > a reload that hangs or fails > a hung read is given up after the timeout and the last set is kept
+ FAIL  tests/revocation-reload.test.js > a reload that hangs or fails > a rejected read keeps the last set too
+ FAIL  tests/revocation-reload.test.js > a reload that hangs or fails > a request is answered while the read hangs, instead of waiting for it
+ FAIL  tests/revocation-reload.test.js > a reload that hangs or fails > a request is answered when the read fails (fail open)
+ FAIL  tests/revocation-reload.test.js > a reload that hangs or fails > the read carries a server-side time limit
+TypeError: Cannot set properties of undefined (setting 'reloadTimeoutMs')
+ ❯ tests/revocation-reload.test.js:26:36
+     24| afterEach(() => {
+     25|   vi.restoreAllMocks()
+     26|   revocationTuning.reloadTimeoutMs = 1000
+       |                                    ^
+     27| })
+     28|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  tests/revocation-reload.test.js > a revocation noted while a reload is reading > keeps the role a demoted member was given, not just the fact
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/revocation-reload.test.js:53:42
+     51|     release()
+     52|     await reading
+     53|     expect(await isRevoked(ID, 'admin')).toBe(true)
+       |                                          ^
+     54|     expect(await isRevoked(ID, 'member')).toBe(false)
+     55|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  tests/revocation-reload.test.js > a reload that hangs or fails > a hung read is given up after the timeout and the last set is kept
+TypeError: Cannot set properties of undefined (setting 'reloadTimeoutMs')
+ ❯ tests/revocation-reload.test.js:60:38
+     58| describe('a reload that hangs or fails', () => {
+     59|   it('a hung read is given up after the timeout and the last set is ke…
+     60|     revocationTuning.reloadTimeoutMs = 50
+       |                                      ^
+     61|     noteRevoked(ID) // the last set
+     62|     vi.spyOn(RevokedUser, 'find').mockReturnValue(fakeFind(() => new P…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  tests/revocation-reload.test.js > a reload that hangs or fails > a request is answered while the read hangs, instead of waiting for it
+TypeError: Cannot set properties of undefined (setting 'reloadTimeoutMs')
+ ❯ tests/revocation-reload.test.js:76:38
+     74|
+     75|   it('a request is answered while the read hangs, instead of waiting f…
+     76|     revocationTuning.reloadTimeoutMs = 50
+       |                                      ^
+     77|     const { tokens } = await seedOrg('Hung revocation')
+     78|     vi.spyOn(RevokedUser, 'find').mockReturnValue(fakeFind(() => new P…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  tests/revocation-reload.test.js > a reload that hangs or fails > the read carries a server-side time limit
+TypeError: Cannot read properties of undefined (reading 'reloadTimeoutMs')
+ ❯ tests/revocation-reload.test.js:104:45
+    102|     })
+    103|     await isRevoked('x')
+    104|     expect(calls).toEqual([revocationTuning.reloadTimeoutMs])
+       |                                             ^
+    105|   })
+    106| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  7 failed (7)
+   Start at  18:49:40
+   Duration  3.90s (tests 38%, import 25%, setup 24%, transform 13%)
+

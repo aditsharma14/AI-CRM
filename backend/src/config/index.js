@@ -282,10 +282,19 @@ if (env.aiEnabled) {
 // Fail at boot, not at the first email, when the mail settings are wrong (docs/adr/0035).
 assertEmailReadyForProduction(process.env, env)
 
+/**
+ * How the client treats a database that is slow or hung rather than gone (audit N4-02): a read or write that gets no answer
+ * fails after `socketTimeoutMS`, and the retry the driver makes opens a connection that must answer within `connectTimeoutMS`
+ * (with the defaults the first request waited 45 s); the server stops a query after `maxTimeMS`, a second before the socket gives up.
+ */
+export const mongoClientOptions = { serverSelectionTimeoutMS: 3000, connectTimeoutMS: 3000, socketTimeoutMS: 5000 }
+export const QUERY_MAX_TIME_MS = 4000
+
 export async function connectDB() {
   mongoose.set('strictQuery', true)
   // Fail fast when the database is gone (drilled 2026-12-20): the defaults waited 10 s to fail a write and a read never answered.
   mongoose.set('bufferTimeoutMS', 3000)
-  await mongoose.connect(env.mongoUri, { serverSelectionTimeoutMS: 3000 })
+  mongoose.set('maxTimeMS', QUERY_MAX_TIME_MS)
+  await mongoose.connect(env.mongoUri, mongoClientOptions)
   return mongoose.connection
 }
