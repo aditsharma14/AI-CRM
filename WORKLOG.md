@@ -1300,3 +1300,17 @@ change has no new test (the existing config tests cover parsing). The bench scri
 **Verified:** manual `workflow_dispatch` run 50628307133: the skip step succeeded and every later step was skipped (the key-present path was not run: the repo has no key). Stryker (`docs/evidence/mutation/round1-r16-scores.txt`): `agentProposalView.js` 100, `authRecoveryService.js` 89.53, `leadsService.js` 84.91; total over all targets 92.00.
 
 **Honest limits:** two files stay under 90 (floors at their measured scores; reasons in `docs/testing.md`); the key-present Groq path is untested.
+
+---
+
+## 2026-12-21 · Audit round 2: R2-01 to R2-09 and the suspected items
+
+**Goal:** fix every finding of `docs/evidence/final/audit/round-2.md`, test first, then stop (round 3 is run by the owner).
+
+**Changed:** one row per finding in `docs/evidence/final/audit/round-2-fixes.md`. S2: a delete removes notes and linked activities (backfill script), a removed member is refused at once ([ADR 0036](docs/adr/0036-removing-a-member-revokes-their-token-at-once-and-the-trail-keeps-their-name.md)), every admin action is audited in its transaction, stale known-issues entries and a `docs:check` rule against open-and-resolved items. S3/S4: closes-change refused on a stage with deals, the `/api` and mail limiters count IPv6 by /64, mutation floors and the weekly job as a gate, workflow images pinned by digest and the tools archive checksummed, a clean api image, CLAUDE.md rule 5. Suspected: SSRF local-use NAT64 and SIIT prefixes, the import worker refuses a job whose user is gone or cannot write, the email pre-registration case documented in known-issues.
+
+**Verified:** backend 109 files, 1833 passed 2 skipped (1835 in CI); frontend 1091; e2e 52; pytest 321 passed 1 skipped; lint, typecheck, format, docs, size, any (32), and the node CI scripts green. CI, Security and Pages green on the last commit; weekly run 50781389075 green (mutation 92.02, floors pass).
+
+**Honest limits:** the first push turned CI red (leads floor test) and the first weekly run failed on its floors step: leads scored 83.18 in CI against 84.1 locally; fixed forward, then the next weekly run passed. The `src/services` line coverage is 98.65, exactly at its gate. The email pre-registration case is documented, not fixed. No local Docker: the api-image check ran only in CI.
+
+**Next:** the owner runs audit round 3 (`docs/quality/audit-prompt.md`, N = 3).

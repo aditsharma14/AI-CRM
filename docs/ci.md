@@ -149,8 +149,8 @@ The README shows two static shields.io badges for `src/services`: **line** cover
 numbers live; other docs link here instead of repeating them.
 
 **Source of the current badges:** the `backend` job's coverage table (the `services` row) in
-[CI run 50543346169](https://github.com/aditsharma14/AI-CRM/actions/runs/50543346169), on `main` at the audit round 1 follow-ups
-(2026-12-19); the table is saved in [ci-backend-coverage-50543346169.txt](evidence/final/audit/ci-backend-coverage-50543346169.txt).
+[CI run 50781373243](https://github.com/aditsharma14/AI-CRM/actions/runs/50781373243), on `main` at the audit round 2 fixes
+(2026-12-21); the table is saved in [ci-backend-coverage-50781373243.txt](evidence/final/audit/ci-backend-coverage-50781373243.txt).
 `npm run badges:test` (the `repo` job) fails when the README's two numbers differ from the services row of the newest
 `ci-backend-coverage-<run id>.txt` in that folder, or when this section does not link that run. To update: save the `services` row from the
 latest `main` run's backend log as a new file there, change both badges and the run link in one docs commit. They aren't live because a

@@ -20,3 +20,9 @@ One line per finding: finding → commit subject → test → evidence. Findings
 ## Gates before the push (0bf5cfc)
 
 backend 109 files, 1833 passed, 2 skipped; frontend 1091 passed; e2e 52 passed; AI pytest 321 passed, 1 skipped; lint, typecheck, format:check, docs:check, size:check, any:check (32 in 19 files), docs:test, supply:test, mutation:floors:test and badges:test all green. The `ai-jobs.test.js` slowdown seen in one earlier run under load did not recur.
+
+## Runs on the CI side
+
+- First push `0bf5cfc`: Security and Pages green; CI red, the `repo` job (`check-mutation-floors.test.mjs` pins leads at 84.9 or more and I had set 84.1). Fixed forward in `9e2c4c2`.
+- `9e2c4c2`: CI run [50781373243](https://github.com/aditsharma14/AI-CRM/actions/runs/50781373243), Security [50781373050](https://github.com/aditsharma14/AI-CRM/actions/runs/50781373050) and Pages [50781372679](https://github.com/aditsharma14/AI-CRM/actions/runs/50781372679) all green, including the `docker` job (api image check, pinned workflow images) and `repo`. Backend 1835 passed, 1 skipped under coverage; `src/services` lines 98.65 (gate 98.65), branches 88.66, saved as [ci-backend-coverage-50781373243.txt](ci-backend-coverage-50781373243.txt) for the README badges.
+- Weekly runs: [50775845103](https://github.com/aditsharma14/AI-CRM/actions/runs/50775845103) on `0bf5cfc` failed in `npm run mutation:floors` (leads 83.18 in CI against a floor of 84.1: the first run of that step, so it was a real finding about local versus CI scores). [50781389075](https://github.com/aditsharma14/AI-CRM/actions/runs/50781389075) on `9e2c4c2`: success; groq-evals (skipped cleanly, no key), backup-roundtrip and mutation green, total 92.02, `npm run mutation:floors` passed.
