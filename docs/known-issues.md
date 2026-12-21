@@ -17,6 +17,7 @@ plus a record of what has been resolved. Newest resolutions first.
   drifts 60–110% between runs, so the sampled result is within noise, not proven free. Tracing stays off unless
   `OTEL_ENABLED=true`. A full-sampling run for debugging is one env var away; `OTEL_NODE_DISABLED_INSTRUMENTATIONS=http` drops
   the root spans and incoming trace context (Express and MongoDB spans remain).
+- **A removed member's token works for up to 5 seconds on a replica other than the one that removed them** (audit R2-02, [ADR 0036](adr/0036-removing-a-member-revokes-their-token-at-once-and-the-trail-keeps-their-name.md)): each process reloads the revocation set every 5 seconds. The process that handled the removal refuses the token at once. Role changes and password resets still wait for the token to expire.
 - **After a password reset, a tab that is already open keeps working for up to 15 minutes.** The reset revokes every
   refresh token, but an access token already in a tab's memory stays valid until it expires (same as role changes, §5).
   The next refresh or reload signs the tab out (the e2e checks this).

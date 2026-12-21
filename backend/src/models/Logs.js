@@ -11,6 +11,8 @@ const logSchema = new Schema(
   {
     orgId: { type: Schema.Types.ObjectId, ref: 'Organization', required: true, index: true },
     userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    // The author's name, written when the user is removed, so the trail still says who did it (audit R2-02, ADR 0036).
+    userName: { type: String },
     entityType: { type: String, enum: ['lead', 'contact', 'company', 'deal', 'activity', 'note', 'webhook'] },
     entityId: { type: Schema.Types.ObjectId },
     message: { type: String, required: true },

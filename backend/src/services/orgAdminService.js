@@ -3,6 +3,7 @@
 import crypto from 'node:crypto'
 
 import { env } from '../config/index.js'
+import { ActivityLog } from '../models/Logs.js'
 import Organization from '../models/Organization.js'
 import User from '../models/User.js'
 import { assertCanAssign, assertNotSelf, manageableRoles, memberMissOrForbidden } from '../policies/membership.js'
@@ -10,6 +11,7 @@ import { assertReferencesInOrg, scopedPopulate } from '../policies/references.js
 import { badRequest, notFound } from '../utils/http.js'
 import { hashToken } from '../utils/tokens.js'
 import { sendInvite } from './authEmailService.js'
+import { noteRevoked, revoke } from './revocationService.js'
 
 /** @typedef {import('../types/index.js').Role} Role */
 /** @typedef {import('../types/index.js').AuthUser} AuthUser */
@@ -128,9 +130,24 @@ export async function updateMemberRole(actor, userId, role) {
  */
 export async function removeMember(actor, userId) {
   assertNotSelf(actor, userId, 'remove yourself')
-  const user = await User.findOneAndDelete({ _id: userId, orgId: actor.orgId, role: { $in: manageableRoles(actor) } })
+  const user = await User.db.transaction(async (session) => {
+    const removed = await User.findOneAndDelete(
+      { _id: userId, orgId: actor.orgId, role: { $in: manageableRoles(actor) } },
+      { session },
+    )
+    if (!removed) return null
+    // Their audit entries keep their name, and their tokens stop working now (audit R2-02, ADR 0036).
+    await ActivityLog.updateMany(
+      { orgId: actor.orgId, userId: removed._id },
+      { $set: { userName: removed.name } },
+      { session },
+    )
+    await revoke(removed._id, actor.orgId, { session })
+    return removed
+  })
   if (!user)
     throw await memberMissOrForbidden(User, actor, userId, 'Member not found, or you tried to remove the org owner.')
+  noteRevoked(user._id)
 }
 
 // ---- Teams ----

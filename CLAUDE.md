@@ -180,7 +180,7 @@ decides *which records*. It is enforced in services, never routes, and mirrored 
   its attempt back on the other two. Unknown emails are counted and answered like known ones (same 401 message), and cost
   one bcrypt compare against a fixed dummy hash. Passwords are hashed with the native `bcrypt` package (cost 10), not
   `bcryptjs`: [bench/login-hashers.md](bench/login-hashers.md).
-  Role changes take effect when the access token expires. Passwords:
+  Role changes take effect when the access token expires. **A removed member is refused at once**: removal writes a `RevokedUser` row (TTL = the access-token TTL) in its transaction and `auth` checks a set cached in process (reloaded every 5 s, so at most 5 s on another replica; [ADR 0036](docs/adr/0036-removing-a-member-revokes-their-token-at-once-and-the-trail-keeps-their-name.md)); their audit entries keep their name (`userName`, shown with `removed: true`). Passwords:
   one rule, `password` in [validators.js](backend/src/utils/validators.js) (8+ characters, not only whitespace, ≤ 72 UTF-8 bytes), mirrored by [password.js](frontend/src/lib/password.js).
 
 ## 6. Running locally

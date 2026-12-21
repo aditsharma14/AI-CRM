@@ -64,5 +64,10 @@ export async function markAllRead(actor) {
 export async function activityLog(actor, query) {
   const plan = buildListQuery(query)
   plan.filter.orgId = actor.orgId
-  return paginate(ActivityLog, plan, scopedPopulate({ path: 'userId', select: 'name' }, actor.orgId))
+  const page = await paginate(ActivityLog, plan, scopedPopulate({ path: 'userId', select: 'name' }, actor.orgId))
+  // A removed member no longer populates: the name stored at removal stands in, marked as removed (audit R2-02).
+  const items = page.items.map((e) =>
+    e.userId || !e.userName ? e : { ...e, userId: { name: e.userName, removed: true } },
+  )
+  return { ...page, items }
 }

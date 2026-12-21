@@ -3,6 +3,7 @@
 import jwt from 'jsonwebtoken'
 
 import { env } from '../config/index.js'
+import { isRevoked } from '../services/revocationService.js'
 import { tagOrg } from '../telemetry/tracing.js'
 import { unauthorized } from '../utils/http.js'
 import { ROLES } from '../utils/permissions.js'
@@ -14,14 +15,14 @@ export function auth(req, res, next) {
   if (!token) return next(unauthorized('Missing access token.'))
 
   try {
-    // No DB lookup — the whole point of a JWT is that this stays stateless
-    // and horizontally scalable.
+    // The token is checked without a database lookup: stateless and horizontally scalable. Only a removed member's id is
+    // looked up, in a set cached in process (below).
     const payload =
       /** @type {import('jsonwebtoken').JwtPayload & { orgId: string, role: import('../types/index.js').Role, demo?: boolean }} */ (
         jwt.verify(token, env.jwtAccessSecret)
       )
     // A token we signed always has all three. One that lacks a claim is refused: running it as a user with no org would
-    // leave every orgId-scoped query without its scope (CLAUDE.md §4).
+    // leave every orgId-scoped query without its scope (CLAUDE.md Â§4).
     const { sub, orgId, role } = payload
     if (typeof sub !== 'string' || !sub || typeof orgId !== 'string' || !orgId || !ROLES.includes(role)) {
       return next(unauthorized('Invalid or expired access token.'))
@@ -33,12 +34,15 @@ export function auth(req, res, next) {
       ...(payload.demo === true ? { demo: true } : {}),
     }
     tagOrg(orgId)
-    next()
   } catch {
-    next(unauthorized('Invalid or expired access token.'))
+    return next(unauthorized('Invalid or expired access token.'))
   }
+  // A removed member's token is refused at once (audit R2-02). The set is cached in process, so this is no lookup per
+  // request; if it cannot be read the request goes on (the token itself is still valid and signed).
+  isRevoked(actorOf(req).id)
+    .then((revoked) => next(revoked ? unauthorized('Invalid or expired access token.') : undefined))
+    .catch(() => next())
 }
-
 /**
  * The signed-in user of a request that went through `auth`. A route behind it always has one; a route that forgot the
  * middleware gets a 401 here and not a crash on `undefined.orgId`.
