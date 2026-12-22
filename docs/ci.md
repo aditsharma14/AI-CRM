@@ -86,7 +86,7 @@ advisories appear without a push. It is **not a required check yet**; it becomes
 **Fix first, suppress last.** A finding with a fixed version gets the fix (the images run `apk upgrade` or
 `apt-get upgrade` at build time; the runtime images carry no npm or pip). One with no fix goes in
 [.trivyignore](../.trivyignore) as `CVE-… exp:YYYY-MM-DD` with a reason above it; Trivy stops honoring it on that date,
-so the job fails again and someone looks. Nothing is suppressed today. `npm audit` and `pip-audit` have no expiry
+so the job fails again and someone looks. One finding is suppressed today: `CVE-2026-137940` in pillow 13.0.0 (no fixed version; a fastembed dependency the text-only AI service never uses), in `security.yml` with a review date of 2027-01-22. `npm audit` and `pip-audit` have no expiry
 syntax: if one is ever needed it goes in the workflow with a dated comment.
 
 The `docker` job runs with `COMPOSE_FILE=docker-compose.yml` (no dev override), waits for every service to be healthy,
