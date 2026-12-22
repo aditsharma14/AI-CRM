@@ -1,0 +1,21 @@
+# Weekly mutation run 51010212514 (commit b06bf85, after the round 5 fixes), 2026-12-22: the all-targets table from the job log; mutation:floors printed "every mutation floor is met".
+File                     |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+-------------------------|--------|---------|----------|-----------|------------|----------|----------|
+All files                |  92.90 |   93.49 |     1190 |         1 |         83 |        8 |        0 |
+ middleware              |  90.87 |   91.30 |      189 |         0 |         18 |        1 |        0 |
+  idempotency.js         |  93.85 |   93.85 |       61 |         0 |          4 |        0 |        0 |
+  rateLimit.js           |  89.51 |   90.14 |      128 |         0 |         14 |        1 |        0 |
+ policies                |  97.87 |   97.87 |      138 |         0 |          3 |        0 |        0 |
+  membership.js          | 100.00 |  100.00 |       39 |         0 |          0 |        0 |        0 |
+  ownership.js           | 100.00 |  100.00 |       46 |         0 |          0 |        0 |        0 |
+  references.js          |  94.64 |   94.64 |       53 |         0 |          3 |        0 |        0 |
+ services                |  90.33 |   90.33 |      243 |         0 |         26 |        0 |        0 |
+  agentProposalView.js   | 100.00 |  100.00 |       38 |         0 |          0 |        0 |        0 |
+  authRecoveryService.js |  90.11 |   90.11 |       82 |         0 |          9 |        0 |        0 |
+  leadsService.js        |  86.24 |   86.24 |       94 |         0 |         15 |        0 |        0 |
+  outboxService.js       |  93.55 |   93.55 |       29 |         0 |          2 |        0 |        0 |
+ utils                   |  93.52 |   94.52 |      620 |         1 |         36 |        7 |        0 |
+  ssrf.js                |  93.42 |   94.71 |      482 |         1 |         27 |        7 |        0 |
+  ssrfHost.js            |  90.77 |   90.77 |       59 |         0 |          6 |        0 |        0 |
+  webhookCrypto.js       |  96.34 |   96.34 |       79 |         0 |          3 |        0 |        0 |
+-------------------------|--------|---------|----------|-----------|------------|----------|----------|

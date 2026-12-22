@@ -103,6 +103,8 @@ What each round changed, in one line: round 1 closed the agent contract, lead co
 orphaned notes, a removed member's live token and unlogged admin actions; rounds 3 and 4 closed the removed member's invites and
 webhooks, the hung MongoDB, container hardening and the convert-versus-delete race. What stays open as a limit is in [known-issues.md](../known-issues.md).
 
+The weekly mutation run after the round 5 fixes ([51010212514](https://github.com/aditsharma14/AI-CRM/actions/runs/51010212514), commit b06bf85) passed its floors step (`every mutation floor is met`): **92.90** overall, `leadsService.js` 86.24 (floor 85), `authRecoveryService.js` 90.11, `ssrf.js` 93.42, `ssrfHost.js` 90.77, `membership.js` 100 ([table](../evidence/mutation/weekly-51010212514-all-targets.txt)). No floor was lowered. `webhookService.js` and `actorStanding.js` are not mutation targets.
+
 ## What is still not proven
 
 - **Real users.** Nobody but the author has used it. There is no traffic, no real data, and no feedback on whether the screens suit a sales team.

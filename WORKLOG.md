@@ -1408,3 +1408,5 @@ Security and Pages green on the final commit. There is no round 6.
 
 **Honest limits:** the nginx change was not run locally (no Docker by rule); there is no audit of the round 5 fixes; Qdrant is still
 root in the base compose file.
+- The weekly mutation run after the fixes ([51010212514](https://github.com/aditsharma14/AI-CRM/actions/runs/51010212514)) passed its floors: 92.90 overall, leads 86.24, [table](docs/evidence/mutation/weekly-51010212514-all-targets.txt).
+- The observability smoke failed once on the round 5 docs commit (it counted 5 of 400 sampled traces before they had all flushed); it now counts until the number stops changing, same bounds. CI, Security and Pages on 85da53d: success.
