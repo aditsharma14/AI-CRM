@@ -168,6 +168,25 @@ describe('MongoDB unavailable', () => {
     expect(res.headers['retry-after']).toBe('5')
     expect(JSON.stringify(res.body)).not.toContain('27017')
   })
+  // Audit N5-08: with the database hung, requests in flight when the driver's monitor times out get a pool error, which has
+  // a name of its own; 20 of 30 requests were a 500 in the round 5 run.
+  it.each(['PoolClearedOnNetworkError', 'PoolClearedError', 'PoolClosedError', 'WaitQueueTimeoutError'])(
+    'the driver pool error %s -> 503 SERVICE_UNAVAILABLE with Retry-After (audit N5-08)',
+    async (name) => {
+      const err = Object.assign(new Error('Connection to mongo:27017 interrupted due to server monitor timeout'), {
+        name,
+      })
+      const res = await request(appThrowing(err)).get('/boom')
+      expectError(res, 503, 'SERVICE_UNAVAILABLE')
+      expect(res.headers['retry-after']).toBe('5')
+    },
+  )
+  it('a real driver network error subclass (whatever its name) -> 503 (audit N5-08)', async () => {
+    const { default: mongoose } = await import('mongoose')
+    class SomeFutureNetworkError extends mongoose.mongo.MongoNetworkError {}
+    const res = await request(appThrowing(new SomeFutureNetworkError('socket closed'))).get('/boom')
+    expectError(res, 503, 'SERVICE_UNAVAILABLE')
+  })
   it('a buffering timeout (the connection is down and the query waited) -> 503 too', async () => {
     const err = new Error('Operation `leads.find()` buffering timed out after 3000ms')
     const res = await request(appThrowing(err)).get('/boom')

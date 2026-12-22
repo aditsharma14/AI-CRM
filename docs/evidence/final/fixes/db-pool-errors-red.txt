@@ -1,0 +1,45 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+(node:20280) [MONGOOSE] Warning: Mongoose: `Document.prototype.validateSync()` is deprecated and will be removed in Mongoose 10. Use `Document.prototype.validate()` instead.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20280) [MONGOOSE] Warning: Mongoose: `Document.prototype.validateSync()` is deprecated and will be removed in Mongoose 10. Use `Document.prototype.validate()` instead.
+(node:20280) [MONGOOSE] Warning: Mongoose: `Document.prototype.validateSync()` is deprecated and will be removed in Mongoose 10. Use `Document.prototype.validate()` instead.
+ ❯ tests/error-contract.test.js (28 tests | 4 failed) 1974ms
+   ❯ MongoDB unavailable (11)
+     × the driver pool error PoolClearedOnNetworkError -> 503 SERVICE_UNAVAILABLE with Retry-After (audit N5-08) 21ms
+     × the driver pool error PoolClearedError -> 503 SERVICE_UNAVAILABLE with Retry-After (audit N5-08) 10ms
+     × the driver pool error PoolClosedError -> 503 SERVICE_UNAVAILABLE with Retry-After (audit N5-08) 8ms
+     × the driver pool error WaitQueueTimeoutError -> 503 SERVICE_UNAVAILABLE with Retry-After (audit N5-08) 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/error-contract.test.js > MongoDB unavailable > the driver pool error PoolClearedOnNetworkError -> 503 SERVICE_UNAVAILABLE with Retry-After (audit N5-08)
+ FAIL  tests/error-contract.test.js > MongoDB unavailable > the driver pool error PoolClearedError -> 503 SERVICE_UNAVAILABLE with Retry-After (audit N5-08)
+ FAIL  tests/error-contract.test.js > MongoDB unavailable > the driver pool error PoolClosedError -> 503 SERVICE_UNAVAILABLE with Retry-After (audit N5-08)
+ FAIL  tests/error-contract.test.js > MongoDB unavailable > the driver pool error WaitQueueTimeoutError -> 503 SERVICE_UNAVAILABLE with Retry-After (audit N5-08)
+AssertionError: expected 500 to be 503 // Object.is equality
+
+- Expected
++ Received
+
+- 503
++ 500
+
+ ❯ expectError tests/error-contract.test.js:14:22
+     12| /** The envelope's error branch with this status and code. */
+     13| const expectError = (res, status, code) => {
+     14|   expect(res.status).toBe(status)
+       |                      ^
+     15|   expect(res.headers['content-type']).toMatch(/application\/json/)
+     16|   expect(res.body).toMatchObject({ success: false, data: null, error: …
+ ❯ tests/error-contract.test.js:180:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 24 passed (28)
+   Start at  12:42:00
+   Duration  5.28s (tests 39%, import 25%, setup 22%, transform 13%)
+

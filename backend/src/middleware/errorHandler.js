@@ -1,5 +1,7 @@
 // @ts-check
 // The only place that writes an error response: maps every error to the envelope's error branch.
+import mongoose from 'mongoose'
+
 import { logger } from '../config/logger.js'
 import { AppError, notFound, zodIssuesMessage } from '../utils/http.js'
 
@@ -38,6 +40,11 @@ const DB_UNAVAILABLE_NAMES = new Set([
   'MongoServerSelectionError',
   'MongoNetworkError',
   'MongoNetworkTimeoutError',
+  // The driver's pool errors, raised for requests in flight when its monitor times out on a hung server (audit N5-08).
+  'PoolClearedOnNetworkError',
+  'PoolClearedError',
+  'PoolClosedError',
+  'WaitQueueTimeoutError',
 ])
 
 /**
@@ -47,6 +54,7 @@ const DB_UNAVAILABLE_NAMES = new Set([
  */
 function isDatabaseUnavailable(err) {
   if (DB_UNAVAILABLE_NAMES.has(String(err.name))) return true
+  if (err instanceof mongoose.mongo.MongoNetworkError) return true
   return /buffering timed out/.test(String(err.message))
 }
 
