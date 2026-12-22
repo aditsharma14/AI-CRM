@@ -377,7 +377,7 @@ describe('threads', () => {
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Renewals' })).toBeNull())
     await waitFor(() => expect(deleted).toBe('t2'))
     expect(screen.getByRole('button', { name: 'Acme status' })).toBeInTheDocument()
-  })
+  }, 20_000)
 
   it('a failed delete puts the thread back', async () => {
     serve({ threads: THREADS })

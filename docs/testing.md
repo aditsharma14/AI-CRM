@@ -172,3 +172,9 @@ cd backend && npm run mutation                    # manual; minutes
 node scripts/fuzz/schemathesis.mjs                # manual; needs the nimbus-bench database and Schemathesis
 node scripts/chaos/drill.mjs worker-down          # manual; also ai-down, webhook-hang
 ```
+
+**The suites assume an idle machine.** Run beside a compose stack, a build or a load probe, six tests missed their budgets in the
+round 5 audit (one backend test at 30 s, five frontend tests at 5 s) and passed alone; the five frontend tests and the
+backend one (`email-verification.test.js`, "sends a new link, once a minute…") now carry a longer per-test timeout. Two more
+files timed at 171 s and 1,055 s while the machine itself stalled; if a test fails with a timeout, rerun that file alone before
+looking for a bug ([audit round 5](evidence/final/audit/round-5.md), N5-04).

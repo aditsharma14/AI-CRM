@@ -204,7 +204,7 @@ describe('resending the link', () => {
     expect(second).not.toBe(first)
     expect((await request(app).post('/api/v1/auth/verify-email').send({ token: first })).status).toBe(400)
     expect((await request(app).post('/api/v1/auth/verify-email').send({ token: second })).status).toBe(200)
-  })
+  }, 90_000)
 
   it('parallel requests send one mail', async () => {
     const email = address()

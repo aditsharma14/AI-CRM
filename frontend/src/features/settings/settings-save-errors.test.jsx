@@ -114,7 +114,7 @@ describe.each(FAILURES)('Settings when the API answers %i', (status, code, messa
     expect(await screen.findByRole('alert')).toHaveTextContent(shown)
     expect(form.getByLabelText('Subject')).toHaveValue('Checking in')
     expect(screen.queryByText('Follow-up', { selector: 'p' })).toBeNull()
-  })
+  }, 20_000)
 
   it('Pipeline → delete template: shows the error and the template stays', async () => {
     server.use(http.delete(`${API}/org/email-templates/:id`, () => fail(status, code, message)))
@@ -124,7 +124,7 @@ describe.each(FAILURES)('Settings when the API answers %i', (status, code, messa
 
     expect(await screen.findByRole('alert')).toHaveTextContent(shown)
     expect(screen.getByText('Welcome')).toBeInTheDocument()
-  })
+  }, 20_000)
 })
 
 describe('Profile → change password', () => {

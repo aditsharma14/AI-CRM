@@ -119,7 +119,7 @@ describe.each(PAGES)('$name', (spec) => {
 
       expect(await dialog.findByRole('alert')).toHaveTextContent(shown)
       expect(dialog.getByLabelText(spec.label)).toHaveValue('Brand new')
-    })
+    }, 20_000)
 
     it('delete: shows the error on the page and the record stays', async () => {
       server.use(http.delete(`${resource}/:id`, () => fail(status, code, serverMessage)))

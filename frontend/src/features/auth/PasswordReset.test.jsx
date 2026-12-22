@@ -198,7 +198,7 @@ describe('Reset password: the form', () => {
 
     await user.click(toggle)
     expect(screen.getByLabelText('New password')).toHaveAttribute('type', 'password')
-  })
+  }, 20_000)
 
   it('the rule is described on the password field', async () => {
     openResetLink()
