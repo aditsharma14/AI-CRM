@@ -6,10 +6,11 @@ import express from 'express'
 import fc from 'fast-check'
 import mongoose from 'mongoose'
 import request from 'supertest'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 
 import { errorHandler } from '../../src/middleware/errorHandler.js'
 import { idempotent } from '../../src/middleware/idempotency.js'
+import IdempotencyRecord from '../../src/models/IdempotencyRecord.js'
 import { apiResponse, asyncHandler } from '../../src/utils/http.js'
 
 const userId = String(new mongoose.Types.ObjectId())
@@ -39,6 +40,10 @@ function counting() {
 }
 
 describe('idempotency under parallel requests', () => {
+  // The claim is one insert under a unique index: without the index built, two parallel requests both win it (a CI run on a
+  // cold database ran the handler twice). tests/idempotency.test.js waits for the index in the same way.
+  beforeAll(() => IdempotencyRecord.syncIndexes())
+
   it('runs the handler once and answers every request with that answer or a retryable 409', async () => {
     await fc.assert(
       fc.asyncProperty(fc.integer({ min: 2, max: 8 }), fc.json(), async (parallel, extra) => {
