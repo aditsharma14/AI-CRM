@@ -55,7 +55,17 @@ slow_id=$(echo "$probe" | jq -r .slowTraceId)
 tail_traces() { docker compose exec -T jaeger wget -qO- "http://localhost:16686/api/traces?service=tail-smoke&limit=1000"; }
 has_kept() { tail_traces | jq -e --arg e "$error_id" --arg s "$slow_id" '[.data[].traceID] | (index($e) != null and index($s) != null)' >/dev/null; }
 retry 60 "the error trace and the slow trace were both kept" has_kept
-kept=$(tail_traces | jq '[.data[] | select(.spans[0].operationName == "probe quick")] | length')
+# The error and slow traces can be kept before the ordinary ones have all been flushed (a CI run counted 5 of 400 that way),
+# so count again until the number has stopped changing for three reads in a row. The bounds below are unchanged.
+count_kept() { tail_traces | jq '[.data[] | select(.spans[0].operationName == "probe quick")] | length'; }
+kept=$(count_kept)
+same=0
+for _ in $(seq 1 40); do
+  sleep 1
+  now=$(count_kept)
+  if [ "$now" = "$kept" ]; then same=$((same + 1)); else same=0; kept=$now; fi
+  [ "$same" -ge 3 ] && break
+done
 echo "quick traces kept: $kept of 400 (expected about 40)"
 # Binomial(400, 0.1): mean 40, sd 6. The bounds are 4 sd away, so a healthy sampler fails this about 1 run in 50,000.
 [ "$kept" -ge 15 ] && [ "$kept" -le 70 ] || { echo "the 10% policy kept $kept of 400"; exit 1; }
