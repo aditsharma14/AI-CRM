@@ -73,6 +73,16 @@ proxied=$(curl -sS "$CLIENT/api/v1/nope" | jq -r '.error.code')
 echo "GET $CLIENT/api/v1/nope -> $proxied"
 [ "$proxied" = "NOT_FOUND" ] || { echo "expected the API's NOT_FOUND envelope through nginx"; exit 1; }
 
+echo "== nginx's own refusals are the API's envelope, /ready is the API's, the shell is not sniffed (audit N5-05, N5-09, N5-10)"
+big=$(head -c 12000 /dev/zero | tr '\0' a)
+refused=$(curl -sS -H "X-Big: $big" "$CLIENT/api/v1/health" | jq -r '.error.code')
+[ "$refused" = "BAD_REQUEST" ] || { echo "expected the BAD_REQUEST envelope for an oversized header, got '$refused'"; exit 1; }
+ready=$(curl -sS "$CLIENT/ready" | jq -r '.data.status')
+[ "$ready" = "ready" ] || { echo "expected the API's readiness through nginx, got '$ready'"; exit 1; }
+nosniff=$(curl -sSI "$CLIENT/" | tr -d '\r' | grep -ic '^x-content-type-options: nosniff' || true)
+refpol=$(curl -sSI "$CLIENT/" | tr -d '\r' | grep -ic '^referrer-policy: no-referrer' || true)
+[ "$nosniff" -ge 1 ] && [ "$refpol" -ge 1 ] || { echo "the SPA shell lacks nosniff or Referrer-Policy"; exit 1; }
+
 json() { curl -fsS -H 'content-type: application/json' "$@"; }
 
 echo "== register an org"

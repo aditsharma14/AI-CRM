@@ -1,0 +1,25 @@
+✔ every Dockerfile base image is pinned by digest, with its tag kept for Dependabot (7.2576ms)
+✔ every image in the compose files is pinned by digest (2.6612ms)
+✔ Dependabot watches the Docker files, so the pins do not go stale (1.5657ms)
+✔ ci.yml gives the token read access to contents by default, at the top level (1.5756ms)
+✔ the SSH deploy runs only for a push to this repository's main, or by hand (1.7101ms)
+✔ index.html has no inline script (the theme bootstrap is a file), so script-src needs no unsafe-inline (1.5731ms)
+✔ frontend/nginx.conf sends a CSP whose scripts are 'self' only (1.6628ms)
+✔ deploy/Caddyfile sends a CSP whose scripts are 'self' only (0.5597ms)
+✔ the Docker smoke checks that the client answers with the policy (1.5497ms)
+✔ AI/.dockerignore leaves out coverage data, Hypothesis examples, notebooks and every .env file (1.4443ms)
+✔ the CI docker job checks the built AI image for those files (1.3366ms)
+✔ weekly groq-evals: the no-key skip step runs from the repo root, because nothing is checked out yet (1.3445ms)
+✔ every image a workflow runs (docker run, container:) is pinned by digest, with the tag kept (audit R2-07) (9.3964ms)
+✔ a downloaded archive is checked against a SHA-256 before it is unpacked (audit R2-07) (6.6608ms)
+✔ the api image leaves out the mutation work dir, reports, tests, coverage and the tool configs (audit R2-08) (1.0691ms)
+✔ the CI docker job checks the built api image for those files (audit R2-08) (1.626ms)
+✔ nginx.conf: error pages are the JSON envelope, /ready is proxied, the shell has nosniff and a Referrer-Policy (1.8807ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 198.6395

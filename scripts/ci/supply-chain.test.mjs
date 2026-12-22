@@ -178,3 +178,14 @@ test('the CI docker job checks the built api image for those files (audit R2-08)
   for (const name of ['\\.stryker-tmp', 'reports', 'tests', 'coverage', 'stryker', 'vitest', 'eslint'])
     assert.ok(step.includes(name), `the api image check does not look for ${name}`)
 })
+
+// N5-05, N5-09, N5-10: nginx answers its own refusals in the envelope, reaches the API's /ready, and marks the shell.
+test('nginx.conf: error pages are the JSON envelope, /ready is proxied, the shell has nosniff and a Referrer-Policy', () => {
+  const conf = read('frontend/nginx.conf')
+  for (const code of [400, 414, 431]) assert.match(conf, new RegExp(`error_page\\s+${code}\\s+@`), `error_page ${code}`)
+  assert.match(conf, /return 400 '\{"success":false,"data":null,"error":\{"code":"BAD_REQUEST"/)
+  assert.match(conf, /return 431 '\{"success":false,"data":null,"error":\{"code":"HEADERS_TOO_LARGE"/)
+  assert.match(conf, /location = \/ready\s*\{\s*proxy_pass http:\/\/api:5000\/ready;/)
+  assert.match(conf, /add_header X-Content-Type-Options "nosniff" always;/)
+  assert.match(conf, /add_header Referrer-Policy "no-referrer" always;/)
+})

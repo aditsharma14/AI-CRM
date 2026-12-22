@@ -1,0 +1,45 @@
+✔ every Dockerfile base image is pinned by digest, with its tag kept for Dependabot (10.6622ms)
+✔ every image in the compose files is pinned by digest (1.9584ms)
+✔ Dependabot watches the Docker files, so the pins do not go stale (1.7448ms)
+✔ ci.yml gives the token read access to contents by default, at the top level (1.5688ms)
+✔ the SSH deploy runs only for a push to this repository's main, or by hand (1.8317ms)
+✔ index.html has no inline script (the theme bootstrap is a file), so script-src needs no unsafe-inline (1.73ms)
+✔ frontend/nginx.conf sends a CSP whose scripts are 'self' only (2.0079ms)
+✔ deploy/Caddyfile sends a CSP whose scripts are 'self' only (0.5418ms)
+✔ the Docker smoke checks that the client answers with the policy (1.7681ms)
+✔ AI/.dockerignore leaves out coverage data, Hypothesis examples, notebooks and every .env file (2.4478ms)
+✔ the CI docker job checks the built AI image for those files (1.7234ms)
+✔ weekly groq-evals: the no-key skip step runs from the repo root, because nothing is checked out yet (2.0326ms)
+✔ every image a workflow runs (docker run, container:) is pinned by digest, with the tag kept (audit R2-07) (10.9072ms)
+✔ a downloaded archive is checked against a SHA-256 before it is unpacked (audit R2-07) (7.5311ms)
+✔ the api image leaves out the mutation work dir, reports, tests, coverage and the tool configs (audit R2-08) (1.5061ms)
+✔ the CI docker job checks the built api image for those files (audit R2-08) (1.437ms)
+✖ nginx.conf: error pages are the JSON envelope, /ready is proxied, the shell has nosniff and a Referrer-Policy (2.7709ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 16
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 215.0127
+
+✖ failing tests:
+
+test at scripts\ci\supply-chain.test.mjs:183:1
+✖ nginx.conf: error pages are the JSON envelope, /ready is proxied, the shell has nosniff and a Referrer-Policy (2.7709ms)
+  AssertionError [ERR_ASSERTION]: error_page 400
+      at TestContext.<anonymous> (file:///C:/MyCode/AI-CRM/scripts/ci/supply-chain.test.mjs:185:46)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: `server {\n    listen 8080;\n    server_name _;\n    root /usr/share/nginx/html;\n    index index.html;\n\n    # No script runs unless it is a file of this origin: no inline script, no eval, nothing from another host. Styles allow\n    # inline because React and the drag-and-drop board set style attributes. The chat's event stream is same-origin, so\n    # connect-src 'self' covers it. Caddy sends the same policy in production (deploy/Caddyfile).\n    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;\n\n    # same-origin API — mirrors vite.config.js's dev proxy\n    location /api/ {\n        proxy_pass http://api:5000/api/;\n        proxy_set_header Host $host;\n        proxy_set_header X-Real-IP $remote_addr;\n        # The api trusts one hop (TRUST_PROXY=1), so it rate-limits per visitor rather than per nginx\n        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n    }\n\n    # The chat streams server-sent events: no buffering, and a read timeout longer than the AI's own (AI_TIMEOUT_MS).\n    location = /api/v1/ai/chat {\n        proxy_pass http://api:5000/api/v1/ai/chat;\n        proxy_set_header Host $host;\n        proxy_set_header X-Real-IP $remote_addr;\n        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n        proxy_http_version 1.1;\n        proxy_buffering off;\n        proxy_cache off;\n        proxy_read_timeout 150s;\n    }\n\n    # SPA fallback: unknown paths resolve to the client-side router\n    # Prometheus metrics live on ports of their own inside the compose network (backend, worker and ai: 9464, 9465, 9466);\n    # nothing here proxies to them, and the SPA fallback below must not answer /metrics with the app shell either.\n    location /metrics {\n        return 404;\n    }\n\n    location / {\n        try_files $uri /index.html;\n    }\n}\n`,
+    expected: /error_page\s+400\s+@/,
+    operator: 'match',
+    diff: 'simple'
+  }
