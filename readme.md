@@ -6,7 +6,7 @@
 [![Pages](https://github.com/aditsharma14/AI-CRM/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/aditsharma14/AI-CRM/actions/workflows/pages.yml)
 [![CI](https://github.com/aditsharma14/AI-CRM/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/aditsharma14/AI-CRM/actions/workflows/ci.yml)
 [![Line coverage: backend services](https://img.shields.io/badge/lines%20(services)-99.56%25-brightgreen)](docs/ci.md#coverage)
-[![Branch coverage: backend services](https://img.shields.io/badge/branches%20(services)-89.37%25-green)](docs/ci.md#coverage)
+[![Branch coverage: backend services](https://img.shields.io/badge/branches%20(services)-89.53%25-green)](docs/ci.md#coverage)
 
 A multi-tenant sales CRM: leads, contacts, companies, a deals pipeline, tasks, calendar, and org and role management,
 backed by an Express API. Everything runs at zero cost: no paid API anywhere.
@@ -38,7 +38,7 @@ backed by an Express API. Everything runs at zero cost: no paid API anywhere.
 - **No real users yet.** Nothing here has met traffic or data it did not generate itself.
 - **Model quality is measured on small, synthetic sets.** The agent picks the right tool in 0.655 of 29 cases on Groq's free model; the
   lead score is trained on a synthetic generator ([after.md](docs/quality/after.md#what-is-still-not-proven)).
-- **Audited four times** (round 3 was run by the session that had built the code, so it was not a fresh context; round 4 was); a fifth, fresh round is pending. The findings and fixes of
+- **Audited five times** (round 3 was run by the session that had built the code, so it was not a fresh context; the other four were). Round 5, the last, found one S1, two S2, two S3 and seven S4 and all of them are fixed or recorded; there is no round 6, so those fixes were not re-audited. The findings and fixes of
   each are in [docs/evidence/final/audit/](docs/evidence/final/audit/round-1.md).
 
 ## Quality at a glance

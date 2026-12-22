@@ -11,12 +11,12 @@ Phase 9 for the backend counts, all saved in [docs/evidence/final/phase9/](../ev
 
 | Measure | Before (2026-12-19) | After (2026-12-21) | Evidence |
 |---|---|---|---|
-| Backend tests | 86 files, 1560 passed, 2 skipped | 117 files, **1928 passed**, 2 skipped | [backend-coverage.txt](../evidence/final/phase9/backend-coverage.txt) |
+| Backend tests | 86 files, 1560 passed, 2 skipped | 118 files, **1936 passed**, 1 skipped (CI run [51007213284](https://github.com/aditsharma14/AI-CRM/actions/runs/51007213284), after the round 5 fixes; a local run on the same code counts 1935 and 2 skipped) | [ci-backend-coverage-51007213284.txt](../evidence/final/audit/ci-backend-coverage-51007213284.txt) |
 | Frontend tests | 75 files, 1017 passed | 80 files, **1091 passed** | [frontend-coverage.txt](../evidence/final/phase9/frontend-coverage.txt) |
 | AI tests (pytest) | 235 passed | **321 passed**, 1 skipped | [ai-pytest.txt](../evidence/final/phase9/ai-pytest.txt) |
 | End-to-end (Playwright) | 49 passed | **52 passed** | [e2e.txt](../evidence/final/phase9/e2e.txt) |
 | Backend coverage, all of `src` (statements / branches / functions / lines) | 97.15 / 89.8 / 98.51 / 99.28 | 97.66 / 90.56 / 98.64 / 99.45 (local) | [backend-coverage.txt](../evidence/final/phase9/backend-coverage.txt) |
-| Backend `src/services` coverage (CI gate: 98.65% lines) | 97.1 / 88.23 / 98.81 / 99.41 | **97.39 / 89.37 / 98.49 / 99.56** in CI run [50820929780](https://github.com/aditsharma14/AI-CRM/actions/runs/50820929780) (local: 97.47 / 89.5 / 98.49 / 99.56) | [ci-backend-coverage-50820929780.txt](../evidence/final/audit/ci-backend-coverage-50820929780.txt) |
+| Backend `src/services` coverage (CI gate: 98.65% lines) | 97.1 / 88.23 / 98.81 / 99.41 | **97.44 / 89.53 / 98.68 / 99.56** in CI run [51007213284](https://github.com/aditsharma14/AI-CRM/actions/runs/51007213284) (local: 97.47 / 89.5 / 98.49 / 99.56) | [ci-backend-coverage-50820929780.txt](../evidence/final/audit/ci-backend-coverage-50820929780.txt) |
 | Frontend coverage | 100% of 142 statements, but only `src/api` and `src/context` were measured | the whole of `src` except `src/demo`: 93.42 / 88.38 / 90.08 / 94.94 (statements / branches / functions / lines; gate 90 lines, 85 branches) | [frontend-coverage.txt](../evidence/final/phase9/frontend-coverage.txt) |
 | AI `app/` coverage | 94% | **98%** (1749 statements, 35 missed; gate 95%) | [ai-pytest.txt](../evidence/final/phase9/ai-pytest.txt) |
 | Mutation score, all targets | 86.42% (8 files, not gated) | **92.82%** (12 files, weekly gate at 90, per-file floors) | [weekly-50846932965-all-targets.txt](../evidence/mutation/weekly-50846932965-all-targets.txt) |
@@ -31,9 +31,9 @@ Phase 9 for the backend counts, all saved in [docs/evidence/final/phase9/](../ev
 | Drills on real processes or the compose stack | 3, on processes | **7** write-ups | [runbooks/drills/](../runbooks/drills/README.md) |
 | Email | none | verification, reset and invite by mail, proven on Mailpit | [smoke-mail-mailpit.txt](../evidence/mail/smoke-mail-mailpit.txt) |
 
-Caveats on the table. The backend count rose by 39 tests in Phase 9 (the mutation tests). The saved CI run counts 1890 passed and
-1 skipped where a local run counts 1889 and 2 skipped; the saved outputs do not say which test differs. The CI coverage row is one
-commit older than the local numbers; the badges in the [readme](../../readme.md) are that CI row.
+Caveats on the table. There is one backend count, 1936 passed and 1 skipped, from the CI run named in its row; a local run on the
+same code counts 1935 passed and 2 skipped (the saved outputs do not say which test differs). Earlier counts in this file's
+history (1889, 1890, 1928) belong to earlier commits. The coverage row and the README badges are the same CI row.
 
 ## Mutation
 
@@ -84,7 +84,7 @@ The Groq evals run weekly when a key is configured and skip cleanly without one.
 
 ## Audit history
 
-Four rounds, each by an auditor that tried to break the project and wrote every finding with a reproduction
+Five rounds, each by an auditor that tried to break the project and wrote every finding with a reproduction
 ([audit-prompt.md](audit-prompt.md)). Severity S0 is the worst. Reports and fix records are in [docs/evidence/final/audit/](../evidence/final/audit/round-1.md).
 
 | Round | Context | Findings | S0 | S1 | S2 | S3 | S4 | State |
@@ -93,11 +93,12 @@ Four rounds, each by an auditor that tried to break the project and wrote every 
 | 2 | fresh | 9 new, 1 reopened (R1-07), 3 suspected | 0 | 0 | 3 | 4 | 2 | all fixed ([round-2-fixes.md](../evidence/final/audit/round-2-fixes.md)) |
 | 3 | **not fresh**: run by the session that had built the code | 14 | 0 | 0 | 2 | 6 | 6 | all fixed ([round-3-4-fixes.md](../evidence/final/audit/round-3-4-fixes.md)) |
 | 4 | fresh, independent | 5 new | 0 | 0 | 1 | 2 | 2 | all fixed (same file) |
-| 5 | fresh | **pending** | | | | | | the owner runs it next |
+| 5 | fresh, independent (the last) | 12 new | 0 | 1 | 2 | 2 | 7 | S1, S2, S3 (tests) and the S4 doc items fixed; Qdrant's root user, the port, export and version-gap items recorded as known issues ([round-5-fixes.md](../evidence/final/audit/round-5-fixes.md)) |
 
-Counts are from the round reports; round 2's severity counts cover its nine new findings only. Round 4's verdicts, taken
-before its fixes: SDE-1 and SDE-2 yes; SDE-3 and senior not yet; AI engineer yes with a limit; founding engineer not yet.
-The fixes since change the facts those verdicts rested on, but they are not a new verdict: only round 5 can give one.
+Counts are from the round reports; round 2's severity counts cover its nine new findings only. Round 5's verdicts, taken before its
+fixes: SDE-1 yes; SDE-2 yes; SDE-3 and senior not yet, by one finding (a webhook created while its author was being removed); AI roles yes,
+with the limit below; founding engineer yes after the S1 and the 500-for-503 bug. Those two are fixed, with a race test that failed on the old code,
+but **there is no round 6: the final fixes were checked by their own tests and CI, not by a new audit.** The earlier verdicts are in the round reports.
 What each round changed, in one line: round 1 closed the agent contract, lead conversion and HTTP edge cases; round 2 closed
 orphaned notes, a removed member's live token and unlogged admin actions; rounds 3 and 4 closed the removed member's invites and
 webhooks, the hung MongoDB, container hardening and the convert-versus-delete race. What stays open as a limit is in [known-issues.md](../known-issues.md).
@@ -115,7 +116,10 @@ webhooks, the hung MongoDB, container hardening and the convert-versus-delete ra
   MongoDB holds the first request about 11 s; Caddy's own header limits are untested; a create against a parent deleted at that moment is a
   400, not a 404; account pre-registration with email on is not fixed, by decision; the container hardening is proven by CI only.
 - **The fuzz is local.** The Schemathesis run is not in CI and was not repeated after the round 1 to 4 fixes (no local Docker).
-- **Round 3 was not a fresh context,** so its "no S0, S1" is weaker evidence than round 4's. Round 5 is the first audit of the final code.
+- **Round 3 was not a fresh context,** so its "no S0, S1" is weaker evidence than round 4's. Round 5 audited `0d7a637`, not the code after its own fixes.
+- **Multi-replica behaviour.** Every live probe ran against one `api` process; the 5-second revocation window and the shared limiter on several replicas are reasoned and unit-tested, not observed.
+- **The nginx change** (error pages in the envelope, `/ready`, security headers) and the hardened containers are proven by the CI `docker` job, not by me locally.
+- **Qdrant runs as root in the base compose file;** only the production overlay fixes it ([known-issues](../known-issues.md)).
 - **Email through a real provider** and **an SMTP deliverability check** are owner tasks ([OWNER-TASKS](../OWNER-TASKS.md)).
 
 ## Owner tasks still open

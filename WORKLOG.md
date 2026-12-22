@@ -1377,3 +1377,34 @@ and get CI, Security and Pages green on the final commit. Audit round 5 (fresh) 
 `references.js` fell since Phase 5 and have no floor; the Schemathesis fuzz was not re-run after the round 1 to 4 fixes (no local Docker).
 
 **Next:** the owner runs audit round 5 in a fresh session; then the deploy ([OWNER-TASKS](docs/OWNER-TASKS.md)).
+
+---
+
+## 2026-12-22 · Audit round 5 (the last) and its fixes
+
+**Goal:** commit the independent round 5 report, fix everything it found test first, bring the final docs up to date, and get CI,
+Security and Pages green on the final commit. There is no round 6.
+
+**Changed** (details: [round-5-fixes.md](docs/evidence/final/audit/round-5-fixes.md))
+- N5-01 (S1): `backend/src/services/actorStanding.js::assertActorStillMay` is the first write of `backend/src/services/webhookService.js::create`, `::update` and
+  `backend/src/services/orgAdminService.js::inviteMember`, so a removal or demotion that commits while such a request is in flight conflicts with it and
+  wins (ADR 0037). `member-power-race.test.js`: 50 runs each against the removal and the demotion; it failed 17 of 50 on the old code.
+- N5-08 (S2): the driver's pool errors are a 503 with `Retry-After` (`errorHandler.js`).
+- N5-09, N5-05, N5-10: nginx's own refusals are the JSON envelope (including its internal 494 for an oversized header, which the first CI
+  run of the change caught), `/ready` reaches the API, the shell has nosniff and a Referrer-Policy; the docker smoke checks all three.
+- N5-04: the six tests that missed their budgets under load carry a longer one; testing.md says the suites assume an idle machine.
+- N5-06 and the other S4 items: Qdrant's root user in the base file, the open port, export and version-gap items are in known-issues with
+  reason, risk and workaround; the doc claims were corrected (CLAUDE.md, security.md, ci.md, DESIGN.md); the measured hung-MongoDB times
+  are stated; one backend test count with its source (after.md, ci.md).
+- Security: a new pip-audit finding on pillow 13.0.0 with no fixed version failed the Security run; ignored with its reason and a review
+  date in `security.yml` (the AI service never decodes an image).
+
+**Verified**
+- Local: lint, typecheck, format:check, docs:check, size:check, any:check and the node CI scripts green; backend 118 files, 1935 passed,
+  2 skipped; the four touched frontend files 115 passed (the whole suite, 80 files, 1091 passed, before the timeout-only changes; this
+  machine then stalled and the full frontend run timed out, see testing.md).
+- CI run 51007213284 on d2818dd: backend 118 files, 1936 passed, 1 skipped; `src/services` 99.56% lines, 89.53% branches (margin 0.91
+  over the 98.65 gate); frontend 80 files; e2e 52 passed; all CI jobs green including `docker` with the nginx change.
+
+**Honest limits:** the nginx change was not run locally (no Docker by rule); there is no audit of the round 5 fixes; Qdrant is still
+root in the base compose file.
