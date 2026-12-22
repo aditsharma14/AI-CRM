@@ -1,0 +1,7 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/frontend
+
+ ❯ src/demo/demo-app.test.jsx (5 tests | 2 failed) 16818ms
+   ❯ the demo, through the real app (5)
+     × banner, sign-in buttons, and the Dashboard in the org currency 5364ms
+     × the manager moves a deal to Closed Won from the Pipeline 5162ms

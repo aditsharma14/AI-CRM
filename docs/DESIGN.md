@@ -22,7 +22,7 @@ flowchart LR
 - The browser only calls same-origin `/api/v1`; for jobs the worker is the only caller of the AI service, which never
   touches MongoDB ([ADR 0014](adr/0014-ai-service-never-touches-mongodb.md)). The chat is the one request-time call, made by
   the API ([ADR 0018](adr/0018-chat-streams-from-express-to-the-ai-service.md)).
-- The stack is the compose file: `client`, `api`, `worker`, `mongo`, `ai`, `qdrant`. Every image runs non-root with a healthcheck
+- The stack is the compose file: `client`, `api`, `worker`, `mongo`, `ai`, `qdrant`. Every image of ours runs non-root with a healthcheck (Qdrant too, but only in the production overlay)
   ([ADR 0010](adr/0010-hardening-and-security-scans.md)). There is no hosted backend; the public demo is a static build
   ([ADR 0015](adr/0015-pages-demo-via-msw-and-contracts.md)).
 - Code layers: routes (permission, validation, one service call) → services (queries, side effects, audit) → models

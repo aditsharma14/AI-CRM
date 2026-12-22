@@ -90,7 +90,7 @@ so the job fails again and someone looks. Nothing is suppressed today. `npm audi
 syntax: if one is ever needed it goes in the workflow with a dated comment.
 
 The `docker` job runs with `COMPOSE_FILE=docker-compose.yml` (no dev override), waits for every service to be healthy,
-checks the real uid of PID 1 in each container is not 0, and that Mongo publishes no host port.
+checks the real uid of PID 1 in `client`, `api`, `worker`, `ai` and `mongo` is not 0 (Qdrant runs as root in the base file; the production overlay's proof checks it as non-root), and that Mongo publishes no host port.
 
 [weekly.yml](../.github/workflows/weekly.yml) runs a backup round trip (dump, restore into a scratch database, compare counts) every week; the `docker` job's observability smoke also checks tail sampling (a known error and a known slow trace are kept, 400 quick ones are cut to about 10%). Actions are pinned to SHAs.
 

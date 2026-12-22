@@ -1,0 +1,13 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/frontend
+
+
+ Test Files  4 passed (4)
+      Tests  115 passed (115)
+   Start at  13:24:14
+   Duration  64.34s (tests 56%, environment 25%, setup 10%, import 8%, transform 1%)
+
+Environment  jsdom was created 4 times · 27.75s total, 25% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
