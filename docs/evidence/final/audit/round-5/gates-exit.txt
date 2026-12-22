@@ -1,0 +1,9 @@
+lint exit=0
+typecheck exit=0
+format-check exit=0
+docs-check exit=0
+size-check exit=0
+backend-test exit=1
+frontend-test exit=1
+pytest exit=0
+done

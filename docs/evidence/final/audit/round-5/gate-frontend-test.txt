@@ -1,0 +1,207 @@
+
+> frontend@0.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/frontend
+
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+stderr | src/features/settings/settings-save-errors.test.jsx > Settings when the API answers 403 > Pipeline → delete template: shows the error and the template stays
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • POST /api/v1/org/email-templates
+
+  • Request body: {"name":"Follow-up","subject":"Checking in","body":"Hi there"}
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+ ❯ src/features/auth/PasswordReset.test.jsx (16 tests | 1 failed) 440877ms
+   ❯ Reset password: the form (2)
+     × Show passwords reveals both fields, and hides them again 428787ms
+ ❯ src/features/chat/ChatPage.test.jsx (25 tests | 1 failed) 444136ms
+   ❯ threads (5)
+     × delete asks first; confirming removes the thread from the list at once 428976ms
+ ❯ src/features/settings/settings-save-errors.test.jsx (27 tests | 2 failed) 447875ms
+   ❯ Settings when the API answers 403 (8)
+     × Pipeline → add template: shows the error and keeps the inputs 429525ms
+     × Pipeline → delete template: shows the error and the template stays 2537ms
+ ❯ src/features/crm-save-errors.test.jsx (47 tests | 1 failed) 457960ms
+   ❯ Companies (10)
+     ❯ when the API answers 403 (3)
+       × create: shows the error and keeps the dialog open with the input 429407ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/crm-save-errors.test.jsx > Companies > when the API answers 403 > create: shows the error and keeps the dialog open with the input
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/features/crm-save-errors.test.jsx:112:5
+    110|     })
+    111|
+    112|     it('create: shows the error and keeps the dialog open with the inp…
+       |     ^
+    113|       server.use(http.post(resource, () => fail(status, code, serverMe…
+    114|       const user = await setup(spec)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/features/auth/PasswordReset.test.jsx > Reset password: the form > Show passwords reveals both fields, and hides them again
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/features/auth/PasswordReset.test.jsx:188:3
+    186|
+    187| describe('Reset password: the form', () => {
+    188|   it('Show passwords reveals both fields, and hides them again', async…
+       |   ^
+    189|     const user = userEvent.setup()
+    190|     openResetLink()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/features/chat/ChatPage.test.jsx > threads > delete asks first; confirming removes the thread from the list at once
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/features/chat/ChatPage.test.jsx:362:3
+    360|   })
+    361|
+    362|   it('delete asks first; confirming removes the thread from the list a…
+       |   ^
+    363|     const rows = [...THREADS]
+    364|     serve({ threads: rows })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/features/settings/settings-save-errors.test.jsx > Settings when the API answers 403 > Pipeline → add template: shows the error and keeps the inputs
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/features/settings/settings-save-errors.test.jsx:105:3
+    103|   })
+    104|
+    105|   it('Pipeline → add template: shows the error and keeps the inputs', …
+       |   ^
+    106|     server.use(http.post(`${API}/org/email-templates`, () => fail(stat…
+    107|     const user = await openTab('Pipeline & Templates')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/features/settings/settings-save-errors.test.jsx > Settings when the API answers 403 > Pipeline → delete template: shows the error and the template stays
+Error: Unhandled request(s); add an MSW handler:
+intercepted a request without a matching request handler:
+
+  • POST /api/v1/org/email-templates
+
+  • Request body: {"name":"Follow-up","subject":"Checking in","body":"Hi there"}
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+ ❯ tests/setup.js:34:11
+     32|   if (unhandled.length) {
+     33|     const messages = unhandled.splice(0)
+     34|     throw new Error(`Unhandled request(s); add an MSW handler:\n${mess…
+       |           ^
+     35|   }
+     36| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 6 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+Error: [vitest-pool]: Failed to start forks worker for test files C:/MyCode/AI-CRM/frontend/src/features/work-responsive.test.jsx.
+ ❯ node_modules/vitest/dist/chunks/index.6pLw0FLK.js:6039:94
+ ❯ runNextTicks node:internal/process/task_queues:65:5
+ ❯ listOnTimeout node:internal/timers:567:9
+ ❯ process.processTimers node:internal/timers:541:7
+ ❯ Pool.schedule node_modules/vitest/dist/chunks/index.6pLw0FLK.js:6039:5
+
+Caused by: Error: [vitest-pool-runner]: Timeout waiting for worker to respond
+ ❯ Timeout.<anonymous> node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5477:58
+ ❯ listOnTimeout node:internal/timers:605:17
+ ❯ process.processTimers node:internal/timers:541:7
+
+
+⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+Error: [vitest-pool]: Failed to start forks worker for test files C:/MyCode/AI-CRM/frontend/src/features/leads/LeadDetailPage.test.jsx.
+ ❯ node_modules/vitest/dist/chunks/index.6pLw0FLK.js:6039:94
+ ❯ runNextTicks node:internal/process/task_queues:65:5
+ ❯ listOnTimeout node:internal/timers:567:9
+ ❯ process.processTimers node:internal/timers:541:7
+ ❯ Pool.schedule node_modules/vitest/dist/chunks/index.6pLw0FLK.js:6039:5
+
+Caused by: Error: [vitest-pool-runner]: Timeout waiting for worker to respond
+ ❯ Timeout.<anonymous> node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5477:58
+ ❯ listOnTimeout node:internal/timers:605:17
+ ❯ process.processTimers node:internal/timers:541:7
+
+
+⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+Error: [vitest-pool]: Failed to start forks worker for test files C:/MyCode/AI-CRM/frontend/src/features/crm-responsive.test.jsx.
+ ❯ node_modules/vitest/dist/chunks/index.6pLw0FLK.js:6039:94
+ ❯ runNextTicks node:internal/process/task_queues:65:5
+ ❯ listOnTimeout node:internal/timers:567:9
+ ❯ process.processTimers node:internal/timers:541:7
+ ❯ Pool.schedule node_modules/vitest/dist/chunks/index.6pLw0FLK.js:6039:5
+
+Caused by: Error: [vitest-pool-runner]: Timeout waiting for worker to respond
+ ❯ Timeout.<anonymous> node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5477:58
+ ❯ listOnTimeout node:internal/timers:605:17
+ ❯ process.processTimers node:internal/timers:541:7
+
+
+⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+Error: [vitest-pool]: Failed to start forks worker for test files C:/MyCode/AI-CRM/frontend/src/components/ui/stories.test.jsx.
+ ❯ node_modules/vitest/dist/chunks/index.6pLw0FLK.js:6039:94
+ ❯ runNextTicks node:internal/process/task_queues:65:5
+ ❯ listOnTimeout node:internal/timers:567:9
+ ❯ process.processTimers node:internal/timers:541:7
+ ❯ Pool.schedule node_modules/vitest/dist/chunks/index.6pLw0FLK.js:6039:5
+
+Caused by: Error: [vitest-pool-runner]: Timeout waiting for worker to respond
+ ❯ Timeout.<anonymous> node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5477:58
+ ❯ listOnTimeout node:internal/timers:605:17
+ ❯ process.processTimers node:internal/timers:541:7
+
+
+⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+Error: [vitest-pool]: Failed to start forks worker for test files C:/MyCode/AI-CRM/frontend/src/routes.test.jsx.
+ ❯ node_modules/vitest/dist/chunks/index.6pLw0FLK.js:6039:94
+ ❯ runNextTicks node:internal/process/task_queues:65:5
+ ❯ listOnTimeout node:internal/timers:567:9
+ ❯ process.processTimers node:internal/timers:541:7
+ ❯ Pool.schedule node_modules/vitest/dist/chunks/index.6pLw0FLK.js:6039:5
+
+Caused by: Error: [vitest-pool-runner]: Timeout waiting for worker to respond
+ ❯ Timeout.<anonymous> node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5477:58
+ ❯ listOnTimeout node:internal/timers:605:17
+ ❯ process.processTimers node:internal/timers:541:7
+
+
+⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+Error: [vitest-pool]: Failed to start forks worker for test files C:/MyCode/AI-CRM/frontend/src/features/auth/EmailVerification.test.jsx.
+ ❯ node_modules/vitest/dist/chunks/index.6pLw0FLK.js:6039:94
+ ❯ runNextTicks node:internal/process/task_queues:65:5
+ ❯ process.processTimers node:internal/timers:538:9
+ ❯ Pool.schedule node_modules/vitest/dist/chunks/index.6pLw0FLK.js:6039:5
+
+Caused by: Error: [vitest-pool-runner]: Timeout waiting for worker to respond
+ ❯ Timeout.<anonymous> node_modules/vitest/dist/chunks/index.6pLw0FLK.js:5477:58
+ ❯ listOnTimeout node:internal/timers:605:17
+ ❯ process.processTimers node:internal/timers:541:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  4 failed | 70 passed (74)
+      Tests  5 failed | 945 passed (950)
+     Errors  6 errors
+   Start at  11:16:48
+   Duration  492.23s (setup 50%, tests 41%, environment 7%, import 2%)
+
+    Isolate  74 workers spawned · ~5.29s startup each (spawn + environment, per file)
+             at least ~20.80s faster with isolate: false — reuses workers across files instead of one per file
+

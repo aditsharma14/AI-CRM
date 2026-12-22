@@ -1,0 +1,2 @@
+status combos (note/activity/delete): {"201/201/200":21,"400/400/200":20,"400/201/200":3,"201/400/200":10}
+iterations=54 orphan notes=0 orphan activities=0 (of 0 notes, 0 activities listed)

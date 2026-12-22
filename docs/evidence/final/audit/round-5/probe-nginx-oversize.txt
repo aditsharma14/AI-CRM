@@ -1,0 +1,16 @@
+--- 414 (100 kB query string via nginx :8080)
+/usr/bin/bash: line 1: /mingw64/bin/curl: Argument list too long
+
+--- 400 (one 20 kB header via nginx)
+HTTP/1.1 400 Bad Request
+Server: nginx/1.27.5
+Date: Tue, 22 Dec 2026 06:20:36 GMT
+Content-Type: text/html
+Content-Length: 233
+Connection: close
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+
+<html>
+<head><title>400 Request Header Or Cookie Too Large</title></head>
+<body>
+<center><h1>400 Bad Request</h1></center>

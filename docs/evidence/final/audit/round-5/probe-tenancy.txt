@@ -1,0 +1,54 @@
+wh 201 null
+et 201 null
+{
+  companies: '6b2a0cd0f7ab3b42122d0894',
+  contacts: '6b2a0cd0f7ab3b42122d0897',
+  leads: '6b2a0cd0f7ab3b42122d089a',
+  deals: '6b2a0cd0f7ab3b42122d089d',
+  notes: '6b2a0cd0f7ab3b42122d08a0',
+  activities: '6b2a0cd0f7ab3b42122d08a3'
+}
+A cursor { limit: 1, hasMore: false, nextCursor: null }
+GET /companies/6b2a0cd0f7ab3b42122d0894 -> 404 NOT_FOUND
+PATCH /companies/6b2a0cd0f7ab3b42122d0894 -> 404 NOT_FOUND
+DELETE /companies/6b2a0cd0f7ab3b42122d0894 -> 404 NOT_FOUND
+GET /contacts/6b2a0cd0f7ab3b42122d0897 -> 404 NOT_FOUND
+PATCH /contacts/6b2a0cd0f7ab3b42122d0897 -> 404 NOT_FOUND
+DELETE /contacts/6b2a0cd0f7ab3b42122d0897 -> 404 NOT_FOUND
+GET /leads/6b2a0cd0f7ab3b42122d089a -> 404 NOT_FOUND
+PATCH /leads/6b2a0cd0f7ab3b42122d089a -> 404 NOT_FOUND
+DELETE /leads/6b2a0cd0f7ab3b42122d089a -> 404 NOT_FOUND
+GET /deals/6b2a0cd0f7ab3b42122d089d -> 404 NOT_FOUND
+PATCH /deals/6b2a0cd0f7ab3b42122d089d -> 404 NOT_FOUND
+DELETE /deals/6b2a0cd0f7ab3b42122d089d -> 404 NOT_FOUND
+GET /notes/6b2a0cd0f7ab3b42122d08a0 -> 404 NOT_FOUND
+PATCH /notes/6b2a0cd0f7ab3b42122d08a0 -> 404 NOT_FOUND
+DELETE /notes/6b2a0cd0f7ab3b42122d08a0 -> 404 NOT_FOUND
+GET /activities/6b2a0cd0f7ab3b42122d08a3 -> 404 NOT_FOUND
+PATCH /activities/6b2a0cd0f7ab3b42122d08a3 -> 404 NOT_FOUND
+DELETE /activities/6b2a0cd0f7ab3b42122d08a3 -> 404 NOT_FOUND
+POST /leads/6b2a0cd0f7ab3b42122d089a/convert -> 404 NOT_FOUND
+PATCH /deals/6b2a0cd0f7ab3b42122d089d/move-stage -> 404 NOT_FOUND
+PATCH /activities/6b2a0cd0f7ab3b42122d08a3/toggle-status -> 404 NOT_FOUND
+POST /ai/leads/6b2a0cd0f7ab3b42122d089a/brief -> 400 VALIDATION_ERROR
+POST /contacts xref -> 400 VALIDATION_ERROR companyId: no such company in your organization.
+POST /leads xref -> 400 VALIDATION_ERROR companyId: no such company in your organization.
+POST /notes xref -> 400 VALIDATION_ERROR entityId: no such lead in your organization.
+POST /activities xref -> 400 VALIDATION_ERROR linkedTo.entityId: no such deal in your organization.
+POST /deals xref -> 400 VALIDATION_ERROR stageKey: "lead" is not a stage in this organization's pipeline.
+GET /leads -> 200 leak=false
+GET /contacts -> 200 leak=false
+GET /companies -> 200 leak=false
+GET /deals -> 200 leak=false
+GET /notes -> 200 leak=false
+GET /activities -> 200 leak=false
+GET /search?q=ZZTOP -> 200 leak=false
+GET /deals/board -> 200 leak=false
+GET /notifications/activity-log -> 200 leak=false
+GET /dashboard/overview -> 200 leak=false
+GET /dashboard/reports -> 200 leak=false
+GET /exports/leads -> 200 leak=false
+GET /exports/contacts -> 200 leak=false
+GET /org/members -> 200 leak=false
+GET /org/invites -> 200 leak=false
+GET /integrations/webhooks -> 200 leak=false

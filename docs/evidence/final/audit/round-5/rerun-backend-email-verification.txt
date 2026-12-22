@@ -1,0 +1,14 @@
+
+> backend@1.0.0 test
+> vitest run tests/email-verification.test.js
+
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+
+ Test Files  1 passed (1)
+      Tests  29 passed (29)
+   Start at  11:26:30
+   Duration  38.64s (tests 91%, import 4%, setup 3%, transform 2%)
+
+exit=0

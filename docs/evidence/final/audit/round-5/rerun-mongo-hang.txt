@@ -1,0 +1,14 @@
+
+> backend@1.0.0 test
+> vitest run tests/mongo-hang.test.js
+
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  12:04:47
+   Duration  13.95s (tests 92%, setup 8%)
+
+exit=0

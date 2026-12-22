@@ -1,0 +1,12 @@
+
+> backend@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+ ❯ tests/dependents-race.test.js (5 tests | 1 failed) 277437ms
+   ❯ create against a parent that is being deleted (4)
+     × 50 runs: a note and an activity racing a lead delete leave no orphan 261790ms
+ ❯ tests/api-contract.test.js (80 tests | 80 skipped) 1055600ms
+exit=127

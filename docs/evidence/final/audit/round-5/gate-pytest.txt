@@ -1,0 +1,28 @@
+........................................................................ [ 22%]
+...................................................................s.... [ 44%]
+........................................................................ [ 67%]
+........................................................................ [ 89%]
+..................................                                       [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\anyio\pytest_plugin.py:14
+  C:\MyCode\AI-CRM\AI\.venv\Lib\site-packages\anyio\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+.venv\Lib\site-packages\fastapi\telemetry\_api.py:10
+  C:\MyCode\AI-CRM\AI\.venv\Lib\site-packages\fastapi\telemetry\_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+tests/test_qdrant_key.py::test_the_store_sends_the_key_on_every_call
+  C:\MyCode\AI-CRM\AI\app\rag\store.py:60: UserWarning: Api key is used with an insecure connection.
+    self._client = AsyncQdrantClient(url=url, api_key=api_key or None) if url else AsyncQdrantClient(":memory:")
+
+tests/test_qdrant_key.py::test_the_store_sends_the_key_on_every_call
+tests/test_qdrant_key.py::test_without_a_key_no_header_is_sent
+  C:\MyCode\AI-CRM\AI\.venv\Lib\site-packages\qdrant_client\async_qdrant_remote.py:229: UserWarning: Failed to obtain server version. Unable to check client-server compatibility. Set check_compatibility=False to skip version check.
+    show_warning(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+321 passed, 1 skipped, 5 warnings in 32.48s

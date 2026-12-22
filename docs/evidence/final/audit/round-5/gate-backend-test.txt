@@ -1,0 +1,41 @@
+
+> backend@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+ ❯ tests/email-verification.test.js (29 tests | 1 failed) 79903ms
+   ❯ resending the link (3)
+     × sends a new link, once a minute, and the old one stops working 48225ms
+(node:37112) Warning: The 'import-in-the-middle' hook has already been initialized
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:44624) [MONGOOSE] Warning: Mongoose: `Document.prototype.validateSync()` is deprecated and will be removed in Mongoose 10. Use `Document.prototype.validate()` instead.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:44624) [MONGOOSE] Warning: Mongoose: `Document.prototype.validateSync()` is deprecated and will be removed in Mongoose 10. Use `Document.prototype.validate()` instead.
+(node:44624) [MONGOOSE] Warning: Mongoose: `Document.prototype.validateSync()` is deprecated and will be removed in Mongoose 10. Use `Document.prototype.validate()` instead.
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/email-verification.test.js > resending the link > sends a new link, once a minute, and the old one stops working
+TestTimeoutError: Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/email-verification.test.js:192:3
+    190|   const resend = (email) => request(app).post('/api/v1/auth/resend-ver…
+    191|
+    192|   it('sends a new link, once a minute, and the old one stops working',…
+       |   ^
+    193|     const email = address()
+    194|     await register(email)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 116 passed (117)
+      Tests  1 failed | 1927 passed | 2 skipped (1930)
+   Start at  11:03:13
+   Duration  812.35s (tests 68%, setup 17%, import 14%, transform 1%)
+
+    Isolate  117 workers spawned · ~225ms startup each (spawn + environment, per file)
+             at least ~26.14s faster with isolate: false — reuses workers across files instead of one per file
+

@@ -1,0 +1,8 @@
+DELETE status 200 returned at 2026-12-22T05:44:46.685Z
+member_remove audit createdAt 2026-12-22T05:44:46.677Z msg: Removed tl (admin); took back 2 webhooks
+webhook https://example.com/tl0 createdAt 2026-12-22T05:44:46.631Z active false creator {"id":"6b2a0e4ef7ab3b42122d0dd9","name":null}
+webhook https://example.com/tl1 createdAt 2026-12-22T05:44:46.633Z active false creator {"id":"6b2a0e4ef7ab3b42122d0dd9","name":null}
+webhook https://example.com/tl2 createdAt 2026-12-22T05:44:46.663Z active true creator {"id":"6b2a0e4ef7ab3b42122d0dd9","name":null}
+webhook https://example.com/tl3 createdAt 2026-12-22T05:44:46.666Z active true creator {"id":"6b2a0e4ef7ab3b42122d0dd9","name":null}
+webhook https://example.com/tl4 createdAt 2026-12-22T05:44:46.674Z active true creator {"id":"6b2a0e4ef7ab3b42122d0dd9","name":null}
+sequential create after removal -> 401

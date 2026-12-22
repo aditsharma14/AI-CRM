@@ -1,0 +1,7 @@
+worker KILLED
+brief -> 202 {"jobId":"6b2a10e6f7ab3b42122d0e16"}
+  state while worker dead: queued
+  state while worker dead: queued
+  state while worker dead: queued
+worker STARTED
+  state done

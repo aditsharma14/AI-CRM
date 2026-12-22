@@ -1,0 +1,16 @@
+route                                          owner      admin      manager      member
+GET /org/invites                               200       200       403       403       
+GET /integrations/webhooks                     200       200       403       403       
+GET /integrations/webhooks/events              200       200       403       403       
+GET /exports/leads                             200       200       200       200       
+GET /org/members                               200       200       200       200       
+GET /notifications/activity-log                200       200       200       200       
+GET /ai/queue/stats                            200       403       403       403       
+GET /dashboard/reports                         200       200       200       200       
+PATCH /org                                     200       403       403       403       
+POST /org/members/invite                       201       201       403       403       
+PATCH /org/pipeline-stages                     400       400       403       403       
+DELETE /leads/:id                              200       404       404       403       
+POST /org/teams                                201       201       403       403       
+POST /org/email-templates                      201       201       403       403       
+GET /org/email-templates                       200       200       200       200       

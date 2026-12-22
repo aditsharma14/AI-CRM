@@ -1,0 +1,67 @@
+ROUND 5 - OWN PASS NOTES (written BEFORE opening round-1.md ... round-4.md or any *-fixes.md)
+commit 0d7a637 (git log --oneline -1); git status --short: "?? hiring-evaluation.md" (not opened).
+Stack: base compose, port 8080, rebuilt from the working tree (fake AI provider).
+
+READ FIRST (code): ADR 0036, ADR 0037, revocationService, auth middleware, RevokedUser, memberPowerService, inviteGuard,
+orgAdminService (removeMember, updateMemberRole), webhookService (create/update/list), references.js (lock),
+importWorkerService (user lookup), notificationsService.activityLog, webhookHttp/ssrf guardedLookup, csv.js, agentService.confirm.
+
+FINDINGS (independent)
+N5-01 S1  webhookService::create (and ::update) judge the actor only in middleware `auth` (cache, <=5 s) and never inside the
+          transaction. `create` awaits checkUrl() (a DNS lookup) first. A POST that passed `auth` before DELETE
+          /org/members/:id (or PATCH .../role) commits, finishes AFTER takeBackPower ran, and inserts an ACTIVE endpoint whose
+          createdBy is the removed (or demoted) user. takeBackPower's updateMany ran on the removal transaction's snapshot, so
+          it cannot see it, and nothing conflicts (different documents). Reproduction: probe-race-webhook.txt (60 iterations,
+          5 parallel creates + 1 removal/demotion at a random 0-40 ms offset, 56 of 60 iterations left active endpoints) and
+          probe-race-timeline.txt (webhook createdAt .663/.666/.674 are before the audit entry .677 yet still active:true;
+          audit message says "took back 2 webhooks" of 5). Sequential create after the DELETE returned is 401, so the plain
+          case is fine; only in-flight requests slip through. Impact: ADR 0037 "at once" is not true; an admin who is about to
+          be removed (or who loops creates) keeps a permanent exfil channel receiving every org event until the owner reviews
+          the list. Smallest fix: inside the create/update transaction write-touch the actor's User row with the role filter
+          ({_id, orgId, role in roles with integrations:manage}, $inc on a field), 401/403 on a miss, so a concurrent delete or
+          role change write-conflicts instead of passing unseen. Same pattern for inviteMember (partly covered by
+          assertInviterStillMayInvite at accept time) and for the other admin writes.
+N5-02 S3  The parent lock (references.js, `$inc version`) bumps the outbox `version` of a lead/contact/company/deal on every
+          note or activity create without emitting an event, so a consumer sees version gaps (v3 then v5) on the entity's
+          events. Not a contradiction of docs if docs never promise contiguity; to confirm after reading docs.
+N5-03 S4  Webhook URL port is unrestricted on public hosts (https://example.com:22/ accepted, probe-ssrf.txt): outbound POST
+          probing of arbitrary public ports from the server. 28 other SSRF forms refused (probe-ssrf.txt).
+N5-04 S3  Test timing: backend tests/email-verification.test.js "sends a new link, once a minute..." failed with a 30 s
+          timeout (48 s) and 5 frontend tests failed at 5 s timeouts when the machine was loaded (docker stack + probes);
+          both pass alone (rerun-*.txt). Evidence suite is load-sensitive, not wrong.
+N5-05 S4  nginx serves the SPA for /ready (200 HTML via localhost:8080/ready); the API's own /ready (503 on a dead DB) is not
+          reachable from outside, only compose healthchecks use it. Check docs do not claim it is public.
+
+CHECKED, HELD (live)
+- Tenancy sweep (probe-tenancy.txt): org B against org A's company, contact, lead, deal, note, activity: GET/PATCH/DELETE 404,
+  convert/move-stage/toggle 404, cross-org references on create 400 (no existence leak), lists, search, board, activity-log,
+  dashboard, exports, members, invites, webhooks: no A string appears.
+- SSRF (probe-ssrf.txt): 28 of 29 forms refused (127.x, ::1, hex/decimal/short forms, 169.254, ::ffff:, nip.io, localtest.me,
+  compose service names, 100.64/10, 192.0.0/24, NAT64, 6to4, credentials, ftp, file). guardedLookup handles all:true and checks at connect.
+- Mongo paused (hung): API answers 503 SERVICE_UNAVAILABLE in 3-4 s, login 503, /health 200, recovers without restart
+  (probe-mongo-hung.txt).
+- AI container stopped: chat streams an AI_UNAVAILABLE error event in 327 ms, rest of app 200 (probe-ai-worker-down.txt).
+- Worker killed: brief job stays queued (202, then "queued" for 26 s), is done after the worker restarts (probe-worker-killed.txt).
+- Admin audit entries hidden from member role in notificationsService::activityLog (filter overwrites any client filter).
+
+GATES (local, this session): lint 0, typecheck 0, format:check 0, docs:check 0, size:check 0, pytest 321 passed 1 skipped
+(exit 0). Backend full run: 1 failed (timeout under load) 1927 passed 2 skipped; the file alone: 29 passed. Frontend full run
+under load: 5 timeouts; rerun alone: 80 files 1091 passed. See gates-exit.txt and rerun-*.txt.
+
+NOT YET DONE AT THE TIME OF THIS NOTE: e2e, invite race, imports/proposals race, exports per role, refresh/login races,
+supply chain/Dockerfiles, honesty sweep of docs beyond headline numbers.
+
+--- ADDENDUM (still before opening any earlier round file) ---
+N5-06 S3  Honesty: CLAUDE.md section 6 / docs/security.md / docs/ci.md say every image runs non-root and the CI docker job "checks the
+          real uid of each container". In the base compose stack qdrant runs as uid 0 with a writable root, no cap_drop, no
+          no-new-privileges (docker inspect, probe-containers.txt); scripts/ci/docker-smoke.sh loops over "client api worker ai
+          mongo" only, qdrant is not checked. docker-compose.prod.yml does fix it (uid 10002 via qdrant-init) and
+          scripts/ci/prod-overlay-proof.sh checks it, so the claim holds for production, not for the default stack.
+N5-07 S4  A plain member can GET /exports/leads and /exports/contacts (the whole org with emails, phones): consistent with the
+          table (crm read) but there is no separate permission or audit entry named in the docs for bulk export; (see
+          probe-role-matrix.txt). Check whether the export is logged.
+LIVE HELD: role matrix for 15 routes x 4 roles equals CLAUDE.md section 5 (probe-role-matrix.txt); RAG/chat: tenant B asking about
+  tenant A's note gets nothing from A, A gets its own note (probe-rag-tenancy.txt); note-borne injection in B's own data did not
+  delete anything (fake provider: proves plumbing only, not a model).
+e2e (npm run e2e): 52 passed, exit 0 (gate-e2e.txt). Containers: client/api/worker/ai read_only, cap_drop ALL, no-new-privileges,
+  api bound to 127.0.0.1:5000 and nginx 127.0.0.1:8080, mongo/qdrant no host port.

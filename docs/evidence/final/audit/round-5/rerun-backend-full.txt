@@ -1,0 +1,17 @@
+
+> backend@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+stdout | tests/mongo-hang.test.js
+hung read failed after 171519 ms with MongoClientClosedError (socketTimeoutMS 5000)
+
+ ❯ tests/mongo-hang.test.js (2 tests | 1 failed) 175935ms
+   ❯ a hung MongoDB (2)
+     × fails a read within the socket timeout, as a network timeout the error handler turns into a 503 171444ms
+(node:9676) Warning: The 'import-in-the-middle' hook has already been initialized
+(Use `node --trace-warnings ...` to show where the warning was created)
+exit=127
+--- run aborted by me after >10 min with no progress (see report); pid killed

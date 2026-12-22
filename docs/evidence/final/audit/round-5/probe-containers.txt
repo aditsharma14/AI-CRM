@@ -1,0 +1,7 @@
+ai-crm-client-1 user=101 ro=true capdrop=[ALL] secopt=[no-new-privileges:true]
+ai-crm-worker-1 user=node ro=true capdrop=[ALL] secopt=[no-new-privileges:true]
+ai-crm-api-1 user=node ro=true capdrop=[ALL] secopt=[no-new-privileges:true]
+ai-crm-ai-1 user=app ro=true capdrop=[ALL] secopt=[no-new-privileges:true]
+ai-crm-qdrant-1 user=0:0 ro=false capdrop=[] secopt=[]
+ai-crm-mongo-1 user= ro=false capdrop=[] secopt=[]
+Uid:	0	0	0	0

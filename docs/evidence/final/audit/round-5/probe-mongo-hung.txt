@@ -1,0 +1,12 @@
+baseline GET /leads                status 200  took 15 ms
+--- mongo PAUSED (hung, not down)
+GET /health                        status 200  took 9 ms
+GET /ready                         status 404 NOT_FOUND took 8 ms
+GET /leads (authed)                status 503 SERVICE_UNAVAILABLE took 4009 ms
+GET /leads again (<5s later)       status 503 SERVICE_UNAVAILABLE took 3012 ms
+POST /auth/login                   status 503 SERVICE_UNAVAILABLE took 3009 ms
+POST /leads                        status 503 SERVICE_UNAVAILABLE took 4011 ms
+GET /search?q=a                    status 503 SERVICE_UNAVAILABLE took 3011 ms
+--- mongo UNPAUSED
+GET /leads after                   status 200  took 10 ms
+GET /ready after                   status 404 NOT_FOUND took 8 ms

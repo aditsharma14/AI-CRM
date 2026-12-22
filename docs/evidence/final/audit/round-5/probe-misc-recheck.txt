@@ -1,0 +1,12 @@
+R1-03 PATCH status=converted -> 400 VALIDATION_ERROR
+R1-04 application/json; charset=bogus -> 415
+R1-04 application/json; charset=utf-16 -> 400
+R1-04 application/json;;; -> 415
+R1-18 90k name -> 400
+N4-05 100kB query -> 414 <html>
+<head><title>414 Request-URI Too Large</title></head>
+<body>
+<center><
+R1-17 CSP: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font- | XFO null | nosniff null
+bad id -> 400 {"success":false,"data":null,"error":{"code":"VALIDATION_ERROR","message":"id: Invalid id"},"meta":n
+deep nest -> 400 {"success":false,"data":null,"error":{"code":"VALIDATION_ERROR","message":"body: malformed JSON."},"

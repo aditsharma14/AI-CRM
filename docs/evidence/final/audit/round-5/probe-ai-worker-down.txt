@@ -1,0 +1,14 @@
+--- baseline
+brief                              202  {"jobId":"6b2a0ed6f7ab3b42122d0df4"} 158 ms
+  job -> 200 {"state":"done","brief":{"summary":"Brief Lead is a new lead from an unknown source. There is no recorded activity yet.","nextAction":{"action":"Call Brief Lead
+--- AI STOPPED
+chat                               200 event: thread data: {"threadId":"6b2a0edaf7ab3b42122d0df7"}  event: error data: {"code":"AI_UNAVAILABLE","message":"The AI service is not available right now."} 327 ms
+brief (AI down)                    200  {"summary":"Brief Lead is a new lead from an unknown source. There is no recorded activity yet.","nextAction": 58 ms
+GET /leads (rest of app)           200  [{"_id":"6b2a0ed6f7ab3b42122d0df0","version":1,"orgId":"6b2a0ed6f7ab3b42122d0dee","name":"Brief Lead","status" 21 ms
+--- AI STARTED
+chat                               200 event: thread data: {"threadId":"6b2a109ff7ab3b42122d0dff"}  event: meta data: {"answered":false,"promptVersion":"chat/1"}  event: token data: {"text":"I don't  357 ms
+--- worker killed
+brief (worker down)                200  {"summary":"Brief Lead is a new lead from an unknown source. There is no recorded activity yet.","nextAction": 62 ms
+  job while worker down -> null
+--- worker started
+  job after -> undefined
