@@ -10,6 +10,7 @@ import { assertCanAssign, assertNotSelf, manageableRoles, memberMissOrForbidden 
 import { badRequest, notFound } from '../utils/http.js'
 import { hashToken } from '../utils/tokens.js'
 import { logAdmin } from './activityLogService.js'
+import { assertActorStillMay, rolesThatMay } from './actorStanding.js'
 import { sendInvite } from './authEmailService.js'
 import { describeTaken, takeBackPower } from './memberPowerService.js'
 import { noteRevoked, revoke } from './revocationService.js'
@@ -59,6 +60,8 @@ export async function inviteMember(actor, { email, role }) {
 
   const rawToken = crypto.randomBytes(32).toString('hex')
   const org = await Organization.db.transaction(async (session) => {
+    // First write: a removal or demotion that commits meanwhile conflicts with it and wins (audit N5-01, ADR 0037).
+    await assertActorStillMay(actor, rolesThatMay('members', 'manage', role), session)
     const found = await Organization.findById(orgId).select('+inviteTokens').session(session)
     if (!found) throw notFound('Organization not found.')
     found.inviteTokens.push({

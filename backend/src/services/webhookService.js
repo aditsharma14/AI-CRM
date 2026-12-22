@@ -11,6 +11,7 @@ import { assertPublicUrl } from '../utils/ssrf.js'
 import { newSecret, seal } from '../utils/webhookCrypto.js'
 import { ALL_EVENTS, EVENT_TYPES } from '../utils/webhookEvents.js'
 import { logAdmin } from './activityLogService.js'
+import { assertActorStillMay, rolesThatMay } from './actorStanding.js'
 
 /** @typedef {import('../types/index.js').AuthUser} AuthUser */
 /** @typedef {import('mongoose').HydratedDocument<import('../models/WebhookEndpoint.js').WebhookEndpointRecord>} EndpointDoc */
@@ -122,6 +123,7 @@ export async function create(actor, { url, events, description }) {
   }
   const secret = newSecret()
   return WebhookEndpoint.db.transaction(async (session) => {
+    await assertActorStillMay(actor, rolesThatMay('integrations', 'manage'), session)
     const [doc] = await WebhookEndpoint.create(
       [
         {
@@ -162,6 +164,7 @@ export async function update(actor, id, changes) {
     if (changes.active) Object.assign(doc, { consecutiveFailures: 0, disabledAt: null, disabledReason: null })
   }
   await WebhookEndpoint.db.transaction(async (session) => {
+    await assertActorStillMay(actor, rolesThatMay('integrations', 'manage'), session)
     await doc.save({ session })
     await audit(actor, 'webhook_update', doc, 'Updated webhook endpoint {host}', session)
   })

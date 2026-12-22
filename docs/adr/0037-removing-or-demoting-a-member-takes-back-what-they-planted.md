@@ -27,11 +27,21 @@ invite and export for a quarter of an hour.
 - **Accepting an invite re-checks the issuer.** `backend/src/services/inviteGuard.js::assertInviterStillMayInvite` refuses an
   invite whose issuer is no longer a member who may grant that role, which covers a race with the pull and any invite the pull
   missed.
+- **A request already in flight is stopped too (audit N5-01).** `auth` judges the token once, from a cache, so a create
+  that passed it before the removal committed could land after `takeBackPower` and stay active (56 of 60 runs in round 5,
+  the URL check's DNS lookup being the window). `backend/src/services/actorStanding.js::assertActorStillMay` is now the first
+  write of `backend/src/services/webhookService.js::create`, `::update` and `backend/src/services/orgAdminService.js::inviteMember`: it
+  touches the actor's own user row, only while their role may do the thing (`rolesThatMay`), in the same transaction, and
+  answers 401 on a miss. A removal or a role change writes the same row, so the two transactions conflict on one document, one
+  retries, and sees the other. The same touch covers a stale `PATCH {active: true}` that would have switched back on an endpoint
+  `takeBackPower` had just disabled.
 
 ## Alternatives rejected
 
 - **A shorter access-token TTL for admins.** It narrows the window and never closes it, and costs refresh traffic.
 - **Comparing the token's `iat` with a revocation time.** It has a one-second ambiguity around the change; comparing the role has none.
+- **Checking the user with a plain read in the transaction.** A snapshot read does not conflict with a concurrent delete, so it
+  would see the same stale row the request started with; only a write makes the two transactions meet.
 - **Deleting a removed member's webhooks.** The owner would lose the delivery history that shows what was sent.
 
 ## Consequences
@@ -47,3 +57,5 @@ invite and export for a quarter of an hour.
 - `backend/tests/member-power.test.js::"a demoted admin is refused at once: webhook, invite and export all fail with the old token"`.
 - `backend/tests/member-power.test.js::"a demoted admin's invites and webhooks are taken back, and the entry counts them"`.
 - `backend/tests/member-power.test.js::"a removed member's queued import and pending proposal are cancelled"`.
+- `backend/tests/member-power-race.test.js::"50 runs: nothing a removed admin sends in flight stays active or pending"`.
+- `backend/tests/member-power-race.test.js::"50 runs: nothing a demoted admin sends in flight stays active or pending"` (red before the fix: [member-power-race-red.txt](../evidence/final/fixes/member-power-race-red.txt), green: [member-power-race-green.txt](../evidence/final/fixes/member-power-race-green.txt)).

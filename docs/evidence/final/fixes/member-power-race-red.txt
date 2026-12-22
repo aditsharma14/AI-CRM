@@ -1,0 +1,536 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.0.1797923446407@race.test: /invite/af9512b0f387019b223a0a314b877ff55e800d8d28b363a4aeb6292aaa603a68
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.1.1797923446702@race.test: /invite/bbbb28b407e39670b335aca1e176981b4254381127e38c074cc8f59145dfbb77
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.2.1797923446876@race.test: /invite/aceb31b1c7a38c3938a446a113316d76a18d64a71f3e4410b22b5a602dcaa11b
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.3.1797923447038@race.test: /invite/19fa376befcde1267d66ed9395fb066fd22910c6dc86dd41c121f4628f62c798
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.4.1797923447216@race.test: /invite/33b2f322eb78dce4bbc62461f9dc0c9d18676cf1815f30673af68259ed1b1726
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.5.1797923447374@race.test: /invite/6cb616860b9f3b777f269ca296f818a18ac3c104643b6971e3b1a78ef7393f61
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.6.1797923447503@race.test: /invite/c9f50402ebc3d323cde59e8f3e63b6aab282dfc7a8544b29d936f17a0afe3519
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.7.1797923447639@race.test: /invite/be6a28b0ef095d6285bf9e82b08f331efeda3586adb457b201675eb0599eb568
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.8.1797923447782@race.test: /invite/70b42eb19aae3f572c073cea5899b84a5a491aae158333feda67699b7541e4f9
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.9.1797923447913@race.test: /invite/49c0d1d21e146bc354afaf17a1f46b8e2a293cd357c991e7647a7490a74d755a
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.10.1797923448050@race.test: /invite/8be6aa28d2a10c1e21769d3fd59bd3106fba7163d955d26ad8d448be37d04770
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.11.1797923448191@race.test: /invite/f9218bb7a0aecbe20d4c7725848b1d9efa8b72541bbf8737b69d530309121665
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.12.1797923448352@race.test: /invite/4389af53ce47e3615a831bd94e2c276f3deffdc64bb362fb7c8808b226a30045
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.13.1797923448523@race.test: /invite/90c2205a54c0c25823a13fa874812d6c942c8c0dddafef19815a13e76e94ae68
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.14.1797923448677@race.test: /invite/c718bc621c672771968d45c8e433959c79d4fe3e0472a1da8298e4737ccee7e6
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.15.1797923448817@race.test: /invite/3533d5417209966b8bf45346549109a8da811d87a7e0bfeac8129961514158c1
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.16.1797923448972@race.test: /invite/063bb08f831e49f7edf3c37faf9c2c92db5a140b57f58d9b6355df86e9979283
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.17.1797923449124@race.test: /invite/c623e357b3b8a2a9b11258f137b98d1ba3040ce40206d2a98c82c6576c4f8d13
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.18.1797923449271@race.test: /invite/f191eb2165afc63abbccfc35bca6d988c8cb718b46c3e81873599ce5aae9a678
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.19.1797923449443@race.test: /invite/a183e080e713ef18663f97aff094099d63173bb00fc32668b25efe293bb8d3b4
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.20.1797923449585@race.test: /invite/7f9d59df4d1c033bb8991ca47f30560e977665070701a3f42f663cc89bffccdf
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.21.1797923449723@race.test: /invite/d62e409352419167c9f1d11c99c7031ebd9102adf45bf32ac88bb0b21d58eb62
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.22.1797923449866@race.test: /invite/16759cc35d781f13ddaf7edde8e6ac640f28f7729c39a6e5961a8dfc92f6b4c2
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.23.1797923450036@race.test: /invite/ece06fc53b0835cd4aa4c84a898ea55e8ea70a3e74aaa73f59a32ad5e8a544fb
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.24.1797923450158@race.test: /invite/21e81bbf1f90917bffb98ed81c8b3b357b2082326016e329e1325321ef27b310
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.25.1797923450261@race.test: /invite/d44c184fda40acb550cb86a617f31dd38420e160ae09d9264ce84f36c50a4801
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.26.1797923450410@race.test: /invite/78bfe3de7cedf2288117e2f2038ecb9c4409937f9d03fb80bb03ede577bca7eb
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.27.1797923450527@race.test: /invite/f51bbece26e4bbd2efbff258db28d10ed93abe536b1820cce00a00921618c0db
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.28.1797923450675@race.test: /invite/ca4e888f8bdd5b968f7f790fd7361631adab5f6242a1b138169877c27665b3d5
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.29.1797923450816@race.test: /invite/d811d7c4995d1304a4a362d56a43a1f9039d5e5ab5c6efb3efdc3ab5ae4db679
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.30.1797923450998@race.test: /invite/4b7d7ab10dc13cb9eb47e380915d8a8060aa778ce06704da0020561a5807701a
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.31.1797923451137@race.test: /invite/d33ee65e7d74ce47a7d7e3e29baba370fa5a261ba36facd715d33bd140180ccc
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.32.1797923451259@race.test: /invite/058fd19efeeac04c187250bc9d43bed185f1fc623a43f3ecbb80ec0f5893842e
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.33.1797923451387@race.test: /invite/917d1b65e2085fef896a68b4a56f912ef86bceb079018da1fb309dde415c9484
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.34.1797923451526@race.test: /invite/42accb8753ce62e39e76c9e147e52e175dc2b325ab41e5956037781e488332f0
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.35.1797923451652@race.test: /invite/5e8177ca55ce3468e5cfa573e4f6f664ce0433e7f3aaaba834c12c0472803aa4
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.36.1797923451778@race.test: /invite/1c1f65c7669513e75087b35426390fcb6672105ba2d19678afc0434ba156e4dd
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.37.1797923451909@race.test: /invite/793992a63f55b104aeace99090d280e3eaa15254f3e19d79389156265a1150ae
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.38.1797923452034@race.test: /invite/d561d3601761d0a6283e27e2d5a4e65e0e0da613bc7f4d6559d66afa0a96a976
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.39.1797923452162@race.test: /invite/307d352dfc448b743c257dbeaddf4b0ac9ae42778b9ffbcd9b3e128a818bbf19
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.40.1797923452276@race.test: /invite/a7934988eafbabba1adb9453219b601f3f622c1833e002bf89bb1c710b57a7ae
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.41.1797923452431@race.test: /invite/d787ad8aa5f6795273f5367427159b934d02c191917045cd5874d0295e66f7a8
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.42.1797923452567@race.test: /invite/2cae34a30b7581740ff342ff6ec64332d07b43122da04614d05a00ca42c94d78
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.43.1797923452735@race.test: /invite/0764139fd5747dfff9288ac51c1fcd097b6ebfe96e3c20f39e3c6658e4e3c0b1
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.44.1797923452906@race.test: /invite/9e8be6fd1aab302bdb5660b2ea50b6873c19a412fd846fdcdc226af85fc65717
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.45.1797923453038@race.test: /invite/ffe82ee30b0f8b737191c637792bd5f371aebfcf8ecec2f8c5a1bd29b9371637
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.46.1797923453204@race.test: /invite/9b13db60060f24fcb46c0b4299d0e9b31666c7e09341ea8eadcd46dee459776f
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.47.1797923453340@race.test: /invite/60179e4ee713bf4e252b582933e2125215cdb000212c1ea5db1b2bfe65fb3ffd
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.48.1797923453451@race.test: /invite/5c094536035a63ba5d375b7e1b8820f90ae5cf9c776884a1b89c4e633f99547a
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.49.1797923453548@race.test: /invite/d9cdf16ebdd70152d94031aef0b81d3da64ffdd1bbd0da5891d0ad921c42b739
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.0.1797923453701@race.test: /invite/7555e4cbc0246fe04a24d7769b74ffad868480384791f895e2d18035bcaae7ae
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.1.1797923453859@race.test: /invite/e563f3bd61fd3d42073f77872d2b2462adcd27452e9159bbd89b1f5bb112ce3f
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.2.1797923454008@race.test: /invite/c233625671d3299e6029c25c9920e68732418c9dbb9fcbeb9b2f3e7e95b2562c
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.3.1797923454128@race.test: /invite/cea51b39138e55a645dc742f8c366b1165887fc50313c589b9a3396273422e09
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.4.1797923454254@race.test: /invite/98ce8e4e622fef5222aeb0eac7f707be73f6e35795982604ccc7c9f26e2f4048
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.5.1797923454424@race.test: /invite/57739d00a27c5f108c99e2f376d470bbbb61728245f9347d9f8ba293bbc28eb7
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.6.1797923454576@race.test: /invite/0bc57d9a8183e7469e0294c8d12dd9b6285d25b69837a9f26261d45ea57ae248
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.7.1797923454720@race.test: /invite/9cae825ecc329d5450ad2363f4d23f868dc42dd8a8ab8fb15ad66f9a73af425a
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.8.1797923454870@race.test: /invite/318b6be8255af6c804e55d571f01067409782311b21d748bf412309719b47fff
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.9.1797923454996@race.test: /invite/fedb35ec06601c06741e1e261c22be24e3663c7cdd81b72a423eace518104398
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.10.1797923455136@race.test: /invite/0c588b0203e4d5a02ce6d649c502c4ce7d98e734a2afbb4a38068035966abfc7
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.11.1797923455272@race.test: /invite/7a59e62098d14b1cb21709f2762fa4a5d4e1181edb162581d70447b259e86922
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.12.1797923455398@race.test: /invite/a40b903600c697dcaf6d83c940d1b314c18d3c048097916bdd1b5c0e910fd234
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.13.1797923455554@race.test: /invite/8aead766ae96b8e4d27b7fab1032b97ff9c062295eca347b38c0ca0d2c4b2eb5
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.14.1797923455713@race.test: /invite/9022ab4e4e98898d84e80c2c24441ddc74ab79d8dbbe97b740c6d5667ab5e673
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.15.1797923455844@race.test: /invite/7f2298b7db8668e8453d7244bd216153f5a04982200f89bdff8a1517a40e13eb
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.16.1797923455945@race.test: /invite/4fe7d5c07047d203beef129f7811530f6c025db8a66f9a063cabd6c7f7e2367c
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.17.1797923456092@race.test: /invite/600055db2d1635f6bc49991bf6e798afedfa062e096786dcff0c6cc47f2915bb
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.18.1797923456223@race.test: /invite/386de82f563e5e2aa4651a73bb49eda895df8aadf6b61e1789ce5c5069972d8b
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.19.1797923456395@race.test: /invite/1f2d1d0d4aaebadbc903e862be16aa0c79425396ca83d685311a36fde3730fca
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.20.1797923456511@race.test: /invite/0b92b91cc7f4ff1720ac02da19523b4ab1c09a6f63f32e988e38a81d694a12de
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.21.1797923456637@race.test: /invite/c94c8005e499ad2d09a78fda2247f3a29398546bf42dff76a3b4023f75d7a07e
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.22.1797923456751@race.test: /invite/d67d4f84ceb2e8ef2f84e4873c6f0825a0198bdfae5d695169c66da7ed527931
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.23.1797923456886@race.test: /invite/4b79d493e4f693b9a1fce60c34a59a9b32d4a09034f48ae029f8a53f9b11cdcc
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.24.1797923457003@race.test: /invite/551d4d55bba4fd6ae2f79fb02d0c31752645a20f666a139203b659c315b6cfca
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.25.1797923457141@race.test: /invite/e363aa991d0a6bbd5da6bc15a5b3f8b1b0124c538a6bda5f627cf5ce7ed46446
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.26.1797923457276@race.test: /invite/8800e529e6b56a4c71be6947c48e99a61b839b8770f4574c47cca8793e66f87d
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.27.1797923457416@race.test: /invite/df43e8bac4880aacb140d85ef122c9a12cb778dfdaad8362b74cab995041cb5c
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.28.1797923457554@race.test: /invite/6c25c22f495799c857a1d403329cd04105fef32a35edcdd79a26312d80d403dc
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.29.1797923457701@race.test: /invite/b23a2f84254844623ca4c86e55d29f19a6e445c6dba8e07f6bb5c8c20dcb70bc
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.30.1797923457814@race.test: /invite/7ba176b8457a2bfa9aab370a549968d581f32ca84697924d5d31ec9e5099d152
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.31.1797923457898@race.test: /invite/c48366194d385b803af2fcb43db42e6b8f36c59305b0a7f6bfa2b99dd2e82bfb
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.32.1797923458021@race.test: /invite/74cc2c47702ba1cbc3019a556756937dc79ac3febd4d8c079783500a62edc40a
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.33.1797923458164@race.test: /invite/dd71e27043d60e8aa674bb0827c140476ef7bd7c6ba73b118b082cbf6e553682
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.34.1797923458289@race.test: /invite/2f757edae39def8a7a1bfe8099506373d9e39118056eefdfa6f7f7d9ff1a0920
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.35.1797923458417@race.test: /invite/1d6e8120ced12a3f8c635a166a640b2da183ae0f8d027ae6cfe36421a5e8e54d
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.36.1797923458533@race.test: /invite/1de489d1662bcc9c09b7a8df8403b21f2b621edef5633564dbb7db604fe44509
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.37.1797923458673@race.test: /invite/59fd6646bd743b46ffffdde3de202995bf87806f1d10252975bcaedbb1d3619a
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.38.1797923458773@race.test: /invite/4ccfb1bcbc34618e0f8436c4d063d3f356e849f3317dd9058bbe86e04a96b486
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.39.1797923458918@race.test: /invite/c6b30f8926de887b8dd6915a4562dec4581598ec16f1807d7104c93813278b7c
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.40.1797923459051@race.test: /invite/5d5dab1eb794c7d608bf12da24e1d35a5a4f21a89b5abb06dcde16f1c826dac2
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.41.1797923459208@race.test: /invite/d32f79f32da15a15f6b914e6cfee01661f896fd879fd64c4d7906c5a4d2fb091
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.42.1797923459349@race.test: /invite/a0c25c97d7268b74db03872607ef7b2b5a79ebb02c7baa90143f1e17ecb3fed3
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.43.1797923459492@race.test: /invite/e7c30221fb86080ca842c9603734ddbafed17cf19044e83bc7fdffd6bf30e3d9
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.44.1797923459630@race.test: /invite/cd921f3300a7d5f058c8742c4c0be659d8cd41a5d3375c1d545d39a0d469dd4d
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.45.1797923459787@race.test: /invite/2ae948bad0534e092f58476cb3731f8c5b6e1d2eb62a6fcc8b2214f6d01fb30e
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.46.1797923459918@race.test: /invite/0f49fb6e82f254b6e10ad6b3c1b84eb380b8b3eaf5e7c57ffb5303acc9f16ecc
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.47.1797923460060@race.test: /invite/5a1493703697aff19c758005f5ad33ba24c8ba3168666f2c14defffb7bd2bd11
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.48.1797923460183@race.test: /invite/77cca64d51e2e256ea4c4e0811881adf267a32efc1e6132630c57dcd8f96fcd2
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.49.1797923460294@race.test: /invite/d93125f3f905e9db3ed708f449e968fe8c340826f24df40219254da913cf8ecf
+
+ ❯ tests/member-power-race.test.js (2 tests | 2 failed) 15909ms
+   ❯ a removal or a demotion racing the admin it is aimed at (audit N5-01) (2)
+     × 50 runs: nothing a removed admin sends in flight stays active or pending 7469ms
+     × 50 runs: nothing a demoted admin sends in flight stays active or pending 6735ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+AssertionError: expected [ …(17) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "active": 1,
++     "invites": 0,
++     "run": 7,
++   },
++   {
++     "active": 1,
++     "invites": 0,
++     "run": 8,
++   },
++   {
++     "active": 2,
++     "invites": 0,
++     "run": 14,
++   },
++   {
++     "active": 1,
++     "invites": 0,
++     "run": 17,
++   },
++   {
++     "active": 1,
++     "invites": 0,
++     "run": 23,
++   },
++   {
++     "active": 1,
++     "invites": 0,
++     "run": 27,
++   },
++   {
++     "active": 1,
++     "invites": 0,
++     "run": 30,
++   },
++   {
++     "active": 2,
++     "invites": 0,
++     "run": 31,
++   },
++   {
++     "active": 2,
++     "invites": 0,
++     "run": 32,
++   },
++   {
++     "active": 1,
++     "invites": 0,
++     "run": 34,
++   },
++   {
++     "active": 4,
++     "invites": 0,
++     "run": 35,
++   },
++   {
++     "active": 2,
++     "invites": 0,
++     "run": 37,
++   },
++   {
++     "active": 3,
++     "invites": 0,
++     "run": 38,
++   },
++   {
++     "active": 1,
++     "invites": 0,
++     "run": 39,
++   },
++   {
++     "active": 2,
++     "invites": 0,
++     "run": 41,
++   },
++   {
++     "active": 2,
++     "invites": 0,
++     "run": 47,
++   },
++   {
++     "active": 3,
++     "invites": 0,
++     "run": 48,
++   },
++ ]
+
+ ❯ tests/member-power-race.test.js:108:34
+    106| describe('a removal or a demotion racing the admin it is aimed at (aud…
+    107|   it('50 runs: nothing a removed admin sends in flight stays active or…
+    108|     expect(await race('remove')).toEqual([])
+       |                                  ^
+    109|   }, 240_000)
+    110|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+AssertionError: expected [ { run: +0, active: 3, …(1) }, …(18) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "active": 3,
++     "invites": 0,
++     "run": 0,
++   },
++   {
++     "active": 1,
++     "invites": 0,
++     "run": 6,
++   },
++   {
++     "active": 1,
++     "invites": 0,
++     "run": 9,
++   },
++   {
++     "active": 2,
++     "invites": 0,
++     "run": 11,
++   },
++   {
++     "active": 2,
++     "invites": 0,
++     "run": 15,
++   },
++   {
++     "active": 4,
++     "invites": 1,
++     "run": 17,
++   },
++   {
++     "active": 3,
++     "invites": 0,
++     "run": 19,
++   },
++   {
++     "active": 2,
++     "invites": 0,
++     "run": 23,
++   },
++   {
++     "active": 1,
++     "invites": 0,
++     "run": 26,
++   },
++   {
++     "active": 1,
++     "invites": 0,
++     "run": 30,
++   },
++   {
++     "active": 4,
++     "invites": 1,
++     "run": 31,
++   },
++   {
++     "active": 1,
++     "invites": 0,
++     "run": 32,
++   },
++   {
++     "active": 2,
++     "invites": 0,
++     "run": 33,
++   },
++   {
++     "active": 1,
++     "invites": 0,
++     "run": 35,
++   },
++   {
++     "active": 1,
++     "invites": 0,
++     "run": 37,
++   },
++   {
++     "active": 2,
++     "invites": 0,
++     "run": 43,
++   },
++   {
++     "active": 2,
++     "invites": 0,
++     "run": 46,
++   },
++   {
++     "active": 4,
++     "invites": 0,
++     "run": 47,
++   },
++   {
++     "active": 1,
++     "invites": 0,
++     "run": 49,
++   },
++ ]
+
+ ❯ tests/member-power-race.test.js:112:34
+    110|
+    111|   it('50 runs: nothing a demoted admin sends in flight stays active or…
+    112|     expect(await race('demote')).toEqual([])
+       |                                  ^
+    113|   }, 240_000)
+    114| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  12:40:41
+   Duration  19.32s (tests 84%, import 6%, setup 6%, transform 3%)
+
