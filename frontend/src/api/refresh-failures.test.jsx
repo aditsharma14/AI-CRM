@@ -8,7 +8,8 @@ import { makeUser } from '../../tests/factories.js'
 import { API, ok, server } from '../../tests/server.js'
 import { SessionProvider } from '../context/SessionContext.jsx'
 import { useSession } from '../context/useSession.js'
-import { api, getAccessToken, refreshTuning, setAccessToken, setOnUnauthorized } from './client.js'
+import { api, getAccessToken, setAccessToken, setOnUnauthorized } from './client.js'
+import { refreshTuning } from './refreshRetry.js'
 
 const tuning = { ...refreshTuning }
 beforeEach(() => {

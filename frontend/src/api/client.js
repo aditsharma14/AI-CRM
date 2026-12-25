@@ -69,58 +69,25 @@ export async function createRecord(resource, payload) {
   return res.data.data
 }
 
-/**
- * How long a refresh waits before trying again after a failure that says nothing about the session (the server busy, down or
- * unreachable). Tests shorten it.
- */
-export const refreshTuning = { delaysMs: [1000, 2000, 4000, 8000], maxRetryAfterMs: 10_000 }
-
-// SessionContext registers this once: it shows "Reconnecting" while a refresh is being retried.
-let onReconnecting = (/** @type {boolean} */ _on) => {}
-/** @param {(on: boolean) => void} fn */
-export const setOnReconnecting = (fn) => {
-  onReconnecting = fn
-}
-
-/**
- * A failure that says nothing about the session: no answer at all, 429, or the server failing. Only a 401 ends a session.
- * @param {unknown} error
- * @returns {boolean}
- */
-export function isTransient(error) {
-  const status = /** @type {import('axios').AxiosError} */ (error).response?.status
-  return status === undefined || status === 429 || status >= 500
-}
-
 /** @type {Promise<{ accessToken: string, user: any }> | null} */
 let refreshPromise = null
 
 /**
- * One POST /auth/refresh, retried while the failure is transient (a 429 waits its Retry-After). A 401 or any other plain
- * answer is final and thrown; so is the last transient error after the retries are used up. Callers in flight share it.
+ * One POST /auth/refresh. A failure that says nothing about the session (no answer, 429, the server failing) is retried by
+ * refreshRetry.js, loaded only then so the first load does not carry it; a 401 or any other plain answer is final and
+ * thrown. Callers in flight share it.
+ * @param {boolean} [forever] retry until the server answers (the bootstrap), else give up after the last delay
  * @returns {Promise<{ accessToken: string, user: any }>}
  */
-export function refreshSession() {
+export function refreshSession(forever = false) {
   refreshPromise ??= (async () => {
     try {
-      for (let attempt = 0; ; attempt++) {
-        try {
-          const { data } = await api.post('/auth/refresh')
-          return data.data
-        } catch (error) {
-          if (!isTransient(error) || attempt >= refreshTuning.delaysMs.length) throw error
-          onReconnecting(true)
-          const retryAfter = Number(
-            /** @type {import('axios').AxiosError} */ (error).response?.headers?.['retry-after'],
-          )
-          const wait = Number.isFinite(retryAfter)
-            ? Math.min(retryAfter * 1000, refreshTuning.maxRetryAfterMs)
-            : refreshTuning.delaysMs[attempt]
-          await new Promise((resolve) => setTimeout(resolve, wait))
-        }
-      }
+      return (await api.post('/auth/refresh')).data.data
+    } catch (error) {
+      const status = /** @type {import('axios').AxiosError} */ (error).response?.status
+      if (status && status !== 429 && status < 500) throw error
+      return (await import('./refreshRetry.js')).retryRefresh(error, forever)
     } finally {
-      onReconnecting(false)
       refreshPromise = null
     }
   })()

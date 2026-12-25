@@ -2,14 +2,7 @@
 // Auth + active org + role + permission-check state.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import {
-  api,
-  isTransient,
-  refreshSession,
-  setAccessToken,
-  setOnReconnecting,
-  setOnUnauthorized,
-} from '../api/client.js'
+import { api, refreshSession, setAccessToken, setOnUnauthorized } from '../api/client.js'
 import { hasPermission } from '../lib/constants.js'
 import { queryClient } from '../lib/queryClient.js'
 import { SessionContext } from './sessionContextObject.js'
@@ -21,12 +14,6 @@ import { SessionContext } from './sessionContextObject.js'
 export function SessionProvider({ children }) {
   const [user, setUser] = useState(/** @type {import('./sessionContextObject.js').SessionUser | null} */ (null))
   const [isBootstrapping, setIsBootstrapping] = useState(true)
-  // A refresh the server could not answer (busy, down, offline) is being asked again; the session is kept meanwhile.
-  const [reconnecting, setReconnecting] = useState(false)
-  useEffect(() => {
-    setOnReconnecting(setReconnecting)
-  }, [])
-
   const applySession = useCallback(
     (
       /** @type {{ accessToken: string, user: import('./sessionContextObject.js').SessionUser }} */ {
@@ -68,17 +55,10 @@ export function SessionProvider({ children }) {
     if (hasBootstrapped.current) return
     hasBootstrapped.current = true
 
-    // Only a 401 means "no session". A busy or unreachable server is asked again (the banner says so) until it answers.
-    ;(async () => {
-      for (;;) {
-        try {
-          applySession(await refreshSession())
-          return
-        } catch (error) {
-          if (!isTransient(error)) return
-        }
-      }
-    })().finally(() => setIsBootstrapping(false))
+    // Only a 401 means "no session": a busy or unreachable server is asked again (the banner says so) until it answers.
+    refreshSession(true)
+      .then(applySession, () => {})
+      .finally(() => setIsBootstrapping(false))
   }, [applySession])
 
   useEffect(() => {
@@ -149,14 +129,5 @@ export function SessionProvider({ children }) {
     [user, isBootstrapping, login, registerOrg, acceptInvite, logout, can, updateLocalUser],
   )
 
-  return (
-    <SessionContext.Provider value={value}>
-      {reconnecting && (
-        <div role="status" className="border-b border-border bg-accent-50 px-4 py-2 text-center text-sm text-accent">
-          Reconnecting… your session is kept.
-        </div>
-      )}
-      {children}
-    </SessionContext.Provider>
-  )
+  return <SessionContext.Provider value={value}>{children} </SessionContext.Provider>
 }
