@@ -1,0 +1,47 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+stdout | tests/properties/deal-history.property.test.js > deal histories (property) > counters, board and dashboard equal the deals after 25 random histories (seeds 20261225..20261249)
+deal histories 0..24, seeds 20261225..20261249
+
+ ❯ tests/properties/deal-history.property.test.js (1 test | 1 failed) 2431ms
+   ❯ deal histories (property) (1)
+     × counters, board and dashboard equal the deals after 25 random histories (seeds 20261225..20261249) 1232ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/properties/deal-history.property.test.js > deal histories (property) > counters, board and dashboard equal the deals after 25 random histories (seeds 20261225..20261249)
+Error: history 0 (seed 20261225) counters differ from the deals
+ got:  ["lost|EUR|0|230","lost|USD|1|7","new|EUR|1|2000000000250","new|USD|0|870","won|EUR|0|40","won|INR|0|40","won|USD|0|870"]
+ want: ["lost|USD|1|7","new|EUR|1|20"]
+ create {"title":"D","value":4.35,"currency":"USD","stageKey":"won"} -> 201
+ move 6b2e80f2e354de53a98834b2 -> 200
+ create {"title":"D","value":10000000000,"currency":"EUR","stageKey":"new"} -> 201
+ delete 6b2e80f3e354de53a98834c2 -> 200
+ edit 6b2e80f2e354de53a98834b2 -> 200
+ currency 6b2e80f2e354de53a98834b2 -> 200
+ import upload -> 201
+ import apply -> 202
+ move 6b2e80f2e354de53a98834b2 -> 200
+ currency 6b2e80f2e354de53a98834b2 -> 200
+ create {"title":"D","value":0.2,"currency":"INR","stageKey":"won"} -> 201
+ pair currency 6b2e80f3e354de53a98834da -> 200
+ pair move 6b2e80f3e354de53a98834da -> 200
+ ❯ fail tests/properties/deal-history.property.test.js:163:5
+    161|
+    162|   const fail = (what, got, want) =>
+    163|     new Error(
+       |     ^
+    164|       `history ${index} (seed ${seed}) ${what}\n got:  ${JSON.stringif…
+    165|     )
+ ❯ history tests/properties/deal-history.property.test.js:173:11
+ ❯ tests/properties/deal-history.property.test.js:213:59
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  20:12:54
+   Duration  5.50s (tests 46%, import 21%, setup 20%, transform 11%)
+
