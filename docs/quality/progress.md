@@ -4,7 +4,8 @@
 
 | Item | Status | Commit | Run ids | Next |
 |---|---|---|---|---|
-| D1 deal value bound | in progress | | | failing test, then `dealValue` fragment |
+| D1 deal value bound | done | 8e86be2 | local only | |
+| D3, D4 agent confirm in one transaction | in progress | | | commit, then D5 |
 
 ## Earlier plan
 

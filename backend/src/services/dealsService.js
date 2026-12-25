@@ -165,22 +165,25 @@ export async function update(actor, id, body) {
  * @param {string} stageKey Must be one of the org's pipeline stage keys.
  * @param {string} [wonLostReason] Kept only when moving to a closing stage.
  * @param {Record<string, unknown>} [fields] A validated update body without `stageKey`.
+ * @param {import('./activityLogService.js').WriteOptions} [options] Pass a session to move inside the caller's
+ *   transaction (the agent's confirm: the move and the action's `done` commit together).
  * @returns {Promise<import('mongoose').HydratedDocument<import('../models/Deal.js').DealRecord>>}
  * @throws {import('../utils/http.js').AppError} 400 VALIDATION_ERROR, 403, 404, 409 CONFLICT
  */
-export async function moveStage(actor, dealId, stageKey, wonLostReason, fields) {
+export async function moveStage(actor, dealId, stageKey, wonLostReason, fields, { session: outer } = {}) {
   const { orgId } = actor
   const scope = { orgId, ...scopeFor(actor, 'deal', 'write') }
   // Access first, so a 403/404 never depends on what stage was asked for.
-  const deal = await Deal.findOne({ _id: dealId, ...scope })
+  const found = Deal.findOne({ _id: dealId, ...scope })
+  const deal = await (outer ? found.session(outer) : found)
   if (!deal) throw await missOrForbidden(Deal, actor, dealId)
 
   const toStage = stageIn((await pipelineOf(orgId)).stages, stageKey)
-  if (deal.stageKey === toStage.key) return fields ? crud.update(actor, dealId, fields) : deal
+  if (deal.stageKey === toStage.key) return fields ? crud.update(actor, dealId, fields, { session: outer }) : deal
 
   // Mongoose reruns the callback on a transient error (a write conflict with a parallel move); the rerun's filter
   // then misses, and that is the 409 below.
-  return Deal.db.transaction(async (session) => {
+  const work = async (/** @type {import('mongoose').ClientSession} */ session) => {
     const moved = await Deal.findOneAndUpdate(
       { _id: dealId, ...scope, stageKey: deal.stageKey },
       stageChange(toStage, wonLostReason),
@@ -200,7 +203,8 @@ export async function moveStage(actor, dealId, stageKey, wonLostReason, fields) 
     await trackDeal(orgId, { stageKey: deal.stageKey, currency: moved.currency, value: moved.value }, moved, session)
     await recordStage(moved, toStage, actor, { isCreate: false, session })
     return fields ? crud.update(actor, dealId, fields, { session }) : moved
-  })
+  }
+  return outer ? work(outer) : Deal.db.transaction(work)
 }
 
 /**

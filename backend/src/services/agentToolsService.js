@@ -168,27 +168,36 @@ export async function runTool(actor, ctx, call) {
  * org and the audit entry and outbox event all happen there, exactly as for a request to the route.
  * @param {AuthUser} actor
  * @param {{ tool: string, args: any }} action
+ * @param {{ session?: import('mongoose').ClientSession }} [options] The confirm's transaction: the write joins it.
  * @returns {Promise<{ recordType: string, recordId: string }>}
  * @throws {import('../utils/http.js').AppError} 403, 404, 400, 409 from the service
  */
-export async function executeAction(actor, action) {
+export async function executeAction(actor, action, { session } = {}) {
   need(actor, 'write')
   const a = action.args
   if (action.tool === 'move_deal_stage') {
-    const deal = await deals.moveStage(actor, a.dealId, a.stageKey)
+    const deal = await deals.moveStage(actor, a.dealId, a.stageKey, undefined, undefined, { session })
     return { recordType: 'deal', recordId: String(deal._id) }
   }
   if (action.tool === 'create_note') {
-    const note = await notes.create(actor, { entityType: a.entityType, entityId: a.entityId, body: a.body })
+    const note = await notes.create(
+      actor,
+      { entityType: a.entityType, entityId: a.entityId, body: a.body },
+      { session },
+    )
     return { recordType: 'note', recordId: String(note._id) }
   }
   if (action.tool === 'create_activity') {
-    const activity = await activities.create(actor, {
-      type: a.type,
-      title: a.title,
-      ...(a.dueDate ? { dueDate: new Date(a.dueDate) } : {}),
-      linkedTo: a.linkedTo,
-    })
+    const activity = await activities.create(
+      actor,
+      {
+        type: a.type,
+        title: a.title,
+        ...(a.dueDate ? { dueDate: new Date(a.dueDate) } : {}),
+        linkedTo: a.linkedTo,
+      },
+      { session },
+    )
     return { recordType: 'activity', recordId: String(activity._id) }
   }
   throw badRequest('Unknown action.')

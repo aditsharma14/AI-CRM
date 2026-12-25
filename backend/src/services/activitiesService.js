@@ -67,11 +67,12 @@ export async function list(actor, { page, limit, type, status, assigneeId, entit
  * Factory create (owner rules, same-org assignee check), which logs the type-aware message in its own transaction.
  * @param {AuthUser} actor
  * @param {import('../schemas/activities.js').ActivityCreateInput} body
+ * @param {import('./activityLogService.js').WriteOptions} [options] Pass a session to create inside a transaction.
  * @returns {Promise<ActivityDoc>}
  * @throws {import('../utils/http.js').AppError} 400 INVALID_OWNER
  */
-export async function create(actor, body) {
-  return crud.create(actor, body)
+export async function create(actor, body, options) {
+  return crud.create(actor, body, options)
 }
 
 /**

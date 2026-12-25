@@ -20,8 +20,10 @@ export async function actionsByIds(actor, ids) {
     tool: a.tool,
     summary: a.summary,
     details: proposalDetails(a),
-    // A pending one past its time reads as expired, so the card does not offer a confirm that would answer 410.
-    state: a.state === 'pending' && a.expiresAt.getTime() <= now ? 'expired' : a.state,
+    // A row left in `confirming` by the old code reads as failed (confirm settles it on the next click). A pending one
+    // past its time reads as expired, so the card does not offer a confirm that would answer 410.
+    state:
+      a.state === 'pending' && a.expiresAt.getTime() <= now ? 'expired' : a.state === 'confirming' ? 'failed' : a.state,
     expiresAt: a.expiresAt,
   }))
 }
