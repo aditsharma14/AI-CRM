@@ -2,7 +2,15 @@
 // Task/event request schemas — the validators and, via z.infer, the service input types.
 import { z } from 'zod'
 
-import { listQuery, objectId, optionalDate, optionalObjectId, optionalText, title } from '../utils/validators.js'
+import {
+  ifUpdatedAt,
+  listQuery,
+  objectId,
+  optionalDate,
+  optionalObjectId,
+  optionalText,
+  title,
+} from '../utils/validators.js'
 
 export const activityCreate = z.object({
   type: z.enum(['task', 'event', 'call', 'meeting']),
@@ -18,7 +26,7 @@ export const activityCreate = z.object({
   status: z.enum(['open', 'done']).optional(),
 })
 
-export const activityUpdate = activityCreate.partial()
+export const activityUpdate = activityCreate.partial().extend({ ifUpdatedAt })
 
 // No sort or q: activitiesService.list always orders by the type's date field.
 // entityType + entityId: the activities linked to one record (a lead page's timeline). Both or neither.

@@ -53,6 +53,10 @@ export const dealValue = z
   .max(DEAL_VALUE_MAX, `must be at most ${DEAL_VALUE_MAX}`)
   .refine((v) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-6, 'must have at most 2 decimals')
 
+// What an editor was looking at: the record's `updatedAt`, as the API gave it. A PATCH that carries it is refused with a
+// 409 if the record has changed since; one that omits it is applied as before (older API clients keep working).
+export const ifUpdatedAt = z.iso.datetime().optional()
+
 export const currency = z.enum(CURRENCIES, `must be one of ${CURRENCIES.join(', ')}`)
 
 export const stageKeyParam = z.string().regex(/^[a-z0-9_-]{1,40}$/, 'must be a stage key (a-z, 0-9, _ or -)')

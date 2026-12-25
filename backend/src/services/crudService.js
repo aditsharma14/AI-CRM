@@ -3,7 +3,7 @@
 import User from '../models/User.js'
 import { canReassign, missOrForbidden, ownerField, sanitizeWrite, scopeFor } from '../policies/ownership.js'
 import { assertReferencesInOrg, scopedPopulate } from '../policies/references.js'
-import { badRequest, notFound } from '../utils/http.js'
+import { badRequest, notFound, staleSave } from '../utils/http.js'
 import { buildListQuery, cursorPaginate, paginate } from '../utils/queryBuilder.js'
 import { labelFor, logActivity } from './activityLogService.js'
 import { removeDependents } from './dependentsService.js'
@@ -195,12 +195,15 @@ export function createCrudService(Model, options) {
      */
     async update(actor, id, body, { session } = {}) {
       return transact(session, async (tx) => {
-        const clean = sanitizeWrite(actor, resource, body)
+        const { ifUpdatedAt, ...fields } = body
+        const clean = sanitizeWrite(actor, resource, fields)
         await assertOwnerInOrg(actor, clean, tx)
         if (references) await assertReferencesInOrg(actor.orgId, references(clean), { session: tx })
         // One atomic, scoped write: a record the caller can't change is simply
-        // not matched, so there's no check-then-write race.
-        const filter = { _id: id, orgId: actor.orgId, ...scopeFor(actor, resource, 'write') }
+        // not matched, so there's no check-then-write race. With `ifUpdatedAt` it is matched only while nobody has
+        // saved it since the editor read it, so a stale save changes nothing.
+        const scoped = { _id: id, orgId: actor.orgId, ...scopeFor(actor, resource, 'write') }
+        const filter = ifUpdatedAt ? { ...scoped, updatedAt: new Date(String(ifUpdatedAt)) } : scoped
         // The record as it was, read in the same transaction: a write that lands in between is a write conflict.
         const before = onChange ? await Model.findOne(filter).session(tx).lean() : null
         const doc = await Model.findOneAndUpdate(
@@ -212,7 +215,11 @@ export function createCrudService(Model, options) {
             session: tx,
           },
         )
-        if (!doc) throw await missOrForbidden(Model, actor, id)
+        if (!doc) {
+          // Still ours but not as the editor saw it: someone saved first. Gone or not ours: the usual 404 / 403.
+          if (ifUpdatedAt && (await Model.exists(scoped).session(tx))) throw staleSave()
+          throw await missOrForbidden(Model, actor, id)
+        }
         await onChange?.(actor.orgId, before, doc, tx)
         if (indexAs)
           await enqueueIndex(

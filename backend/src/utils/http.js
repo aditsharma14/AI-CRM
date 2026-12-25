@@ -98,6 +98,13 @@ export const notFound = (message = 'Not found', code = 'NOT_FOUND') => new AppEr
 export const conflict = (message = 'Conflict', code = 'CONFLICT') => new AppError(409, code, message)
 
 /**
+ * A save that carried `ifUpdatedAt` for a record that has been saved since: the editor was looking at an old version.
+ * @returns {AppError} 409 CONFLICT
+ */
+export const staleSave = () =>
+  conflict('Someone else changed this record since you opened it. Reload to see their version.')
+
+/**
  * Express 5 forwards rejected async handlers to error middleware on its own,
  * but routes stay explicit about that contract instead of depending on it.
  * @param {(req: Request, res: Response, next: NextFunction) => unknown} fn

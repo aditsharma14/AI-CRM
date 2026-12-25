@@ -4,6 +4,7 @@ import { z } from 'zod'
 
 import {
   dealValue,
+  ifUpdatedAt,
   listQuery,
   objectId,
   optionalEmail,
@@ -28,7 +29,7 @@ export const leadCreate = z.object({
   ownerId: optionalObjectId,
 })
 
-export const leadUpdate = leadCreate.partial()
+export const leadUpdate = leadCreate.partial().extend({ ifUpdatedAt })
 
 // The client sends no body at all on a plain convert — the whole object
 // is optional, not just its fields (convertToDeal defaults it to {}).

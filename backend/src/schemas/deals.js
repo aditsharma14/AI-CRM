@@ -5,6 +5,7 @@ import { z } from 'zod'
 import {
   currency,
   dealValue,
+  ifUpdatedAt,
   listQuery,
   objectId,
   optionalObjectId,
@@ -27,7 +28,7 @@ export const dealCreate = z.object({
   ownerId: optionalObjectId,
 })
 
-export const dealUpdate = dealCreate.partial()
+export const dealUpdate = dealCreate.partial().extend({ ifUpdatedAt })
 
 export const dealMoveStage = z.object({
   stageKey: z.string().trim().min(1),

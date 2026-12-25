@@ -3,6 +3,7 @@
 import { z } from 'zod'
 
 import {
+  ifUpdatedAt,
   listQuery,
   objectId,
   optionalEmail,
@@ -25,7 +26,7 @@ export const contactCreate = z.object({
   ownerId: optionalObjectId,
 })
 
-export const contactUpdate = contactCreate.partial()
+export const contactUpdate = contactCreate.partial().extend({ ifUpdatedAt })
 
 export const companyCreate = z.object({
   name: title,
@@ -35,7 +36,7 @@ export const companyCreate = z.object({
   ownerId: optionalObjectId,
 })
 
-export const companyUpdate = companyCreate.partial()
+export const companyUpdate = companyCreate.partial().extend({ ifUpdatedAt })
 
 export const noteCreate = z.object({
   entityType: z.enum(['lead', 'contact', 'company', 'deal']),
@@ -44,7 +45,7 @@ export const noteCreate = z.object({
 })
 
 // Only the text of a note is editable; what it's attached to is fixed.
-export const noteUpdate = z.object({ body: z.string().trim().min(1).max(5000) })
+export const noteUpdate = z.object({ body: z.string().trim().min(1).max(5000), ifUpdatedAt })
 
 /** @typedef {z.infer<typeof contactCreate>} ContactCreateInput */
 /** @typedef {z.infer<typeof companyCreate>} CompanyCreateInput */

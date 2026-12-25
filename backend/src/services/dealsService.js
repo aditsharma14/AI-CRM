@@ -7,7 +7,7 @@ import Deal from '../models/Deal.js'
 import Organization from '../models/Organization.js'
 import { missOrForbidden, scopeFor } from '../policies/ownership.js'
 import { dealList } from '../schemas/deals.js'
-import { badRequest, conflict, notFound } from '../utils/http.js'
+import { badRequest, conflict, notFound, staleSave } from '../utils/http.js'
 import { closesOf, isUnflaggedClosing } from '../utils/pipeline.js'
 import { logActivity, notify } from './activityLogService.js'
 import { createCrudService } from './crudService.js'
@@ -179,20 +179,29 @@ export async function moveStage(actor, dealId, stageKey, wonLostReason, fields, 
   if (!deal) throw await missOrForbidden(Deal, actor, dealId)
 
   const toStage = stageIn((await pipelineOf(orgId)).stages, stageKey)
+  // The editor's token guards the move itself; the field update that follows is of the deal as the move left it.
+  const { ifUpdatedAt, ...otherFields } = fields ?? {}
   if (deal.stageKey === toStage.key) return fields ? crud.update(actor, dealId, fields, { session: outer }) : deal
 
   // Mongoose reruns the callback on a transient error (a write conflict with a parallel move); the rerun's filter
   // then misses, and that is the 409 below.
   const work = async (/** @type {import('mongoose').ClientSession} */ session) => {
     const moved = await Deal.findOneAndUpdate(
-      { _id: dealId, ...scope, stageKey: deal.stageKey },
+      {
+        _id: dealId,
+        ...scope,
+        stageKey: deal.stageKey,
+        ...(ifUpdatedAt ? { updatedAt: new Date(String(ifUpdatedAt)) } : {}),
+      },
       stageChange(toStage, wonLostReason),
       { returnDocument: 'after', runValidators: true, session },
     )
     if (!moved) {
       // Still ours but not where we read it: someone moved it first. Gone or no longer ours: the usual 404 / 403.
       if (await Deal.exists({ _id: dealId, ...scope })) {
-        throw conflict('This deal was moved by someone else. Reload it and try again.')
+        throw ifUpdatedAt && (await Deal.exists({ _id: dealId, ...scope, stageKey: deal.stageKey }))
+          ? staleSave()
+          : conflict('This deal was moved by someone else. Reload it and try again.')
       }
       throw await missOrForbidden(Deal, actor, dealId)
     }
@@ -202,7 +211,7 @@ export async function moveStage(actor, dealId, stageKey, wonLostReason, fields, 
     // claimed in and enters the new one.
     await trackDeal(orgId, { stageKey: deal.stageKey, currency: moved.currency, value: moved.value }, moved, session)
     await recordStage(moved, toStage, actor, { isCreate: false, session })
-    return fields ? crud.update(actor, dealId, fields, { session }) : moved
+    return fields ? crud.update(actor, dealId, otherFields, { session }) : moved
   }
   return outer ? work(outer) : Deal.db.transaction(work)
 }
