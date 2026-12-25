@@ -8,6 +8,7 @@ import { EditConflict } from '../../components/EditConflict.jsx'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
 import { FormField } from '../../components/FormField.jsx'
 import { ConfirmDialog, Modal } from '../../components/Modal.jsx'
+import { OwnerField } from '../../components/pickers.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { fieldClasses as inputClasses } from '../../components/ui/field-classes.js'
 import { PageHeader } from '../../components/ui/PageHeader.jsx'
@@ -15,6 +16,7 @@ import { useSession } from '../../context/useSession.js'
 import { useCrudQuery, useDisclosure, useMutationError } from '../../hooks.js'
 import { canModifyRecord } from '../../lib/constants.js'
 import { cn } from '../../lib/utils.js'
+import { idOf } from '../../pickerData.js'
 import { eventSchema } from '../../schemas/activities.js'
 import { useEditConflict } from '../../useEditConflict.js'
 
@@ -84,6 +86,7 @@ export default function CalendarPage() {
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting, dirtyFields },
@@ -98,12 +101,23 @@ export default function CalendarPage() {
     clearErrors()
     const defaultStart = new Date(day)
     defaultStart.setHours(9, 0, 0, 0)
-    reset({ title: '', description: '', startAt: toDateTimeLocal(defaultStart.toISOString()), endAt: '' })
+    reset({
+      title: '',
+      description: '',
+      startAt: toDateTimeLocal(defaultStart.toISOString()),
+      endAt: '',
+      assigneeId: user?.id ?? '',
+    })
     setEditing({})
   }
   const openEdit = (event) => {
     clearErrors()
-    reset({ ...event, startAt: toDateTimeLocal(event.startAt), endAt: toDateTimeLocal(event.endAt) })
+    reset({
+      ...event,
+      startAt: toDateTimeLocal(event.startAt),
+      endAt: toDateTimeLocal(event.endAt),
+      assigneeId: idOf(event.assigneeId),
+    })
     setEditing(event)
   }
   const close = () => setEditing(null)
@@ -271,8 +285,11 @@ export default function CalendarPage() {
           <FormField label="Starts" error={errors.startAt}>
             <input type="datetime-local" className={inputClasses(errors.startAt)} {...register('startAt')} />
           </FormField>
-          <FormField label="Ends" hint="Optional">
-            <input type="datetime-local" className={inputClasses(false)} {...register('endAt')} />
+          <FormField label="Ends" hint="Optional" error={errors.endAt}>
+            <input type="datetime-local" className={inputClasses(errors.endAt)} {...register('endAt')} />
+          </FormField>
+          <FormField label="Assignee" htmlFor="event-assignee">
+            <OwnerField control={control} id="event-assignee" name="assigneeId" label="Assignee" />
           </FormField>
           <FormField label="Description">
             <textarea rows={3} className={inputClasses(false)} {...register('description')} />

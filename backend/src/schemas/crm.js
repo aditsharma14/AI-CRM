@@ -3,16 +3,23 @@
 import { z } from 'zod'
 
 import {
+  clearable,
+  email,
   ifUpdatedAt,
   listQuery,
   objectId,
   optionalEmail,
   optionalEnum,
   optionalObjectId,
+  optionalOf,
   optionalTitle,
   phone,
+  phoneValue,
   title,
+  TITLE_MAX,
 } from '../utils/validators.js'
+
+const TAGS = z.array(z.string().trim().max(50)).max(20)
 
 export const contactCreate = z.object({
   name: title,
@@ -21,22 +28,38 @@ export const contactCreate = z.object({
   title: optionalTitle,
   companyId: optionalObjectId,
   // At most 20 tags of 50 characters: a request can't hang a book of text on one contact.
-  tags: z.array(z.string().trim().max(50)).max(20).optional(),
+  tags: optionalOf(TAGS),
   // Accepted from everyone; the ownership policy drops it for members.
   ownerId: optionalObjectId,
 })
 
-export const contactUpdate = contactCreate.partial().extend({ ifUpdatedAt })
+// In an update a blank or null clears; the name and the owner cannot be cleared.
+export const contactUpdate = contactCreate.partial().extend({
+  ifUpdatedAt,
+  email: clearable(email),
+  phone: clearable(phoneValue),
+  title: clearable(z.string().trim().max(TITLE_MAX)),
+  companyId: clearable(objectId),
+  tags: clearable(TAGS),
+})
+
+const DOMAIN = z.string().trim().toLowerCase().max(200)
+const SIZES = /** @type {const} */ (['1-10', '11-50', '51-200', '201-1000', '1000+'])
 
 export const companyCreate = z.object({
   name: title,
-  domain: z.string().trim().toLowerCase().max(200).optional(),
+  domain: optionalOf(DOMAIN),
   industry: optionalTitle,
-  size: optionalEnum(['1-10', '11-50', '51-200', '201-1000', '1000+']),
+  size: optionalEnum(SIZES),
   ownerId: optionalObjectId,
 })
 
-export const companyUpdate = companyCreate.partial().extend({ ifUpdatedAt })
+export const companyUpdate = companyCreate.partial().extend({
+  ifUpdatedAt,
+  domain: clearable(DOMAIN),
+  industry: clearable(z.string().trim().max(TITLE_MAX)),
+  size: clearable(z.enum(SIZES)),
+})
 
 export const noteCreate = z.object({
   entityType: z.enum(['lead', 'contact', 'company', 'deal']),

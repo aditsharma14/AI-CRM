@@ -16,7 +16,7 @@ const LEAD = {
   phone: '',
   status: 'new',
   score: 0,
-  ownerId: 'user-owner',
+  ownerId: '60a000000000000000000001',
   createdAt: '2026-10-01',
   updatedAt: '2026-10-01T10:00:00.000Z',
 }

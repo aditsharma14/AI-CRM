@@ -9,13 +9,19 @@ import { cn } from '../../lib/utils.js'
 import { reportA11y } from './a11y.js'
 import { fieldClasses } from './field-classes.js'
 
-/** `options`: [{ value, label }]. Controlled: `value` (an option's value or ''), `onChange(value)`. */
+/**
+ * `options`: [{ value, label }]. Controlled: `value` (an option's value or ''), `onChange(value)`.
+ * Server-side search: pass `onQueryChange(text)` (called as the user types) and the options for that text; the list is then
+ * shown as given, not filtered here. `selectedLabel` names the chosen value when it is not among the options shown.
+ */
 export function Combobox({
   options,
   value,
   onChange,
   placeholder,
   emptyText = 'No matches',
+  onQueryChange,
+  selectedLabel,
   invalid,
   className,
   ...props
@@ -28,17 +34,19 @@ export function Combobox({
     reportA11y('Combobox: needs a label, aria-label or id.')
 
   const selected = options.find((o) => o.value === value)
-  const text = query ?? selected?.label ?? ''
+  const text = query ?? selected?.label ?? (value ? (selectedLabel ?? '') : '')
   const shown = useMemo(
-    () => (query ? options.filter((o) => o.label.toLowerCase().includes(query.toLowerCase())) : options),
-    [options, query],
+    () =>
+      query && !onQueryChange ? options.filter((o) => o.label.toLowerCase().includes(query.toLowerCase())) : options,
+    [options, query, onQueryChange],
   )
   const activeIndex = Math.min(active, Math.max(shown.length - 1, 0))
   const optionId = (i) => `${listId}-opt-${i}`
 
   const choose = (option) => {
-    onChange(option.value)
+    onChange(option.value, option)
     setQuery(null)
+    onQueryChange?.('')
     setOpen(false)
   }
 
@@ -81,13 +89,16 @@ export function Combobox({
             value={text}
             onChange={(e) => {
               setQuery(e.target.value)
+              onQueryChange?.(e.target.value)
               setActive(0)
               setOpen(true)
             }}
             onKeyDown={onKeyDown}
             onFocus={() => setOpen(true)}
+            onClick={() => setOpen(true)}
             onBlur={() => {
               setQuery(null)
+              onQueryChange?.('')
               setOpen(false)
             }}
             className={fieldClasses(invalid, cn('pr-9', className))}

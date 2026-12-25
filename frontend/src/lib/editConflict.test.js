@@ -16,6 +16,25 @@ describe('changedFields', () => {
   })
 })
 
+describe('a list of references (the contacts of a deal)', () => {
+  it('compares ids whether the record holds populated contacts or ids, in any order', () => {
+    const stored = {
+      contactIds: [
+        { _id: 'c1', name: 'Ann' },
+        { _id: 'c2', name: 'Bo' },
+      ],
+    }
+    expect(changedFields({ contactIds: ['c2', 'c1'] }, { contactIds: true }, stored)).toEqual({})
+    expect(changedFields({ contactIds: ['c1'] }, { contactIds: true }, stored)).toEqual({ contactIds: ['c1'] })
+    expect(changedFields({ contactIds: [] }, { contactIds: true }, stored)).toEqual({ contactIds: [] })
+  })
+  it('names a colleague contacts in a conflict', () => {
+    expect(differences({ contactIds: ['c1'] }, { contactIds: [{ _id: 'c2', name: 'Bo' }] })).toEqual([
+      { field: 'contactIds', mine: 'c1', theirs: 'Bo' },
+    ])
+  })
+})
+
 describe('differences', () => {
   it('lists the fields that differ, with a colleague company by name', () => {
     expect(differences({ companyId: 'c2', name: 'A' }, { companyId: { _id: 'c1', name: 'Acme' }, name: 'A' })).toEqual([

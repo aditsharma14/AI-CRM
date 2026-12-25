@@ -1,0 +1,81 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/frontend
+
+ ❯ src/features/leads/LeadsPage.errors.test.jsx (14 tests | 8 failed) 41831ms
+   ❯ Leads when the API answers 400 (4)
+     × save: shows the error, keeps the dialog and the typed value, and the table still shows the saved name 5027ms
+     × create: shows the error and keeps the dialog open with the input 5012ms
+   ❯ Leads when the API answers 403 (4)
+     × save: shows the error, keeps the dialog and the typed value, and the table still shows the saved name 5004ms
+     × create: shows the error and keeps the dialog open with the input 5017ms
+   ❯ Leads when the API answers 500 (4)
+     × save: shows the error, keeps the dialog and the typed value, and the table still shows the saved name 5019ms
+     × create: shows the error and keeps the dialog open with the input 5020ms
+   ❯ Leads error lifecycle (2)
+     × clears the error when the dialog is reopened 5012ms
+     × names a network failure as such 5006ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/leads/LeadsPage.errors.test.jsx > Leads when the API answers 400 > save: shows the error, keeps the dialog and the typed value, and the table still shows the saved name
+ FAIL  src/features/leads/LeadsPage.errors.test.jsx > Leads when the API answers 403 > save: shows the error, keeps the dialog and the typed value, and the table still shows the saved name
+ FAIL  src/features/leads/LeadsPage.errors.test.jsx > Leads when the API answers 500 > save: shows the error, keeps the dialog and the typed value, and the table still shows the saved name
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/features/leads/LeadsPage.errors.test.jsx:49:3
+     47|
+     48| describe.each(FAILURES)('Leads when the API answers %i', (status, code…
+     49|   it('save: shows the error, keeps the dialog and the typed value, and…
+       |   ^
+     50|     server.use(http.patch(`${API}/leads/:id`, () => fail(status, code,…
+     51|     const user = await setup()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/features/leads/LeadsPage.errors.test.jsx > Leads when the API answers 400 > create: shows the error and keeps the dialog open with the input
+ FAIL  src/features/leads/LeadsPage.errors.test.jsx > Leads when the API answers 403 > create: shows the error and keeps the dialog open with the input
+ FAIL  src/features/leads/LeadsPage.errors.test.jsx > Leads when the API answers 500 > create: shows the error and keeps the dialog open with the input
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/features/leads/LeadsPage.errors.test.jsx:63:3
+     61|   })
+     62|
+     63|   it('create: shows the error and keeps the dialog open with the input…
+       |   ^
+     64|     server.use(http.post(`${API}/leads`, () => fail(status, code, serv…
+     65|     const user = await setup()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/features/leads/LeadsPage.errors.test.jsx > Leads error lifecycle > clears the error when the dialog is reopened
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/features/leads/LeadsPage.errors.test.jsx:104:3
+    102|
+    103| describe('Leads error lifecycle', () => {
+    104|   it('clears the error when the dialog is reopened', async () => {
+       |   ^
+    105|     server.use(http.patch(`${API}/leads/:id`, () => fail(403, 'FORBIDD…
+    106|     const user = await setup()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/features/leads/LeadsPage.errors.test.jsx > Leads error lifecycle > names a network failure as such
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/features/leads/LeadsPage.errors.test.jsx:119:3
+    117|   })
+    118|
+    119|   it('names a network failure as such', async () => {
+       |   ^
+    120|     server.use(http.patch(`${API}/leads/:id`, () => Response.error()))
+    121|     const user = await setup()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed | 6 passed (14)
+   Start at  00:36:20
+   Duration  46.93s (tests 91%, environment 4%, setup 2%, import 2%, transform 1%)
+

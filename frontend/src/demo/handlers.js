@@ -312,10 +312,21 @@ export function createDemoApi({ now = () => new Date(), chatDelayMs = 25 } = {})
     if (body === null || typeof body !== 'object' || Array.isArray(body))
       throw badRequest('Invalid input: expected object')
     const clean = {}
+    // As the API does (D16): in a create a blank is "not given"; in an update a blank or null clears an optional field and is
+    // refused for a required one or the owner.
+    const cleared = []
     for (const field of spec.fields) {
-      if (body[field] === undefined || body[field] === '') continue
+      const blank =
+        body[field] === '' || body[field] === null || (typeof body[field] === 'string' && !body[field].trim())
+      if (body[field] === undefined || (blank && isCreate)) continue
+      if (blank) {
+        if (spec.required.includes(field) || field === spec.owner) throw badRequest(`${field}: cannot be empty`)
+        cleared.push(field)
+        continue
+      }
       clean[field] = body[field]
     }
+    Object.defineProperty(clean, 'cleared', { value: cleared, enumerable: false })
     if (isCreate) {
       for (const field of spec.required) if (clean[field] === undefined) throw badRequest(`${field}: is required`)
     }
@@ -338,6 +349,9 @@ export function createDemoApi({ now = () => new Date(), chatDelayMs = 25 } = {})
       if (Number.isNaN(time)) throw badRequest(`${field}: Invalid date`)
       clean[field] = new Date(time).toISOString()
     }
+    // D19: an event or task may not end before it starts (a one-sided edit is checked against the stored record in update).
+    if (clean.startAt && clean.endAt && Date.parse(clean.endAt) < Date.parse(clean.startAt))
+      throw badRequest('endAt: must not be before startAt')
 
     // Ownership: members never choose an owner; a note's author is always its writer.
     const ownerField = spec.owner
@@ -552,7 +566,12 @@ export function createDemoApi({ now = () => new Date(), chatDelayMs = 25 } = {})
     if (resource === 'notes' && (typeof clean.body !== 'string' || !clean.body.trim()))
       throw badRequest('body: is required')
     const record = findWritable(resource, actor, recordId)
+    const startAt = clean.startAt ?? ((clean.cleared ?? []).includes('startAt') ? undefined : record.startAt)
+    const endAt = clean.endAt ?? ((clean.cleared ?? []).includes('endAt') ? undefined : record.endAt)
+    if (startAt && endAt && Date.parse(endAt) < Date.parse(startAt))
+      throw badRequest('endAt: must not be before startAt')
     Object.assign(record, clean, { updatedAt: stamp() })
+    for (const field of clean.cleared ?? []) delete record[field]
     if (spec.logged) log(actor, 'update', spec.logged, record, `Updated ${noun(spec, record)}`)
     return record
   }

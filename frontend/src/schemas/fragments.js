@@ -7,12 +7,24 @@ export { PASSWORD_HINT, passwordRule } from '../lib/password.js'
 
 /**
  * React Hook Form holds '' for an input the user left empty, never undefined, so a plain `.optional()` would run its
- * format check on ''. This reads '' as "left blank", for fields that have a format (email, phone, date, id, enum).
+ * format check on ''. This lets '' through as it is, for fields that have a format (email, phone, date, id, enum), and checks
+ * anything else against the schema with its own messages. A blank stays '' (not dropped), so clearing the field in an edit
+ * really sends the clear: the API reads '' as "clear" in an update and as "not given" in a create (D16).
  * @template {z.ZodType} S
  * @param {S} schema
- * @returns The schema, accepting '' as omitted (z.ZodPreprocess<z.ZodOptional<S>>).
+ * @returns A schema that accepts '' and undefined as they are, and anything else only if `schema` does (its output).
  */
-export const optional = (schema) => z.preprocess((v) => (v === '' ? undefined : v), schema.optional())
+export const optional = (schema) =>
+  z
+    .unknown()
+    .transform((value, ctx) => {
+      if (value === '' || value === undefined) return /** @type {z.output<S> | '' | undefined} */ (value)
+      const result = schema.safeParse(value)
+      if (result.success) return /** @type {z.output<S>} */ (result.data)
+      for (const issue of result.error.issues) ctx.addIssue({ ...issue, code: 'custom', message: issue.message })
+      return z.NEVER
+    })
+    .optional()
 
 /**
  * @param {string} message What the field says when it is empty.

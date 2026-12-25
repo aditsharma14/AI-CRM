@@ -12,6 +12,7 @@ import { EditConflict } from '../../components/EditConflict.jsx'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
 import { FormField } from '../../components/FormField.jsx'
 import { ConfirmDialog, Modal } from '../../components/Modal.jsx'
+import { ContactsField, OwnerField, RecordField } from '../../components/pickers.jsx'
 import { Toast } from '../../components/Toast.jsx'
 import { Badge } from '../../components/ui/Badge.jsx'
 import { Button } from '../../components/ui/Button.jsx'
@@ -27,10 +28,11 @@ import {
   useOpenFromUrl,
   usePipelineStages,
 } from '../../hooks.js'
-import { canModifyRecord } from '../../lib/constants.js'
+import { canModifyRecord, CURRENCIES } from '../../lib/constants.js'
 import { changedFields } from '../../lib/editConflict.js'
 import { useMediaQuery } from '../../lib/useMediaQuery.js'
 import { formatCurrency } from '../../lib/utils.js'
+import { idOf } from '../../pickerData.js'
 import { dealSchema } from '../../schemas/deals.js'
 import { useEditConflict } from '../../useEditConflict.js'
 import NotesPanel from '../notes/NotesPanel.jsx'
@@ -106,6 +108,7 @@ export default function PipelinePage() {
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting, dirtyFields },
@@ -115,14 +118,27 @@ export default function PipelinePage() {
     edit.clear()
     dialogError.reset()
     deleteError.reset()
-    reset({ title: '', value: 0, stageKey: stages[0]?.key ?? '' })
+    reset({
+      title: '',
+      value: 0,
+      stageKey: stages[0]?.key ?? '',
+      currency: user?.org?.currency ?? 'INR',
+      companyId: '',
+      contactIds: [],
+      ownerId: user?.id ?? '',
+    })
     setEditing({})
   }
   const openEdit = (deal) => {
     edit.clear()
     dialogError.reset()
     deleteError.reset()
-    reset(deal)
+    reset({
+      ...deal,
+      companyId: idOf(deal.companyId),
+      contactIds: (deal.contactIds ?? []).map(idOf),
+      ownerId: idOf(deal.ownerId),
+    })
     setEditing(deal)
   }
   const close = () => setEditing(null)
@@ -280,6 +296,28 @@ export default function PipelinePage() {
               className={inputClasses(errors.value)}
               {...register('value')}
             />
+          </FormField>
+          <FormField label="Currency" htmlFor="deal-currency">
+            <select id="deal-currency" className={inputClasses(false)} {...register('currency')}>
+              {CURRENCIES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </FormField>
+          <FormField label="Company" htmlFor="deal-company">
+            <RecordField control={control} id="deal-company" label="Company" selectedLabel={editing?.companyId?.name} />
+          </FormField>
+          <FormField label="Contacts" htmlFor="deal-contacts">
+            <ContactsField
+              control={control}
+              id="deal-contacts"
+              names={Object.fromEntries((editing?.contactIds ?? []).map((c) => [idOf(c), c.name]))}
+            />
+          </FormField>
+          <FormField label="Owner" htmlFor="deal-owner">
+            <OwnerField control={control} id="deal-owner" />
           </FormField>
           <FormField label="Stage" htmlFor="deal-stage">
             <select

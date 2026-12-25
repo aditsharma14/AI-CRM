@@ -22,6 +22,31 @@ const emptyToUndefined = (v) => (v === '' ? undefined : v)
 const optional = (schema) => z.preprocess(emptyToUndefined, schema.optional())
 
 /**
+ * A blank string, or null, is "clear this field".
+ * @param {unknown} v
+ * @returns {unknown}
+ */
+const blankToNull = (v) => (v === null || (typeof v === 'string' && v.trim() === '') ? null : v)
+
+/**
+ * For an UPDATE only: '' and null both mean "clear this field" (the crud factory unsets it), anything else is the schema's own
+ * value. A create keeps `optional`: there '' means "not given" (imports and forms), and there is nothing to clear.
+ * Required fields and owners never use it: for them a blank or null is a 400.
+ * @template {z.ZodType} S
+ * @param {S} schema
+ * @returns The schema's output, or null.
+ */
+export const clearable = (schema) => z.preprocess(blankToNull, schema.nullable().optional())
+
+/**
+ * Any schema, where '' in a create is "not given".
+ * @template {z.ZodType} S
+ * @param {S} schema
+ * @returns The same output type as `schema.optional()`.
+ */
+export const optionalOf = (schema) => optional(schema)
+
+/**
  * An optional enum where '' means "left blank", like every optional* helper here (§7.1): the company form sends
  * size: '' for an untouched select.
  * @template {readonly [string, ...string[]]} T
@@ -116,7 +141,8 @@ export function listQuery({ filters, sort, search = false, dateRange = false, cu
 export const email = z.string().trim().toLowerCase().email()
 export const optionalEmail = optional(email)
 
-export const phone = optional(z.string().trim().min(6).max(20))
+export const phoneValue = z.string().trim().min(6).max(20)
+export const phone = optional(phoneValue)
 
 /** A person's name. 120 is the User model's maxlength: say it here, by field, before anything is written. */
 export const NAME_MAX = 120
@@ -133,9 +159,9 @@ export const title = z.string().trim().min(1).max(TITLE_MAX)
 /** An organisation's name: two characters at least, a line at most. */
 export const orgName = z.string().trim().min(2).max(TITLE_MAX)
 /** An optional line of text (a blank stays blank, like the other optional text fields here). */
-export const optionalTitle = z.string().trim().max(TITLE_MAX).optional()
+export const optionalTitle = optional(z.string().trim().max(TITLE_MAX))
 /** An optional paragraph. */
-export const optionalText = z.string().trim().max(TEXT_MAX).optional()
+export const optionalText = optional(z.string().trim().max(TEXT_MAX))
 
 // z.coerce.date() turns '' into an *invalid* Date (rather than failing type
 // checking outright), so the empty-string-to-undefined preprocess still

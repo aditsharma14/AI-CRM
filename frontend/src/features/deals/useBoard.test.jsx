@@ -17,7 +17,7 @@ const card = (id, value, currency, stageKey) => ({
   currency,
   stageKey,
   status: 'open',
-  ownerId: 'user-owner',
+  ownerId: '60a000000000000000000001',
 })
 const BOARD = () => ({
   stages: [

@@ -21,8 +21,8 @@ const CUSTOM_STAGES = [
 const IN_ORDER = ['Discovery call', 'Free trial', 'Product demo', 'Signed', 'Lost']
 
 const DEALS = [
-  { _id: 'd1', title: 'Alpha', value: 100, stageKey: 'trial', ownerId: 'user-owner' },
-  { _id: 'd2', title: 'Beta', value: 200, stageKey: 'won', ownerId: 'user-owner' },
+  { _id: 'd1', title: 'Alpha', value: 100, stageKey: 'trial', ownerId: '60a000000000000000000001' },
+  { _id: 'd2', title: 'Beta', value: 200, stageKey: 'won', ownerId: '60a000000000000000000001' },
 ]
 
 function serve() {

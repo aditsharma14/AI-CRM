@@ -11,6 +11,7 @@ import { EditConflict } from '../../components/EditConflict.jsx'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
 import { FormField } from '../../components/FormField.jsx'
 import { ConfirmDialog, Modal } from '../../components/Modal.jsx'
+import { OwnerField } from '../../components/pickers.jsx'
 import { Badge } from '../../components/ui/Badge.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { fieldClasses as inputClasses } from '../../components/ui/field-classes.js'
@@ -20,6 +21,7 @@ import { useCrudQuery, useDisclosure, useMutationError, usePaginationState } fro
 import { canModifyRecord } from '../../lib/constants.js'
 import { changedFields } from '../../lib/editConflict.js'
 import { cn, formatDate } from '../../lib/utils.js'
+import { idOf } from '../../pickerData.js'
 import { taskSchema } from '../../schemas/activities.js'
 import { useEditConflict } from '../../useEditConflict.js'
 
@@ -55,6 +57,7 @@ export default function TasksPage() {
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting, dirtyFields },
@@ -67,12 +70,12 @@ export default function TasksPage() {
   }
   const openCreate = () => {
     clearErrors()
-    reset({ title: '', description: '', dueDate: '', priority: 'medium' })
+    reset({ title: '', description: '', dueDate: '', priority: 'medium', assigneeId: user?.id ?? '' })
     setEditing({})
   }
   const openEdit = (task) => {
     clearErrors()
-    reset({ ...task, dueDate: task.dueDate ? task.dueDate.slice(0, 10) : '' })
+    reset({ ...task, dueDate: task.dueDate ? task.dueDate.slice(0, 10) : '', assigneeId: idOf(task.assigneeId) })
     setEditing(task)
   }
   const close = () => setEditing(null)
@@ -194,6 +197,9 @@ export default function TasksPage() {
           </FormField>
           <FormField label="Due date">
             <input type="date" className={inputClasses(false)} {...register('dueDate')} />
+          </FormField>
+          <FormField label="Assignee" htmlFor="task-assignee">
+            <OwnerField control={control} id="task-assignee" name="assigneeId" label="Assignee" />
           </FormField>
           <FormField label="Priority">
             <select className={inputClasses(false)} {...register('priority')}>

@@ -35,7 +35,7 @@ describe('SessionProvider bootstrap', () => {
     expect(session().isBootstrapping).toBe(false)
     expect(session().role).toBe('owner')
     expect(session().org).toEqual(owner.org)
-    expect(getAccessToken()).toBe('token-for-user-owner')
+    expect(getAccessToken()).toBe('token-for-60a000000000000000000001')
   })
 
   it('ends as a guest, not an endless spinner, when there is no valid refresh cookie', async () => {

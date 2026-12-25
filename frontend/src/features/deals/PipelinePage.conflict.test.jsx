@@ -11,7 +11,7 @@ import { API, fail, ok, page, server } from '../../../tests/server.js'
 import { toastRegion } from '../../../tests/toast.js'
 import PipelinePage from './PipelinePage.jsx'
 
-const DEAL = { _id: 'd1', title: 'Big deal', value: 100, stageKey: 'new', ownerId: 'user-owner' }
+const DEAL = { _id: 'd1', title: 'Big deal', value: 100, stageKey: 'new', ownerId: '60a000000000000000000001' }
 const STAGES = [
   { key: 'new', label: 'New', order: 0 },
   { key: 'qualified', label: 'Qualified', order: 1 },

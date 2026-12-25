@@ -43,7 +43,7 @@ router.patch(
   requirePermission('crm', 'write'),
   validate({ params: idParam, body: activityUpdate }),
   asyncHandler(async (req, res) =>
-    apiResponse(res, await activitiesService.crud.update(actorOf(req), param(req, 'id'), req.body)),
+    apiResponse(res, await activitiesService.update(actorOf(req), param(req, 'id'), req.body)),
   ),
 )
 

@@ -217,9 +217,24 @@ export function createCrudService(Model, options) {
         const filter = ifUpdatedAt ? { ...scoped, updatedAt: new Date(String(ifUpdatedAt)) } : scoped
         // The record as it was, read in the same transaction: a write that lands in between is a write conflict.
         const before = onChange ? await Model.findOne(filter).session(tx).lean() : null
+        // A null is "clear this field" (the update schemas let it through only for the optional ones): unset, not store null.
+        /** @type {Record<string, unknown>} */
+        const unset = Object.fromEntries(
+          Object.entries(clean)
+            .filter(([, v]) => v === null)
+            .map(([k]) => [k, '']),
+        )
+        /** @type {Record<string, unknown>} */
+        const set = Object.fromEntries(Object.entries(clean).filter(([, v]) => v !== null))
         const doc = await Model.findOneAndUpdate(
           filter,
-          { ...clean, $inc: { version: 1 } },
+          /** @type {import('mongoose').UpdateQuery<T>} */ (
+            /** @type {unknown} */ ({
+              ...set,
+              ...(Object.keys(unset).length ? { $unset: unset } : {}),
+              $inc: { version: 1 },
+            })
+          ),
           {
             returnDocument: 'after',
             runValidators: true,

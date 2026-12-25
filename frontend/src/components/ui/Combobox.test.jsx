@@ -26,6 +26,16 @@ const combo = () => screen.getByRole('combobox', { name: 'Company' })
 const active = () => document.getElementById(combo().getAttribute('aria-activedescendant') ?? '')
 
 describe('Combobox', () => {
+  it('opens again on a click after a choice, while the input still has focus', async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    await user.click(combo())
+    await user.click(screen.getByRole('option', { name: 'Globex' }))
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+    await user.click(combo())
+    expect(screen.getByRole('listbox')).toBeInTheDocument()
+  })
+
   it('is a collapsed combobox until focused, then opens a listbox of options', async () => {
     render(<Harness />)
     expect(combo()).toHaveAttribute('aria-expanded', 'false')

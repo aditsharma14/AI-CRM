@@ -23,7 +23,7 @@ const CASES = [
     Page: TasksPage,
     path: 'activities',
     empty: 'No tasks yet',
-    row: { _id: 't1', type: 'task', title: 'Call Acme', status: 'open', assigneeId: 'user-owner' },
+    row: { _id: 't1', type: 'task', title: 'Call Acme', status: 'open', assigneeId: '60a000000000000000000001' },
     title: 'Call Acme',
   },
   {
@@ -32,7 +32,7 @@ const CASES = [
     Page: PipelinePage,
     path: 'deals',
     empty: 'No deals yet',
-    row: { _id: 'd1', title: 'Big deal', value: 100, stageKey: 'new', ownerId: 'user-owner' },
+    row: { _id: 'd1', title: 'Big deal', value: 100, stageKey: 'new', ownerId: '60a000000000000000000001' },
     title: 'Big deal',
   },
 ]

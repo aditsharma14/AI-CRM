@@ -26,6 +26,7 @@ export const contactSchema = z.object({
   phone,
   title: optionalTitle,
   companyId: optionalObjectId,
+  ownerId: optionalObjectId,
 })
 
 export const companySchema = z.object({
@@ -33,4 +34,5 @@ export const companySchema = z.object({
   domain: optionalTitle,
   industry: optionalTitle,
   size: optionalEnum(COMPANY_SIZES),
+  ownerId: optionalObjectId,
 })

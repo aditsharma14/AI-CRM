@@ -9,7 +9,14 @@ import { renderWithProviders } from '../../../tests/render.jsx'
 import { API, fail, page, server } from '../../../tests/server.js'
 import LeadsPage from './LeadsPage.jsx'
 
-const LEAD = { _id: 'l1', name: 'Acme', status: 'new', score: 0, ownerId: 'user-owner', createdAt: '2026-10-01' }
+const LEAD = {
+  _id: 'l1',
+  name: 'Acme',
+  status: 'new',
+  score: 0,
+  ownerId: '60a000000000000000000001',
+  createdAt: '2026-10-01',
+}
 
 // What the server says for each status, and what the user should read.
 const FAILURES = [

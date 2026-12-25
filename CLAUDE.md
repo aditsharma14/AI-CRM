@@ -263,7 +263,7 @@ Read in [backend/src/config/index.js](backend/src/config/index.js) (`GIT_COMMIT`
    win where they differ, and [parity.test.js](frontend/src/schemas/parity.test.js) fails on any unlisted difference. AI I/O uses Pydantic in `AI/app/lead_brief/models.py`, and Express re-validates AI responses.
    **List queries are strict:** build them with `listQuery(spec)` from one per-resource spec (e.g. `leadList` in
    [schemas/leads.js](backend/src/schemas/leads.js)) that the service also uses. Unknown or invalid params are 400, never
-   ignored. Optional text fields must treat `''` as omitted (use the `optional*` helpers).
+   ignored. Optional text fields treat `''` as omitted in a **create** (use the `optional*` helpers) and as **clear** in an **update** (`clearable(...)` in the update schema, [ADR 0043](docs/adr/0043-a-blank-clears-in-an-update-is-not-given-in-a-create-and-every-daily-field-has-a-control.md)); a required field or an owner refuses a blank.
 2. **routes → services → models.** Routes do permission → validation → one service call → `apiResponse`. Queries,
    side effects, audit logs and notifications live in `services/`, which take plain values and never `req`/`res`.
 3. **Tests with every change.** New or changed behaviour ships with tests in the same change. Write the failing test first.

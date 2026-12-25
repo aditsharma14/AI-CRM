@@ -11,6 +11,7 @@ import { EmptyState } from '../../components/ui/EmptyState.jsx'
 import { PageSkeleton } from '../../components/ui/Skeleton.jsx'
 import { formatDate } from '../../lib/utils.js'
 import { LeadBriefCard } from '../ai/LeadBriefCard.jsx'
+import { EmailLead } from './EmailLead.jsx'
 import { historyOf } from './history.js'
 import { ScoreChip, ScoreReasons } from './ScoreChip.jsx'
 
@@ -69,6 +70,7 @@ export default function LeadDetailPage() {
             .filter(Boolean)
             .join(' · ')}
         </p>
+        <EmailLead lead={l} />
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">

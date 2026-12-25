@@ -84,6 +84,14 @@ export function canModifyRecord(user, record, ownerField = 'ownerId') {
   return ownerId != null && String(ownerId) === String(user.id)
 }
 
+/**
+ * Whether `user` may give a record to someone else (owner, assignee). A member's own records stay theirs: the API strips the
+ * field from a member's write, so the form shows the name as text.
+ * @param {SessionUserLike | null | undefined} user
+ * @returns {boolean}
+ */
+export const canAssignOwner = (user) => Boolean(user) && ORG_WIDE_ROLES.includes(/** @type {Role} */ (user?.role))
+
 // Mirrors backend/src/policies/membership.js: only the owner manages (or
 // grants) admins, the owner row is never managed, and nobody manages
 // themselves. UI-only — orgAdminService answers 403/404 regardless.

@@ -1,0 +1,17 @@
+[WebServer] INFO:     Started server process [30480]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:5057 (Press CTRL+C to quit)
+
+Running 3 tests using 1 worker
+
+  ok 1 [chromium] › e2e\forms.spec.js:23:1 › a cleared phone number is still cleared after a reload (4.6s)
+[WebServer] 12:53:34 am [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../@vite/client:370:50
+[WebServer] 
+  ok 2 [chromium] › e2e\forms.spec.js:55:1 › a manager gives a lead to a colleague with the keyboard, and the colleague sees it as theirs (6.1s)
+  ok 3 [chromium] › e2e\forms.spec.js:108:1 › a deal is created with a company found by searching, and the picker is touch-sized on a phone (4.0s)
+[e2e teardown] port 5055 was still in use: killed pid 45372 (and its children)
+[e2e teardown] port 5057 was still in use: killed pid 30480 (and its children)
+
+  3 passed (32.7s)

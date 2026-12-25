@@ -15,7 +15,7 @@ const LEAD = {
   email: 'a@acme.test',
   status: 'new',
   score: 3,
-  ownerId: 'user-owner',
+  ownerId: '60a000000000000000000001',
   createdAt: '2026-10-01',
 }
 

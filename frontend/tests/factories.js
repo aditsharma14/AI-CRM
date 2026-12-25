@@ -22,6 +22,14 @@
  * @property {Role} role
  */
 
+/** Ids shaped like the server's (24 hex): a form that carries one validates it. */
+const USER_IDS = {
+  owner: '60a000000000000000000001',
+  admin: '60a000000000000000000002',
+  manager: '60a000000000000000000003',
+  member: '60a000000000000000000004',
+}
+
 export const ORG = { id: 'org-1', name: 'Acme', plan: 'free' }
 
 /**
@@ -30,7 +38,7 @@ export const ORG = { id: 'org-1', name: 'Acme', plan: 'free' }
  * @returns {SessionUser}
  */
 export function makeUser(role, overrides = {}) {
-  return { id: `user-${role}`, name: `The ${role}`, email: `${role}@acme.test`, role, org: ORG, ...overrides }
+  return { id: USER_IDS[role], name: `The ${role}`, email: `${role}@acme.test`, role, org: ORG, ...overrides }
 }
 
 /**
@@ -39,7 +47,7 @@ export function makeUser(role, overrides = {}) {
  * @returns {Member}
  */
 export function makeMember(role, overrides = {}) {
-  return { _id: `user-${role}`, name: `The ${role}`, email: `${role}@acme.test`, role, ...overrides }
+  return { _id: USER_IDS[role], name: `The ${role}`, email: `${role}@acme.test`, role, ...overrides }
 }
 
 /**

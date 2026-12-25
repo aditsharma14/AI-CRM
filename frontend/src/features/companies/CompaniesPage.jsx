@@ -8,6 +8,7 @@ import { EditConflict } from '../../components/EditConflict.jsx'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
 import { FormField } from '../../components/FormField.jsx'
 import { ConfirmDialog, Modal } from '../../components/Modal.jsx'
+import { OwnerField } from '../../components/pickers.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { fieldClasses as inputClasses } from '../../components/ui/field-classes.js'
 import { PageHeader } from '../../components/ui/PageHeader.jsx'
@@ -22,6 +23,7 @@ import {
 } from '../../hooks.js'
 import { canModifyRecord } from '../../lib/constants.js'
 import { changedFields } from '../../lib/editConflict.js'
+import { idOf, useMemberNames } from '../../pickerData.js'
 import { COMPANY_SIZES, companySchema } from '../../schemas/crm.js'
 import { useEditConflict } from '../../useEditConflict.js'
 import { useLinkCounts } from '../../useLinkCounts.js'
@@ -49,6 +51,7 @@ export default function CompaniesPage() {
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting, dirtyFields },
@@ -61,12 +64,12 @@ export default function CompaniesPage() {
   }
   const openCreate = () => {
     clearErrors()
-    reset({ name: '', domain: '', industry: '', size: '' })
+    reset({ name: '', domain: '', industry: '', size: '', ownerId: user?.id ?? '' })
     setEditing({})
   }
   const openEdit = (company) => {
     clearErrors()
-    reset(company)
+    reset({ ...company, ownerId: idOf(company.ownerId) })
     setEditing(company)
   }
   const close = () => setEditing(null)
@@ -87,11 +90,13 @@ export default function CompaniesPage() {
     }
   }
 
+  const ownerNames = useMemberNames()
   const columns = [
     { key: 'name', header: 'Name', primary: true },
     { key: 'domain', header: 'Domain' },
     { key: 'industry', header: 'Industry' },
     { key: 'size', header: 'Size' },
+    { key: 'ownerId', header: 'Owner', render: (row) => ownerNames[idOf(row.ownerId)] ?? '—' },
   ]
 
   return (
@@ -177,6 +182,9 @@ export default function CompaniesPage() {
                 </option>
               ))}
             </select>
+          </FormField>
+          <FormField label="Owner" htmlFor="company-owner">
+            <OwnerField control={control} id="company-owner" />
           </FormField>
         </form>
 

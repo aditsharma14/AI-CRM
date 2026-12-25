@@ -3,7 +3,9 @@
 import { z } from 'zod'
 
 import {
+  clearable,
   dealValue,
+  email,
   ifUpdatedAt,
   listQuery,
   objectId,
@@ -11,7 +13,9 @@ import {
   optionalObjectId,
   optionalTitle,
   phone,
+  phoneValue,
   title,
+  TITLE_MAX,
 } from '../utils/validators.js'
 
 // What a client may write. `converted` is not one of them: only the convert action sets it (it also makes the deal), so a
@@ -29,7 +33,14 @@ export const leadCreate = z.object({
   ownerId: optionalObjectId,
 })
 
-export const leadUpdate = leadCreate.partial().extend({ ifUpdatedAt })
+// In an update a blank or null clears (email, phone, source, company); the name, status and owner cannot be cleared.
+export const leadUpdate = leadCreate.partial().extend({
+  ifUpdatedAt,
+  email: clearable(email),
+  phone: clearable(phoneValue),
+  source: clearable(z.string().trim().max(TITLE_MAX)),
+  companyId: clearable(objectId),
+})
 
 // The client sends no body at all on a plain convert — the whole object
 // is optional, not just its fields (convertToDeal defaults it to {}).

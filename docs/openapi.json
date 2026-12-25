@@ -388,8 +388,15 @@
                     "maxLength": 200
                   },
                   "description": {
-                    "type": "string",
-                    "maxLength": 2000
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      {
+                        "const": ""
+                      }
+                    ]
                   },
                   "assigneeId": {
                     "anyOf": [
@@ -402,17 +409,24 @@
                     ]
                   },
                   "linkedTo": {
-                    "type": "object",
-                    "properties": {
-                      "entityType": {
-                        "type": "string",
-                        "enum": ["lead", "contact", "company", "deal"]
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "entityType": {
+                            "type": "string",
+                            "enum": ["lead", "contact", "company", "deal"]
+                          },
+                          "entityId": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["entityType", "entityId"]
                       },
-                      "entityId": {
-                        "type": "string"
+                      {
+                        "const": ""
                       }
-                    },
-                    "required": ["entityType", "entityId"]
+                    ]
                   },
                   "dueDate": {
                     "anyOf": [
@@ -423,8 +437,15 @@
                     ]
                   },
                   "priority": {
-                    "type": "string",
-                    "enum": ["low", "medium", "high"]
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": ["low", "medium", "high"]
+                      },
+                      {
+                        "const": ""
+                      }
+                    ]
                   },
                   "startAt": {
                     "anyOf": [
@@ -776,32 +797,116 @@
                     "maxLength": 200
                   },
                   "description": {
-                    "type": "string",
-                    "maxLength": 2000
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 2000
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      {
+                        "const": ""
+                      }
+                    ]
                   },
                   "assigneeId": {
                     "type": "string"
                   },
                   "linkedTo": {
-                    "type": "object",
-                    "properties": {
-                      "entityType": {
-                        "type": "string",
-                        "enum": ["lead", "contact", "company", "deal"]
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "entityType": {
+                                "type": "string",
+                                "enum": ["lead", "contact", "company", "deal"]
+                              },
+                              "entityId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["entityType", "entityId"]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
-                      "entityId": {
-                        "type": "string"
+                      {
+                        "const": ""
                       }
-                    },
-                    "required": ["entityType", "entityId"]
+                    ]
                   },
-                  "dueDate": {},
+                  "dueDate": {
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {},
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      {
+                        "const": ""
+                      }
+                    ]
+                  },
                   "priority": {
-                    "type": "string",
-                    "enum": ["low", "medium", "high"]
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": ["low", "medium", "high"]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      {
+                        "const": ""
+                      }
+                    ]
                   },
-                  "startAt": {},
-                  "endAt": {},
+                  "startAt": {
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {},
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      {
+                        "const": ""
+                      }
+                    ]
+                  },
+                  "endAt": {
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {},
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      {
+                        "const": ""
+                      }
+                    ]
+                  },
                   "allDay": {
                     "type": "boolean"
                   },
@@ -4758,12 +4863,26 @@
                     "maxLength": 200
                   },
                   "domain": {
-                    "type": "string",
-                    "maxLength": 200
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      {
+                        "const": ""
+                      }
+                    ]
                   },
                   "industry": {
-                    "type": "string",
-                    "maxLength": 200
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      {
+                        "const": ""
+                      }
+                    ]
                   },
                   "size": {
                     "anyOf": [
@@ -5109,16 +5228,58 @@
                     "maxLength": 200
                   },
                   "domain": {
-                    "type": "string",
-                    "maxLength": 200
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      {
+                        "const": ""
+                      }
+                    ]
                   },
                   "industry": {
-                    "type": "string",
-                    "maxLength": 200
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      {
+                        "const": ""
+                      }
+                    ]
                   },
                   "size": {
-                    "type": "string",
-                    "enum": ["1-10", "11-50", "51-200", "201-1000", "1000+"]
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": ["1-10", "11-50", "51-200", "201-1000", "1000+"]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      {
+                        "const": ""
+                      }
+                    ]
                   },
                   "ownerId": {
                     "type": "string"
@@ -5816,8 +5977,15 @@
                     ]
                   },
                   "title": {
-                    "type": "string",
-                    "maxLength": 200
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      {
+                        "const": ""
+                      }
+                    ]
                   },
                   "companyId": {
                     "anyOf": [
@@ -5830,12 +5998,19 @@
                     ]
                   },
                   "tags": {
-                    "maxItems": 20,
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "maxLength": 50
-                    }
+                    "anyOf": [
+                      {
+                        "maxItems": 20,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 50
+                        }
+                      },
+                      {
+                        "const": ""
+                      }
+                    ]
                   },
                   "ownerId": {
                     "anyOf": [
@@ -6170,29 +6345,92 @@
                     "maxLength": 200
                   },
                   "email": {
-                    "type": "string",
-                    "format": "email",
-                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "email",
+                            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      {
+                        "const": ""
+                      }
+                    ]
                   },
                   "phone": {
-                    "type": "string",
-                    "minLength": 6,
-                    "maxLength": 20
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 6,
+                            "maxLength": 20
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      {
+                        "const": ""
+                      }
+                    ]
                   },
                   "title": {
-                    "type": "string",
-                    "maxLength": 200
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      {
+                        "const": ""
+                      }
+                    ]
                   },
                   "companyId": {
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": ["string", "null"]
+                      },
+                      {
+                        "const": ""
+                      }
+                    ]
                   },
                   "tags": {
-                    "maxItems": 20,
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "maxLength": 50
-                    }
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "maxItems": 20,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "maxLength": 50
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      {
+                        "const": ""
+                      }
+                    ]
                   },
                   "ownerId": {
                     "type": "string"
@@ -7186,9 +7424,16 @@
                     "minLength": 1
                   },
                   "probability": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      {
+                        "const": ""
+                      }
+                    ]
                   },
                   "companyId": {
                     "anyOf": [
@@ -7201,10 +7446,17 @@
                     ]
                   },
                   "contactIds": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      {
+                        "const": ""
+                      }
+                    ]
                   },
                   "ownerId": {
                     "anyOf": [
@@ -7712,18 +7964,53 @@
                     "minLength": 1
                   },
                   "probability": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      {
+                        "const": ""
+                      }
+                    ]
                   },
                   "companyId": {
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": ["string", "null"]
+                      },
+                      {
+                        "const": ""
+                      }
+                    ]
                   },
                   "contactIds": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      {
+                        "const": ""
+                      }
+                    ]
                   },
                   "ownerId": {
                     "type": "string"
@@ -8064,8 +8351,15 @@
                     "minLength": 1
                   },
                   "wonLostReason": {
-                    "type": "string",
-                    "maxLength": 2000
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      {
+                        "const": ""
+                      }
+                    ]
                   },
                   "fields": {
                     "type": "object",
@@ -8085,18 +8379,32 @@
                         "enum": ["INR", "USD", "EUR", "GBP"]
                       },
                       "probability": {
-                        "type": "number",
-                        "minimum": 0,
-                        "maximum": 100
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "companyId": {
-                        "type": "string"
+                        "type": ["string", "null"]
                       },
                       "contactIds": {
-                        "type": "array",
-                        "items": {
-                          "type": "string"
-                        }
+                        "anyOf": [
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "ownerId": {
                         "type": "string"
@@ -10929,8 +11237,15 @@
                     ]
                   },
                   "source": {
-                    "type": "string",
-                    "maxLength": 200
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      {
+                        "const": ""
+                      }
+                    ]
                   },
                   "status": {
                     "type": "string",
@@ -11279,25 +11594,74 @@
                     "maxLength": 200
                   },
                   "email": {
-                    "type": "string",
-                    "format": "email",
-                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "email",
+                            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      {
+                        "const": ""
+                      }
+                    ]
                   },
                   "phone": {
-                    "type": "string",
-                    "minLength": 6,
-                    "maxLength": 20
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 6,
+                            "maxLength": 20
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      {
+                        "const": ""
+                      }
+                    ]
                   },
                   "source": {
-                    "type": "string",
-                    "maxLength": 200
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      {
+                        "const": ""
+                      }
+                    ]
                   },
                   "status": {
                     "type": "string",
                     "enum": ["new", "contacted", "qualified", "unqualified"]
                   },
                   "companyId": {
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": ["string", "null"]
+                      },
+                      {
+                        "const": ""
+                      }
+                    ]
                   },
                   "ownerId": {
                     "type": "string"

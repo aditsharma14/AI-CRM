@@ -1,0 +1,563 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+ ❯ tests/clear-fields.test.js (56 tests | 31 failed) 4138ms
+   ❯ clearing an optional field in an update (52)
+     × leads.email: "" and null both remove it from the database 303ms
+     × leads.phone: "" and null both remove it from the database 137ms
+     × leads.source: "" and null both remove it from the database 102ms
+     × leads.companyId: "" and null both remove it from the database 45ms
+     × contacts.email: "" and null both remove it from the database 39ms
+     × contacts.phone: "" and null both remove it from the database 26ms
+     × contacts.title: "" and null both remove it from the database 37ms
+     × contacts.companyId: "" and null both remove it from the database 29ms
+     × contacts.tags: "" and null both remove it from the database 27ms
+     × companies.domain: "" and null both remove it from the database 31ms
+     × companies.industry: "" and null both remove it from the database 27ms
+     × companies.size: "" and null both remove it from the database 37ms
+     × deals.probability: "" and null both remove it from the database 34ms
+     × deals.companyId: "" and null both remove it from the database 43ms
+     × deals.contactIds: "" and null both remove it from the database 31ms
+     × activities.description: "" and null both remove it from the database 34ms
+     × activities.dueDate: "" and null both remove it from the database 33ms
+     × activities.priority: "" and null both remove it from the database 21ms
+     × activities.startAt: "" and null both remove it from the database 29ms
+     × activities.endAt: "" and null both remove it from the database 32ms
+     × leads.source: "" in a create still means "not given" 14ms
+     × contacts.title: "" in a create still means "not given" 18ms
+     × contacts.tags: "" in a create still means "not given" 4ms
+     × companies.domain: "" in a create still means "not given" 13ms
+     × companies.industry: "" in a create still means "not given" 15ms
+     × deals.probability: "" in a create still means "not given" 4ms
+     × deals.contactIds: "" in a create still means "not given" 5ms
+     × activities.description: "" in a create still means "not given" 12ms
+     × activities.priority: "" in a create still means "not given" 4ms
+   ❯ an event cannot end before it starts (D19) (4)
+     × a create with endAt before startAt is 400 and saves nothing 16ms
+     × a PATCH that sends only endAt is checked against the stored startAt, and only startAt against the stored endAt 25ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 31 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/clear-fields.test.js > clearing an optional field in an update > leads.email: "" and null both remove it from the database
+AssertionError: leads.email after "": expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/clear-fields.test.js:102:113
+    100|       const res = await patch(path, id, { [field]: blank })
+    101|       expect(res.status, `${JSON.stringify(blank)}: ${JSON.stringify(r…
+    102|       expect(gone(await r.Model.findById(id).lean(), field), `${path}.…
+       |                                                                                                                 ^
+    103|         true,
+    104|       )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/27]⎯
+
+ FAIL  tests/clear-fields.test.js > clearing an optional field in an update > leads.phone: "" and null both remove it from the database
+AssertionError: leads.phone after "": expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/clear-fields.test.js:102:113
+    100|       const res = await patch(path, id, { [field]: blank })
+    101|       expect(res.status, `${JSON.stringify(blank)}: ${JSON.stringify(r…
+    102|       expect(gone(await r.Model.findById(id).lean(), field), `${path}.…
+       |                                                                                                                 ^
+    103|         true,
+    104|       )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/27]⎯
+
+ FAIL  tests/clear-fields.test.js > clearing an optional field in an update > leads.source: "" and null both remove it from the database
+AssertionError: leads.source after "": expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/clear-fields.test.js:102:113
+    100|       const res = await patch(path, id, { [field]: blank })
+    101|       expect(res.status, `${JSON.stringify(blank)}: ${JSON.stringify(r…
+    102|       expect(gone(await r.Model.findById(id).lean(), field), `${path}.…
+       |                                                                                                                 ^
+    103|         true,
+    104|       )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/27]⎯
+
+ FAIL  tests/clear-fields.test.js > clearing an optional field in an update > leads.companyId: "" and null both remove it from the database
+AssertionError: leads.companyId after "": expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/clear-fields.test.js:102:113
+    100|       const res = await patch(path, id, { [field]: blank })
+    101|       expect(res.status, `${JSON.stringify(blank)}: ${JSON.stringify(r…
+    102|       expect(gone(await r.Model.findById(id).lean(), field), `${path}.…
+       |                                                                                                                 ^
+    103|         true,
+    104|       )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/27]⎯
+
+ FAIL  tests/clear-fields.test.js > clearing an optional field in an update > contacts.email: "" and null both remove it from the database
+AssertionError: contacts.email after "": expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/clear-fields.test.js:102:113
+    100|       const res = await patch(path, id, { [field]: blank })
+    101|       expect(res.status, `${JSON.stringify(blank)}: ${JSON.stringify(r…
+    102|       expect(gone(await r.Model.findById(id).lean(), field), `${path}.…
+       |                                                                                                                 ^
+    103|         true,
+    104|       )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/27]⎯
+
+ FAIL  tests/clear-fields.test.js > clearing an optional field in an update > contacts.phone: "" and null both remove it from the database
+AssertionError: contacts.phone after "": expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/clear-fields.test.js:102:113
+    100|       const res = await patch(path, id, { [field]: blank })
+    101|       expect(res.status, `${JSON.stringify(blank)}: ${JSON.stringify(r…
+    102|       expect(gone(await r.Model.findById(id).lean(), field), `${path}.…
+       |                                                                                                                 ^
+    103|         true,
+    104|       )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/27]⎯
+
+ FAIL  tests/clear-fields.test.js > clearing an optional field in an update > contacts.title: "" and null both remove it from the database
+AssertionError: contacts.title after "": expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/clear-fields.test.js:102:113
+    100|       const res = await patch(path, id, { [field]: blank })
+    101|       expect(res.status, `${JSON.stringify(blank)}: ${JSON.stringify(r…
+    102|       expect(gone(await r.Model.findById(id).lean(), field), `${path}.…
+       |                                                                                                                 ^
+    103|         true,
+    104|       )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/27]⎯
+
+ FAIL  tests/clear-fields.test.js > clearing an optional field in an update > contacts.companyId: "" and null both remove it from the database
+AssertionError: contacts.companyId after "": expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/clear-fields.test.js:102:113
+    100|       const res = await patch(path, id, { [field]: blank })
+    101|       expect(res.status, `${JSON.stringify(blank)}: ${JSON.stringify(r…
+    102|       expect(gone(await r.Model.findById(id).lean(), field), `${path}.…
+       |                                                                                                                 ^
+    103|         true,
+    104|       )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/27]⎯
+
+ FAIL  tests/clear-fields.test.js > clearing an optional field in an update > contacts.tags: "" and null both remove it from the database
+AssertionError: "": {"success":false,"data":null,"error":{"code":"VALIDATION_ERROR","message":"tags: Invalid input: expected array, received string"},"meta":null}: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ tests/clear-fields.test.js:101:83
+     99|       expect(gone(await r.Model.findById(id).lean(), field), 'set at c…
+    100|       const res = await patch(path, id, { [field]: blank })
+    101|       expect(res.status, `${JSON.stringify(blank)}: ${JSON.stringify(r…
+       |                                                                                   ^
+    102|       expect(gone(await r.Model.findById(id).lean(), field), `${path}.…
+    103|         true,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/27]⎯
+
+ FAIL  tests/clear-fields.test.js > clearing an optional field in an update > companies.domain: "" and null both remove it from the database
+AssertionError: companies.domain after "": expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/clear-fields.test.js:102:113
+    100|       const res = await patch(path, id, { [field]: blank })
+    101|       expect(res.status, `${JSON.stringify(blank)}: ${JSON.stringify(r…
+    102|       expect(gone(await r.Model.findById(id).lean(), field), `${path}.…
+       |                                                                                                                 ^
+    103|         true,
+    104|       )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/27]⎯
+
+ FAIL  tests/clear-fields.test.js > clearing an optional field in an update > companies.industry: "" and null both remove it from the database
+AssertionError: companies.industry after "": expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/clear-fields.test.js:102:113
+    100|       const res = await patch(path, id, { [field]: blank })
+    101|       expect(res.status, `${JSON.stringify(blank)}: ${JSON.stringify(r…
+    102|       expect(gone(await r.Model.findById(id).lean(), field), `${path}.…
+       |                                                                                                                 ^
+    103|         true,
+    104|       )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/27]⎯
+
+ FAIL  tests/clear-fields.test.js > clearing an optional field in an update > companies.size: "" and null both remove it from the database
+AssertionError: companies.size after "": expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/clear-fields.test.js:102:113
+    100|       const res = await patch(path, id, { [field]: blank })
+    101|       expect(res.status, `${JSON.stringify(blank)}: ${JSON.stringify(r…
+    102|       expect(gone(await r.Model.findById(id).lean(), field), `${path}.…
+       |                                                                                                                 ^
+    103|         true,
+    104|       )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/27]⎯
+
+ FAIL  tests/clear-fields.test.js > clearing an optional field in an update > deals.probability: "" and null both remove it from the database
+AssertionError: "": {"success":false,"data":null,"error":{"code":"VALIDATION_ERROR","message":"probability: Invalid input: expected number, received string"},"meta":null}: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ tests/clear-fields.test.js:101:83
+     99|       expect(gone(await r.Model.findById(id).lean(), field), 'set at c…
+    100|       const res = await patch(path, id, { [field]: blank })
+    101|       expect(res.status, `${JSON.stringify(blank)}: ${JSON.stringify(r…
+       |                                                                                   ^
+    102|       expect(gone(await r.Model.findById(id).lean(), field), `${path}.…
+    103|         true,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/27]⎯
+
+ FAIL  tests/clear-fields.test.js > clearing an optional field in an update > deals.companyId: "" and null both remove it from the database
+AssertionError: deals.companyId after "": expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/clear-fields.test.js:102:113
+    100|       const res = await patch(path, id, { [field]: blank })
+    101|       expect(res.status, `${JSON.stringify(blank)}: ${JSON.stringify(r…
+    102|       expect(gone(await r.Model.findById(id).lean(), field), `${path}.…
+       |                                                                                                                 ^
+    103|         true,
+    104|       )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/27]⎯
+
+ FAIL  tests/clear-fields.test.js > clearing an optional field in an update > deals.contactIds: "" and null both remove it from the database
+AssertionError: "": {"success":false,"data":null,"error":{"code":"VALIDATION_ERROR","message":"contactIds: Invalid input: expected array, received string"},"meta":null}: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ tests/clear-fields.test.js:101:83
+     99|       expect(gone(await r.Model.findById(id).lean(), field), 'set at c…
+    100|       const res = await patch(path, id, { [field]: blank })
+    101|       expect(res.status, `${JSON.stringify(blank)}: ${JSON.stringify(r…
+       |                                                                                   ^
+    102|       expect(gone(await r.Model.findById(id).lean(), field), `${path}.…
+    103|         true,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/27]⎯
+
+ FAIL  tests/clear-fields.test.js > clearing an optional field in an update > activities.description: "" and null both remove it from the database
+AssertionError: activities.description after "": expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/clear-fields.test.js:102:113
+    100|       const res = await patch(path, id, { [field]: blank })
+    101|       expect(res.status, `${JSON.stringify(blank)}: ${JSON.stringify(r…
+    102|       expect(gone(await r.Model.findById(id).lean(), field), `${path}.…
+       |                                                                                                                 ^
+    103|         true,
+    104|       )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/27]⎯
+
+ FAIL  tests/clear-fields.test.js > clearing an optional field in an update > activities.dueDate: "" and null both remove it from the database
+AssertionError: activities.dueDate after "": expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/clear-fields.test.js:102:113
+    100|       const res = await patch(path, id, { [field]: blank })
+    101|       expect(res.status, `${JSON.stringify(blank)}: ${JSON.stringify(r…
+    102|       expect(gone(await r.Model.findById(id).lean(), field), `${path}.…
+       |                                                                                                                 ^
+    103|         true,
+    104|       )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/27]⎯
+
+ FAIL  tests/clear-fields.test.js > clearing an optional field in an update > activities.priority: "" and null both remove it from the database
+AssertionError: "": {"success":false,"data":null,"error":{"code":"VALIDATION_ERROR","message":"priority: Invalid option: expected one of \"low\"|\"medium\"|\"high\""},"meta":null}: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ tests/clear-fields.test.js:101:83
+     99|       expect(gone(await r.Model.findById(id).lean(), field), 'set at c…
+    100|       const res = await patch(path, id, { [field]: blank })
+    101|       expect(res.status, `${JSON.stringify(blank)}: ${JSON.stringify(r…
+       |                                                                                   ^
+    102|       expect(gone(await r.Model.findById(id).lean(), field), `${path}.…
+    103|         true,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/27]⎯
+
+ FAIL  tests/clear-fields.test.js > clearing an optional field in an update > activities.startAt: "" and null both remove it from the database
+AssertionError: activities.startAt after "": expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/clear-fields.test.js:102:113
+    100|       const res = await patch(path, id, { [field]: blank })
+    101|       expect(res.status, `${JSON.stringify(blank)}: ${JSON.stringify(r…
+    102|       expect(gone(await r.Model.findById(id).lean(), field), `${path}.…
+       |                                                                                                                 ^
+    103|         true,
+    104|       )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/27]⎯
+
+ FAIL  tests/clear-fields.test.js > clearing an optional field in an update > activities.endAt: "" and null both remove it from the database
+AssertionError: activities.endAt after "": expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/clear-fields.test.js:102:113
+    100|       const res = await patch(path, id, { [field]: blank })
+    101|       expect(res.status, `${JSON.stringify(blank)}: ${JSON.stringify(r…
+    102|       expect(gone(await r.Model.findById(id).lean(), field), `${path}.…
+       |                                                                                                                 ^
+    103|         true,
+    104|       )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/27]⎯
+
+ FAIL  tests/clear-fields.test.js > clearing an optional field in an update > leads.source: "" in a create still means "not given"
+ FAIL  tests/clear-fields.test.js > clearing an optional field in an update > contacts.title: "" in a create still means "not given"
+ FAIL  tests/clear-fields.test.js > clearing an optional field in an update > companies.domain: "" in a create still means "not given"
+ FAIL  tests/clear-fields.test.js > clearing an optional field in an update > companies.industry: "" in a create still means "not given"
+ FAIL  tests/clear-fields.test.js > clearing an optional field in an update > activities.description: "" in a create still means "not given"
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/clear-fields.test.js:115:75
+    113|       .send({ ...r.base, [field]: '' })
+    114|     expect(res.status, JSON.stringify(res.body)).toBe(201)
+    115|     expect(gone(await r.Model.findById(res.body.data._id).lean(), fiel…
+       |                                                                           ^
+    116|   })
+    117|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/27]⎯
+
+ FAIL  tests/clear-fields.test.js > clearing an optional field in an update > contacts.tags: "" in a create still means "not given"
+AssertionError: {"success":false,"data":null,"error":{"code":"VALIDATION_ERROR","message":"tags: Invalid input: expected array, received string"},"meta":null}: expected 400 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 400
+
+ ❯ tests/clear-fields.test.js:114:50
+    112|       .set(as())
+    113|       .send({ ...r.base, [field]: '' })
+    114|     expect(res.status, JSON.stringify(res.body)).toBe(201)
+       |                                                  ^
+    115|     expect(gone(await r.Model.findById(res.body.data._id).lean(), fiel…
+    116|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/27]⎯
+
+ FAIL  tests/clear-fields.test.js > clearing an optional field in an update > deals.probability: "" in a create still means "not given"
+AssertionError: {"success":false,"data":null,"error":{"code":"VALIDATION_ERROR","message":"probability: Invalid input: expected number, received string"},"meta":null}: expected 400 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 400
+
+ ❯ tests/clear-fields.test.js:114:50
+    112|       .set(as())
+    113|       .send({ ...r.base, [field]: '' })
+    114|     expect(res.status, JSON.stringify(res.body)).toBe(201)
+       |                                                  ^
+    115|     expect(gone(await r.Model.findById(res.body.data._id).lean(), fiel…
+    116|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/27]⎯
+
+ FAIL  tests/clear-fields.test.js > clearing an optional field in an update > deals.contactIds: "" in a create still means "not given"
+AssertionError: {"success":false,"data":null,"error":{"code":"VALIDATION_ERROR","message":"contactIds: Invalid input: expected array, received string"},"meta":null}: expected 400 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 400
+
+ ❯ tests/clear-fields.test.js:114:50
+    112|       .set(as())
+    113|       .send({ ...r.base, [field]: '' })
+    114|     expect(res.status, JSON.stringify(res.body)).toBe(201)
+       |                                                  ^
+    115|     expect(gone(await r.Model.findById(res.body.data._id).lean(), fiel…
+    116|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/27]⎯
+
+ FAIL  tests/clear-fields.test.js > clearing an optional field in an update > activities.priority: "" in a create still means "not given"
+AssertionError: {"success":false,"data":null,"error":{"code":"VALIDATION_ERROR","message":"priority: Invalid option: expected one of \"low\"|\"medium\"|\"high\""},"meta":null}: expected 400 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 400
+
+ ❯ tests/clear-fields.test.js:114:50
+    112|       .set(as())
+    113|       .send({ ...r.base, [field]: '' })
+    114|     expect(res.status, JSON.stringify(res.body)).toBe(201)
+       |                                                  ^
+    115|     expect(gone(await r.Model.findById(res.body.data._id).lean(), fiel…
+    116|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/27]⎯
+
+ FAIL  tests/clear-fields.test.js > an event cannot end before it starts (D19) > a create with endAt before startAt is 400 and saves nothing
+AssertionError: expected 201 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 201
+
+ ❯ tests/clear-fields.test.js:160:24
+    158|     const before = await Activity.countDocuments({})
+    159|     const res = await event({ startAt: '2027-01-02T10:00:00.000Z', end…
+    160|     expect(res.status).toBe(400)
+       |                        ^
+    161|     expect(await Activity.countDocuments({})).toBe(before)
+    162|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/27]⎯
+
+ FAIL  tests/clear-fields.test.js > an event cannot end before it starts (D19) > a PATCH that sends only endAt is checked against the stored startAt, and only startAt against the stored endAt
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ tests/clear-fields.test.js:169:91
+    167|     const made = await event({ startAt: '2027-01-02T09:00:00.000Z', en…
+    168|     const id = made.body.data._id
+    169|     expect((await patch('activities', id, { endAt: '2027-01-02T08:00:0…
+       |                                                                                           ^
+    170|     expect((await patch('activities', id, { startAt: '2027-01-02T11:00…
+    171|     expect((await patch('activities', id, { endAt: '2027-01-02T12:00:0…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/27]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  31 failed | 25 passed (56)
+   Start at  00:05:45
+   Duration  7.14s (tests 60%, setup 16%, import 16%, transform 8%)
+

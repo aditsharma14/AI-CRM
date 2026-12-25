@@ -82,6 +82,22 @@ const SUITES = [
       ['status unknown', { name: 'Acme', status: 'bogus' }, false],
       ['status empty', { name: 'Acme', status: '' }, false],
       ['status converted (only convert sets it)', { name: 'Acme', status: 'converted' }, false],
+      ['an owner and a company', { name: 'Acme', ownerId: ID, companyId: ID }, true],
+      ['blank owner and company are omitted', { name: 'Acme', ownerId: '', companyId: '' }, true],
+      ['owner not an id', { name: 'Acme', ownerId: 'someone' }, false],
+      ['company not an id', { name: 'Acme', companyId: 'acme' }, false],
+    ],
+  },
+  {
+    name: 'lead (update): a blank is a clear for the fields that can be cleared',
+    fe: leads.leadSchema.partial(),
+    be: backendLeads.leadUpdate,
+    rows: [
+      ['clear the phone', { phone: '' }, true],
+      ['clear the company', { companyId: '' }, true],
+      ['clear the email and source', { email: '', source: '' }, true],
+      ['change the owner', { ownerId: ID }, true],
+      ['owner not an id', { ownerId: 'someone' }, false],
     ],
   },
   {
@@ -120,6 +136,27 @@ const SUITES = [
     be: backendDeals.dealCreate,
     // The form holds the value as typed (a string); the API gets a number.
     rows: [
+      [
+        'company, contacts, currency and owner',
+        { title: 'Big', value: '100', stageKey: 'new', currency: 'USD', companyId: ID, contactIds: [ID], ownerId: ID },
+        true,
+        true,
+        { title: 'Big', value: 100, stageKey: 'new', currency: 'USD', companyId: ID, contactIds: [ID], ownerId: ID },
+      ],
+      [
+        'currency unknown',
+        { title: 'Big', value: '100', stageKey: 'new', currency: 'XYZ' },
+        false,
+        false,
+        { title: 'Big', value: 100, stageKey: 'new', currency: 'XYZ' },
+      ],
+      [
+        'a contact that is not an id',
+        { title: 'Big', value: '100', stageKey: 'new', contactIds: ['ann'] },
+        false,
+        false,
+        { title: 'Big', value: 100, stageKey: 'new', contactIds: ['ann'] },
+      ],
       [
         'typical',
         { title: 'Big', value: '100', stageKey: 'new' },
@@ -226,7 +263,8 @@ const SUITES = [
       ['date not a date', { title: 'Call', dueDate: 'not-a-date' }, false],
       ['date with a time', { title: 'Call', dueDate: '2026-06-15T09:30' }, true],
       ['priority unknown', { title: 'Call', priority: 'urgent' }, false],
-      ['priority empty', { title: 'Call', priority: '' }, false],
+      // A blank priority is no priority: omitted in a create, cleared in an update (D16).
+      ['priority empty', { title: 'Call', priority: '' }, true],
     ],
   },
   {
@@ -243,6 +281,10 @@ const SUITES = [
       ['end not a date', { title: 'Demo', startAt: '2026-06-15T09:00', endAt: 'garbage' }, false],
       ['start missing', { title: 'Demo' }, false, true],
       ['start blank', { title: 'Demo', startAt: '' }, false, true],
+      ['end before start (D19)', { title: 'Demo', startAt: '2026-06-15T09:00', endAt: '2026-06-15T08:00' }, false],
+      ['end at the start is allowed', { title: 'Demo', startAt: '2026-06-15T09:00', endAt: '2026-06-15T09:00' }, true],
+      ['an assignee', { title: 'Demo', startAt: '2026-06-15T09:00', assigneeId: ID }, true],
+      ['assignee not an id', { title: 'Demo', startAt: '2026-06-15T09:00', assigneeId: 'x' }, false],
     ],
   },
   {

@@ -33,6 +33,7 @@ export function isConflict(error) {
  */
 export function plain(value) {
   if (value === null || value === undefined) return ''
+  if (Array.isArray(value)) return value.map(plain).sort().join(',')
   if (typeof value === 'object') return String(/** @type {{ _id?: unknown }} */ (value)._id ?? JSON.stringify(value))
   return String(value)
 }
@@ -54,6 +55,7 @@ export function differences(mine, latest) {
  * @returns {string}
  */
 function shown(value) {
+  if (Array.isArray(value)) return value.map(shown).join(', ')
   const named = /** @type {{ name?: string } | null} */ (value)?.name
   return typeof value === 'object' && named ? named : plain(value)
 }

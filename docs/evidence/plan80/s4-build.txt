@@ -1,0 +1,53 @@
+
+> frontend@0.0.0 build
+> vite build
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 2572 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                             0.89 kB │ gzip:  0.40 kB
+dist/.vite/manifest.json                   13.78 kB │ gzip:  1.65 kB
+dist/assets/index-BGCA1hKu.css             30.66 kB │ gzip:  6.86 kB
+dist/assets/Modal-4_KoIFah.js               0.24 kB │ gzip:  0.19 kB
+dist/assets/mutations-CbsrU9sN.js           0.40 kB │ gzip:  0.25 kB
+dist/assets/activities-YLADtSuP.js          0.48 kB │ gzip:  0.30 kB
+dist/assets/ErrorAlert-B3hLIOMH.js          0.51 kB │ gzip:  0.35 kB
+dist/assets/useLinkCounts-CFdlcD92.js       0.53 kB │ gzip:  0.37 kB
+dist/assets/refreshRetry-DzCSI3dT.js        0.71 kB │ gzip:  0.50 kB
+dist/assets/Tabs-CBVyEyyG.js                0.78 kB │ gzip:  0.46 kB
+dist/assets/rolldown-runtime-QQ38H6s1.js    0.78 kB │ gzip:  0.45 kB
+dist/assets/Toast-BFCJp8IE.js               0.88 kB │ gzip:  0.54 kB
+dist/assets/Drawer-BgBv2seZ.js              1.20 kB │ gzip:  0.65 kB
+dist/assets/DropdownMenu-BfO79b0u.js        1.30 kB │ gzip:  0.70 kB
+dist/assets/ScoreChip-CwJQDui_.js           1.53 kB │ gzip:  0.75 kB
+dist/assets/Dialog-CfubrP7P.js              1.89 kB │ gzip:  0.91 kB
+dist/assets/NotesPanel-JUJyd9jQ.js          1.99 kB │ gzip:  1.04 kB
+dist/assets/fragments-BZDJb6aD.js           2.18 kB │ gzip:  1.08 kB
+dist/assets/VerifyEmailPages-BVuE07A9.js    2.33 kB │ gzip:  1.00 kB
+dist/assets/ShellOverlays-BouFyMi2.js       3.45 kB │ gzip:  1.53 kB
+dist/assets/CompaniesPage-UenQPv00.js       4.14 kB │ gzip:  1.94 kB
+dist/assets/ContactsPage-CKqUsfDk.js        4.22 kB │ gzip:  1.93 kB
+dist/assets/TasksPage-RhyUaBlw.js           4.86 kB │ gzip:  2.22 kB
+dist/assets/Board-B_9k3EZp.js               5.49 kB │ gzip:  2.44 kB
+dist/assets/DataTable-B_qF7_Qu.js           5.68 kB │ gzip:  2.12 kB
+dist/assets/LeadsPage-CpPXuInT.js           6.07 kB │ gzip:  2.57 kB
+dist/assets/CalendarPage-X53iCpqQ.js        6.20 kB │ gzip:  2.62 kB
+dist/assets/DashboardPage-S1MNRONY.js       6.91 kB │ gzip:  2.43 kB
+dist/assets/AuthPages-DN4frzT5.js           8.95 kB │ gzip:  2.82 kB
+dist/assets/useEditConflict-BTI1IQ14.js     9.11 kB │ gzip:  3.73 kB
+dist/assets/PipelinePage-DKFLmSh2.js       10.04 kB │ gzip:  4.06 kB
+dist/assets/ui-base-vta10tBL.js            10.10 kB │ gzip:  4.05 kB
+dist/assets/LeadDetailPage-Bq1b4Ci8.js     10.20 kB │ gzip:  3.97 kB
+dist/assets/ChatPage-BksF6FDp.js           19.23 kB │ gzip:  6.85 kB
+dist/assets/index-Dgizo5fc.js              28.79 kB │ gzip:  9.72 kB
+dist/assets/SettingsPage-vGHeBLj3.js       34.79 kB │ gzip:  9.33 kB
+dist/assets/query-DVB73aMc.js              36.45 kB │ gzip: 10.63 kB
+dist/assets/dnd-CwzPqpj2.js                41.63 kB │ gzip: 13.65 kB
+dist/assets/vendor-DEHZPrNw.js             70.64 kB │ gzip: 25.78 kB
+dist/assets/ui-radix-CKK1Xily.js          109.58 kB │ gzip: 34.94 kB
+dist/assets/forms-D5ClV-yO.js             132.31 kB │ gzip: 39.84 kB
+dist/assets/react-BFXL7VqG.js             257.98 kB │ gzip: 81.95 kB
+
+✓ built in 3.41s

@@ -140,3 +140,35 @@ describe('the Leads list links to the page', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 })
+
+describe('Email this lead (D20)', () => {
+  const TEMPLATES = [
+    { _id: 't1', name: 'Quote follow-up', subject: 'Quote for {{company}}', body: 'Hi {{name}}' },
+    { _id: 't2', name: 'Thanks', subject: 'Thank you', body: 'Hi {{name}}, thanks.' },
+  ]
+
+  it('offers the org templates and links to a mailto: filled with the lead', async () => {
+    serveLead()
+    server.use(http.get(`${API}/org/email-templates`, () => ok(TEMPLATES)))
+    const user = userEvent.setup()
+    renderPage()
+    const link = await screen.findByRole('link', { name: 'Email this lead' })
+    const url = new URL(link.getAttribute('href'))
+    expect(url.protocol).toBe('mailto:')
+    expect(decodeURIComponent(url.pathname)).toBe('ravi@sahyadri.example')
+    expect(url.searchParams.get('subject')).toBe('Quote for Sahyadri Packaging')
+    expect(url.searchParams.get('body')).toBe('Hi Ravi Deshpande')
+
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Email template' }), 'Thanks')
+    const changed = new URL(screen.getByRole('link', { name: 'Email this lead' }).getAttribute('href'))
+    expect(changed.searchParams.get('subject')).toBe('Thank you')
+  })
+
+  it('shows nothing for a lead with no address', async () => {
+    serveLead({ lead: { ...LEAD, email: undefined } })
+    server.use(http.get(`${API}/org/email-templates`, () => ok(TEMPLATES)))
+    renderPage()
+    await screen.findByRole('heading', { name: 'Ravi Deshpande' })
+    expect(screen.queryByRole('link', { name: 'Email this lead' })).not.toBeInTheDocument()
+  })
+})

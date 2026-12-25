@@ -11,6 +11,7 @@ import { EditConflict } from '../../components/EditConflict.jsx'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
 import { FormField } from '../../components/FormField.jsx'
 import { ConfirmDialog, Modal } from '../../components/Modal.jsx'
+import { OwnerField, RecordField } from '../../components/pickers.jsx'
 import { Badge } from '../../components/ui/Badge.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { fieldClasses as inputClasses } from '../../components/ui/field-classes.js'
@@ -20,6 +21,7 @@ import { useCrudQuery, useCursorPagination, useDebounce, useDisclosure, useMutat
 import { canModifyRecord, LEAD_STATUSES, WRITABLE_LEAD_STATUSES } from '../../lib/constants.js'
 import { changedFields } from '../../lib/editConflict.js'
 import { formatDate } from '../../lib/utils.js'
+import { idOf, useMemberNames } from '../../pickerData.js'
 import { leadSchema } from '../../schemas/leads.js'
 import { useEditConflict } from '../../useEditConflict.js'
 import NotesPanel from '../notes/NotesPanel.jsx'
@@ -55,6 +57,7 @@ export default function LeadsPage() {
   const edit = useEditConflict({ editing, setEditing })
   const confirmDelete = useDisclosure()
   const { user, can } = useSession()
+  const ownerNames = useMemberNames()
   // Members can open anyone's lead but only change their own.
   const readOnly = Boolean(editing?._id) && !canModifyRecord(user, editing)
 
@@ -76,6 +79,7 @@ export default function LeadsPage() {
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting, dirtyFields },
@@ -85,7 +89,7 @@ export default function LeadsPage() {
     edit.clear()
     dialogError.reset()
     deleteError.reset()
-    reset({ name: '', email: '', phone: '', source: '' })
+    reset({ name: '', email: '', phone: '', source: '', ownerId: user?.id ?? '', companyId: '' })
     setEditing({})
   }
   const openEdit = (lead) => {
@@ -93,7 +97,12 @@ export default function LeadsPage() {
     dialogError.reset()
     deleteError.reset()
     // A converted lead keeps its status: the API refuses "converted" as a write, so the form carries none.
-    reset(lead.status === 'converted' ? { ...lead, status: undefined } : lead)
+    reset({
+      ...lead,
+      ownerId: idOf(lead.ownerId),
+      companyId: idOf(lead.companyId),
+      status: lead.status === 'converted' ? undefined : lead.status,
+    })
     setEditing(lead)
   }
   const close = () => setEditing(null)
@@ -132,6 +141,7 @@ export default function LeadsPage() {
       render: (row) => <Badge variant={STATUS_VARIANT[row.status]}>{row.status}</Badge>,
     },
     { key: 'score', header: 'Win chance', render: (row) => <ScoreChip prediction={row.prediction} /> },
+    { key: 'ownerId', header: 'Owner', render: (row) => ownerNames[idOf(row.ownerId)] ?? '—' },
     { key: 'createdAt', header: 'Created', render: (row) => formatDate(row.createdAt) },
   ]
 
@@ -244,6 +254,12 @@ export default function LeadsPage() {
           </FormField>
           <FormField label="Source" htmlFor="lead-source">
             <input id="lead-source" className={inputClasses(false)} {...register('source')} />
+          </FormField>
+          <FormField label="Company" htmlFor="lead-company">
+            <RecordField control={control} id="lead-company" label="Company" selectedLabel={editing?.companyId?.name} />
+          </FormField>
+          <FormField label="Owner" htmlFor="lead-owner">
+            <OwnerField control={control} id="lead-owner" />
           </FormField>
           {editing?._id && editing.status !== 'converted' && (
             <FormField label="Status" htmlFor="lead-status">

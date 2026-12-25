@@ -19,6 +19,13 @@ export const server = setupServer(
   ),
   // Settings → Members lists the pending invites for anyone who manages members; most tests have none.
   http.get('/api/v1/org/invites', () => Response.json({ success: true, data: [], error: null, meta: null })),
+  // The owner and company pickers in every record form load the members and a first page of companies and contacts; a test about them
+  // overrides these with server.use.
+  http.get('/api/v1/org/members', () => Response.json({ success: true, data: [], error: null, meta: null })),
+  http.get('/api/v1/companies', () => page([])),
+  http.get('/api/v1/contacts', () => page([])),
+  // The lead page offers the org's email templates (D20); most tests have none.
+  http.get('/api/v1/org/email-templates', () => Response.json({ success: true, data: [], error: null, meta: null })),
 )
 
 /**

@@ -3,16 +3,20 @@
 import { z } from 'zod'
 
 import {
+  clearable,
   currency,
   dealValue,
   ifUpdatedAt,
   listQuery,
   objectId,
   optionalObjectId,
+  optionalOf,
   optionalText,
   stageKeyParam,
   title,
 } from '../utils/validators.js'
+
+const PROBABILITY = z.number().min(0).max(100)
 
 export const dealCreate = z.object({
   title,
@@ -21,14 +25,20 @@ export const dealCreate = z.object({
   currency: currency.optional(),
   // Optional: dealsService.create defaults to the org's first stage and checks it is one of the org's.
   stageKey: z.string().trim().min(1).optional(),
-  probability: z.number().min(0).max(100).optional(),
+  probability: optionalOf(PROBABILITY),
   companyId: optionalObjectId,
-  contactIds: z.array(objectId).optional(),
+  contactIds: optionalOf(z.array(objectId)),
   // Accepted from everyone; the ownership policy drops it for members.
   ownerId: optionalObjectId,
 })
 
-export const dealUpdate = dealCreate.partial().extend({ ifUpdatedAt })
+// In an update a blank or null clears the probability, the company and the contacts; the title, value, stage, currency and owner cannot be.
+export const dealUpdate = dealCreate.partial().extend({
+  ifUpdatedAt,
+  probability: clearable(PROBABILITY),
+  companyId: clearable(objectId),
+  contactIds: clearable(z.array(objectId)),
+})
 
 export const dealMoveStage = z.object({
   stageKey: z.string().trim().min(1),

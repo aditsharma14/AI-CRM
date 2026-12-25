@@ -13,7 +13,7 @@ import SettingsPage from './SettingsPage.jsx'
 const ROSTER = [
   makeMember('owner'),
   makeMember('admin'),
-  makeMember('admin', { _id: 'user-admin-2', name: 'Peer admin', email: 'peer@acme.test' }),
+  makeMember('admin', { _id: '60a000000000000000000002-2', name: 'Peer admin', email: 'peer@acme.test' }),
   makeMember('manager'),
   makeMember('member'),
 ]
@@ -134,10 +134,15 @@ describe('Members tab: refused changes', () => {
     const dialog = screen.getByRole('dialog')
     expect(await within(dialog).findByText(/They own 3 leads, 1 deal, 2 tasks/)).toBeInTheDocument()
     // The default is the person removing them; the admin may choose another member who stays.
-    expect(within(dialog).getByRole('combobox', { name: 'Give their records to' })).toHaveValue('user-owner')
-    await user.selectOptions(within(dialog).getByRole('combobox', { name: 'Give their records to' }), 'user-manager')
+    expect(within(dialog).getByRole('combobox', { name: 'Give their records to' })).toHaveValue(
+      '60a000000000000000000001',
+    )
+    await user.selectOptions(
+      within(dialog).getByRole('combobox', { name: 'Give their records to' }),
+      '60a000000000000000000003',
+    )
     await user.click(within(dialog).getByRole('button', { name: 'Remove' }))
 
-    await waitFor(() => expect(query).toBe('user-manager'))
+    await waitFor(() => expect(query).toBe('60a000000000000000000003'))
   })
 })

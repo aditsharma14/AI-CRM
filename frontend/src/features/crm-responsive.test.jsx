@@ -21,7 +21,7 @@ const CASES = [
       name: 'Jordan Rivera',
       email: 'j@acme.test',
       title: 'VP',
-      ownerId: 'user-owner',
+      ownerId: '60a000000000000000000001',
       companyId: { name: 'Acme' },
     },
   },
@@ -36,7 +36,7 @@ const CASES = [
       domain: 'acme.test',
       industry: 'Manufacturing',
       size: '51-200',
-      ownerId: 'user-owner',
+      ownerId: '60a000000000000000000001',
     },
   },
 ]

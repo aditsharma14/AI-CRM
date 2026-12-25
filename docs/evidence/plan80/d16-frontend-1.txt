@@ -1,0 +1,315 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/frontend
+
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+ ❯ src/schemas/parity.test.js (237 tests | 23 failed) 289ms
+   ❯ lead (create) (16)
+     × name only 19ms
+     × email padded and upper case 2ms
+     × phone 6 characters 2ms
+     × phone 20 characters 1ms
+   ❯ contact (create) (10)
+     × name only 5ms
+     × title only whitespace is blank 2ms
+   ❯ company (create) (6)
+     × name only 5ms
+   ❯ task (create) (8)
+     × title only 5ms
+     × priority empty 1ms
+   ❯ calendar event (create) (8)
+     × start only 4ms
+   ❯ csv import mapping (5)
+     × name column only 3ms
+     × every lead column 1ms
+     × blank optional columns are omitted 1ms
+   ❯ length cap: lead name (3)
+     × 200 characters -> accepted: true, on both sides 1ms
+   ❯ length cap: lead source (3)
+     × 200 characters -> accepted: true, on both sides 1ms
+   ❯ length cap: contact name (3)
+     × 200 characters -> accepted: true, on both sides 1ms
+   ❯ length cap: contact job title (3)
+     × 200 characters -> accepted: true, on both sides 0ms
+   ❯ length cap: company name (3)
+     × 200 characters -> accepted: true, on both sides 1ms
+   ❯ length cap: company domain (3)
+     × 200 characters -> accepted: true, on both sides 1ms
+   ❯ length cap: company industry (3)
+     × 200 characters -> accepted: true, on both sides 2ms
+   ❯ length cap: task title (3)
+     × 200 characters -> accepted: true, on both sides 1ms
+   ❯ length cap: task description (3)
+     × 2000 characters -> accepted: true, on both sides 1ms
+   ❯ length cap: event title (3)
+     × 200 characters -> accepted: true, on both sides 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 23 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/schemas/parity.test.js > lead (create) > name only
+AssertionError: frontend: [{"code":"invalid_type","expected":"nonoptional","path":["email"],"message":"Invalid input: expected nonoptional, received undefined"},{"code":"invalid_type","expected":"nonoptional","path":["phone"],"message":"Invalid input: expected nonoptional, received undefined"}]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/schemas/parity.test.js:497:93
+    495|     const front = fe.safeParse(input)
+    496|     const back = be.safeParse(apiInput)
+    497|     expect(front.success, `frontend: ${JSON.stringify(front.error?.iss…
+       |                                                                                             ^
+    498|     expect(back.success, `backend: ${JSON.stringify(back.error?.issues…
+    499|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/13]⎯
+
+ FAIL  src/schemas/parity.test.js > lead (create) > email padded and upper case
+AssertionError: frontend: [{"code":"invalid_type","expected":"nonoptional","path":["phone"],"message":"Invalid input: expected nonoptional, received undefined"}]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/schemas/parity.test.js:497:93
+    495|     const front = fe.safeParse(input)
+    496|     const back = be.safeParse(apiInput)
+    497|     expect(front.success, `frontend: ${JSON.stringify(front.error?.iss…
+       |                                                                                             ^
+    498|     expect(back.success, `backend: ${JSON.stringify(back.error?.issues…
+    499|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/13]⎯
+
+ FAIL  src/schemas/parity.test.js > lead (create) > phone 6 characters
+ FAIL  src/schemas/parity.test.js > lead (create) > phone 20 characters
+AssertionError: frontend: [{"code":"invalid_type","expected":"nonoptional","path":["email"],"message":"Invalid input: expected nonoptional, received undefined"}]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/schemas/parity.test.js:497:93
+    495|     const front = fe.safeParse(input)
+    496|     const back = be.safeParse(apiInput)
+    497|     expect(front.success, `frontend: ${JSON.stringify(front.error?.iss…
+       |                                                                                             ^
+    498|     expect(back.success, `backend: ${JSON.stringify(back.error?.issues…
+    499|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/13]⎯
+
+ FAIL  src/schemas/parity.test.js > contact (create) > name only
+ FAIL  src/schemas/parity.test.js > contact (create) > title only whitespace is blank
+AssertionError: frontend: [{"code":"invalid_type","expected":"nonoptional","path":["email"],"message":"Invalid input: expected nonoptional, received undefined"},{"code":"invalid_type","expected":"nonoptional","path":["phone"],"message":"Invalid input: expected nonoptional, received undefined"},{"code":"invalid_type","expected":"nonoptional","path":["companyId"],"message":"Invalid input: expected nonoptional, received undefined"}]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/schemas/parity.test.js:497:93
+    495|     const front = fe.safeParse(input)
+    496|     const back = be.safeParse(apiInput)
+    497|     expect(front.success, `frontend: ${JSON.stringify(front.error?.iss…
+       |                                                                                             ^
+    498|     expect(back.success, `backend: ${JSON.stringify(back.error?.issues…
+    499|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/13]⎯
+
+ FAIL  src/schemas/parity.test.js > company (create) > name only
+AssertionError: frontend: [{"code":"invalid_type","expected":"nonoptional","path":["size"],"message":"Invalid input: expected nonoptional, received undefined"}]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/schemas/parity.test.js:497:93
+    495|     const front = fe.safeParse(input)
+    496|     const back = be.safeParse(apiInput)
+    497|     expect(front.success, `frontend: ${JSON.stringify(front.error?.iss…
+       |                                                                                             ^
+    498|     expect(back.success, `backend: ${JSON.stringify(back.error?.issues…
+    499|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/13]⎯
+
+ FAIL  src/schemas/parity.test.js > task (create) > title only
+AssertionError: frontend: [{"code":"invalid_type","expected":"nonoptional","path":["dueDate"],"message":"Invalid input: expected nonoptional, received undefined"}]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/schemas/parity.test.js:497:93
+    495|     const front = fe.safeParse(input)
+    496|     const back = be.safeParse(apiInput)
+    497|     expect(front.success, `frontend: ${JSON.stringify(front.error?.iss…
+       |                                                                                             ^
+    498|     expect(back.success, `backend: ${JSON.stringify(back.error?.issues…
+    499|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/13]⎯
+
+ FAIL  src/schemas/parity.test.js > task (create) > priority empty
+AssertionError: backend: "accepted": expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/schemas/parity.test.js:498:90
+    496|     const back = be.safeParse(apiInput)
+    497|     expect(front.success, `frontend: ${JSON.stringify(front.error?.iss…
+    498|     expect(back.success, `backend: ${JSON.stringify(back.error?.issues…
+       |                                                                                          ^
+    499|
+    500|     const key = `${name}|${label}`
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/13]⎯
+
+ FAIL  src/schemas/parity.test.js > calendar event (create) > start only
+AssertionError: frontend: [{"code":"invalid_type","expected":"nonoptional","path":["endAt"],"message":"Invalid input: expected nonoptional, received undefined"}]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/schemas/parity.test.js:497:93
+    495|     const front = fe.safeParse(input)
+    496|     const back = be.safeParse(apiInput)
+    497|     expect(front.success, `frontend: ${JSON.stringify(front.error?.iss…
+       |                                                                                             ^
+    498|     expect(back.success, `backend: ${JSON.stringify(back.error?.issues…
+    499|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/13]⎯
+
+ FAIL  src/schemas/parity.test.js > csv import mapping > name column only
+AssertionError: frontend: [{"code":"invalid_type","expected":"nonoptional","path":["email"],"message":"Invalid input: expected nonoptional, received undefined"},{"code":"invalid_type","expected":"nonoptional","path":["phone"],"message":"Invalid input: expected nonoptional, received undefined"},{"code":"invalid_type","expected":"nonoptional","path":["source"],"message":"Invalid input: expected nonoptional, received undefined"},{"code":"invalid_type","expected":"nonoptional","path":["title"],"message":"Invalid input: expected nonoptional, received undefined"},{"code":"invalid_type","expected":"nonoptional","path":["domain"],"message":"Invalid input: expected nonoptional, received undefined"},{"code":"invalid_type","expected":"nonoptional","path":["industry"],"message":"Invalid input: expected nonoptional, received undefined"},{"code":"invalid_type","expected":"nonoptional","path":["size"],"message":"Invalid input: expected nonoptional, received undefined"}]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/schemas/parity.test.js:497:93
+    495|     const front = fe.safeParse(input)
+    496|     const back = be.safeParse(apiInput)
+    497|     expect(front.success, `frontend: ${JSON.stringify(front.error?.iss…
+       |                                                                                             ^
+    498|     expect(back.success, `backend: ${JSON.stringify(back.error?.issues…
+    499|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/13]⎯
+
+ FAIL  src/schemas/parity.test.js > csv import mapping > every lead column
+AssertionError: frontend: [{"code":"invalid_type","expected":"nonoptional","path":["title"],"message":"Invalid input: expected nonoptional, received undefined"},{"code":"invalid_type","expected":"nonoptional","path":["domain"],"message":"Invalid input: expected nonoptional, received undefined"},{"code":"invalid_type","expected":"nonoptional","path":["industry"],"message":"Invalid input: expected nonoptional, received undefined"},{"code":"invalid_type","expected":"nonoptional","path":["size"],"message":"Invalid input: expected nonoptional, received undefined"}]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/schemas/parity.test.js:497:93
+    495|     const front = fe.safeParse(input)
+    496|     const back = be.safeParse(apiInput)
+    497|     expect(front.success, `frontend: ${JSON.stringify(front.error?.iss…
+       |                                                                                             ^
+    498|     expect(back.success, `backend: ${JSON.stringify(back.error?.issues…
+    499|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/13]⎯
+
+ FAIL  src/schemas/parity.test.js > csv import mapping > blank optional columns are omitted
+AssertionError: frontend: [{"code":"invalid_type","expected":"nonoptional","path":["source"],"message":"Invalid input: expected nonoptional, received undefined"},{"code":"invalid_type","expected":"nonoptional","path":["title"],"message":"Invalid input: expected nonoptional, received undefined"},{"code":"invalid_type","expected":"nonoptional","path":["domain"],"message":"Invalid input: expected nonoptional, received undefined"},{"code":"invalid_type","expected":"nonoptional","path":["industry"],"message":"Invalid input: expected nonoptional, received undefined"},{"code":"invalid_type","expected":"nonoptional","path":["size"],"message":"Invalid input: expected nonoptional, received undefined"}]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/schemas/parity.test.js:497:93
+    495|     const front = fe.safeParse(input)
+    496|     const back = be.safeParse(apiInput)
+    497|     expect(front.success, `frontend: ${JSON.stringify(front.error?.iss…
+       |                                                                                             ^
+    498|     expect(back.success, `backend: ${JSON.stringify(back.error?.issues…
+    499|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/13]⎯
+
+ FAIL  src/schemas/parity.test.js > length cap: lead name > 200 characters -> accepted: true, on both sides
+ FAIL  src/schemas/parity.test.js > length cap: lead source > 200 characters -> accepted: true, on both sides
+ FAIL  src/schemas/parity.test.js > length cap: contact name > 200 characters -> accepted: true, on both sides
+ FAIL  src/schemas/parity.test.js > length cap: contact job title > 200 characters -> accepted: true, on both sides
+ FAIL  src/schemas/parity.test.js > length cap: company name > 200 characters -> accepted: true, on both sides
+ FAIL  src/schemas/parity.test.js > length cap: company domain > 200 characters -> accepted: true, on both sides
+ FAIL  src/schemas/parity.test.js > length cap: company industry > 200 characters -> accepted: true, on both sides
+ FAIL  src/schemas/parity.test.js > length cap: task title > 200 characters -> accepted: true, on both sides
+ FAIL  src/schemas/parity.test.js > length cap: event title > 200 characters -> accepted: true, on both sides
+AssertionError: frontend with 200: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/schemas/parity.test.js:651:63
+    649|   ])('%i characters -> accepted: %s, on both sides', (n, ok) => {
+    650|     const input = build(chars(n))
+    651|     expect(fe.safeParse(input).success, `frontend with ${n}`).toBe(ok)
+       |                                                               ^
+    652|     expect(be.safeParse(api(input)).success, `backend with ${n}`).toBe…
+    653|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/13]⎯
+
+ FAIL  src/schemas/parity.test.js > length cap: task description > 2000 characters -> accepted: true, on both sides
+AssertionError: frontend with 2000: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/schemas/parity.test.js:651:63
+    649|   ])('%i characters -> accepted: %s, on both sides', (n, ok) => {
+    650|     const input = build(chars(n))
+    651|     expect(fe.safeParse(input).success, `frontend with ${n}`).toBe(ok)
+       |                                                               ^
+    652|     expect(be.safeParse(api(input)).success, `backend with ${n}`).toBe…
+    653|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/13]⎯
+
+
+ Test Files  1 failed | 84 passed (85)
+      Tests  23 failed | 1098 passed (1121)
+   Start at  00:10:24
+   Duration  44.86s (environment 38%, tests 30%, setup 21%, import 10%, transform 1%)
+
+Environment  jsdom was created 85 times · 229.49s total, 38% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

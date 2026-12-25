@@ -14,7 +14,7 @@ const CASES = [
   {
     noun: 'company',
     Page: CompaniesPage,
-    record: { _id: 'co1', name: 'Globex', ownerId: 'user-owner' },
+    record: { _id: 'co1', name: 'Globex', ownerId: '60a000000000000000000001' },
     list: 'companies',
     links: { leads: 2, contacts: 1, deals: 1 },
     says: /unlink 2 leads, 1 contact, 1 deal/,
@@ -23,7 +23,7 @@ const CASES = [
   {
     noun: 'contact',
     Page: ContactsPage,
-    record: { _id: 'c1', name: 'Pat Buyer', ownerId: 'user-owner' },
+    record: { _id: 'c1', name: 'Pat Buyer', ownerId: '60a000000000000000000001' },
     list: 'contacts',
     links: { deals: 3 },
     says: /taken out of 3 deals/,

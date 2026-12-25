@@ -24,7 +24,7 @@ const deal = (id, extra = {}) => ({
   currency: 'USD',
   stageKey: 'new',
   status: 'open',
-  ownerId: 'user-owner',
+  ownerId: '60a000000000000000000001',
   ...extra,
 })
 const col = (key, label, order, extra = {}) => ({
@@ -71,7 +71,7 @@ function serve(board = BOARD) {
     }),
     http.get(`${API}/org/members`, () =>
       ok([
-        { _id: 'user-owner', name: 'Asha Owner', role: 'owner' },
+        { _id: '60a000000000000000000001', name: 'Asha Owner', role: 'owner' },
         { _id: 'm2', name: 'Meera', role: 'member' },
       ]),
     ),
@@ -143,7 +143,7 @@ describe('Pipeline board', () => {
   it('a member can lift their own cards, not someone else’s', async () => {
     wide()
     serve()
-    renderWithProviders(<PipelinePage />, { session: makeUser('member') }) // id user-member: owns none of these
+    renderWithProviders(<PipelinePage />, { session: makeUser('member') }) // id 60a000000000000000000004: owns none of these
     const mine = await screen.findByLabelText(/^Deal 2, \$100/)
     expect(mine).toHaveAttribute('aria-disabled', 'true')
     expect(mine).toHaveAccessibleName(/only its owner can move it/)

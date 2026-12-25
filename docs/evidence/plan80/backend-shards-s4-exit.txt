@@ -1,0 +1,4 @@
+﻿shard1 exit 0
+shard2 exit 0
+shard3 exit 0
+shard4 exit 0

@@ -9,7 +9,14 @@ import { renderWithProviders } from '../../../tests/render.jsx'
 import { API, page, server } from '../../../tests/server.js'
 import LeadsPage from './LeadsPage.jsx'
 
-const lead = (status) => ({ _id: 'l1', name: 'Acme', status, score: 0, ownerId: 'user-owner', createdAt: '2026-10-01' })
+const lead = (status) => ({
+  _id: 'l1',
+  name: 'Acme',
+  status,
+  score: 0,
+  ownerId: '60a000000000000000000001',
+  createdAt: '2026-10-01',
+})
 
 async function open(status) {
   let patched

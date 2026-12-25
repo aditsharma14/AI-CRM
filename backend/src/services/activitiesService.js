@@ -3,6 +3,8 @@
 import Activity from '../models/Activity.js'
 import { missOrForbidden, scopeFor } from '../policies/ownership.js'
 import { entityModel, scopedPopulate } from '../policies/references.js'
+import { endsAfterStart } from '../schemas/activities.js'
+import { badRequest } from '../utils/http.js'
 import { logActivity } from './activityLogService.js'
 import { createCrudService } from './crudService.js'
 
@@ -73,6 +75,33 @@ export async function list(actor, { page, limit, type, status, assigneeId, entit
  */
 export async function create(actor, body, options) {
   return crud.create(actor, body, options)
+}
+
+/**
+ * Factory update, plus the one rule a body alone cannot show: an event cannot end before it starts, also when the PATCH
+ * carries only one of the two (checked against the stored record, in the write's own transaction, so a save that lands
+ * in between conflicts instead of passing it).
+ * @param {AuthUser} actor
+ * @param {string} id
+ * @param {import('../schemas/activities.js').ActivityUpdateInput} body
+ * @param {import('./activityLogService.js').WriteOptions} [options]
+ * @returns {Promise<ActivityDoc>}
+ * @throws {import('../utils/http.js').AppError} 400 VALIDATION_ERROR, 403, 404
+ */
+export async function update(actor, id, body, options = {}) {
+  const oneSide = (body.startAt === undefined) !== (body.endAt === undefined)
+  if (!oneSide) return crud.update(actor, id, body, options)
+  return Activity.db.transaction(async (session) => {
+    const stored = await Activity.findOne({ _id: id, orgId: actor.orgId }, { startAt: 1, endAt: 1 })
+      .session(options.session ?? session)
+      .lean()
+    const startAt = body.startAt === undefined ? stored?.startAt : body.startAt
+    const endAt = body.endAt === undefined ? stored?.endAt : body.endAt
+    if (!endsAfterStart({ startAt, endAt })) {
+      throw badRequest('endAt: must not be before startAt', 'VALIDATION_ERROR')
+    }
+    return crud.update(actor, id, body, { session: options.session ?? session })
+  })
 }
 
 /**

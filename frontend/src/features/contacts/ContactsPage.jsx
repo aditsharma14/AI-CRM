@@ -8,6 +8,7 @@ import { EditConflict } from '../../components/EditConflict.jsx'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
 import { FormField } from '../../components/FormField.jsx'
 import { ConfirmDialog, Modal } from '../../components/Modal.jsx'
+import { OwnerField, RecordField } from '../../components/pickers.jsx'
 import { Button } from '../../components/ui/Button.jsx'
 import { fieldClasses as inputClasses } from '../../components/ui/field-classes.js'
 import { PageHeader } from '../../components/ui/PageHeader.jsx'
@@ -22,6 +23,7 @@ import {
 } from '../../hooks.js'
 import { canModifyRecord } from '../../lib/constants.js'
 import { changedFields } from '../../lib/editConflict.js'
+import { idOf, useMemberNames } from '../../pickerData.js'
 import { contactSchema } from '../../schemas/crm.js'
 import { useEditConflict } from '../../useEditConflict.js'
 import { useLinkCounts } from '../../useLinkCounts.js'
@@ -47,11 +49,11 @@ export default function ContactsPage() {
   const dialogError = useMutationError(createContact, updateContact)
   const deleteError = useMutationError(removeContact)
 
-  const companies = useCrudQuery('companies')
-  const { data: companyOptions } = companies.useList({ limit: 100, sort: 'name' })
+  const ownerNames = useMemberNames()
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting, dirtyFields },
@@ -64,12 +66,12 @@ export default function ContactsPage() {
   }
   const openCreate = () => {
     clearErrors()
-    reset({ name: '', email: '', phone: '', title: '', companyId: '' })
+    reset({ name: '', email: '', phone: '', title: '', companyId: '', ownerId: user?.id ?? '' })
     setEditing({})
   }
   const openEdit = (contact) => {
     clearErrors()
-    reset({ ...contact, companyId: contact.companyId?._id ?? '' })
+    reset({ ...contact, companyId: idOf(contact.companyId), ownerId: idOf(contact.ownerId) })
     setEditing(contact)
   }
   const close = () => setEditing(null)
@@ -95,6 +97,7 @@ export default function ContactsPage() {
     { key: 'email', header: 'Email' },
     { key: 'title', header: 'Title' },
     { key: 'company', header: 'Company', render: (row) => row.companyId?.name ?? '—' },
+    { key: 'ownerId', header: 'Owner', render: (row) => ownerNames[idOf(row.ownerId)] ?? '—' },
   ]
 
   return (
@@ -174,15 +177,16 @@ export default function ContactsPage() {
           <FormField label="Title">
             <input className={inputClasses(false)} {...register('title')} />
           </FormField>
-          <FormField label="Company">
-            <select className={inputClasses(false)} {...register('companyId')}>
-              <option value="">No company</option>
-              {companyOptions?.data.map((c) => (
-                <option key={c._id} value={c._id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+          <FormField label="Company" htmlFor="contact-company">
+            <RecordField
+              control={control}
+              id="contact-company"
+              label="Company"
+              selectedLabel={editing?.companyId?.name}
+            />
+          </FormField>
+          <FormField label="Owner" htmlFor="contact-owner">
+            <OwnerField control={control} id="contact-owner" />
           </FormField>
         </form>
 

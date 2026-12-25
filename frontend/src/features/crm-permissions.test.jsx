@@ -10,8 +10,8 @@ import { API, ok, page, server } from '../../tests/server.js'
 import PipelinePage from './deals/PipelinePage.jsx'
 import LeadsPage from './leads/LeadsPage.jsx'
 
-const MINE = 'user-member' // makeUser('member').id
-const THEIRS = 'user-manager'
+const MINE = '60a000000000000000000004' // makeUser('member').id
+const THEIRS = '60a000000000000000000003'
 
 const PAGES = {
   lead: {

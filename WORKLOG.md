@@ -1478,3 +1478,17 @@ root in the base compose file.
 
 **Next:** stage 4 (D16 to D20).
 
+
+---
+
+## 2026-12-26 · Plan 80, stage 4: the forms say what the user typed and reach every field (D16 to D20)
+
+**Goal:** a cleared field stays cleared, a manager can give a record to a colleague and set a company, contacts and currency from the UI, an event cannot end before it starts, and the email templates are used ([ADR 0043](docs/adr/0043-a-blank-clears-in-an-update-is-not-given-in-a-create-and-every-daily-field-has-a-control.md)).
+
+**Changed:** first, CI on a997a21 was red (entry chunk gzip over its budget): the refresh retry loop and its banner load only when the server is out of reach, budget untouched. Then `clearable` in the update schemas and `$unset` in `crudService` update (a required field or an owner refuses a blank), `activitiesService.update` checks one-sided `endAt`/`startAt` against the stored record, one `OwnerField`/`RecordField`/`ContactsField` (on `Combobox`, server search) on the lead, deal, contact, company, task and event forms, owner columns in the lists, the demo answers the same, `Combobox` reopens on a click after a choice, "Email this lead" (`mailto:`). `''` in a create is still "not given" (CLAUDE.md §7.1 now says both). The redactor change and `scripts/redact-secrets.mjs` in the working tree were mine (the `?token=` rule, committed in bf48993); nothing else of it is left.
+
+**Verified:** `clear-fields.test.js` failed first (31 of 56) and passes (56, then a 57th for the audit, outbox and queues); frontend tests for the forms, pickers, demo, parity, mailto; 4 backend shards exit 0, frontend 1161 tests and coverage gate, e2e 60 (clear a phone and reload, assign with the keyboard and see it as the colleague, a deal with a searched company at 360 px, axe on the open picker).
+
+**Limits:** the visual baselines (Linux only) need `visual-baselines.yml` for the changed dialogs; email templates are on the recommended option and the owner may still choose to remove them ([OWNER-TASKS 12](docs/OWNER-TASKS.md)).
+
+**Next:** push, read CI; stage 5 (walk it as users).
