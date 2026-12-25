@@ -571,7 +571,12 @@ export function createDemoApi({ now = () => new Date(), chatDelayMs = 25 } = {})
     if (startAt && endAt && Date.parse(endAt) < Date.parse(startAt))
       throw badRequest('endAt: must not be before startAt')
     Object.assign(record, clean, { updatedAt: stamp() })
-    for (const field of clean.cleared ?? []) delete record[field]
+    // A field with a default goes back to it, as the API does (ADR 0043); any other is removed.
+    const defaults = spec.defaults()
+    for (const field of clean.cleared ?? []) {
+      if (defaults[field] === undefined) delete record[field]
+      else record[field] = defaults[field]
+    }
     if (spec.logged) log(actor, 'update', spec.logged, record, `Updated ${noun(spec, record)}`)
     return record
   }

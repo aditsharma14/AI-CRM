@@ -87,10 +87,30 @@ const REQUIRED = {
   deals: ['title', 'value'],
   activities: ['title', 'type'],
 }
+// What a field that has a default holds when cleared or not given (ADR 0043): its default, never nothing.
 const DEFAULTS = { probability: 50 }
 const cases = Object.entries(OPTIONAL).flatMap(([path, fields]) => fields.map((field) => [path, field]))
 const spec = (path) => RESOURCES().find((r) => r.path === path)
 const gone = (doc, field) => doc[field] === undefined || (Array.isArray(doc[field]) && doc[field].length === 0)
+
+describe('every read agrees on a cleared field (ADR 0043)', () => {
+  it.each(cases)('%s.%s: PATCH, GET, the list and the database say the same', async (path, field) => {
+    const r = spec(path)
+    const made = await request(app)
+      .post(`${api}/${path}`)
+      .set(as())
+      .send({ ...r.base, [field]: r.optional[field] })
+    const id = made.body.data._id
+    const patched = await patch(path, id, { [field]: '' })
+    const got = await request(app).get(`${api}/${path}/${id}`).set(as())
+    const listed = await request(app).get(`${api}/${path}?limit=100`).set(as())
+    const row = listed.body.data.find((x) => x._id === id)
+    const stored = await r.Model.findById(id).lean()
+    const norm = (v) => (v === undefined || (Array.isArray(v) && v.length === 0) ? 'none' : JSON.stringify(v))
+    const seen = [patched.body.data[field], got.body.data[field], row[field], stored[field]].map(norm)
+    expect(new Set(seen).size, `${path}.${field}: ${seen.join(' | ')}`).toBe(1)
+  })
+})
 
 describe('clearing an optional field in an update', () => {
   it.each(cases)('%s.%s: "" and null both remove it from the database', async (path, field) => {
@@ -105,9 +125,9 @@ describe('clearing an optional field in an update', () => {
       expect(gone(await r.Model.findById(id).lean(), field), 'set at create').toBe(false)
       const res = await patch(path, id, { [field]: blank })
       expect(res.status, `${JSON.stringify(blank)}: ${JSON.stringify(res.body)}`).toBe(200)
-      expect(gone(await r.Model.findById(id).lean(), field), `${path}.${field} after ${JSON.stringify(blank)}`).toBe(
-        true,
-      )
+      const stored = await r.Model.findById(id).lean()
+      if (field in DEFAULTS) expect(stored[field], `${path}.${field} goes back to its default`).toBe(DEFAULTS[field])
+      else expect(gone(stored, field), `${path}.${field} after ${JSON.stringify(blank)}`).toBe(true)
     }
   })
 

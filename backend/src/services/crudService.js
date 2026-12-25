@@ -217,15 +217,23 @@ export function createCrudService(Model, options) {
         const filter = ifUpdatedAt ? { ...scoped, updatedAt: new Date(String(ifUpdatedAt)) } : scoped
         // The record as it was, read in the same transaction: a write that lands in between is a write conflict.
         const before = onChange ? await Model.findOne(filter).session(tx).lean() : null
-        // A null is "clear this field" (the update schemas let it through only for the optional ones): unset, not store null.
+        // A null is "clear this field" (the update schemas let it through only for the optional ones). A field that has a
+        // default goes back to it (a deal's probability is 50 again, tags are []); any other is unset, not stored as null.
+        // One meaning for every read: hydrated, lean and listed documents agree (ADR 0043).
         /** @type {Record<string, unknown>} */
-        const unset = Object.fromEntries(
-          Object.entries(clean)
-            .filter(([, v]) => v === null)
-            .map(([k]) => [k, '']),
-        )
+        const unset = {}
         /** @type {Record<string, unknown>} */
-        const set = Object.fromEntries(Object.entries(clean).filter(([, v]) => v !== null))
+        const set = {}
+        for (const [key, value] of Object.entries(clean)) {
+          if (value !== null) set[key] = value
+          else {
+            const fallback = /** @type {{ getDefault?: () => unknown } | undefined} */ (
+              Model.schema.path(key)
+            )?.getDefault?.()
+            if (fallback === undefined) unset[key] = ''
+            else set[key] = fallback
+          }
+        }
         const doc = await Model.findOneAndUpdate(
           filter,
           /** @type {import('mongoose').UpdateQuery<T>} */ (

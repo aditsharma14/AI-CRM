@@ -1,0 +1,55 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+ ❯ tests/clear-fields.test.js (77 tests | 2 failed) 4785ms
+   ❯ every read agrees on a cleared field (ADR 0043) (20)
+     × deals.probability: PATCH, GET, the list and the database say the same 57ms
+   ❯ clearing an optional field in an update (52)
+     × deals.probability: "" and null both remove it from the database 38ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/clear-fields.test.js > every read agrees on a cleared field (ADR 0043) > deals.probability: PATCH, GET, the list and the database say the same
+AssertionError: deals.probability: 50 | 50 | none | none: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ tests/clear-fields.test.js:111:73
+    109|     const norm = (v) => (v === undefined || (Array.isArray(v) && v.len…
+    110|     const seen = [patched.body.data[field], got.body.data[field], row[…
+    111|     expect(new Set(seen).size, `${path}.${field}: ${seen.join(' | ')}`…
+       |                                                                         ^
+    112|   })
+    113| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/clear-fields.test.js > clearing an optional field in an update > deals.probability: "" and null both remove it from the database
+AssertionError: deals.probability goes back to its default: expected undefined to be 50 // Object.is equality
+
+- Expected:
+50
+
++ Received:
+undefined
+
+ ❯ tests/clear-fields.test.js:129:97
+    127|       expect(res.status, `${JSON.stringify(blank)}: ${JSON.stringify(r…
+    128|       const stored = await r.Model.findById(id).lean()
+    129|       if (field in DEFAULTS) expect(stored[field], `${path}.${field} g…
+       |                                                                                                 ^
+    130|       else expect(gone(stored, field), `${path}.${field} after ${JSON.…
+    131|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 75 passed (77)
+   Start at  01:56:52
+   Duration  8.03s (tests 62%, import 15%, setup 14%, transform 9%)
+

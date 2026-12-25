@@ -48,6 +48,12 @@ describe('a blank in the demo', () => {
     expect(await refusal(() => api.patch(`/leads/${_id}`, { ownerId: null }))).toBe(400)
   })
 
+  it('update: a field with a default goes back to it (a deal probability is 50 again)', async () => {
+    const { _id } = (await api.post('/deals', { title: 'P', value: 1, probability: 10 })).data.data
+    const cleared = (await api.patch(`/deals/${_id}`, { probability: '' })).data.data
+    expect(cleared.probability).toBe(50)
+  })
+
   it('an event may not end before it starts; a one-sided edit is checked against the stored one', async () => {
     const body = { type: 'event', title: 'Call', startAt: '2026-11-02T10:00:00Z' }
     expect(await refusal(() => api.post('/activities', { ...body, endAt: '2026-11-02T09:00:00Z' }))).toBe(400)
