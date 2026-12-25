@@ -29,6 +29,14 @@ const RUNS = 50
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const later = (max, fn) => sleep(Math.random() * max).then(fn)
 
+/** What a failed round shows: every request's status and error body, so a failure says which request and what it got. */
+const NAMES = ['create 0', 'create 1', 'create 2', 'create 3', 'update 0', 'update 1', 'invite', 'removal or demotion']
+const describeRound = (round, how, results) =>
+  `round ${round} (${how}):\n` +
+  results
+    .map((r, k) => `  ${NAMES[k]}: ${r.status} ${r.status >= 400 ? JSON.stringify(r.body?.error ?? r.body) : ''}`)
+    .join('\n')
+
 beforeAll(() => RevokedUser.syncIndexes())
 
 async function newAdmin(ctx, n) {
@@ -62,7 +70,10 @@ async function race(how) {
       .post(`${api}/integrations/webhooks`)
       .set(as)
       .send({ url: `https://example.com/first-${i}`, events: ['lead.created'] })
-    expect(first.status).toBe(201)
+    if (first.status !== 201)
+      throw new Error(
+        `round ${i} (${how}): the first webhook was ${first.status}: ${JSON.stringify(first.body?.error ?? first.body)}`,
+      )
     const calls = [
       ...[0, 1, 2, 3].map((k) =>
         later(12, () =>
@@ -93,11 +104,13 @@ async function race(how) {
       ),
     ]
     const results = await Promise.all(calls)
-    expect(results.at(-1).status).toBe(200)
+    // The removal or demotion itself must succeed; the in-flight requests may be refused (401) or succeed and be taken back.
+    if (results.at(-1).status !== 200)
+      throw new Error(`the removal or demotion failed in ${describeRound(i, how, results)}`)
     const active = await WebhookEndpoint.countDocuments({ orgId: ctx.org._id, createdBy: user._id, active: true })
     const org = await Organization.findById(ctx.org._id).select('+inviteTokens')
     const invites = org.inviteTokens.filter((t) => String(t.invitedBy) === String(user._id)).length
-    if (active || invites) bad.push({ run: i, active, invites })
+    if (active || invites) bad.push({ run: i, active, invites, requests: describeRound(i, how, results) })
     await WebhookEndpoint.deleteMany({ orgId: ctx.org._id }) // the per-org cap
   }
   return bad

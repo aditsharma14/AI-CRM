@@ -1,0 +1,225 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+ ❯ tests/webhook-actor-standing.test.js (12 tests | 8 failed) 2757ms
+   ❯ remove by an admin who is no longer one (3)
+     × is refused with 401 and changes nothing when they were removed 561ms
+     × is refused with 401 and changes nothing when they were demoted 220ms
+   ❯ rotateSecret by an admin who is no longer one (3)
+     × is refused with 401 and changes nothing when they were removed 70ms
+     × is refused with 401 and changes nothing when they were demoted 66ms
+   ❯ redeliver by an admin who is no longer one (3)
+     × is refused with 401 and changes nothing when they were removed 52ms
+     × is refused with 401 and changes nothing when they were demoted 49ms
+   ❯ purgeDead by an admin who is no longer one (3)
+     × is refused with 401 and changes nothing when they were removed 46ms
+     × is refused with 401 and changes nothing when they were demoted 49ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/webhook-actor-standing.test.js > remove by an admin who is no longer one > is refused with 401 and changes nothing when they were removed
+ FAIL  tests/webhook-actor-standing.test.js > remove by an admin who is no longer one > is refused with 401 and changes nothing when they were demoted
+AssertionError: promise resolved "undefined" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+undefined
+
+ ❯ tests/webhook-actor-standing.test.js:60:32
+     58|     }
+     59|     await GONE[how]()
+     60|     await expect(CALLS[name]()).rejects.toMatchObject({ status: 401 })
+       |                                ^
+     61|     const after = await WebhookEndpoint.findById(endpointId).lean()
+     62|     expect(after).not.toBeNull()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  tests/webhook-actor-standing.test.js > rotateSecret by an admin who is no longer one > is refused with 401 and changes nothing when they were removed
+AssertionError: promise resolved "{ …(14) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "_id": "6b2e58c911b7a776ff87fd51",
++   "active": true,
++   "consecutiveFailures": 0,
++   "createdAt": 2026-12-25T11:51:37.103Z,
++   "createdBy": {
++     "id": "6b2e58c911b7a776ff87fd4e",
++     "name": null,
++   },
++   "description": "",
++   "disabledAt": null,
++   "disabledReason": null,
++   "events": [
++     "lead.created",
++   ],
++   "previousSecretExpiresAt": null,
++   "secret": "whsec_d29cAUKbBDxXOsvHI5KwlXVw-AoCdD38A--2bLJEcYM",
++   "secretHint": "EcYM",
++   "updatedAt": 2026-12-25T11:51:37.132Z,
++   "url": "https://example.com/hook",
+  }
+
+ ❯ tests/webhook-actor-standing.test.js:60:32
+     58|     }
+     59|     await GONE[how]()
+     60|     await expect(CALLS[name]()).rejects.toMatchObject({ status: 401 })
+       |                                ^
+     61|     const after = await WebhookEndpoint.findById(endpointId).lean()
+     62|     expect(after).not.toBeNull()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  tests/webhook-actor-standing.test.js > rotateSecret by an admin who is no longer one > is refused with 401 and changes nothing when they were demoted
+AssertionError: promise resolved "{ …(14) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "_id": "6b2e58c911b7a776ff87fd62",
++   "active": true,
++   "consecutiveFailures": 0,
++   "createdAt": 2026-12-25T11:51:37.176Z,
++   "createdBy": {
++     "id": "6b2e58c911b7a776ff87fd5f",
++     "name": null,
++   },
++   "description": "",
++   "disabledAt": null,
++   "disabledReason": null,
++   "events": [
++     "lead.created",
++   ],
++   "previousSecretExpiresAt": null,
++   "secret": "whsec_LsL49rHS2n1BVpvdYZwelVXmcCm5ZOKAyVsFBYGgTy8",
++   "secretHint": "gTy8",
++   "updatedAt": 2026-12-25T11:51:37.202Z,
++   "url": "https://example.com/hook",
+  }
+
+ ❯ tests/webhook-actor-standing.test.js:60:32
+     58|     }
+     59|     await GONE[how]()
+     60|     await expect(CALLS[name]()).rejects.toMatchObject({ status: 401 })
+       |                                ^
+     61|     const after = await WebhookEndpoint.findById(endpointId).lean()
+     62|     expect(after).not.toBeNull()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  tests/webhook-actor-standing.test.js > redeliver by an admin who is no longer one > is refused with 401 and changes nothing when they were removed
+AssertionError: promise resolved "{ …(16) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "_id": "6b2e58c911b7a776ff87fd8e",
++   "aggregateId": "6b2e58c911b7a776ff87fd8b",
++   "attemptLog": [],
++   "attempts": 0,
++   "createdAt": 2026-12-25T11:51:37.292Z,
++   "endpointId": "6b2e58c911b7a776ff87fd84",
++   "eventId": "6b2e58c911b7a776ff87fd8a",
++   "eventType": "lead.created",
++   "finishedAt": null,
++   "lastError": null,
++   "lastStatus": null,
++   "nextAttemptAt": 2026-12-25T11:51:37.307Z,
++   "orgId": "6b2e58c911b7a776ff87fd7f",
++   "redeliveries": 1,
++   "state": "queued",
++   "version": 1,
+  }
+
+ ❯ tests/webhook-actor-standing.test.js:60:32
+     58|     }
+     59|     await GONE[how]()
+     60|     await expect(CALLS[name]()).rejects.toMatchObject({ status: 401 })
+       |                                ^
+     61|     const after = await WebhookEndpoint.findById(endpointId).lean()
+     62|     expect(after).not.toBeNull()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  tests/webhook-actor-standing.test.js > redeliver by an admin who is no longer one > is refused with 401 and changes nothing when they were demoted
+AssertionError: promise resolved "{ …(16) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "_id": "6b2e58c911b7a776ff87fd9f",
++   "aggregateId": "6b2e58c911b7a776ff87fd9c",
++   "attemptLog": [],
++   "attempts": 0,
++   "createdAt": 2026-12-25T11:51:37.341Z,
++   "endpointId": "6b2e58c911b7a776ff87fd95",
++   "eventId": "6b2e58c911b7a776ff87fd9b",
++   "eventType": "lead.created",
++   "finishedAt": null,
++   "lastError": null,
++   "lastStatus": null,
++   "nextAttemptAt": 2026-12-25T11:51:37.356Z,
++   "orgId": "6b2e58c911b7a776ff87fd90",
++   "redeliveries": 1,
++   "state": "queued",
++   "version": 1,
+  }
+
+ ❯ tests/webhook-actor-standing.test.js:60:32
+     58|     }
+     59|     await GONE[how]()
+     60|     await expect(CALLS[name]()).rejects.toMatchObject({ status: 401 })
+       |                                ^
+     61|     const after = await WebhookEndpoint.findById(endpointId).lean()
+     62|     expect(after).not.toBeNull()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  tests/webhook-actor-standing.test.js > purgeDead by an admin who is no longer one > is refused with 401 and changes nothing when they were removed
+ FAIL  tests/webhook-actor-standing.test.js > purgeDead by an admin who is no longer one > is refused with 401 and changes nothing when they were demoted
+AssertionError: promise resolved "{ purged: 2 }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "purged": 2,
+  }
+
+ ❯ tests/webhook-actor-standing.test.js:60:32
+     58|     }
+     59|     await GONE[how]()
+     60|     await expect(CALLS[name]()).rejects.toMatchObject({ status: 401 })
+       |                                ^
+     61|     const after = await WebhookEndpoint.findById(endpointId).lean()
+     62|     expect(after).not.toBeNull()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed | 4 passed (12)
+   Start at  17:21:31
+   Duration  6.31s (tests 46%, import 26%, setup 16%, transform 12%)
+
+exit code: 1
