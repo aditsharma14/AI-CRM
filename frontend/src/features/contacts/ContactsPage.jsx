@@ -16,7 +16,6 @@ import {
   useCrudQuery,
   useDebounce,
   useDisclosure,
-  useEditConflict,
   useMutationError,
   useOpenFromUrl,
   usePaginationState,
@@ -24,6 +23,7 @@ import {
 import { canModifyRecord } from '../../lib/constants.js'
 import { changedFields } from '../../lib/editConflict.js'
 import { contactSchema } from '../../schemas/crm.js'
+import { useEditConflict } from '../../useEditConflict.js'
 import NotesPanel from '../notes/NotesPanel.jsx'
 
 export default function ContactsPage() {

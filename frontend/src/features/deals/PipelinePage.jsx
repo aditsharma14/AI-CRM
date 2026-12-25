@@ -23,7 +23,6 @@ import {
   useCrudQuery,
   useCursorPagination,
   useDisclosure,
-  useEditConflict,
   useMutationError,
   useOpenFromUrl,
   usePipelineStages,
@@ -33,6 +32,7 @@ import { changedFields } from '../../lib/editConflict.js'
 import { useMediaQuery } from '../../lib/useMediaQuery.js'
 import { formatCurrency } from '../../lib/utils.js'
 import { dealSchema } from '../../schemas/deals.js'
+import { useEditConflict } from '../../useEditConflict.js'
 import NotesPanel from '../notes/NotesPanel.jsx'
 import { useBoard } from './useBoard.js'
 

@@ -16,18 +16,12 @@ import { Button } from '../../components/ui/Button.jsx'
 import { fieldClasses as inputClasses } from '../../components/ui/field-classes.js'
 import { PageHeader } from '../../components/ui/PageHeader.jsx'
 import { useSession } from '../../context/useSession.js'
-import {
-  useCrudQuery,
-  useCursorPagination,
-  useDebounce,
-  useDisclosure,
-  useEditConflict,
-  useMutationError,
-} from '../../hooks.js'
+import { useCrudQuery, useCursorPagination, useDebounce, useDisclosure, useMutationError } from '../../hooks.js'
 import { canModifyRecord, LEAD_STATUSES, WRITABLE_LEAD_STATUSES } from '../../lib/constants.js'
 import { changedFields } from '../../lib/editConflict.js'
 import { formatDate } from '../../lib/utils.js'
 import { leadSchema } from '../../schemas/leads.js'
+import { useEditConflict } from '../../useEditConflict.js'
 import NotesPanel from '../notes/NotesPanel.jsx'
 import { ScoreChip } from './ScoreChip.jsx'
 

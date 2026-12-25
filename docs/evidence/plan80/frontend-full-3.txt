@@ -1,0 +1,16 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/frontend
+
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+
+ Test Files  82 passed (82)
+      Tests  1106 passed (1106)
+   Start at  17:55:35
+   Duration  52.76s (environment 41%, tests 32%, setup 18%, import 9%, transform 1%)
+
+Environment  jsdom was created 82 times · 296.18s total, 41% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+exit code: 0

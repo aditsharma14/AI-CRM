@@ -16,11 +16,12 @@ import { Button } from '../../components/ui/Button.jsx'
 import { fieldClasses as inputClasses } from '../../components/ui/field-classes.js'
 import { PageHeader } from '../../components/ui/PageHeader.jsx'
 import { useSession } from '../../context/useSession.js'
-import { useCrudQuery, useDisclosure, useEditConflict, useMutationError, usePaginationState } from '../../hooks.js'
+import { useCrudQuery, useDisclosure, useMutationError, usePaginationState } from '../../hooks.js'
 import { canModifyRecord } from '../../lib/constants.js'
 import { changedFields } from '../../lib/editConflict.js'
 import { cn, formatDate } from '../../lib/utils.js'
 import { taskSchema } from '../../schemas/activities.js'
+import { useEditConflict } from '../../useEditConflict.js'
 
 const PRIORITY_VARIANT = { low: 'default', medium: 'warning', high: 'danger' }
 

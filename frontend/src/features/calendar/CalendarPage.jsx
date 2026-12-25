@@ -12,10 +12,11 @@ import { Button } from '../../components/ui/Button.jsx'
 import { fieldClasses as inputClasses } from '../../components/ui/field-classes.js'
 import { PageHeader } from '../../components/ui/PageHeader.jsx'
 import { useSession } from '../../context/useSession.js'
-import { useCrudQuery, useDisclosure, useEditConflict, useMutationError } from '../../hooks.js'
+import { useCrudQuery, useDisclosure, useMutationError } from '../../hooks.js'
 import { canModifyRecord } from '../../lib/constants.js'
 import { cn } from '../../lib/utils.js'
 import { eventSchema } from '../../schemas/activities.js'
+import { useEditConflict } from '../../useEditConflict.js'
 
 const WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
