@@ -8,7 +8,7 @@ import { makeUser } from '../../tests/factories.js'
 import { API, ok, server } from '../../tests/server.js'
 import { SessionProvider } from '../context/SessionContext.jsx'
 import { useSession } from '../context/useSession.js'
-import { api, getAccessToken, setAccessToken, setOnUnauthorized } from './client.js'
+import { api, getAccessToken, refreshAccessToken, refreshSession, setAccessToken, setOnUnauthorized } from './client.js'
 import { refreshTuning } from './refreshRetry.js'
 
 const tuning = { ...refreshTuning }
@@ -125,6 +125,66 @@ describe('mid-session, when a request gets 401', () => {
     refreshAnswers([{ status: 401 }])
     await expect(api.get('/leads')).rejects.toMatchObject({ response: { status: 401 } })
     expect(ended).toHaveBeenCalledTimes(1)
+    expect(getAccessToken()).toBe(null)
+  })
+})
+
+describe('many callers while the server is out of reach share one retry loop', () => {
+  /** Ten callers, 10 ms apart; the server answers `fails` in turn. */
+  async function tenCallers(call) {
+    const out = []
+    for (let i = 0; i < 10; i++) {
+      out.push(
+        call().then(
+          (v) => ({ ok: v }),
+          (e) => ({ error: e }),
+        ),
+      )
+      await new Promise((r) => setTimeout(r, 10))
+    }
+    return Promise.all(out)
+  }
+  /** The most banners on screen at once while `run` goes. */
+  async function mostBanners(run) {
+    let most = 0
+    const watch = new MutationObserver(() => {
+      most = Math.max(most, document.querySelectorAll('[role="status"]').length)
+    })
+    watch.observe(document.body, { childList: true, subtree: true })
+    const result = await run()
+    watch.disconnect()
+    return { most, result }
+  }
+
+  it('one request per try, one banner, and every caller gets the session', async () => {
+    refreshTuning.delaysMs = [60, 60, 60, 60]
+    const { calls } = refreshAnswers([{ status: 503 }, { status: 503 }, { status: 503 }, null])
+    const { most, result } = await mostBanners(() => tenCallers(() => refreshAccessToken()))
+    expect(result.every((r) => r.ok === 'fresh-token')).toBe(true)
+    expect(calls()).toBe(4)
+    expect(most).toBe(1)
+  })
+
+  it('a start-up that joins a loop which gives up keeps trying', async () => {
+    refreshTuning.delaysMs = [5, 5]
+    const { user, calls } = refreshAnswers(Array(5).fill({ status: 503 }).concat([null]))
+    const giveUp = refreshSession(false)
+    const bootstrap = refreshSession(true)
+    await expect(giveUp).rejects.toMatchObject({ response: { status: 503 } })
+    await expect(bootstrap).resolves.toMatchObject({ accessToken: 'fresh-token', user })
+    expect(calls()).toBe(6)
+  })
+
+  it('a 401 during the retries ends the session once, for all callers', async () => {
+    refreshTuning.delaysMs = [60, 60, 60, 60]
+    setAccessToken('stale-token')
+    const ended = vi.fn()
+    setOnUnauthorized(ended)
+    const { calls } = refreshAnswers([{ status: 503 }, { status: 503 }, { status: 401 }])
+    const result = await tenCallers(() => refreshAccessToken())
+    expect(result.every((r) => r.error?.response?.status === 401)).toBe(true)
+    expect(ended).toHaveBeenCalledTimes(1)
+    expect(calls()).toBe(3)
     expect(getAccessToken()).toBe(null)
   })
 })

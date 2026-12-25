@@ -129,5 +129,5 @@ export function SessionProvider({ children }) {
     [user, isBootstrapping, login, registerOrg, acceptInvite, logout, can, updateLocalUser],
   )
 
-  return <SessionContext.Provider value={value}>{children} </SessionContext.Provider>
+  return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
 }

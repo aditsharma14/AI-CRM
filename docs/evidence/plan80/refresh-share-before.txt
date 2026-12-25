@@ -1,0 +1,83 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/frontend
+
+ ❯ src/api/refresh-failures.test.jsx (13 tests | 3 failed) 1229ms
+   ❯ many callers while the server is out of reach share one retry loop (3)
+     × one request per try, one banner, and every caller gets the session 166ms
+     × a start-up that joins a loop which gives up keeps trying 50ms
+     × a 401 during the retries ends the session once, for all callers 161ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/refresh-failures.test.jsx > many callers while the server is out of reach share one retry loop > one request per try, one banner, and every caller gets the session
+AssertionError: expected 13 to be 4 // Object.is equality
+
+- Expected
++ Received
+
+- 4
++ 13
+
+ ❯ src/api/refresh-failures.test.jsx:164:21
+    162|     const { most, result } = await mostBanners(() => tenCallers(() => …
+    163|     expect(result.every((r) => r.ok === 'fresh-token')).toBe(true)
+    164|     expect(calls()).toBe(4)
+       |                     ^
+    165|     expect(most).toBe(1)
+    166|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/api/refresh-failures.test.jsx > many callers while the server is out of reach share one retry loop > a start-up that joins a loop which gives up keeps trying
+AssertionError: promise rejected "AxiosError: Request failed with status co… { …(6) }" instead of resolving
+ ❯ src/api/refresh-failures.test.jsx:174:28
+    172|     const bootstrap = refreshSession(true)
+    173|     await expect(giveUp).rejects.toMatchObject({ response: { status: 5…
+    174|     await expect(bootstrap).resolves.toMatchObject({ accessToken: 'fre…
+       |                            ^
+    175|     expect(calls()).toBe(6)
+    176|   })
+
+Caused by: AxiosError: Request failed with status code 503
+ ❯ settle node_modules/axios/lib/core/settle.js:19:12
+ ❯ XMLHttpRequest.onloadend node_modules/axios/lib/adapters/xhr.js:153:9
+ ❯ XMLHttpRequest.invokeTheCallbackFunction node_modules/jsdom/lib/generated/idl/EventHandlerNonNull.js:14:28
+ ❯ XMLHttpRequest.<anonymous> node_modules/jsdom/lib/jsdom/living/helpers/create-event-accessor.js:69:32
+ ❯ innerInvokeEventListeners node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:392:16
+ ❯ invokeEventListeners node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:337:3
+ ❯ XMLHttpRequestImpl._dispatch node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:9
+ ❯ fireAnEvent node_modules/jsdom/lib/jsdom/living/helpers/events.js:16:36
+ ❯ node_modules/jsdom/lib/jsdom/living/xhr/XMLHttpRequest-impl.js:876:11
+ ❯ Axios.request node_modules/axios/lib/core/Axios.js:80:43
+ ❯ Module.retryRefresh src/api/refreshRetry.js:31:17
+ ❯ src/api/refresh-failures.test.jsx:173:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { description: undefined, number: undefined, config: { transitional: { silentJSONParsing: true, forcedJSONParsing: true, clarifyTimeoutError: false, legacyInterceptorReqResOrdering: true, advertiseZstdAcceptEncoding: false, validateStatusUndefinedResolves: true, encodeBasicAuthUsername: false }, adapter: [ 'xhr', 'http', 'fetch' ], transformRequest: [ 'Function<transformRequest>' ], transformResponse: [ 'Function<transformResponse>' ], timeout: 0, xsrfCookieName: 'XSRF-TOKEN', xsrfHeaderName: 'X-XSRF-TOKEN', maxContentLength: -1, maxBodyLength: -1, env: { FormData: 'Function<FormData>', Blob: 'Function<Blob>' }, validateStatus: 'Function<validateStatus>', headers: { Accept: 'application/json, text/plain, */*', 'Content-Type': 'application/x-www-form-urlencoded' }, baseURL: '/api/v1', withCredentials: true, method: 'post', url: '/auth/refresh', allowAbsoluteUrls: true }, code: 'ERR_BAD_RESPONSE', status: 503 }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/api/refresh-failures.test.jsx > many callers while the server is out of reach share one retry loop > a 401 during the retries ends the session once, for all callers
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/api/refresh-failures.test.jsx:185:68
+    183|     const { calls } = refreshAnswers([{ status: 503 }, { status: 503 }…
+    184|     const result = await tenCallers(() => refreshAccessToken())
+    185|     expect(result.every((r) => r.error?.response?.status === 401)).toB…
+       |                                                                    ^
+    186|     expect(ended).toHaveBeenCalledTimes(1)
+    187|     expect(calls()).toBe(3)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 10 passed (13)
+   Start at  01:52:18
+   Duration  8.54s (environment 62%, setup 19%, tests 15%, transform 3%, import 1%)
+
