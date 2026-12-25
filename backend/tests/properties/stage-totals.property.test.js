@@ -41,17 +41,17 @@ const truth = async (orgId) =>
         $group: {
           _id: { stageKey: '$stageKey', currency: '$currency' },
           count: { $sum: 1 },
-          value: { $sum: '$value' },
+          valueMinor: { $sum: '$valueMinor' },
         },
       },
     ])
   )
-    .map((g) => `${g._id.stageKey}|${g._id.currency}|${g.count}|${g.value}`)
+    .map((g) => `${g._id.stageKey}|${g._id.currency}|${g.count}|${g.valueMinor}`)
     .sort()
 const counters = async (orgId) =>
   (await DealStageTotal.find({ orgId }).lean())
-    .filter((r) => r.count !== 0 || r.value !== 0)
-    .map((r) => `${r.stageKey}|${r.currency}|${r.count}|${r.value}`)
+    .filter((r) => r.count !== 0 || r.valueMinor !== 0)
+    .map((r) => `${r.stageKey}|${r.currency}|${r.count}|${r.valueMinor}`)
     .sort()
 
 describe('stage counters (property)', () => {

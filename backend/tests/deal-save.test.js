@@ -30,8 +30,8 @@ const save = (ctx, id, body, role = 'owner') =>
   request(app).patch(`/api/v1/deals/${id}/move-stage`).set(bearer(ctx.tokens[role])).send(body)
 const counters = async (orgId) =>
   (await DealStageTotal.find({ orgId }).lean())
-    .filter((r) => r.count !== 0 || r.value !== 0)
-    .map((r) => `${r.stageKey}|${r.currency}|${r.count}|${r.value}`)
+    .filter((r) => r.count !== 0 || r.valueMinor !== 0)
+    .map((r) => `${r.stageKey}|${r.currency}|${r.count}|${r.valueMinor}`)
     .sort()
 
 describe('move-stage with fields', () => {
@@ -44,7 +44,7 @@ describe('move-stage with fields', () => {
     expect(res.body.data).toMatchObject({ title: 'Renamed', value: 250, stageKey: 'demo' })
     const stored = await Deal.findById(deal._id)
     expect(stored).toMatchObject({ title: 'Renamed', value: 250, stageKey: 'demo' })
-    expect(await counters(ctx.org._id)).toEqual(['demo|USD|1|250', 'new|USD|1|1'])
+    expect(await counters(ctx.org._id)).toEqual(['demo|USD|1|25000', 'new|USD|1|100'])
     expect(await ActivityLog.countDocuments({ entityId: deal._id, action: 'move-stage' })).toBe(1)
     expect(await ActivityLog.countDocuments({ entityId: deal._id, action: 'update' })).toBe(1)
   })

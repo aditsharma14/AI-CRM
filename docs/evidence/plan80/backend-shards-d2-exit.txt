@@ -1,0 +1,6 @@
+shard 1/4 exit code: 1
+shard 2/4 exit code: 0
+shard 3/4 exit code: 0
+shard 4/4 exit code: 0
+shard 1/4 rerun exit code: 1
+shard 1/4 second rerun exit code: 0

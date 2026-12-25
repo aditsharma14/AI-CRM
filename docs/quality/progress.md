@@ -10,7 +10,7 @@
 | member-power-race, webhook actions re-check the sender | done | 13657b3 | same | |
 | Full backend run, 4 shards | clean: 123 of 123 files, 2001 tests, 2 skipped | | [exit codes and file list](../evidence/plan80/backend-shards-exit.txt) | |
 | Frontend full run | clean on the second run: 82 files, 1106 tests | | [output](../evidence/plan80/frontend-full-2.txt) | the first run had 2 timeouts in `demo-app.test.jsx` (7.0 s and 5.2 s against 5 s); passed alone and on rerun; cause not found, stage 7 |
-| D2 money as whole minor units | not started | | | after CI is green on the push |
+| D2 money as whole minor units | done locally, review fixes included, not pushed | | [shards](../evidence/plan80/backend-shards-d2-exit.txt), [dry run demo](../evidence/plan80/d2-migration-demo.txt) | push, read CI; then the 3,000-run deal-history test and the two-session browser test |
 
 **Cause of the 10 s MongoDB start failures:** each test file starts its own in-memory MongoDB, about 0.9 s alone; `fileParallelism` is off. The failures came from overlapping vitest runs started by me (about 25 vitest processes at once). Nothing was raised. The original assertion text of the two `member-power-race` failures is lost (I overwrote the output file); on rerun the file passes.
 

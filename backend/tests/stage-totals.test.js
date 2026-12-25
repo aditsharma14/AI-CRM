@@ -39,19 +39,19 @@ const truth = async (orgId) =>
         $group: {
           _id: { stageKey: '$stageKey', currency: '$currency' },
           count: { $sum: 1 },
-          value: { $sum: '$value' },
+          valueMinor: { $sum: '$valueMinor' },
         },
       },
     ])
   )
-    .map((g) => `${g._id.stageKey}|${g._id.currency}|${g.count}|${g.value}`)
+    .map((g) => `${g._id.stageKey}|${g._id.currency}|${g.count}|${g.valueMinor}`)
     .sort()
 
 /** The counters, minus rows that went back to zero (a counter row is kept once made). */
 const counters = async (orgId) =>
   (await DealStageTotal.find({ orgId }).lean())
-    .filter((r) => r.count !== 0 || r.value !== 0)
-    .map((r) => `${r.stageKey}|${r.currency}|${r.count}|${r.value}`)
+    .filter((r) => r.count !== 0 || r.valueMinor !== 0)
+    .map((r) => `${r.stageKey}|${r.currency}|${r.count}|${r.valueMinor}`)
     .sort()
 
 async function orgWithStages() {
@@ -114,7 +114,7 @@ describe('stage counters', () => {
     ).toBe(400)
     expect((await request(app).patch(`/api/v1/deals/${id}`).set(owner).send({ value: -5 })).status).toBe(400)
     expect(await counters(ctx.org._id)).toEqual(before)
-    expect(before).toEqual(['new|USD|1|10'])
+    expect(before).toEqual(['new|USD|1|1000'])
   })
 
   it("are per org: another org's deals never touch them", async () => {
@@ -125,7 +125,7 @@ describe('stage counters', () => {
       .set(bearer(b.tokens.owner))
       .send({ title: 'B', value: 7, currency: 'USD', stageKey: 'demo' })
     expect(await counters(a.org._id)).toEqual([])
-    expect(await counters(b.org._id)).toEqual(['demo|USD|1|7'])
+    expect(await counters(b.org._id)).toEqual(['demo|USD|1|700'])
   })
 })
 
@@ -155,6 +155,7 @@ describe('an existing database after deploy, before reconcile', () => {
         ownerId: ctx.users.owner._id,
         title: `Old ${i}`,
         value: 10 * (i + 1),
+        valueMinor: 1000 * (i + 1), // a raw insert skips the model's hooks
         currency: 'USD',
         stageKey,
         status: 'open',
@@ -179,6 +180,7 @@ describe('an existing database after deploy, before reconcile', () => {
   it('after reconcile the counters are what is read, not the deals', async () => {
     const ctx = await legacyOrg()
     await reconcileStageTotals({ apply: true })
+    await Organization.updateOne({ _id: ctx.org._id }, { $set: { dealMoneyReady: true } }) // as migrate-deal-money does
     expect((await Organization.findById(ctx.org._id).select('+stageTotalsReady')).stageTotalsReady).toBe(true)
     const sent = []
     const client = mongoose.connection.getClient()
@@ -196,9 +198,10 @@ describe('an existing database after deploy, before reconcile', () => {
   it('a negative counter is drift: it is logged with its org, stage and currency', async () => {
     const ctx = await legacyOrg()
     await reconcileStageTotals({ apply: true })
+    await Organization.updateOne({ _id: ctx.org._id }, { $set: { dealMoneyReady: true } })
     await DealStageTotal.updateOne(
       { orgId: ctx.org._id, stageKey: 'new', currency: 'USD' },
-      { $set: { count: -1, value: -5 } },
+      { $set: { count: -1, valueMinor: -500 } },
     )
     const warn = vi.spyOn(logger, 'warn')
     await request(app).get('/api/v1/deals/board').set(asOwner(ctx))

@@ -1,0 +1,32 @@
+
+$ node scripts/migrate-deal-money.js 
+dry: 4 deals, 4 without valueMinor, 0 written
+  outside the rule: deal 650000000000000000000012 (org 650000000000000000000001) value 20000000000: above the maximum of 10 billion
+  outside the rule: deal 650000000000000000000013 (org 650000000000000000000001) value 1.005: more than 2 decimals (rounded to the nearest unit)
+  outside the rule: deal 650000000000000000000014 (org 650000000000000000000001) value 1e+300: too large to store exactly
+dry run: nothing was written. Run with --apply.
+(exit code 0)
+
+$ node scripts/migrate-deal-money.js --apply
+apply: 4 deals, 4 without valueMinor, 3 written
+  outside the rule: deal 650000000000000000000012 (org 650000000000000000000001) value 20000000000: above the maximum of 10 billion
+  outside the rule: deal 650000000000000000000013 (org 650000000000000000000001) value 1.005: more than 2 decimals (rounded to the nearest unit)
+  outside the rule: deal 650000000000000000000014 (org 650000000000000000000001) value 1e+300: too large to store exactly
+  wrong amounts: 0, deals that cannot be stored: 1, orgs not ready: 0, counters that differ: 0, ok: false
+(exit code 1)
+
+$ node scripts/migrate-deal-money.js --check
+check: 4 deals, 1 without valueMinor, 0 written
+  outside the rule: deal 650000000000000000000012 (org 650000000000000000000001) value 20000000000: above the maximum of 10 billion
+  outside the rule: deal 650000000000000000000013 (org 650000000000000000000001) value 1.005: more than 2 decimals (rounded to the nearest unit)
+  outside the rule: deal 650000000000000000000014 (org 650000000000000000000001) value 1e+300: too large to store exactly
+  wrong amounts: 0, deals that cannot be stored: 1, orgs not ready: 0, counters that differ: 0, ok: false
+(exit code 1)
+
+$ node scripts/migrate-deal-money.js --rollback
+rollback: 0 deals, 0 without valueMinor, 3 written
+(exit code 0)
+
+$ node scripts/migrate-deal-money.js --rollback
+rollback: 0 deals, 0 without valueMinor, 0 written
+(exit code 0)

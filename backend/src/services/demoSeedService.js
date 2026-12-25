@@ -143,11 +143,15 @@ async function createOrg(spec, environment, now, counts) {
         stageKey: g._id.stageKey,
         currency: g._id.currency ?? null,
         count: g.count,
-        value: g.value,
+        valueMinor: g.valueMinor,
       })),
       { session },
     )
-    await Organization.updateOne({ _id: org._id }, { $set: { stageTotalsReady: true } }, { session })
+    await Organization.updateOne(
+      { _id: org._id },
+      { $set: { stageTotalsReady: true, dealMoneyReady: true } },
+      { session },
+    )
     return { orgId: org._id, name: spec.name, currency: spec.currency, created: true }
   })
 }

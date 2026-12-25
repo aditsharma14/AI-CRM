@@ -1,0 +1,30 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+ ❯ tests/stage-totals.test.js (9 tests | 1 failed) 6405ms
+   ❯ an existing database after deploy, before reconcile (4)
+     × a negative counter is drift: it is logged with its org, stage and currency 122ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/stage-totals.test.js > an existing database after deploy, before reconcile > a negative counter is drift: it is logged with its org, stage and currency
+AssertionError: expected "noop" to be called with arguments: [ ObjectContaining{…}, Any<String> ]
+
+Number of calls: 0
+
+ ❯ tests/stage-totals.test.js:207:18
+    205|     const warn = vi.spyOn(logger, 'warn')
+    206|     await request(app).get('/api/v1/deals/board').set(asOwner(ctx))
+    207|     expect(warn).toHaveBeenCalledWith(
+       |                  ^
+    208|       expect.objectContaining({ orgId: String(ctx.org._id), stageKey: …
+    209|       expect.any(String),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 31 passed (32)
+      Tests  1 failed | 666 passed | 1 skipped (668)
+   Start at  19:05:35
+   Duration  168.06s (tests 62%, setup 21%, import 15%, transform 1%)
+

@@ -1,0 +1,22 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+ ❯ tests/deal-money-legacy.test.js (15 tests | 1 failed) 15149ms
+   ❯ apply, rollback, apply with edits by old and new code in between (5)
+     × seed 44 2551ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/deal-money-legacy.test.js > apply, rollback, apply with edits by old and new code in between > seed 44
+Error: write ECONNRESET
+ ❯ Connection.writeCommand node_modules/mongodb/src/cmap/connection.ts:722:23
+ ❯ Connection.sendWire node_modules/mongodb/src/cmap/connection.ts:468:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 passed (15)
+   Start at  18:43:23
+   Duration  18.35s (tests 84%, setup 7%, import 6%, transform 3%)
+

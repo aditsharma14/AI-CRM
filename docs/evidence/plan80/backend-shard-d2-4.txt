@@ -1,0 +1,13 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+(node:4624) [MONGOOSE] Warning: Mongoose: `Document.prototype.validateSync()` is deprecated and will be removed in Mongoose 10. Use `Document.prototype.validate()` instead.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4624) [MONGOOSE] Warning: Mongoose: `Document.prototype.validateSync()` is deprecated and will be removed in Mongoose 10. Use `Document.prototype.validate()` instead.
+(node:4624) [MONGOOSE] Warning: Mongoose: `Document.prototype.validateSync()` is deprecated and will be removed in Mongoose 10. Use `Document.prototype.validate()` instead.
+
+ Test Files  31 passed (31)
+      Tests  399 passed (399)
+   Start at  19:00:40
+   Duration  275.16s (tests 72%, setup 14%, import 12%, transform 1%)
+

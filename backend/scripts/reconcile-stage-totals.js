@@ -16,23 +16,23 @@ import DealStageTotal from '../src/models/DealStageTotal.js'
 import Organization from '../src/models/Organization.js'
 import { groupDeals } from '../src/services/stageTotalsService.js'
 
-/** @param {{ stageKey: string, currency: string | null, count: number, value: number }[]} rows */
+/** @param {{ stageKey: string, currency: string | null, count: number, valueMinor: number }[]} rows */
 const keyed = (rows) =>
-  new Map(rows.filter((r) => r.count !== 0 || r.value !== 0).map((r) => [`${r.stageKey}\u0000${r.currency}`, r]))
+  new Map(
+    rows
+      // A row with no `valueMinor` is a row of the previous code (it kept `value`): never equal to the integer one.
+      .filter((r) => r.count !== 0 || r.valueMinor !== 0)
+      .map((r) => [`${r.stageKey}\u0000${r.currency}`, r]),
+  )
 
-/** Same rows, counts equal and values equal to rounding (a sum of decimals depends on the order it was added in). */
+/** Same rows, counts and whole-unit sums equal exactly: integers add the same in any order. */
 function same(truth, stored) {
   const a = keyed(truth)
   const b = keyed(stored)
   if (a.size !== b.size) return false
   for (const [key, row] of a) {
     const other = b.get(key)
-    if (
-      !other ||
-      other.count !== row.count ||
-      Math.abs(other.value - row.value) > 1e-6 * Math.max(1, Math.abs(row.value))
-    )
-      return false
+    if (!other || other.count !== row.count || other.valueMinor !== row.valueMinor) return false
   }
   return true
 }
@@ -52,7 +52,7 @@ export async function reconcileStageTotals({ apply = false } = {}) {
         stageKey: g._id.stageKey,
         currency: g._id.currency ?? null,
         count: g.count,
-        value: g.value,
+        valueMinor: g.valueMinor,
       }))
       const stored = await DealStageTotal.find({ orgId })
         .session(session ?? null)

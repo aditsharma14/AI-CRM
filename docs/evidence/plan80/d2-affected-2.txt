@@ -1,0 +1,85 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+ ❯ tests/reconcile-stage-totals.test.js (5 tests | 1 failed) 2488ms
+   ❯ the backfills keep the counters in step (2)
+     × backfill-orphan-deals moves the counted deals from the missing stage to the first open one 131ms
+ ❯ tests/migrate-deal-money.test.js (5 tests | 2 failed) 4562ms
+   ❯ migrate-deal-money (4)
+     × apply stores integers, never changes a decimal value, rebuilds the counters, and is idempotent 272ms
+     × rollback gives the counters their decimal value back and removes valueMinor from the deals 178ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/migrate-deal-money.test.js > migrate-deal-money > apply stores integers, never changes a decimal value, rebuilds the counters, and is idempotent
+AssertionError: expected { 'ok a': 1234, 'ok b': 10, …(4) } to match object { 'ok a': 1234, 'ok b': 10, …(3) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "above the maximum": 2000000000000,
+    "ok a": 1234,
+    "ok b": 10,
+    "ok c": 20,
+-   "three decimals": 101,
++   "three decimals": 100,
+  }
+
+ ❯ tests/migrate-deal-money.test.js:73:21
+     71|       (await Deal.collection.find({ orgId: org._id }).toArray()).map((…
+     72|     )
+     73|     expect(byTitle).toMatchObject({
+       |                     ^
+     74|       'ok a': 1234,
+     75|       'ok b': 10,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/migrate-deal-money.test.js > migrate-deal-money > rollback gives the counters their decimal value back and removes valueMinor from the deals
+AssertionError: expected 20000000013.64 to be 20000000013.65 // Object.is equality
+
+- Expected
++ Received
+
+- 20000000013.65
++ 20000000013.64
+
+ ❯ tests/migrate-deal-money.test.js:104:23
+    102|     expect((await minors(org)).every((m) => m === undefined)).toBe(tru…
+    103|     const [row] = await DealStageTotal.collection.find({ orgId: org._i…
+    104|     expect(row.value).toBe((1234 + 10 + 20 + 101 + 2e12) / 100)
+       |                       ^
+    105|   })
+    106| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/reconcile-stage-totals.test.js > the backfills keep the counters in step > backfill-orphan-deals moves the counted deals from the missing stage to the first open one
+AssertionError: expected [ 'lead|USD|2|4200' ] to deeply equal [ 'lead|USD|2|42' ]
+
+- Expected
++ Received
+
+  [
+-   "lead|USD|2|42",
++   "lead|USD|2|4200",
+  ]
+
+ ❯ tests/reconcile-stage-totals.test.js:84:29
+     82|     expect(await rows(org)).toEqual(['gone|USD|1|4000', 'lead|USD|1|20…
+     83|     await backfillOrphanDeals({ apply: true })
+     84|     expect(await rows(org)).toEqual(['lead|USD|2|42'])
+       |                             ^
+     85|   })
+     86| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed | 4 passed (6)
+      Tests  3 failed | 118 passed (121)
+   Start at  18:29:07
+   Duration  60.30s (tests 68%, setup 14%, import 14%, transform 3%)
+

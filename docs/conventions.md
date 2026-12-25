@@ -285,7 +285,7 @@ write's session, so the rule above is the rule for events too. What a write path
 ## Derived counters: `DealStageTotal`
 
 The board and the Dashboard's deals per stage read [DealStageTotal](../backend/src/models/DealStageTotal.js), one row
-per (org, stage, currency) with a count and a value, not the deals. [stageTotalsService.js](../backend/src/services/stageTotalsService.js)
+per (org, stage, currency) with a count and a value in whole minor units (`valueMinor`, [ADR 0039](adr/0039-deal-amounts-are-stored-and-summed-as-whole-minor-units.md)), not the deals. [stageTotalsService.js](../backend/src/services/stageTotalsService.js)
 keeps them: every write that changes a deal's stage, value, currency or existence (create, update, delete through the
 `onChange` hook of the crud factory; move-stage; lead convert, which creates through `dealsService.create`; both
 backfill scripts) applies a `$inc` **in the same transaction**, so a rolled-back write leaves the counters alone and a

@@ -14,6 +14,7 @@ import mongoose from 'mongoose'
 import Deal from '../src/models/Deal.js'
 import Organization from '../src/models/Organization.js'
 import { applyDeltas } from '../src/services/stageTotalsService.js'
+import { MINOR_OF_DEAL } from '../src/utils/money.js'
 
 /**
  * @param {{ apply?: boolean }} [options] Without `apply` nothing is written.
@@ -37,7 +38,7 @@ export async function backfillDealCurrency({ apply = false } = {}) {
         .aggregate(
           [
             { $match: { orgId, currency: null } },
-            { $group: { _id: '$stageKey', count: { $sum: 1 }, value: { $sum: '$value' } } },
+            { $group: { _id: '$stageKey', count: { $sum: 1 }, valueMinor: { $sum: MINOR_OF_DEAL } } },
           ],
           { session },
         )
@@ -46,8 +47,8 @@ export async function backfillDealCurrency({ apply = false } = {}) {
       await applyDeltas(
         orgId,
         stages.flatMap((g) => [
-          { stageKey: g._id, currency: null, count: -g.count, value: -g.value },
-          { stageKey: g._id, currency, count: g.count, value: g.value },
+          { stageKey: g._id, currency: null, count: -g.count, valueMinor: -g.valueMinor },
+          { stageKey: g._id, currency, count: g.count, valueMinor: g.valueMinor },
         ]),
         session,
       )

@@ -143,8 +143,8 @@ describe('security and data signals', () => {
     expect(await sample('login_throttled_total')).toBeGreaterThan(before)
   })
   it('counts a negative stage counter seen on read as drift', async () => {
-    await Organization.updateOne({ _id: ctx.org._id }, { $set: { stageTotalsReady: true } })
-    await DealStageTotal.create({ orgId: ctx.org._id, stageKey: 'lead', currency: 'USD', count: -1, value: -5 })
+    await Organization.updateOne({ _id: ctx.org._id }, { $set: { stageTotalsReady: true, dealMoneyReady: true } })
+    await DealStageTotal.create({ orgId: ctx.org._id, stageKey: 'lead', currency: 'USD', count: -1, valueMinor: -500 })
     const before = await sample('deal_stage_counter_drift_total')
     await stageGroups(ctx.org._id)
     expect(await sample('deal_stage_counter_drift_total')).toBe(before + 1)

@@ -77,6 +77,10 @@ const organizationSchema = new Schema(
     // scripts/reconcile-stage-totals.js --apply. Until then the board and dashboard group the deals themselves, whatever
     // rows the first writes after a deploy made. Internal (select: false), so no API shape changes.
     stageTotalsReady: { type: Boolean, default: false, select: false },
+    // True once every deal of the org holds `valueMinor` (whole minor units, ADR 0039): set at registration (no deals yet), by the
+    // demo seed and by scripts/migrate-deal-money.js --apply, cleared by --rollback. Until then the board and dashboard add
+    // the deals' decimal value themselves (utils/money.js::MINOR_OF_DEAL) and ignore the counters. Internal (select: false).
+    dealMoneyReady: { type: Boolean, default: false, select: false },
     // True for the two seeded demo organisations (scripts/seed-demo.js). Their users' tokens carry `demo`, which DEMO_MODE
     // turns into read-only guards and stricter limits (ADR 0032). Internal (select: false): no API shape changes.
     isDemo: { type: Boolean, default: false, select: false },

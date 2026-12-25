@@ -4,8 +4,9 @@ import mongoose from 'mongoose'
 
 import Deal from '../models/Deal.js'
 import { scopedPopulate } from '../policies/references.js'
+import { fromMinor, minorExpr } from '../utils/money.js'
 import { pipelineOf } from './dealsService.js'
-import { stageGroups } from './stageTotalsService.js'
+import { dealMoneyReady, stageGroups } from './stageTotalsService.js'
 
 /** @typedef {import('../types/index.js').AuthUser} AuthUser */
 /** @typedef {import('./stageTotalsService.js').StageGroup} BoardGroup */
@@ -17,6 +18,7 @@ import { stageGroups } from './stageTotalsService.js'
  * @returns {Promise<BoardGroup[]>}
  */
 async function groupDeals(match) {
+  const ready = await dealMoneyReady(match.orgId)
   const rows = await Deal.aggregate(
     /** @type {import('mongoose').PipelineStage[]} */ ([
       { $match: match },
@@ -24,12 +26,12 @@ async function groupDeals(match) {
         $group: {
           _id: { stageKey: '$stageKey', currency: '$currency' },
           count: { $sum: 1 },
-          value: { $sum: '$value' },
+          valueMinor: { $sum: minorExpr(ready) },
         },
       },
     ]),
   )
-  return /** @type {BoardGroup[]} */ (rows)
+  return /** @type {BoardGroup[]} */ (rows.map((r) => ({ ...r, value: fromMinor(r.valueMinor) })))
 }
 
 /** Cards per stage on the board; the column's `count` says how many more there are. */
@@ -68,12 +70,14 @@ export async function board(actor, { ownerId }) {
     return {
       count: mine.reduce((n, g) => n + g.count, 0),
       totals: mine
-        .reduce((/** @type {CurrencyTotal[]} */ all, g) => {
+        // Added in whole minor units, converted once: a stage's total is an integer sum.
+        .reduce((/** @type {{ currency: string, minor: number }[]} */ all, g) => {
           const t = all.find((x) => x.currency === g._id.currency)
-          if (t) t.value += g.value
-          else all.push({ currency: g._id.currency, value: g.value })
+          if (t) t.minor += g.valueMinor
+          else all.push({ currency: g._id.currency, minor: g.valueMinor })
           return all
         }, [])
+        .map(({ currency, minor }) => ({ currency, value: fromMinor(minor) }))
         .sort((a, b) => a.currency.localeCompare(b.currency)),
     }
   }

@@ -43,8 +43,8 @@ describe('sync-indexes after the currency indexes', () => {
 
   it('--apply drops the two old deal indexes and builds the new ones', async () => {
     const { default: Deal } = await import('../src/models/Deal.js')
-    await Deal.collection.dropIndex('orgId_1_stageKey_1_currency_1_value_1')
-    await Deal.collection.dropIndex('orgId_1_status_1_currency_1_value_1')
+    await Deal.collection.dropIndex('orgId_1_stageKey_1_currency_1_valueMinor_1')
+    await Deal.collection.dropIndex('orgId_1_status_1_currency_1_valueMinor_1')
     for (const [, spec] of OLD) await Deal.collection.createIndex(spec)
 
     const deals = (await diff()).find((c) => c.collection === 'deals')
@@ -54,7 +54,7 @@ describe('sync-indexes after the currency indexes', () => {
     await apply()
     expect(await diff()).toEqual([])
     for (const [name] of OLD) expect(await Deal.collection.indexExists(name)).toBe(false)
-    expect(await Deal.collection.indexExists('orgId_1_stageKey_1_currency_1_value_1')).toBe(true)
-    expect(await Deal.collection.indexExists('orgId_1_status_1_currency_1_value_1')).toBe(true)
+    expect(await Deal.collection.indexExists('orgId_1_stageKey_1_currency_1_valueMinor_1')).toBe(true)
+    expect(await Deal.collection.indexExists('orgId_1_status_1_currency_1_valueMinor_1')).toBe(true)
   })
 })

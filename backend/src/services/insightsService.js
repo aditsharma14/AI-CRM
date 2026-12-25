@@ -6,7 +6,8 @@ import { Company, Contact, Lead } from '../models/CRM.js'
 import Deal from '../models/Deal.js'
 import { ActivityLog } from '../models/Logs.js'
 import { scopedPopulate } from '../policies/references.js'
-import { stageGroups } from './stageTotalsService.js'
+import { fromMinor, minorExpr } from '../utils/money.js'
+import { dealMoneyReady, stageGroups } from './stageTotalsService.js'
 
 // Aggregation output shapes. Mongoose types every pipeline result as any[],
 // so each pipeline's rows are named here and the result cast once at the call.
@@ -95,6 +96,7 @@ function foldByStage(groups) {
  */
 export async function dashboardOverview(orgId) {
   const oid = new mongoose.Types.ObjectId(orgId)
+  const ready = await dealMoneyReady(oid)
 
   const [leadsByStatus, dealsByStage, openPipeline, recentActivity] = await Promise.all([
     leadCountsByStatus(oid),
@@ -103,7 +105,7 @@ export async function dashboardOverview(orgId) {
     /** @type {Promise<CurrencyRow[]>} */ (
       Deal.aggregate([
         { $match: { orgId: oid, status: 'open' } },
-        { $group: { _id: '$currency', value: { $sum: '$value' } } },
+        { $group: { _id: '$currency', value: { $sum: minorExpr(ready) } } },
       ]).exec()
     ),
     ActivityLog.find({ orgId })
@@ -116,7 +118,7 @@ export async function dashboardOverview(orgId) {
   return {
     leadsByStatus: Object.fromEntries(leadsByStatus.map((r) => [r._id, r.count])),
     dealsByStage: dealsByStage.map((r) => ({ stageKey: r._id, count: r.count, totals: byCurrency(r.totals) })),
-    openPipelineTotals: byCurrency(openPipeline.map((r) => ({ currency: r._id, value: r.value }))),
+    openPipelineTotals: byCurrency(openPipeline.map((r) => ({ currency: r._id, value: fromMinor(r.value) }))),
     recentActivity,
   }
 }
@@ -127,6 +129,7 @@ export async function dashboardOverview(orgId) {
  */
 export async function dashboardReports(orgId) {
   const oid = new mongoose.Types.ObjectId(orgId)
+  const ready = await dealMoneyReady(oid)
 
   const [wonLostByMonth, winRateInputs] = await Promise.all([
     /** @type {Promise<MonthRow[]>} */ (
@@ -141,7 +144,7 @@ export async function dashboardReports(orgId) {
               currency: '$currency',
             },
             count: { $sum: 1 },
-            value: { $sum: '$value' },
+            value: { $sum: minorExpr(ready) },
           },
         },
         {
@@ -167,7 +170,11 @@ export async function dashboardReports(orgId) {
   const winRate = won + lost > 0 ? won / (won + lost) : null
 
   return {
-    wonLostByMonth: wonLostByMonth.map((r) => ({ ...r, totals: byCurrency(r.totals) })),
+    wonLostByMonth: wonLostByMonth.map((r) => ({
+      ...r,
+      // The pipeline summed whole minor units; the answer is decimal.
+      totals: byCurrency(r.totals.map((t) => ({ ...t, value: fromMinor(t.value) }))),
+    })),
     winRate,
     won,
     lost,

@@ -1,0 +1,63 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+ ❯ tests/deal-money-legacy.test.js (15 tests | 6 failed) 8301ms
+   ❯ a deal the previous code edited after the migration (1)
+     × is listed by the dry run, repaired by apply, and then --check passes 717ms
+   ❯ apply, rollback, apply with edits by old and new code in between (5)
+     × seed 11 376ms
+     × seed 22 430ms
+     × seed 33 371ms
+     × seed 44 391ms
+     × seed 55 470ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/deal-money-legacy.test.js > a deal the previous code edited after the migration > is listed by the dry run, repaired by apply, and then --check passes
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/deal-money-legacy.test.js:185:24
+    183|     const applied = await migrateDealMoney({ mode: 'apply' })
+    184|     expect(applied.repairs).toHaveLength(1)
+    185|     expect(applied.ok).toBe(true)
+       |                        ^
+    186|     expect((await Deal.collection.findOne({ _id: ids[0] })).valueMinor…
+    187|     expect(await counters(ctx)).toEqual(['new|USD|2|2500'])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/deal-money-legacy.test.js > apply, rollback, apply with edits by old and new code in between > seed 11
+ FAIL  tests/deal-money-legacy.test.js > apply, rollback, apply with edits by old and new code in between > seed 22
+ FAIL  tests/deal-money-legacy.test.js > apply, rollback, apply with edits by old and new code in between > seed 33
+ FAIL  tests/deal-money-legacy.test.js > apply, rollback, apply with edits by old and new code in between > seed 44
+ FAIL  tests/deal-money-legacy.test.js > apply, rollback, apply with edits by old and new code in between > seed 55
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/deal-money-legacy.test.js:312:60
+    310|     await oldInvariant(ctx, 'old edits before apply')
+    311|
+    312|     expect((await migrateDealMoney({ mode: 'apply' })).ok).toBe(true)
+       |                                                            ^
+    313|     await newInvariant(ctx, 'apply 1')
+    314|     await run([newAdd, newEdit, newMove, newDelete], 8)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  6 failed | 19 passed (25)
+   Start at  18:42:50
+   Duration  20.71s (tests 69%, setup 18%, import 10%, transform 3%)
+

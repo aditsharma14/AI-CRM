@@ -14,7 +14,11 @@ import Deal from '../src/models/Deal.js'
 import { ActivityLog } from '../src/models/Logs.js'
 import Organization from '../src/models/Organization.js'
 import { applyDeltas } from '../src/services/stageTotalsService.js'
+import { toMinor } from '../src/utils/money.js'
 import { closesOf } from '../src/utils/pipeline.js'
+
+/** A deal's amount in minor units, from `valueMinor` or, before the migration, from the decimal `value`. */
+const minorOf = (d) => d.valueMinor ?? toMinor(d.value ?? 0)
 
 /**
  * @param {{ apply?: boolean }} [options] Without `apply` nothing is written.
@@ -30,7 +34,7 @@ export async function backfillOrphanDeals({ apply = false } = {}) {
     const orphans = await Deal.collection
       .find(
         { orgId: org._id, stageKey: { $nin: keys } },
-        { projection: { title: 1, stageKey: 1, ownerId: 1, currency: 1, value: 1 } },
+        { projection: { title: 1, stageKey: 1, ownerId: 1, currency: 1, value: 1, valueMinor: 1 } },
       )
       .toArray()
     if (!orphans.length) continue
@@ -63,8 +67,8 @@ export async function backfillOrphanDeals({ apply = false } = {}) {
       await applyDeltas(
         org._id,
         orphans.flatMap((d) => [
-          { stageKey: d.stageKey, currency: d.currency ?? null, count: -1, value: -(d.value ?? 0) },
-          { stageKey: target.key, currency: d.currency ?? null, count: 1, value: d.value ?? 0 },
+          { stageKey: d.stageKey, currency: d.currency ?? null, count: -1, valueMinor: -minorOf(d) },
+          { stageKey: target.key, currency: d.currency ?? null, count: 1, valueMinor: minorOf(d) },
         ]),
         session,
       )

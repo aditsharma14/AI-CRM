@@ -1,0 +1,251 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+ ❯ tests/demo-seed.test.js (17 tests | 1 failed) 10742ms
+   ❯ what it creates (10)
+     × per-stage deal totals equal the deals themselves, and the org is marked ready 29ms
+ ❯ tests/api-contract.test.js (80 tests | 2 failed) 6735ms
+   ❯ the real API matches contracts/api-shapes.json (71)
+     × POST /deals 15ms
+     × POST /leads/:id/convert 2ms
+ ❯ tests/stage-totals.test.js (9 tests | 2 failed) 7737ms
+   ❯ stage counters (5)
+     × stay put when a write is refused (a move to an unknown stage, an update that fails validation) 78ms
+     × are per org: another org's deals never touch them 65ms
+ ❯ tests/reconcile-stage-totals.test.js (5 tests | 3 failed) 3784ms
+   ❯ reconcile-stage-totals (3)
+     × --apply builds missing rows, fixes wrong ones and deletes rows no deal backs; a second run changes nothing 328ms
+   ❯ the backfills keep the counters in step (2)
+     × backfill-deal-currency moves the counted deals from the null currency to the org currency 166ms
+     × backfill-orphan-deals moves the counted deals from the missing stage to the first open one 119ms
+ ❯ tests/deal-save.test.js (5 tests | 1 failed) 2237ms
+   ❯ move-stage with fields (5)
+     × moves the deal and updates its fields in one call, with the counters following both 652ms
+ ❯ tests/migrate-deal-money.test.js (5 tests | 2 failed) 3702ms
+   ❯ migrate-deal-money (4)
+     × apply stores integers, never changes a decimal value, rebuilds the counters, and is idempotent 310ms
+     × rollback gives the counters their decimal value back and removes valueMinor from the deals 216ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/api-contract.test.js > the real API matches contracts/api-shapes.json > POST /deals
+ FAIL  tests/api-contract.test.js > the real API matches contracts/api-shapes.json > POST /leads/:id/convert
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "$.data.valueMinor: not in the contract",
++ ]
+
+ ❯ tests/api-contract.test.js:467:98
+    465|
+    466|   it.each(Object.keys(contract))('%s', (endpoint) => {
+    467|     for (const body of samples.get(endpoint) ?? []) expect(checkShape(…
+       |                                                                                                  ^
+    468|   })
+    469| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  tests/deal-save.test.js > move-stage with fields > moves the deal and updates its fields in one call, with the counters following both
+AssertionError: expected [ 'demo|USD|1|25000', 'new|USD|1|100' ] to deeply equal [ 'demo|USD|1|250', 'new|USD|1|1' ]
+
+- Expected
++ Received
+
+  [
+-   "demo|USD|1|250",
+-   "new|USD|1|1",
++   "demo|USD|1|25000",
++   "new|USD|1|100",
+  ]
+
+ ❯ tests/deal-save.test.js:47:41
+     45|     const stored = await Deal.findById(deal._id)
+     46|     expect(stored).toMatchObject({ title: 'Renamed', value: 250, stage…
+     47|     expect(await counters(ctx.org._id)).toEqual(['demo|USD|1|250', 'ne…
+       |                                         ^
+     48|     expect(await ActivityLog.countDocuments({ entityId: deal._id, acti…
+     49|     expect(await ActivityLog.countDocuments({ entityId: deal._id, acti…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  tests/demo-seed.test.js > what it creates > per-stage deal totals equal the deals themselves, and the org is marked ready
+AssertionError: expected undefined to be close to 23040000, received difference is NaN, but expected 0.00005
+ ❯ tests/demo-seed.test.js:138:27
+    136|         const row = rows.find((r) => r.stageKey === stageKey)
+    137|         expect(row.count).toBe(mine.length)
+    138|         expect(row.value).toBeCloseTo(
+       |                           ^
+    139|           mine.reduce((sum, d) => sum + d.value, 0),
+    140|           4,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  tests/migrate-deal-money.test.js > migrate-deal-money > apply stores integers, never changes a decimal value, rebuilds the counters, and is idempotent
+AssertionError: expected { 'ok a': 1234, 'ok b': 10, …(4) } to match object { 'ok a': 1234, 'ok b': 10, …(3) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "above the maximum": 2000000000000,
+    "ok a": 1234,
+    "ok b": 10,
+    "ok c": 20,
+-   "three decimals": 101,
++   "three decimals": 100,
+  }
+
+ ❯ tests/migrate-deal-money.test.js:73:21
+     71|       (await Deal.collection.find({ orgId: org._id }).toArray()).map((…
+     72|     )
+     73|     expect(byTitle).toMatchObject({
+       |                     ^
+     74|       'ok a': 1234,
+     75|       'ok b': 10,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  tests/migrate-deal-money.test.js > migrate-deal-money > rollback gives the counters their decimal value back and removes valueMinor from the deals
+AssertionError: expected 20000000013.64 to be 20000000013.65 // Object.is equality
+
+- Expected
++ Received
+
+- 20000000013.65
++ 20000000013.64
+
+ ❯ tests/migrate-deal-money.test.js:104:23
+    102|     expect((await minors(org)).every((m) => m === undefined)).toBe(tru…
+    103|     const [row] = await DealStageTotal.collection.find({ orgId: org._i…
+    104|     expect(row.value).toBe((1234 + 10 + 20 + 101 + 2e12) / 100)
+       |                       ^
+    105|   })
+    106| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  tests/reconcile-stage-totals.test.js > reconcile-stage-totals > --apply builds missing rows, fixes wrong ones and deletes rows no deal backs; a second run changes nothing
+AssertionError: expected [ 'new|USD|2|1200', 'won|INR|1|300' ] to deeply equal [ 'new|USD|2|12', 'won|INR|1|3' ]
+
+- Expected
++ Received
+
+  [
+-   "new|USD|2|12",
+-   "won|INR|1|3",
++   "new|USD|2|1200",
++   "won|INR|1|300",
+  ]
+
+ ❯ tests/reconcile-stage-totals.test.js:49:29
+     47|     await DealStageTotal.create({ orgId: org._id, stageKey: 'ghost', c…
+     48|     await reconcileStageTotals({ apply: true })
+     49|     expect(await rows(org)).toEqual(['new|USD|2|12', 'won|INR|1|3'])
+       |                             ^
+     50|     expect((await reconcileStageTotals({ apply: true })).drifted).toBe…
+     51|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  tests/reconcile-stage-totals.test.js > the backfills keep the counters in step > backfill-deal-currency moves the counted deals from the null currency to the org currency
+AssertionError: expected [ 'new|null|2|1500' ] to deeply equal [ 'new|null|2|15' ]
+
+- Expected
++ Received
+
+  [
+-   "new|null|2|15",
++   "new|null|2|1500",
+  ]
+
+ ❯ tests/reconcile-stage-totals.test.js:67:29
+     65|     await rawDeal(org, 'new', 5, null)
+     66|     await reconcileStageTotals({ apply: true })
+     67|     expect(await rows(org)).toEqual(['new|null|2|15'])
+       |                             ^
+     68|     await backfillDealCurrency({ apply: true })
+     69|     expect(await rows(org)).toEqual(['new|EUR|2|15'])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  tests/reconcile-stage-totals.test.js > the backfills keep the counters in step > backfill-orphan-deals moves the counted deals from the missing stage to the first open one
+AssertionError: expected [ 'gone|USD|1|4000', 'lead|USD|1|200' ] to deeply equal [ 'gone|USD|1|40', 'lead|USD|1|2' ]
+
+- Expected
++ Received
+
+  [
+-   "gone|USD|1|40",
+-   "lead|USD|1|2",
++   "gone|USD|1|4000",
++   "lead|USD|1|200",
+  ]
+
+ ❯ tests/reconcile-stage-totals.test.js:82:29
+     80|     await rawDeal(org, 'lead', 2)
+     81|     await reconcileStageTotals({ apply: true })
+     82|     expect(await rows(org)).toEqual(['gone|USD|1|40', 'lead|USD|1|2'])
+       |                             ^
+     83|     await backfillOrphanDeals({ apply: true })
+     84|     expect(await rows(org)).toEqual(['lead|USD|2|42'])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  tests/stage-totals.test.js > stage counters > stay put when a write is refused (a move to an unknown stage, an update that fails validation)
+AssertionError: expected [ 'new|USD|1|1000' ] to deeply equal [ 'new|USD|1|10' ]
+
+- Expected
++ Received
+
+  [
+-   "new|USD|1|10",
++   "new|USD|1|1000",
+  ]
+
+ ❯ tests/stage-totals.test.js:117:20
+    115|     expect((await request(app).patch(`/api/v1/deals/${id}`).set(owner)…
+    116|     expect(await counters(ctx.org._id)).toEqual(before)
+    117|     expect(before).toEqual(['new|USD|1|10'])
+       |                    ^
+    118|   })
+    119|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  tests/stage-totals.test.js > stage counters > are per org: another org's deals never touch them
+AssertionError: expected [ 'demo|USD|1|700' ] to deeply equal [ 'demo|USD|1|7' ]
+
+- Expected
++ Received
+
+  [
+-   "demo|USD|1|7",
++   "demo|USD|1|700",
+  ]
+
+ ❯ tests/stage-totals.test.js:128:39
+    126|       .send({ title: 'B', value: 7, currency: 'USD', stageKey: 'demo' …
+    127|     expect(await counters(a.org._id)).toEqual([])
+    128|     expect(await counters(b.org._id)).toEqual(['demo|USD|1|7'])
+       |                                       ^
+    129|   })
+    130| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  6 failed | 29 passed (35)
+      Tests  11 failed | 379 passed (390)
+   Start at  18:22:28
+   Duration  289.10s (tests 56%, setup 27%, import 16%, transform 1%)
+
+    Isolate  35 workers spawned · ~426ms startup each (spawn + environment, per file)
+             at least ~14.50s faster with isolate: false — reuses workers across files instead of one per file
+
+exit code: 1

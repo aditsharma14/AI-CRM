@@ -1,0 +1,125 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+ ❯ tests/deal-money-legacy.test.js (15 tests | 5 failed) 14782ms
+   ❯ a deal that cannot be stored counts as 0 in the counters (4)
+     × an edit to 500 adds 50000 and takes back nothing 1119ms
+     × a move keeps the count and adds nothing 223ms
+     × a delete takes back the count and nothing else 174ms
+     × a currency change moves the count and adds nothing 211ms
+   ❯ new code on a database that is not migrated yet (2)
+     × the board and the dashboard read 350.50, then still do after the migration 100ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/deal-money-legacy.test.js > a deal that cannot be stored counts as 0 in the counters > an edit to 500 adds 50000 and takes back nothing
+AssertionError: expected [ 'new|USD|1|-1e+302' ] to deeply equal [ 'new|USD|1|50000' ]
+
+- Expected
++ Received
+
+  [
+-   "new|USD|1|50000",
++   "new|USD|1|-1e+302",
+  ]
+
+ ❯ tests/deal-money-legacy.test.js:90:33
+     88|     const { ctx, id } = await setup()
+     89|     expect((await patch(ctx, id, { value: 500 })).status).toBe(200)
+     90|     expect(await counters(ctx)).toEqual(['new|USD|1|50000'])
+       |                                 ^
+     91|     expect(await total(ctx, 'new')).toBe(500)
+     92|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/deal-money-legacy.test.js > a deal that cannot be stored counts as 0 in the counters > a move keeps the count and adds nothing
+AssertionError: expected [ 'new|USD|0|-1e+302', …(1) ] to deeply equal [ 'qualified|USD|1|0' ]
+
+- Expected
++ Received
+
+  [
+-   "qualified|USD|1|0",
++   "new|USD|0|-1e+302",
++   "qualified|USD|1|1e+302",
+  ]
+
+ ❯ tests/deal-money-legacy.test.js:97:33
+     95|     const res = await request(app).patch(`/api/v1/deals/${id}/move-sta…
+     96|     expect(res.status).toBe(200)
+     97|     expect(await counters(ctx)).toEqual(['qualified|USD|1|0'])
+       |                                 ^
+     98|   })
+     99|   it('a delete takes back the count and nothing else', async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/deal-money-legacy.test.js > a deal that cannot be stored counts as 0 in the counters > a delete takes back the count and nothing else
+AssertionError: expected [ 'new|USD|0|-1e+302' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "new|USD|0|-1e+302",
++ ]
+
+ ❯ tests/deal-money-legacy.test.js:102:33
+    100|     const { ctx, id } = await setup()
+    101|     expect((await request(app).delete(`/api/v1/deals/${id}`).set(as(ct…
+    102|     expect(await counters(ctx)).toEqual([])
+       |                                 ^
+    103|   })
+    104|   it('a currency change moves the count and adds nothing', async () =>…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/deal-money-legacy.test.js > a deal that cannot be stored counts as 0 in the counters > a currency change moves the count and adds nothing
+AssertionError: expected [ 'new|EUR|1|1e+302', …(1) ] to deeply equal [ 'new|EUR|1|0' ]
+
+- Expected
++ Received
+
+  [
+-   "new|EUR|1|0",
++   "new|EUR|1|1e+302",
++   "new|USD|0|-1e+302",
+  ]
+
+ ❯ tests/deal-money-legacy.test.js:107:33
+    105|     const { ctx, id } = await setup()
+    106|     expect((await patch(ctx, id, { currency: 'EUR' })).status).toBe(20…
+    107|     expect(await counters(ctx)).toEqual(['new|EUR|1|0'])
+       |                                 ^
+    108|   })
+    109| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/deal-money-legacy.test.js > new code on a database that is not migrated yet > the board and the dashboard read 350.50, then still do after the migration
+AssertionError: expected +0 to be 350.5 // Object.is equality
+
+- Expected
++ Received
+
+- 350.5
++ 0
+
+ ❯ tests/deal-money-legacy.test.js:114:37
+    112|   it('the board and the dashboard read 350.50, then still do after the…
+    113|     const { ctx } = await oldOrg('Unmigrated', [200.25, 150.25])
+    114|     expect(await total(ctx, 'new')).toBe(350.5)
+       |                                     ^
+    115|     const dash = async () => (await request(app).get('/api/v1/dashboar…
+    116|     let d = await dash()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 10 passed (15)
+   Start at  18:45:30
+   Duration  22.20s (tests 68%, import 18%, setup 7%, transform 7%)
+

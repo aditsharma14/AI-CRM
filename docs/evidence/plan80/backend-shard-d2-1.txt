@@ -1,0 +1,143 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+ ❯ tests/stage-totals.test.js (9 tests | 2 failed) 8103ms
+   ❯ an existing database after deploy, before reconcile (4)
+     × after reconcile the counters are what is read, not the deals 147ms
+     × a negative counter is drift: it is logged with its org, stage and currency 146ms
+ ❯ tests/query-plans.test.js (16 tests | 3 failed) 3579ms
+   ❯ query plans of the five most-used reads (14)
+     × dashboard overview: no collection scans; the deal sums and lead counts read only the index 101ms
+     × dashboard overview: the per-stage sums are the counter rows, and the open sum reads only the {status, currency, valueMinor} index 57ms
+     ❯ GET /deals/board (3)
+       × whole org: the totals are one read of the org’s counter rows on the unique {orgId, stageKey, currency} index, not a walk over the deals 107ms
+ ❯ tests/telemetry-metrics.test.js (8 tests | 1 failed) 2248ms
+   ❯ security and data signals (2)
+     × counts a negative stage counter seen on read as drift 17ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/query-plans.test.js > query plans of the five most-used reads > dashboard overview: no collection scans; the deal sums and lead counts read only the index
+AssertionError: GROUP > FETCH > IXSCAN {orgId_1_status_1_currency_1_valueMinor_1}: expected 200 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 200
+
+ ❯ tests/query-plans.test.js:212:34
+    210|     expect(aggregates.length).toBeGreaterThan(0)
+    211|     for (const { plan, docsExamined } of aggregates) {
+    212|       expect(docsExamined, plan).toBe(0) // covered: answered from the…
+       |                                  ^
+    213|     }
+    214|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  tests/query-plans.test.js > query plans of the five most-used reads > dashboard overview: the per-stage sums are the counter rows, and the open sum reads only the {status, currency, valueMinor} index
+AssertionError: one aggregation over the deals: the open pipeline: expected [ { collection: 'deals', …(4) }, …(1) ] to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ tests/query-plans.test.js:219:72
+    217|     const plans = await plansFor('/dashboard/overview')
+    218|     const deals = onlyOn(plans, 'deals')
+    219|     expect(deals, 'one aggregation over the deals: the open pipeline')…
+       |                                                                        ^
+    220|     const [open] = deals
+    221|     expect(open.plan).toContain('{orgId_1_status_1_currency_1_valueMin…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  tests/query-plans.test.js > query plans of the five most-used reads > GET /deals/board > whole org: the totals are one read of the org’s counter rows on the unique {orgId, stageKey, currency} index, not a walk over the deals
+AssertionError: expected [ { collection: 'deals', …(4) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "collection": "deals",
++     "docsExamined": 300,
++     "kind": "aggregate",
++     "plan": "GROUP > FETCH > IXSCAN {orgId_1}",
++     "returned": 6,
++   },
++ ]
+
+ ❯ tests/query-plans.test.js:236:76
+    234|       const plans = await plansFor('/deals/board')
+    235|       for (const { plan } of plans) expect(plan).not.toContain('COLLSC…
+    236|       expect(onlyOn(plans, 'deals').filter((p) => p.kind === 'aggregat…
+       |                                                                            ^
+    237|       const [totals, ...more] = onlyOn(plans, 'dealstagetotals')
+    238|       expect(more, 'one read for every stage').toEqual([])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  tests/telemetry-metrics.test.js > security and data signals > counts a negative stage counter seen on read as drift
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/telemetry-metrics.test.js:150:60
+    148|     const before = await sample('deal_stage_counter_drift_total')
+    149|     await stageGroups(ctx.org._id)
+    150|     expect(await sample('deal_stage_counter_drift_total')).toBe(before…
+       |                                                            ^
+    151|     await DealStageTotal.deleteMany({ orgId: ctx.org._id })
+    152|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  tests/stage-totals.test.js > an existing database after deploy, before reconcile > after reconcile the counters are what is read, not the deals
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/stage-totals.test.js:193:60
+    191|       client.off('commandStarted', onStarted)
+    192|     }
+    193|     expect(sent.some((c) => c.find === 'dealstagetotals')).toBe(true)
+       |                                                            ^
+    194|     expect(sent.some((c) => c.aggregate === 'deals')).toBe(false)
+    195|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  tests/stage-totals.test.js > an existing database after deploy, before reconcile > a negative counter is drift: it is logged with its org, stage and currency
+AssertionError: expected "noop" to be called with arguments: [ ObjectContaining{…}, Any<String> ]
+
+Number of calls: 0
+
+ ❯ tests/stage-totals.test.js:206:18
+    204|     const warn = vi.spyOn(logger, 'warn')
+    205|     await request(app).get('/api/v1/deals/board').set(asOwner(ctx))
+    206|     expect(warn).toHaveBeenCalledWith(
+       |                  ^
+    207|       expect.objectContaining({ orgId: String(ctx.org._id), stageKey: …
+    208|       expect.any(String),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  3 failed | 29 passed (32)
+      Tests  6 failed | 661 passed | 1 skipped (668)
+   Start at  18:50:16
+   Duration  165.45s (tests 64%, setup 20%, import 15%, transform 1%)
+

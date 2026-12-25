@@ -14,8 +14,8 @@ import { seedOrg } from './helpers.js'
 const oid = mongoose.Types.ObjectId
 const rows = async (org) =>
   (await DealStageTotal.find({ orgId: org._id }).lean())
-    .filter((r) => r.count || r.value)
-    .map((r) => `${r.stageKey}|${r.currency}|${r.count}|${r.value}`)
+    .filter((r) => r.count || r.valueMinor)
+    .map((r) => `${r.stageKey}|${r.currency}|${r.count}|${r.valueMinor}`)
     .sort()
 const rawDeal = (org, stageKey, value, currency = 'USD') =>
   Deal.collection.insertOne({
@@ -25,6 +25,7 @@ const rawDeal = (org, stageKey, value, currency = 'USD') =>
     title: 'D',
     stageKey,
     value,
+    valueMinor: Math.round(value * 100),
     currency,
   })
 
@@ -42,10 +43,10 @@ describe('reconcile-stage-totals', () => {
     await rawDeal(org, 'new', 5)
     await rawDeal(org, 'new', 7)
     await rawDeal(org, 'won', 3, 'INR')
-    await DealStageTotal.create({ orgId: org._id, stageKey: 'new', currency: 'USD', count: 9, value: 99 })
-    await DealStageTotal.create({ orgId: org._id, stageKey: 'ghost', currency: 'USD', count: 1, value: 1 })
+    await DealStageTotal.create({ orgId: org._id, stageKey: 'new', currency: 'USD', count: 9, valueMinor: 9900 })
+    await DealStageTotal.create({ orgId: org._id, stageKey: 'ghost', currency: 'USD', count: 1, valueMinor: 100 })
     await reconcileStageTotals({ apply: true })
-    expect(await rows(org)).toEqual(['new|USD|2|12', 'won|INR|1|3'])
+    expect(await rows(org)).toEqual(['new|USD|2|1200', 'won|INR|1|300'])
     expect((await reconcileStageTotals({ apply: true })).drifted).toBe(0)
   })
 
@@ -63,9 +64,9 @@ describe('the backfills keep the counters in step', () => {
     await rawDeal(org, 'new', 10, null)
     await rawDeal(org, 'new', 5, null)
     await reconcileStageTotals({ apply: true })
-    expect(await rows(org)).toEqual(['new|null|2|15'])
+    expect(await rows(org)).toEqual(['new|null|2|1500'])
     await backfillDealCurrency({ apply: true })
-    expect(await rows(org)).toEqual(['new|EUR|2|15'])
+    expect(await rows(org)).toEqual(['new|EUR|2|1500'])
     expect((await reconcileStageTotals()).drifted).toBe(0)
   })
 
@@ -78,8 +79,8 @@ describe('the backfills keep the counters in step', () => {
     await rawDeal(org, 'gone', 40)
     await rawDeal(org, 'lead', 2)
     await reconcileStageTotals({ apply: true })
-    expect(await rows(org)).toEqual(['gone|USD|1|40', 'lead|USD|1|2'])
+    expect(await rows(org)).toEqual(['gone|USD|1|4000', 'lead|USD|1|200'])
     await backfillOrphanDeals({ apply: true })
-    expect(await rows(org)).toEqual(['lead|USD|2|42'])
+    expect(await rows(org)).toEqual(['lead|USD|2|4200'])
   })
 })

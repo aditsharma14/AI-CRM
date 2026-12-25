@@ -81,6 +81,7 @@ beforeAll(async () => {
     await model.syncIndexes()
   // The deals above were inserted straight, so the counters the board reads are built from them, as an upgrade would.
   await reconcileStageTotals({ apply: true })
+  await Organization.updateMany({}, { $set: { dealMoneyReady: true } }) // the money migration is part of a migrated database
 })
 
 /** A plan tree as one line, outermost stage first: "LIMIT > FETCH > IXSCAN {orgId_1_status_1}". */
@@ -213,12 +214,12 @@ describe('query plans of the five most-used reads', () => {
     }
   })
 
-  it('dashboard overview: the per-stage sums are the counter rows, and the open sum reads only the {status, currency, value} index', async () => {
+  it('dashboard overview: the per-stage sums are the counter rows, and the open sum reads only the {status, currency, valueMinor} index', async () => {
     const plans = await plansFor('/dashboard/overview')
     const deals = onlyOn(plans, 'deals')
     expect(deals, 'one aggregation over the deals: the open pipeline').toHaveLength(1)
     const [open] = deals
-    expect(open.plan).toContain('{orgId_1_status_1_currency_1_value_1}')
+    expect(open.plan).toContain('{orgId_1_status_1_currency_1_valueMinor_1}')
     expect(open.plan).not.toContain('FETCH')
     expect(open.docsExamined, open.plan).toBe(0) // totalDocsExamined 0: no deal document is read
     const [stageTotals, ...more] = onlyOn(plans, 'dealstagetotals')

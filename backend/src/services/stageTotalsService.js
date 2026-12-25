@@ -8,12 +8,14 @@ import Deal from '../models/Deal.js'
 import DealStageTotal from '../models/DealStageTotal.js'
 import Organization from '../models/Organization.js'
 import { stageDrift } from '../telemetry/metrics.js'
+import { fromMinor, MINOR_OF_DEAL, minorOrZero } from '../utils/money.js'
 
 /**
- * @typedef {{ stageKey: string, currency?: string | null, value?: number }} DealState What a counter needs to know of
- *   a deal at one moment.
- * @typedef {{ stageKey: string, currency: string | null, count: number, value: number }} Delta
- * @typedef {{ _id: { stageKey: string, currency: string }, count: number, value: number }} StageGroup
+ * @typedef {{ stageKey: string, currency?: string | null, value?: number, valueMinor?: number | null }} DealState What a
+ *   counter needs to know of a deal at one moment (its decimal `value`: the counters add `minorOrZero(value)`).
+ * @typedef {{ stageKey: string, currency: string | null, count: number, valueMinor: number }} Delta
+ * @typedef {{ _id: { stageKey: string, currency: string }, count: number, valueMinor: number, value: number }} StageGroup
+ *   `valueMinor` is the sum in whole minor units (add these); `value` is the same as a decimal, for display.
  */
 
 /**
@@ -23,7 +25,14 @@ import { stageDrift } from '../telemetry/metrics.js'
  */
 const deltaOf = (state, sign) =>
   state
-    ? [{ stageKey: state.stageKey, currency: state.currency ?? null, count: sign, value: sign * (state.value ?? 0) }]
+    ? [
+        {
+          stageKey: state.stageKey,
+          currency: state.currency ?? null,
+          count: sign,
+          valueMinor: sign * minorOrZero(state.value),
+        },
+      ]
     : []
 
 /**
@@ -41,15 +50,15 @@ export async function applyDeltas(orgId, deltas, session) {
   for (const d of deltas) {
     const key = `${d.stageKey}\u0000${d.currency}`
     const seen = merged.get(key)
-    if (seen) Object.assign(seen, { count: seen.count + d.count, value: seen.value + d.value })
+    if (seen) Object.assign(seen, { count: seen.count + d.count, valueMinor: seen.valueMinor + d.valueMinor })
     else merged.set(key, { ...d })
   }
   const ops = [...merged.values()]
-    .filter((d) => d.count !== 0 || d.value !== 0)
+    .filter((d) => d.count !== 0 || d.valueMinor !== 0)
     .map((d) => ({
       updateOne: {
         filter: { orgId: oid, stageKey: d.stageKey, currency: d.currency },
-        update: { $inc: { count: d.count, value: d.value } },
+        update: { $inc: { count: d.count, valueMinor: d.valueMinor } },
         upsert: true,
       },
     }))
@@ -84,11 +93,22 @@ export async function groupDeals(orgId, session) {
       $group: {
         _id: { stageKey: '$stageKey', currency: '$currency' },
         count: { $sum: 1 },
-        value: { $sum: '$value' },
+        valueMinor: { $sum: MINOR_OF_DEAL },
       },
     },
   ]).session(session ?? null)
-  return /** @type {StageGroup[]} */ (rows)
+  return /** @type {StageGroup[]} */ (rows.map((r) => ({ ...r, value: fromMinor(r.valueMinor) })))
+}
+
+/**
+ * Whether the org's deals all hold `valueMinor` (its `dealMoneyReady` flag): the sums over deals read `$valueMinor` (and
+ * their covered indexes) only then, and `MINOR_OF_DEAL` before.
+ * @param {unknown} orgId
+ * @returns {Promise<boolean>}
+ */
+export async function dealMoneyReady(orgId) {
+  const org = await Organization.findById(String(orgId)).select('+dealMoneyReady').lean()
+  return Boolean(org?.dealMoneyReady)
 }
 
 /**
@@ -101,14 +121,15 @@ export async function groupDeals(orgId, session) {
  */
 export async function stageGroups(orgId) {
   const oid = new mongoose.Types.ObjectId(String(orgId))
-  const org = await Organization.findById(oid).select('+stageTotalsReady').lean()
-  if (!org?.stageTotalsReady) return groupDeals(orgId)
-  const rows = await DealStageTotal.find({ orgId: oid }).select('stageKey currency count value').lean()
+  const org = await Organization.findById(oid).select('+stageTotalsReady +dealMoneyReady').lean()
+  // Counters in whole minor units exist only once the org is migrated too (a database from before has `value` rows).
+  if (!org?.stageTotalsReady || !org.dealMoneyReady) return groupDeals(orgId)
+  const rows = await DealStageTotal.find({ orgId: oid }).select('stageKey currency count valueMinor').lean()
   for (const r of rows) {
-    if (r.count < 0 || r.value < 0) {
+    if (r.count < 0 || r.valueMinor < 0) {
       stageDrift.inc()
       logger.warn(
-        { orgId: String(orgId), stageKey: r.stageKey, currency: r.currency, count: r.count, value: r.value },
+        { orgId: String(orgId), stageKey: r.stageKey, currency: r.currency, count: r.count, valueMinor: r.valueMinor },
         'negative deal stage counter: drift, run scripts/reconcile-stage-totals.js --apply',
       )
     }
@@ -118,6 +139,7 @@ export async function stageGroups(orgId) {
     .map((r) => ({
       _id: { stageKey: r.stageKey, currency: /** @type {string} */ (r.currency) },
       count: r.count,
-      value: r.value,
+      valueMinor: r.valueMinor,
+      value: fromMinor(r.valueMinor),
     }))
 }

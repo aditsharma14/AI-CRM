@@ -38,7 +38,7 @@ export async function registerOrg({ orgName, name, email, password }) {
       // Boundary casts: create([one doc]) resolves to exactly that one document, but tsc only sees the
       // array overload's loosely typed, possibly-undefined element (as in crudService.create).
       const org = /** @type {OrgDoc} */ (
-        (await Organization.create([{ name: orgName, stageTotalsReady: true }], { session }))[0]
+        (await Organization.create([{ name: orgName, stageTotalsReady: true, dealMoneyReady: true }], { session }))[0]
       )
       const user = /** @type {UserDoc} */ (
         (

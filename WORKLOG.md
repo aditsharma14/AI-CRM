@@ -1423,3 +1423,17 @@ root in the base compose file.
 
 **Next:** push and read CI, then D2 (money as whole minor units).
 
+
+---
+
+## 2026-12-25 · Plan 80, D2: deal money as whole minor units
+
+**Goal:** sums of deals exact to the unit ([ADR 0039](docs/adr/0039-deal-amounts-are-stored-and-summed-as-whole-minor-units.md)).
+
+**Changed:** `Deal.valueMinor` (integer, hidden from the API) and integer counters; `migrate-deal-money.js` with dry run, apply, check and rollback. After review: a deal that cannot be stored counts as 0 in counters and groupings; `Organization.dealMoneyReady` makes new code read the decimals until an org is migrated; rollback touches only orgs holding new data and rebuilds decimal totals from the deals (safe 0, 1 or 2 times); apply repairs a `valueMinor` the previous code left stale and lists each repair.
+
+**Verified:** `deal-money-legacy.test.js` (incl. 5 seeded apply/rollback/apply rounds with old and new code in between); reverting two of the fixes made 5 of its tests fail. Backend in 4 shards, exit 0 each (shard 1 needed two reruns after tests that predate the flag were corrected; 126 of 126 files; [exit codes](docs/evidence/plan80/backend-shards-d2-exit.txt)). One `ECONNRESET` in one run of the new file while another session's vitest ran on this machine; 3 later runs passed ([output kept](docs/evidence/plan80/d2-review-3.txt)). Real migration output: [d2-migration-demo.txt](docs/evidence/plan80/d2-migration-demo.txt).
+
+**Limit:** a deal beyond 2^53 minor units (like 1e300) can never be stored: `--apply` and `--check` exit 1 until someone decides about it.
+
+**Next:** push, read CI; then the 3,000-run deal-history test and the two-session browser test.

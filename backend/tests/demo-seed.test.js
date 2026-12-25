@@ -135,10 +135,7 @@ describe('what it creates', () => {
         const mine = deals.filter((d) => d.stageKey === stageKey)
         const row = rows.find((r) => r.stageKey === stageKey)
         expect(row.count).toBe(mine.length)
-        expect(row.value).toBeCloseTo(
-          mine.reduce((sum, d) => sum + d.value, 0),
-          4,
-        )
+        expect(row.valueMinor).toBe(mine.reduce((sum, d) => sum + Math.round(d.value * 100), 0))
       }
       const org = await Organization.findById(orgId).select('+stageTotalsReady').lean()
       expect(org.stageTotalsReady).toBe(true)

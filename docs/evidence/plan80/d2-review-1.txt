@@ -1,0 +1,178 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+ ❯ tests/deal-money-legacy.test.js (15 tests | 10 failed) 9085ms
+   ❯ a deal that cannot be stored counts as 0 in the counters (4)
+     × an edit to 500 adds 50000 and takes back nothing 1107ms
+     × a move keeps the count and adds nothing 424ms
+     × a delete takes back the count and nothing else 340ms
+     × a currency change moves the count and adds nothing 342ms
+   ❯ a deal the previous code edited after the migration (1)
+     × is listed by the dry run, repaired by apply, and then --check passes 569ms
+   ❯ apply, rollback, apply with edits by old and new code in between (5)
+     × seed 11 375ms
+     × seed 22 305ms
+     × seed 33 373ms
+     × seed 44 363ms
+     × seed 55 562ms
+ ❯ tests/migrate-deal-money.test.js (5 tests | 1 failed) 3296ms
+   ❯ migrate-deal-money (4)
+     × rollback gives the counters their decimal value back and removes valueMinor from the deals 263ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/deal-money-legacy.test.js > a deal that cannot be stored counts as 0 in the counters > an edit to 500 adds 50000 and takes back nothing
+AssertionError: expected [ 'new|USD|1|undefined' ] to deeply equal [ 'new|USD|1|0' ]
+
+- Expected
++ Received
+
+  [
+-   "new|USD|1|0",
++   "new|USD|1|undefined",
+  ]
+
+ ❯ setup tests/deal-money-legacy.test.js:76:33
+     74|     await oldInc(ctx, 'new', 'USD', 1, 1e300)
+     75|     await migrateDealMoney({ mode: 'apply' })
+     76|     expect(await counters(ctx)).toEqual(['new|USD|1|0'])
+       |                                 ^
+     77|     return { ctx, id: String(ids[0]) }
+     78|   }
+ ❯ tests/deal-money-legacy.test.js:82:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  tests/deal-money-legacy.test.js > a deal that cannot be stored counts as 0 in the counters > a move keeps the count and adds nothing
+AssertionError: expected [ 'new|USD|1|undefined' ] to deeply equal [ 'new|USD|1|0' ]
+
+- Expected
++ Received
+
+  [
+-   "new|USD|1|0",
++   "new|USD|1|undefined",
+  ]
+
+ ❯ setup tests/deal-money-legacy.test.js:76:33
+     74|     await oldInc(ctx, 'new', 'USD', 1, 1e300)
+     75|     await migrateDealMoney({ mode: 'apply' })
+     76|     expect(await counters(ctx)).toEqual(['new|USD|1|0'])
+       |                                 ^
+     77|     return { ctx, id: String(ids[0]) }
+     78|   }
+ ❯ tests/deal-money-legacy.test.js:88:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  tests/deal-money-legacy.test.js > a deal that cannot be stored counts as 0 in the counters > a delete takes back the count and nothing else
+AssertionError: expected [ 'new|USD|1|undefined' ] to deeply equal [ 'new|USD|1|0' ]
+
+- Expected
++ Received
+
+  [
+-   "new|USD|1|0",
++   "new|USD|1|undefined",
+  ]
+
+ ❯ setup tests/deal-money-legacy.test.js:76:33
+     74|     await oldInc(ctx, 'new', 'USD', 1, 1e300)
+     75|     await migrateDealMoney({ mode: 'apply' })
+     76|     expect(await counters(ctx)).toEqual(['new|USD|1|0'])
+       |                                 ^
+     77|     return { ctx, id: String(ids[0]) }
+     78|   }
+ ❯ tests/deal-money-legacy.test.js:94:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  tests/deal-money-legacy.test.js > a deal that cannot be stored counts as 0 in the counters > a currency change moves the count and adds nothing
+AssertionError: expected [ 'new|USD|1|undefined' ] to deeply equal [ 'new|USD|1|0' ]
+
+- Expected
++ Received
+
+  [
+-   "new|USD|1|0",
++   "new|USD|1|undefined",
+  ]
+
+ ❯ setup tests/deal-money-legacy.test.js:76:33
+     74|     await oldInc(ctx, 'new', 'USD', 1, 1e300)
+     75|     await migrateDealMoney({ mode: 'apply' })
+     76|     expect(await counters(ctx)).toEqual(['new|USD|1|0'])
+       |                                 ^
+     77|     return { ctx, id: String(ids[0]) }
+     78|   }
+ ❯ tests/deal-money-legacy.test.js:99:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  tests/deal-money-legacy.test.js > a deal the previous code edited after the migration > is listed by the dry run, repaired by apply, and then --check passes
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/deal-money-legacy.test.js:185:24
+    183|     const applied = await migrateDealMoney({ mode: 'apply' })
+    184|     expect(applied.repairs).toHaveLength(1)
+    185|     expect(applied.ok).toBe(true)
+       |                        ^
+    186|     expect((await Deal.collection.findOne({ _id: ids[0] })).valueMinor…
+    187|     expect(await counters(ctx)).toEqual(['new|USD|2|2500'])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  tests/deal-money-legacy.test.js > apply, rollback, apply with edits by old and new code in between > seed 11
+ FAIL  tests/deal-money-legacy.test.js > apply, rollback, apply with edits by old and new code in between > seed 22
+ FAIL  tests/deal-money-legacy.test.js > apply, rollback, apply with edits by old and new code in between > seed 33
+ FAIL  tests/deal-money-legacy.test.js > apply, rollback, apply with edits by old and new code in between > seed 44
+ FAIL  tests/deal-money-legacy.test.js > apply, rollback, apply with edits by old and new code in between > seed 55
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/deal-money-legacy.test.js:312:60
+    310|     await oldInvariant(ctx, 'old edits before apply')
+    311|
+    312|     expect((await migrateDealMoney({ mode: 'apply' })).ok).toBe(true)
+       |                                                            ^
+    313|     await newInvariant(ctx, 'apply 1')
+    314|     await run([newAdd, newEdit, newMove, newDelete], 8)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  tests/migrate-deal-money.test.js > migrate-deal-money > rollback gives the counters their decimal value back and removes valueMinor from the deals
+AssertionError: expected 20000000013.645 to be 20000000013.64 // Object.is equality
+
+- Expected
++ Received
+
+- 20000000013.64
++ 20000000013.645
+
+ ❯ tests/migrate-deal-money.test.js:104:23
+    102|     expect((await minors(org)).every((m) => m === undefined)).toBe(tru…
+    103|     const [row] = await DealStageTotal.collection.find({ orgId: org._i…
+    104|     expect(row.value).toBe((1234 + 10 + 20 + 100 + 2e12) / 100) // the…
+       |                       ^
+    105|   })
+    106| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  11 failed | 12 passed (23)
+   Start at  18:42:04
+   Duration  26.29s (tests 59%, setup 23%, import 15%, transform 4%)
+
