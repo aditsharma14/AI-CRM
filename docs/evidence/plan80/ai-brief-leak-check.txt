@@ -1,0 +1,3 @@
+after 495204 ObjectIds, one is 6b2edeedfd3b2e4a73d98200
+old check ("98200") trips on the bundle: true
+new check ("98200 22222", "9820022222") trips: false

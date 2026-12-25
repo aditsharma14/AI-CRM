@@ -1,0 +1,52 @@
+[WebServer] INFO:     Started server process [46092]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:5057 (Press CTRL+C to quit)
+[WebServer] (node:25584) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:27296) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:6736) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:39028) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:11004) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 [chromium] › e2e\journeys.spec.js:162:1 › create, edit, clear and reload, for every record type (6.4s)
+[e2e teardown] port 5055 was still in use: killed pid 25584 (and its children)
+[e2e teardown] port 5057 was still in use: killed pid 46092 (and its children)
+
+
+  1) [chromium] › e2e\journeys.spec.js:162:1 › create, edit, clear and reload, for every record type › contact: title set, then cleared 
+
+    Error: expect(received).not.toHaveProperty(path)
+
+    Expected path: not "title"
+
+    Received value: null
+
+      188 |     )
+      189 |     expect(stored).toBeTruthy()
+    > 190 |     expect(stored).not.toHaveProperty('title')
+          |                        ^
+      191 |   })
+      192 |
+      193 |   await test.step('company: industry set, then cleared', async () => {
+        at C:\Users\Adit Sharma\AppData\Local\Temp\claude\s\626205646612\scratchpad\mut\frontend\e2e\journeys.spec.js:190:24
+        at C:\Users\Adit Sharma\AppData\Local\Temp\claude\s\626205646612\scratchpad\mut\frontend\e2e\journeys.spec.js:169:3
+
+    Error Context: test-results\journeys-create-edit-clear-and-reload-for-every-record-type-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\journeys-create-edit-clear-and-reload-for-every-record-type-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\journeys-create-edit-clear-and-reload-for-every-record-type-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e\journeys.spec.js:162:1 › create, edit, clear and reload, for every record type 

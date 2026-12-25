@@ -1,0 +1,59 @@
+[WebServer] INFO:     Started server process [44000]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:5057 (Press CTRL+C to quit)
+[WebServer] (node:37848) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:38892) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:40452) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:47060) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:44472) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:19828) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 [chromium] › e2e\journeys.spec.js:286:1 › the worker stops, a brief is requested, the worker comes back and the brief arrives (37.0s)
+[e2e teardown] port 5055 was still in use: killed pid 37848 (and its children)
+[e2e teardown] port 5057 was still in use: killed pid 44000 (and its children)
+
+
+  1) [chromium] › e2e\journeys.spec.js:286:1 › the worker stops, a brief is requested, the worker comes back and the brief arrives 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Follow-up email (draft)' })
+    Expected: visible
+    Timeout: 30000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Follow-up email (draft)' }) with timeout 30000ms
+      - waiting for getByRole('heading', { name: 'Follow-up email (draft)' })
+
+
+      305 |
+      306 |     expect(await control('start')).toBe(true)
+    > 307 |     await expect(page.getByRole('heading', { name: 'Follow-up email (draft)' })).toBeVisible({ timeout: 30_000 })
+          |                                                                                  ^
+      308 |   } finally {
+      309 |     await control('start')
+      310 |   }
+        at C:\Users\Adit Sharma\AppData\Local\Temp\claude\s\626205646612\scratchpad\mut\frontend\e2e\journeys.spec.js:307:82
+
+    Error Context: test-results\journeys-the-worker-stops--e87bd--back-and-the-brief-arrives-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\journeys-the-worker-stops--e87bd--back-and-the-brief-arrives-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\journeys-the-worker-stops--e87bd--back-and-the-brief-arrives-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e\journeys.spec.js:286:1 › the worker stops, a brief is requested, the worker comes back and the brief arrives 

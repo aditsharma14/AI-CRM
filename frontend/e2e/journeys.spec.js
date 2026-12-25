@@ -6,6 +6,17 @@
 import { expect, test } from '@playwright/test'
 
 const PASSWORD = 'correct-horse-battery'
+
+// A dialog that stays open after Save has an error in it; when a journey fails, print every alert on the page so the log says why
+// (one run in 29 once ended on a dialog that did not close, and its log was not kept).
+test.afterEach(async ({ page }, testInfo) => {
+  if (testInfo.status === testInfo.expectedStatus) return
+  const alerts = await page
+    .getByRole('alert')
+    .allTextContents()
+    .catch(() => [])
+  console.log(`[${testInfo.title}] alerts on the page: ${JSON.stringify(alerts)}`)
+})
 const CONTROL = 'http://127.0.0.1:5056'
 
 /** @param {import('@playwright/test').Page} page @param {string} label @param {number} stamp */

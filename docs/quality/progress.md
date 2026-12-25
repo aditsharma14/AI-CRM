@@ -25,6 +25,11 @@
 | Stage 4 D17 to D19: owner, company, contacts and currency controls (server search), end before start refused | done locally | | forms test file, parity rows, demo test, [e2e forms: 4 in a real browser incl. axe and 44 px](../evidence/plan80/d16-e2e-1.txt) | |
 | Stage 4 D20: "Email this lead" (`mailto:`, recommended option a) | done locally; the owner's choice is OWNER-TASKS 12 | | `mailto.test.js`, `LeadDetailPage.test.jsx` | owner decides a or b |
 | Stage 4 checks | done locally | | [shards exit 0](../evidence/plan80/backend-shards-s4-exit.txt), [frontend 1161](../evidence/plan80/stage4-frontend-final.txt), [coverage](../evidence/plan80/s4-coverage.txt), [e2e 60](../evidence/plan80/stage4-e2e-final.txt); lint, typecheck, format, docs, any (32), size clean | push, read CI; visual baselines through `visual-baselines.yml` (Linux only) |
+| Stage 4 review: one shared retry loop and one banner, a 401 ends the session once; a clear sets a field's default (ADR 0043) | done, pushed (a5d03ac, 020b5cf) | | [before: 3 of 13 fail](../evidence/plan80/refresh-share-before.txt), [after](../evidence/plan80/refresh-share-after.txt); [before: 2 fail](../evidence/plan80/clear-default-before.txt), [after](../evidence/plan80/clear-default-after.txt) | |
+| Stage 5 T1: four new journeys (invite and limits, assign and convert, create-edit-clear-reload per record type, worker down and back); the other two already covered | done locally | | [passes](../evidence/plan80/journeys-2.txt), [10 runs, zero retries: 9 pass, 1 fail, log lost](../evidence/plan80/journeys-x10.txt), 28 more passes (5 under CPU load); each [fails with its protection undone](../evidence/plan80/mut-j1.txt) ([2](../evidence/plan80/mut-j2.txt), [5](../evidence/plan80/mut-j5.txt), [6](../evidence/plan80/mut-j6.txt)) | the one failure is unexplained: see WORKLOG |
+| Stage 5 found: an event's cleared end was never sent (the journey failed on it) | fixed | | [before](../evidence/plan80/event-clear-before.txt), [after](../evidence/plan80/event-clear-after.txt) | |
+| Stage 5 T2: 30 failed runs explained | done | | [table](ci-failures.md) | the board keyboard test is open |
+| Stage 5 T3: member-power-race under load | not reproduced; cause in progress.md above | | [5 of 5 under load](../evidence/plan80/member-power-race-load.txt) | |
 
 **Cause of the 10 s MongoDB start failures:** each test file starts its own in-memory MongoDB, about 0.9 s alone; `fileParallelism` is off. The failures came from overlapping vitest runs started by me (about 25 vitest processes at once). Nothing was raised. The original assertion text of the two `member-power-race` failures is lost (I overwrote the output file); on rerun the file passes.
 
@@ -117,3 +122,5 @@ One box per task of the [plan](plan.md); ticked with the commit subject when fin
 - [x] CLAUDE.md, known-issues, readme, WORKLOG final
 - [x] Everything green on main (CI 50853211237, Security 50853211134, Pages 50853211204 on 2d151d5)
 
+
+**Stage 5, not done here:** prompt 05 asks to add the files changed by prompts 01 to 04 to the mutation targets with floors at their measured scores. That needs a Stryker run per file, which is stage 7 of this plan; it is done there, with the floors set from the measured scores and never lowered.

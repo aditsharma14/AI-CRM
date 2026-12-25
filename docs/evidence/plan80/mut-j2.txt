@@ -1,0 +1,65 @@
+[WebServer] INFO:     Started server process [40984]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:5057 (Press CTRL+C to quit)
+[WebServer] (node:13836) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:44708) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:20756) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:48620) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:36852) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] 2:13:00 am [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../../../../../../@vite/client:370:50
+[WebServer] 
+[WebServer] 2:13:00 am [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../../../../../../@vite/client:370:50
+[WebServer] 
+  x  1 [chromium] › e2e\journeys.spec.js:96:1 › a manager gives a lead to a member, who works it and converts it (15.2s)
+[e2e teardown] port 5055 was still in use: killed pid 13836 (and its children)
+[e2e teardown] port 5057 was still in use: killed pid 40984 (and its children)
+
+
+  1) [chromium] › e2e\journeys.spec.js:96:1 › a manager gives a lead to a member, who works it and converts it 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('row', { name: /Journey lead 1798231374719/ })
+    Expected substring: "Mia Member"
+    Received string:    "Journey lead 1798231374719—new—Manny ManagerDec 26, 2026"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('row', { name: /Journey lead 1798231374719/ }) with timeout 5000ms
+      - waiting for getByRole('row', { name: /Journey lead 1798231374719/ })
+        10 × locator resolved to <tr class="group border-b border-border last:border-0 cursor-pointer">…</tr>
+           - unexpected value "Journey lead 1798231374719—new—Manny ManagerDec 26, 2026"
+
+
+      131 |     await member.goto('/leads')
+      132 |     const row = member.getByRole('row', { name: new RegExp(`Journey lead ${stamp}`) })
+    > 133 |     await expect(row).toContainText('Mia Member')
+          |                       ^
+      134 |     await row.getByRole('cell', { name: 'new', exact: true }).click()
+      135 |     const mine = member.getByRole('dialog', { name: 'Edit lead' })
+      136 |     await mine.getByLabel('New note').fill('Called, wants a quote')
+        at C:\Users\Adit Sharma\AppData\Local\Temp\claude\s\626205646612\scratchpad\mut\frontend\e2e\journeys.spec.js:133:23
+
+    Error Context: test-results\journeys-a-manager-gives-a-acd23-ho-works-it-and-converts-it-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\journeys-a-manager-gives-a-acd23-ho-works-it-and-converts-it-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\journeys-a-manager-gives-a-acd23-ho-works-it-and-converts-it-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e\journeys.spec.js:96:1 › a manager gives a lead to a member, who works it and converts it 

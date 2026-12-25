@@ -1,0 +1,6 @@
+﻿8 busy node processes running alongside
+run 1 exit 0:       Tests  2 passed (2)    Duration  20.10s (tests 87%, setup 5%, import 5%, transform 3%)
+run 2 exit 0:       Tests  2 passed (2)    Duration  19.27s (tests 85%, import 6%, setup 6%, transform 3%)
+run 3 exit 0:       Tests  2 passed (2)    Duration  19.69s (tests 87%, import 5%, setup 5%, transform 3%)
+run 4 exit 0:       Tests  2 passed (2)    Duration  19.47s (tests 87%, import 5%, setup 5%, transform 3%)
+run 5 exit 0:       Tests  2 passed (2)    Duration  19.04s (tests 87%, import 5%, setup 5%, transform 3%)

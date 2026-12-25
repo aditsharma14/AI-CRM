@@ -27,10 +27,14 @@ const create = (name, key) =>
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
-/** Steps the current primary down (it closes its connections, so the command itself may fail). */
+/**
+ * Steps the current primary down (it closes its connections, so the command itself may fail). For 60 s it may not seek election
+ * again: with 5 s, a slow election on a loaded runner let the old primary win it back and the test found "no new primary"
+ * (CI run 51010046809, a failure of the test's own set-up, not of the product).
+ */
 async function stepDown() {
   try {
-    await mongoose.connection.db.admin().command({ replSetStepDown: 5, secondaryCatchUpPeriodSecs: 0, force: true })
+    await mongoose.connection.db.admin().command({ replSetStepDown: 60, secondaryCatchUpPeriodSecs: 0, force: true })
   } catch {
     // expected: the primary drops the connection that asked
   }

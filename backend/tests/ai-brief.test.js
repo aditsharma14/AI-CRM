@@ -185,7 +185,15 @@ describe('the brief', () => {
     expect(sent.lead.companyDomain).toBeNull() // this company has no domain
     expect(sent.history.map((h) => h.id).sort()).toEqual([call._id, note._id].map(String).sort())
     const text = JSON.stringify(sent)
-    for (const leak of ['ravi@sahyadri.example', '98200', String(ctx.org._id), String(lead._id), 'owner 1', 'member']) {
+    for (const leak of [
+      'ravi@sahyadri.example',
+      '98200 22222',
+      '9820022222',
+      String(ctx.org._id),
+      String(lead._id),
+      'owner 1',
+      'member',
+    ]) {
       expect(text).not.toContain(leak)
     }
     for (const user of Object.values(ctx.users)) {

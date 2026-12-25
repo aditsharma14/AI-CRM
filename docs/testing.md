@@ -20,6 +20,31 @@ What each kind of test proves, what it does not, where it runs, and what it has 
 | **Supply chain** (`scripts/ci/check-actions-pinned.mjs`, `check-licenses.mjs`, SBOM job) | every action is pinned to a commit; no GPL, AGPL or SSPL ships; a CycloneDX SBOM is produced | that a dependency is safe (that is `audit` and Trivy) | CI, the Security workflow |
 | **Tail sampling** (`scripts/ci/observability-smoke.sh`) | the collector keeps every error, every trace over 500 ms and about 10% of the rest | the same on production traffic | CI, the `observability` job (needs Docker: it has run only there) |
 
+## Workflows and the browser test for each
+
+Each core workflow has one browser test through the real stack (API, worker, AI service, Vite). A test is named by file and title; it fails
+if the workflow breaks, and the stage 5 ones were each shown to fail with the protecting code undone (evidence in
+[docs/evidence/plan80/](evidence/plan80/), `mut-*.txt`).
+
+| Workflow | Browser test |
+|---|---|
+| Register, create a lead, convert, win the deal, the dashboard win rate moves | `frontend/e2e/win-rate.spec.js` |
+| The owner invites a member, who accepts, signs in and sees only what a member may do | `frontend/e2e/journeys.spec.js::"the owner invites a member, who accepts, signs in and sees only what a member may do"` |
+| A manager gives a lead to a member, who works it and converts it | `frontend/e2e/journeys.spec.js::"a manager gives a lead to a member, who works it and converts it"`; the hand-over alone, with the keyboard: `frontend/e2e/forms.spec.js::"a manager gives a lead to a colleague with the keyboard, and the colleague sees it as theirs"` |
+| The owner removes a member and the work carries on under a colleague | `frontend/e2e/member-removal.spec.js` |
+| Two people edit one record and the second is told | `frontend/e2e/two-sessions.spec.js` |
+| Create, edit, clear, reload, for each record type | `frontend/e2e/journeys.spec.js::"create, edit, clear and reload, for every record type"` (contact, company, deal, task, event); the lead: `frontend/e2e/forms.spec.js::"a cleared phone number is still cleared after a reload"` |
+| The worker is down, a brief is asked for, the worker comes back, the brief arrives | `frontend/e2e/journeys.spec.js::"the worker stops, a brief is requested, the worker comes back and the brief arrives"` |
+| The lead brief cites its history | `frontend/e2e/ai-brief.spec.js` |
+| The pipeline board (pointer, keyboard, a refused move) | `frontend/e2e/pipeline-board.spec.js` |
+| Forgot password, reset, change password | `frontend/e2e/reset-password.spec.js` |
+| A server that is down or busy keeps the session | `frontend/e2e/reconnect.spec.js` |
+| The chat and its confirm cards | `frontend/e2e/chat.spec.js` |
+| Import and webhooks | `frontend/e2e/integrations.spec.js` |
+
+The e2e server has a control port (`backend/scripts/e2e-server.js`, loopback only) for what a browser cannot do: plant a reset or invite
+token, add a member with a role, and stop or start the worker.
+
 ## Property tests
 
 fast-check (backend): `tests/properties/{cursor,list-query,csv,limiter,stage-totals}.property.test.js`. Hypothesis (AI):

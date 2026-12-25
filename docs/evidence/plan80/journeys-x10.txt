@@ -1,0 +1,11 @@
+﻿
+run 1 exit 0:   4 passed (1.1m)
+run 2 exit 0:   4 passed (58.0s)
+run 3 exit 0:   4 passed (1.1m)
+run 4 exit 0:   4 passed (1.0m)
+run 5 exit 0:   4 passed (53.8s)
+run 6 exit 0:   4 passed (58.4s)
+run 7 exit 0:   4 passed (56.0s)
+run 8 exit 0:   4 passed (58.0s)
+run 9 exit 0:   4 passed (56.8s)
+run 10 exit 1:     Error: expect(locator).toBeHidden() failed   1 failed   3 passed (57.2s)
