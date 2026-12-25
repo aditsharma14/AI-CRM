@@ -17,5 +17,9 @@ export default {
   ],
   // A function returns one command, so the docs check runs once per commit, and only when a .md file is staged.
   '**/*.md': () => 'node scripts/ci/check-doc-links.mjs',
+  // Saved test output loses anything that looks like a secret before it is formatted and scanned.
+  'docs/evidence/**/*': (files) => `node scripts/redact-secrets.mjs ${quote(files)}`,
   '*': 'node_modules/.bin/prettier --write --ignore-unknown',
+  // Last, so it sees the files as the earlier steps left them. Fails when Docker is not running.
+  '**/*': (files) => `node scripts/secret-scan.mjs ${quote(files)}`,
 }
