@@ -14,11 +14,13 @@ export function auth(req, res, next) {
   const token = header?.startsWith('Bearer ') ? header.slice(7) : null
   if (!token) return next(unauthorized('Missing access token.'))
 
+  /** @type {unknown} */
+  let tokenVersion
   try {
     // The token is checked without a database lookup: stateless and horizontally scalable. Only a removed member's id is
     // looked up, in a set cached in process (below).
     const payload =
-      /** @type {import('jsonwebtoken').JwtPayload & { orgId: string, role: import('../types/index.js').Role, demo?: boolean }} */ (
+      /** @type {import('jsonwebtoken').JwtPayload & { orgId: string, role: import('../types/index.js').Role, tv?: number, demo?: boolean }} */ (
         jwt.verify(token, env.jwtAccessSecret)
       )
     // A token we signed always has all three. One that lacks a claim is refused: running it as a user with no org would
@@ -34,6 +36,7 @@ export function auth(req, res, next) {
       ...(payload.demo === true ? { demo: true } : {}),
     }
     tagOrg(orgId)
+    tokenVersion = payload.tv
   } catch {
     return next(unauthorized('Invalid or expired access token.'))
   }
@@ -41,7 +44,7 @@ export function auth(req, res, next) {
   // set is cached in process, so this is no lookup per request; if it cannot be read in time the request goes on (the token
   // itself is still valid and signed).
   const who = actorOf(req)
-  isRevoked(who.id, who.role)
+  isRevoked(who.id, who.role, typeof tokenVersion === 'number' ? tokenVersion : 0)
     .then((revoked) => next(revoked ? unauthorized('Invalid or expired access token.') : undefined))
     .catch(() => next())
 }

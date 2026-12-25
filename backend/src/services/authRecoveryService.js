@@ -3,13 +3,15 @@
 import crypto from 'node:crypto'
 
 import { env } from '../config/index.js'
+import { logger } from '../config/logger.js'
 import Organization from '../models/Organization.js'
-import User, { hashPassword } from '../models/User.js'
+import User from '../models/User.js'
 import { badRequest } from '../utils/http.js'
 import { hashToken } from '../utils/tokens.js'
 import { logAdmin } from './activityLogService.js'
 import { sendPasswordReset } from './authEmailService.js'
 import { isDemoOrg, issueSession } from './authSession.js'
+import { resetWithToken } from './credentialService.js'
 import { verificationRequired } from './emailService.js'
 import { assertInviterStillMayInvite } from './inviteGuard.js'
 
@@ -68,28 +70,54 @@ export async function acceptInvite({ token, name, password }) {
   })
 }
 
+/** The least time a reset request takes to answer, known address or not (D15): above what the work measured, so it hides it. */
+export const RESET_ANSWER_FLOOR_MS = 60
+
 /**
  * @param {string} email
- * @returns {Promise<void>} Resolves the same whether or not the email exists.
+ * @returns {Promise<Promise<void> | undefined>} The mail being sent, when there is one: the caller gives it no more time than the floor.
  */
-export async function forgotPassword(email) {
-  const user = await User.findOne({ email })
-  if (!user) return // never reveal whether an email is registered
-  // A demo account's password stays what the README says: no token, nothing logged, and the answer looks the same.
-  if (env.demoMode && (await isDemoOrg(user.orgId))) return
-
+async function startReset(email) {
+  // A known and an unknown address do the same work, in the same order, so the answer's speed does not say who has an
+  // account (D15): one read, then one write that matches nothing for an address nobody has, and the mail is sent after the
+  // answer's work is done and waited for no longer than the floor (an SMTP round trip would otherwise be the difference). Measured in
+  // tests/forgot-password-timing.test.js.
+  const user = await User.findOne({ email }, { orgId: 1 }).lean()
   const rawToken = crypto.randomBytes(32).toString('hex')
-  user.passwordResetTokenHash = hashToken(rawToken)
-  user.passwordResetExpires = new Date(Date.now() + 15 * 60 * 1000)
-  await user.save()
+  // A demo account's password stays what the README says: no token, nothing logged, and the answer looks the same.
+  const demo = env.demoMode && user ? await isDemoOrg(user.orgId) : false
+  const set = demo
+    ? { $set: { updatedAt: new Date() } }
+    : {
+        $set: {
+          passwordResetTokenHash: hashToken(rawToken),
+          passwordResetExpires: new Date(Date.now() + 15 * 60 * 1000),
+        },
+      }
+  const written = await User.updateOne({ email }, set, { timestamps: false })
+  if (!user || demo || written.matchedCount !== 1) return
 
   // With email on the link goes by mail (a failed send is logged, the answer stays the same). With it off, development
   // prints it; production never does: logs are kept and shipped, and this line holds a live token.
   if (env.emailEnabled) {
-    await sendPasswordReset(email, rawToken)
+    return sendPasswordReset(email, rawToken)
+      .then(() => undefined)
+      .catch((err) => logger.error({ err }, 'password reset mail failed'))
   } else if (env.nodeEnv !== 'production') {
     console.log(`[authService] Password reset link for ${email}: /reset-password?token=${rawToken}`)
   }
+}
+
+/**
+ * @param {string} email
+ * @returns {Promise<void>} Resolves the same whether or not the email exists, and no sooner than RESET_ANSWER_FLOOR_MS.
+ */
+export async function forgotPassword(email) {
+  const floor = new Promise((resolve) => setTimeout(resolve, RESET_ANSWER_FLOOR_MS))
+  const mail = await startReset(email)
+  // The mail gets the time up to the floor (a local transport is done long before it), and never more: the answer is then
+  // the same moment for every address, and a slow transport keeps going after it.
+  await Promise.all([floor, mail ? Promise.race([mail, floor]) : undefined])
 }
 
 /**
@@ -99,18 +127,7 @@ export async function forgotPassword(email) {
  * @throws {import('../utils/http.js').AppError} 400 INVALID_RESET_TOKEN
  */
 export async function resetPassword({ token, password }) {
-  // Hashed before the write so that the write is one step: the token is consumed by the same conditional update that sets
-  // the password, so of any number of parallel requests with one token exactly one matches (audit R1-08).
-  const hashed = await hashPassword(password)
-  const user = await User.findOneAndUpdate(
-    { passwordResetTokenHash: hashToken(token), passwordResetExpires: { $gt: new Date() } },
-    {
-      $set: { password: hashed, refreshTokens: [] }, // force re-login on every device
-      $unset: { passwordResetTokenHash: '', passwordResetExpires: '' },
-    },
-    { returnDocument: 'after' },
-  )
-  if (!user) throw badRequest('This reset link is invalid or has expired.', 'INVALID_RESET_TOKEN')
+  const user = await resetWithToken(token, password)
   const emailVerified = !verificationRequired() || user.isEmailVerified
   return {
     emailVerified,

@@ -41,7 +41,14 @@ function signAccessToken(user, demo = false) {
   // but that check lives in unchecked JS, so its type is still string | undefined.
   const secret = /** @type {string} */ (env.jwtAccessSecret)
   return jwt.sign(
-    { sub: user._id.toString(), orgId: user.orgId.toString(), role: user.role, ...(demo ? { demo: true } : {}) },
+    {
+      sub: user._id.toString(),
+      orgId: user.orgId.toString(),
+      role: user.role,
+      // The password generation this token belongs to: a change or reset raises it, and older tokens are refused (ADR 0041).
+      tv: user.tokenVersion ?? 0,
+      ...(demo ? { demo: true } : {}),
+    },
     secret,
     {
       // Boundary cast: the TTL comes from untyped env config (e.g. '15m');

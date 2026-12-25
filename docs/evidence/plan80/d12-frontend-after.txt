@@ -1,0 +1,11 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/frontend
+
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+
+ Test Files  10 passed (10)
+      Tests  85 passed (85)
+   Start at  21:45:28
+   Duration  17.14s (tests 36%, environment 34%, setup 19%, import 9%, transform 1%)
+

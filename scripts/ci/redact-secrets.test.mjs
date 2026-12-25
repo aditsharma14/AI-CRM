@@ -10,12 +10,21 @@ const secrets = {
   jwt: ['eyJhbGciOiJIUzI1NiJ9', 'eyJzdWIiOiIxMjM0NTY3ODkwIn0', 'abcdefghijklmnop'].join('.'),
   bearer: 'Bearer ' + 'q'.repeat(40),
   mongo: 'mongodb://app:' + 'hunter2hunter2' + '@db:27017/x',
+  resetLink: '/reset-password?token=' + 'ab12cd34'.repeat(8),
 }
 
 test('every kind is removed', () => {
   for (const [kind, value] of Object.entries(secrets)) {
     const out = redact(`before ${value} after`)
-    assert.ok(!out.includes(value.replace(/^Bearer /, '').replace(/^mongodb:\/\/app:/, '')), kind)
+    assert.ok(
+      !out.includes(
+        value
+          .replace(/^Bearer /, '')
+          .replace(/^mongodb:\/\/app:/, '')
+          .replace(/^\/reset-password\?token=/, ''),
+      ),
+      kind,
+    )
     assert.match(out, /before .*redacted.* after/, kind)
   }
   assert.match(redact(secrets.mongo), /^mongodb:\/\/app:\[redacted\]@db:27017\/x$/)

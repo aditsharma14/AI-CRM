@@ -42,7 +42,7 @@ describe('a revocation noted while a reload is reading', () => {
     )
     const reading = isRevoked('x')
     await vi.waitFor(() => expect(release).toBeTypeOf('function'))
-    noteRevoked(ID, 'member')
+    noteRevoked(ID, { role: 'member' })
     release()
     await reading
     expect(await isRevoked(ID, 'admin')).toBe(true)

@@ -1452,3 +1452,17 @@ root in the base compose file.
 
 **Next:** push, read CI; stage 3 (`credentialVersion`).
 
+---
+
+## 2026-12-25 · Plan 80, stage 3: a password change or reset ends every older session and link (D12 to D15)
+
+**Goal:** after a password change nothing signed before it works, and a reset request does not say who has an account ([ADR 0041](docs/adr/0041-a-password-change-or-reset-ends-every-older-session-and-link.md)).
+
+**Changed:** `User.tokenVersion`, the `tv` claim, `minVersion` on the revocation rows and one merged standing per user (removed is final, newest role, highest version); `credentialService.js` does a change or reset as one conditional update in one transaction (two changes at once: 200 and 409); the Profile screen signs this device out with a notice; a reset request answers in the same time for every address (60 ms floor).
+
+**Verified:** `credential-version.test.js` failed first (7 of 10, [before](docs/evidence/plan80/d12-d14-before.txt)); the timing test failed first (7.9 vs 4.2 ms) and now shows 77.7 vs 77.6 ms over 200 requests each. Backend 4 shards exit 0, frontend 1111 tests, e2e 55 (a change-password flow added to `reset-password.spec.js`).
+
+**Limit:** another replica keeps an old token for up to 5 seconds; a change signs every device out.
+
+**Next:** push, read CI; stage 4 (forms, D16 to D20).
+

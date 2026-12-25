@@ -12,6 +12,7 @@ const RULES = [
   [/\bghp_[A-Za-z0-9]{30,}/g, 'ghp_[redacted]'],
   [/\bAKIA[0-9A-Z]{16}\b/g, 'AKIA[redacted]'],
   [/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/g, 'eyJ[redacted jwt]'],
+  [/([?&]token=)[0-9a-f]{32,}/gi, '$1[redacted]'], // a reset, invite or verification link the dev log printed
   [/(Bearer\s+)[A-Za-z0-9._~+/=-]{20,}/gi, '$1[redacted]'],
   [/(mongodb(?:\+srv)?:\/\/[^:\s/@]+:)[^@\s]+(@)/g, '$1[redacted]$2'],
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, '[redacted private key]'],

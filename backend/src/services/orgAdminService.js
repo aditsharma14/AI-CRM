@@ -141,7 +141,7 @@ export async function updateMemberRole(actor, userId, role) {
     return before
   })
   if (!user) throw await memberMissOrForbidden(User, actor, userId)
-  noteRevoked(user._id, role)
+  noteRevoked(user._id, { role })
   return user
 }
 
@@ -163,22 +163,7 @@ export async function updateProfile(userId, { name, avatarUrl }) {
   return user
 }
 
-/**
- * @param {string} userId
- * @param {import('../schemas/org.js').PasswordChangeInput} input
- * @returns {Promise<void>}
- * @throws {AppError} 400 INVALID_PASSWORD
- */
-export async function changePassword(userId, { currentPassword, newPassword }) {
-  const user = await User.findById(userId).select('+password +refreshTokens')
-  if (!user || !(await user.comparePassword(currentPassword))) {
-    throw badRequest('Current password is incorrect.', 'INVALID_PASSWORD')
-  }
-  user.password = newPassword
-  user.set('refreshTokens', []) // force re-login everywhere, same as a reset-password flow
-  await user.save()
-}
-
+export { changePassword } from './credentialService.js'
 export { removeMember } from './memberRemovalService.js'
 export {
   createEmailTemplate,

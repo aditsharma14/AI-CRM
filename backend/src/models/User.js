@@ -40,6 +40,9 @@ const userSchema = new Schema(
     emailVerificationSentAt: { type: Date, select: false },
     passwordResetTokenHash: { type: String, select: false },
     passwordResetExpires: { type: Date, select: false },
+    // Raised by every password change or reset; an access token carries the value it was signed with (`tv`), and one below it
+    // is refused (ADR 0041). A user from before this field reads as 0.
+    tokenVersion: { type: Number, default: 0 },
   },
   {
     timestamps: true,

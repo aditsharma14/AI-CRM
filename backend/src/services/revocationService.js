@@ -12,47 +12,75 @@ export const REVOCATION_CACHE_MS = 5000
 /** How long a reload may take before the last map is kept (audit R3-05, N4-02). Tests change it. */
 export const revocationTuning = { reloadTimeoutMs: 1000 }
 
-/** `null`: removed. A string: the role they have now. */
-/** @typedef {string | null} Standing */
+/**
+ * What this process knows about one user: removed (every token refused), the role they have now (a token naming another is
+ * refused), the lowest token version still good (after a password change or reset).
+ * @typedef {{ removed: boolean, role: string | null, minVersion: number }} Standing
+ */
 
 /** @type {{ ids: Map<string, Standing>, loadedAt: number, loading: Promise<void> | null, noted: Map<string, Standing> | null }} */
 const cache = { ids: new Map(), loadedAt: 0, loading: null, noted: null }
 
 /**
- * Writes the revocation row, for use inside the transaction of a removal or a role change. Call `noteRevoked` once it has
- * committed.
+ * Writes the revocation row, for use inside the transaction of a removal, a role change or a password change. Call
+ * `noteRevoked` once it has committed.
  * @param {string | import('mongoose').Types.ObjectId} userId
  * @param {string | import('mongoose').Types.ObjectId} orgId
- * @param {{ session?: import('mongoose').ClientSession, role?: string }} [options] `role`: the new role of a member who stays.
+ * @param {{ session?: import('mongoose').ClientSession, role?: string, minVersion?: number }} [options] `role`: the new role of a
+ *   member who stays. `minVersion`: the token version after a password change. Neither: the member was removed.
  * @returns {Promise<void>}
  */
-export async function revoke(userId, orgId, { session, role } = {}) {
+export async function revoke(userId, orgId, { session, role, minVersion } = {}) {
   await RevokedUser.create(
-    [{ userId, orgId, ...(role ? { role } : {}), expiresAt: new Date(Date.now() + ttlToMs(env.accessTokenTtl)) }],
+    [
+      {
+        userId,
+        orgId,
+        ...(role ? { role } : {}),
+        ...(minVersion === undefined ? {} : { minVersion }),
+        expiresAt: new Date(Date.now() + ttlToMs(env.accessTokenTtl)),
+      },
+    ],
     { session },
   )
 }
 
 /**
+ * Folds one change into what is known of a user. A removal is final; the newest role wins; the highest version wins.
+ * @param {Standing | undefined} was
+ * @param {{ role?: string | null, minVersion?: number | null }} change Neither: a removal.
+ * @returns {Standing}
+ */
+function merge(was, { role, minVersion }) {
+  const base = was ?? { removed: false, role: null, minVersion: 0 }
+  if (!role && minVersion == null) return { ...base, removed: true }
+  return { removed: base.removed, role: role ?? base.role, minVersion: Math.max(base.minVersion, minVersion ?? 0) }
+}
+
+/**
  * Makes this process refuse the old tokens at once, without waiting for the next reload.
  * @param {string | import('mongoose').Types.ObjectId} userId
- * @param {string} [role] The new role of a member who stays; none for a removed one.
+ * @param {{ role?: string, minVersion?: number }} [change] A member who stays: their new role, or token version. None: removed.
  * @returns {void}
  */
-export function noteRevoked(userId, role) {
-  cache.ids.set(String(userId), role ?? null)
+export function noteRevoked(userId, change = {}) {
+  const id = String(userId)
+  cache.ids.set(id, merge(cache.ids.get(id), change))
   // A reload already reading the database may not see this yet: it must not throw it away when it lands (audit R3-04).
-  cache.noted?.set(String(userId), role ?? null)
+  cache.noted?.set(id, merge(cache.noted.get(id), change))
 }
 
 /** @returns {Promise<Map<string, Standing>>} */
 async function readRows() {
-  const rows = await RevokedUser.find({ expiresAt: { $gt: new Date() } }, { userId: 1, role: 1 })
+  const rows = await RevokedUser.find({ expiresAt: { $gt: new Date() } }, { userId: 1, role: 1, minVersion: 1 })
     .sort({ createdAt: 1 })
     .maxTimeMS(revocationTuning.reloadTimeoutMs)
     .lean()
-  // Oldest first, so the newest row of a user wins.
-  return new Map(rows.map((r) => [String(r.userId), r.role ?? null]))
+  /** @type {Map<string, Standing>} */
+  const map = new Map()
+  // Oldest first, folded the same way `noteRevoked` folds, so a reload and a note agree.
+  for (const r of rows) map.set(String(r.userId), merge(map.get(String(r.userId)), r))
+  return map
 }
 
 async function reload() {
@@ -67,7 +95,17 @@ async function reload() {
         timer = setTimeout(() => reject(new Error('revocation reload timed out')), revocationTuning.reloadTimeoutMs)
       }),
     ])
-    cache.ids = new Map([.../** @type {Map<string, Standing>} */ (fresh), ...noted])
+    const merged = new Map(/** @type {Map<string, Standing>} */ (fresh))
+    // What this process noted while the read ran counts on top of what the database returned.
+    for (const [id, standing] of noted) {
+      const read = merged.get(id)
+      merged.set(id, {
+        removed: standing.removed || (read?.removed ?? false),
+        role: standing.role ?? read?.role ?? null,
+        minVersion: Math.max(standing.minVersion, read?.minVersion ?? 0),
+      })
+    }
+    cache.ids = merged
   } catch {
     // The database being unreachable or slow must not lock everyone out, nor hold every request: keep the last set.
   } finally {
@@ -81,16 +119,17 @@ async function reload() {
 /**
  * @param {string} userId
  * @param {string} [role] The role named by the token.
+ * @param {number} [tokenVersion] The `tv` the token carries (none: a token signed before versions, 0).
  * @returns {Promise<boolean>}
  */
-export async function isRevoked(userId, role) {
+export async function isRevoked(userId, role, tokenVersion = 0) {
   if (Date.now() - cache.loadedAt > REVOCATION_CACHE_MS) {
     cache.loading ??= reload()
     await cache.loading
   }
   const standing = cache.ids.get(userId)
   if (standing === undefined) return false
-  return standing === null || standing !== role
+  return standing.removed || (standing.role !== null && standing.role !== role) || tokenVersion < standing.minVersion
 }
 
 /** Forgets what was loaded, so the next request reads the database (tests, and a clean start). */

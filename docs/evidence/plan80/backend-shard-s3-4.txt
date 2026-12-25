@@ -1,0 +1,97 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+ ❯ tests/email-verification.test.js (29 tests | 4 failed) 9185ms
+   ❯ EMAIL_REQUIRE_VERIFICATION=false (mail without gating sign-up) (2)
+     × registers and signs in at once, sends no verification mail, and still mails a reset 221ms
+   ❯ reset and invite mails (5)
+     × a password reset goes by mail and is never printed 196ms
+     × a reset by an unconfirmed account says the address is still unconfirmed and how to get a new link (audit R1-21) 309ms
+     × a reset by a confirmed account says nothing about confirmation 296ms
+(node:22804) [MONGOOSE] Warning: Mongoose: `Document.prototype.validateSync()` is deprecated and will be removed in Mongoose 10. Use `Document.prototype.validate()` instead.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:22804) [MONGOOSE] Warning: Mongoose: `Document.prototype.validateSync()` is deprecated and will be removed in Mongoose 10. Use `Document.prototype.validate()` instead.
+(node:22804) [MONGOOSE] Warning: Mongoose: `Document.prototype.validateSync()` is deprecated and will be removed in Mongoose 10. Use `Document.prototype.validate()` instead.
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/email-verification.test.js > EMAIL_REQUIRE_VERIFICATION=false (mail without gating sign-up) > registers and signs in at once, sends no verification mail, and still mails a reset
+TypeError: Cannot read properties of undefined (reading 'text')
+ ❯ tokenIn tests/email-verification.test.js:67:88
+     65|     .post('/api/v1/auth/register-org')
+     66|     .send({ orgName: 'Verify Co', name: 'Vera', email, password: 'pass…
+     67| const tokenIn = (mail, path) => new RegExp(`${path}\\?token=([0-9a-f]{…
+       |                                                                                        ^
+     68| const login = (email) => request(app).post('/api/v1/auth/login').send(…
+     69|
+ ❯ tests/email-verification.test.js:144:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/email-verification.test.js > reset and invite mails > a password reset goes by mail and is never printed
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/email-verification.test.js:234:19
+    232|     const { email } = await createUserWithPassword((await seedOrg('P')…
+    233|     await request(app).post('/api/v1/auth/forgot-password').send({ ema…
+    234|     expect(inbox).toHaveLength(1)
+       |                   ^
+    235|     const token = tokenIn(inbox[0], '/reset-password')
+    236|     expect(token).toBeTruthy()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/email-verification.test.js > reset and invite mails > a reset by an unconfirmed account says the address is still unconfirmed and how to get a new link (audit R1-21)
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ tests/email-verification.test.js:247:24
+    245|     const token = tokenIn(inbox[1], '/reset-password')
+    246|     const res = await request(app).post('/api/v1/auth/reset-password')…
+    247|     expect(res.status).toBe(200)
+       |                        ^
+    248|     expect(res.body.data.emailVerified).toBe(false)
+    249|     expect(res.body.data.message).toMatch(/not confirmed/i)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/email-verification.test.js > reset and invite mails > a reset by a confirmed account says nothing about confirmation
+AssertionError: expected { emailVerified: false, …(1) } to deeply equal { emailVerified: true, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "emailVerified": true,
+-   "message": "Password changed. Sign in with your new password.",
++   "emailVerified": false,
++   "message": "Password changed. Your email address is not confirmed yet, so you cannot sign in until it is: sign in once, then ask for a new link.",
+  }
+
+ ❯ tests/email-verification.test.js:265:27
+    263|     const res = await request(app).post('/api/v1/auth/reset-password')…
+    264|     expect(res.status).toBe(200)
+    265|     expect(res.body.data).toEqual({ emailVerified: true, message: 'Pas…
+       |                           ^
+    266|   })
+    267|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed | 33 passed (34)
+      Tests  4 failed | 416 passed (420)
+   Start at  21:58:37
+   Duration  282.51s (tests 73%, setup 15%, import 12%, transform 1%)
+

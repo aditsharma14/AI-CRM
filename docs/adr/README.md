@@ -51,3 +51,4 @@ table below ([checker](../../scripts/ci/check-doc-links.mjs)). The system as a w
 | [0038](0038-a-save-carries-the-updatedat-it-was-based-on-and-a-stale-one-is-refused.md) | A save carries the `updatedAt` it was based on, and a stale one is refused (plan 80, D5) | Data |
 | [0039](0039-deal-amounts-are-stored-and-summed-as-whole-minor-units.md) | Deal amounts are stored and summed as whole minor units (plan 80, D2) | Data |
 | [0040](0040-a-removed-members-records-move-and-a-deleted-records-links-are-cleared.md) | A removed member's records move, and a deleted record's links are cleared (plan 80, D6-D11) | Data |
+| [0041](0041-a-password-change-or-reset-ends-every-older-session-and-link.md) | A password change or reset ends every older session and link (plan 80, D12-D15) | Security |

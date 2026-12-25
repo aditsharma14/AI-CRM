@@ -1,0 +1,28 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/frontend
+
+ ❯ src/features/settings/ProfileTab.password.test.jsx (2 tests | 1 failed) 5680ms
+   ❯ Profile → change password, after it worked (2)
+     × signs this device out and sends it to sign-in with the new-password notice 5014ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/settings/ProfileTab.password.test.jsx > Profile → change password, after it worked > signs this device out and sends it to sign-in with the new-password notice
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/features/settings/ProfileTab.password.test.jsx:50:3
+     48|
+     49| describe('Profile → change password, after it worked', () => {
+     50|   it('signs this device out and sends it to sign-in with the new-passw…
+       |   ^
+     51|     server.use(http.patch(`${API}/org/me/password`, () => ok(null)))
+     52|     renderProfile()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  21:44:59
+   Duration  9.95s (tests 64%, environment 20%, setup 9%, import 5%, transform 2%)
+

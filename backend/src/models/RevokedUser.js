@@ -9,9 +9,12 @@ const revokedUserSchema = new Schema(
   {
     userId: { type: Schema.Types.ObjectId, required: true, index: true },
     orgId: { type: Schema.Types.ObjectId, ref: 'Organization', required: true },
-    // Absent: the user was removed, every token of theirs is refused. Set: the role they have now, and a token that names
-    // another role is refused until they refresh (a demotion takes effect at once, audit N4-01).
+    // Neither `role` nor `minVersion`: the user was removed, every token of theirs is refused. `role`: the role they have now,
+    // and a token that names another role is refused until they refresh (a demotion takes effect at once, audit N4-01).
     role: { type: String },
+    // The `tokenVersion` they have now after a password change or reset: a token signed with a lower one is refused, a new
+    // sign-in carries the new one and works in the same second (plan 80 D12 to D14, ADR 0041).
+    minVersion: { type: Number },
     expiresAt: { type: Date, required: true },
   },
   { timestamps: { createdAt: true, updatedAt: false } },

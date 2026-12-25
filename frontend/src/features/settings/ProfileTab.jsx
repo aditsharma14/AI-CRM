@@ -3,6 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { useNavigate } from 'react-router-dom'
 
 import { api } from '../../api/client.js'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
@@ -15,9 +16,9 @@ import { PASSWORD_HINT } from '../../lib/password.js'
 import { passwordSchema, profileSchema } from '../../schemas/org.js'
 
 export default function ProfileTab() {
-  const { user, updateLocalUser } = useSession()
+  const { user, updateLocalUser, logout } = useSession()
+  const navigate = useNavigate()
   const [savedName, setSavedName] = useState(false)
-  const [savedPassword, setSavedPassword] = useState(false)
 
   const profileForm = useForm({ resolver: zodResolver(profileSchema), defaultValues: { name: user?.name ?? '' } })
   const updateProfile = useMutation({
@@ -32,10 +33,11 @@ export default function ProfileTab() {
   const passwordForm = useForm({ resolver: zodResolver(passwordSchema) })
   const changePassword = useMutation({
     mutationFn: (values) => api.patch('/org/me/password', values),
-    onMutate: () => setSavedPassword(false),
-    onSuccess: () => {
+    // The server refuses every token signed before the change, this device's included: say so and sign in again.
+    onSuccess: async () => {
       passwordForm.reset()
-      setSavedPassword(true)
+      await logout()
+      navigate('/login', { replace: true, state: { notice: 'Password changed. Sign in with your new password.' } })
     },
   })
 
@@ -92,9 +94,6 @@ export default function ProfileTab() {
           <Button type="submit" disabled={changePassword.isPending}>
             Change password
           </Button>
-          {savedPassword && (
-            <span className="text-sm text-success">Password changed. You'll stay signed in on this device.</span>
-          )}
         </div>
       </form>
     </div>
