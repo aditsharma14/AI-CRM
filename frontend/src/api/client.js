@@ -69,30 +69,82 @@ export async function createRecord(resource, payload) {
   return res.data.data
 }
 
-/** @type {Promise<string> | null} */
+/**
+ * How long a refresh waits before trying again after a failure that says nothing about the session (the server busy, down or
+ * unreachable). Tests shorten it.
+ */
+export const refreshTuning = { delaysMs: [1000, 2000, 4000, 8000], maxRetryAfterMs: 10_000 }
+
+// SessionContext registers this once: it shows "Reconnecting" while a refresh is being retried.
+let onReconnecting = (/** @type {boolean} */ _on) => {}
+/** @param {(on: boolean) => void} fn */
+export const setOnReconnecting = (fn) => {
+  onReconnecting = fn
+}
+
+/**
+ * A failure that says nothing about the session: no answer at all, 429, or the server failing. Only a 401 ends a session.
+ * @param {unknown} error
+ * @returns {boolean}
+ */
+export function isTransient(error) {
+  const status = /** @type {import('axios').AxiosError} */ (error).response?.status
+  return status === undefined || status === 429 || status >= 500
+}
+
+/** @type {Promise<{ accessToken: string, user: any }> | null} */
 let refreshPromise = null
 
 /**
- * Trades the refresh cookie for a new access token. Callers in flight share one call. A failure clears the session
- * and runs the logout hook once, the same for axios and for fetch (the chat stream).
+ * One POST /auth/refresh, retried while the failure is transient (a 429 waits its Retry-After). A 401 or any other plain
+ * answer is final and thrown; so is the last transient error after the retries are used up. Callers in flight share it.
+ * @returns {Promise<{ accessToken: string, user: any }>}
+ */
+export function refreshSession() {
+  refreshPromise ??= (async () => {
+    try {
+      for (let attempt = 0; ; attempt++) {
+        try {
+          const { data } = await api.post('/auth/refresh')
+          return data.data
+        } catch (error) {
+          if (!isTransient(error) || attempt >= refreshTuning.delaysMs.length) throw error
+          onReconnecting(true)
+          const retryAfter = Number(
+            /** @type {import('axios').AxiosError} */ (error).response?.headers?.['retry-after'],
+          )
+          const wait = Number.isFinite(retryAfter)
+            ? Math.min(retryAfter * 1000, refreshTuning.maxRetryAfterMs)
+            : refreshTuning.delaysMs[attempt]
+          await new Promise((resolve) => setTimeout(resolve, wait))
+        }
+      }
+    } finally {
+      onReconnecting(false)
+      refreshPromise = null
+    }
+  })()
+  return refreshPromise
+}
+
+/**
+ * Trades the refresh cookie for a new access token. Callers in flight share one call. Only a 401 clears the session and
+ * runs the logout hook (once, the same for axios and for fetch, the chat stream); a busy, unreachable or failing server
+ * leaves the session as it is and the error goes to the caller.
  * @returns {Promise<string>} The new access token.
  */
-export function refreshAccessToken() {
-  refreshPromise ??= api
-    .post('/auth/refresh')
-    .then(({ data }) => {
-      setAccessToken(data.data.accessToken)
-      return data.data.accessToken
-    })
-    .catch((error) => {
+export async function refreshAccessToken() {
+  try {
+    const session = await refreshSession()
+    setAccessToken(session.accessToken)
+    return session.accessToken
+  } catch (error) {
+    if (/** @type {import('axios').AxiosError} */ (error).response?.status === 401) {
       setAccessToken(null)
       onUnauthorized()
-      throw error
-    })
-    .finally(() => {
-      refreshPromise = null
-    })
-  return refreshPromise
+    }
+    throw error
+  }
 }
 
 api.interceptors.response.use(

@@ -1466,3 +1466,15 @@ root in the base compose file.
 
 **Next:** push, read CI; stage 4 (forms, D16 to D20).
 
+---
+
+## 2026-12-26 · Plan 80, review of stage 3
+
+**Changed:** a session is only started while the `tokenVersion` that was read is still current (sign-in, refresh, the grace-window sibling; 401 and nothing issued otherwise); a successful reset clears that account's own login counters and nobody else's ([ADR 0042](docs/adr/0042-a-successful-reset-clears-that-accounts-login-counters-and-nobody-elses.md)); the front end ends a session only on a 401 and otherwise shows "Reconnecting" and asks again; an overlap test for the agent's confirm.
+
+**Verified:** each had a test that failed first (6 of 8, 2 of 4, 10 of 10). Backend 4 shards exit 0, frontend 1121, e2e 56 (a reconnect spec in a real browser).
+
+**Limits:** the random 40-round session race passed before the fix too (the window is too narrow); the agent-overlap rows also pass with the note lock off, because the delete conflicts with the confirm through another write.
+
+**Next:** stage 4 (D16 to D20).
+

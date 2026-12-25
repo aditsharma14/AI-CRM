@@ -8,6 +8,7 @@ import { env } from '../config/index.js'
 import Organization from '../models/Organization.js'
 import User from '../models/User.js'
 import { ttlToMs } from '../utils/duration.js'
+import { unauthorized } from '../utils/http.js'
 import { hashToken } from '../utils/tokens.js'
 
 /** @typedef {InstanceType<typeof User>} UserDoc A hydrated User, including comparePassword(). */
@@ -103,7 +104,16 @@ export async function issueSession(user, { session, familyId } = {}) {
     familyId: familyId ?? newFamilyId(),
     expiresAt: new Date(now.getTime() + ttlToMs(env.refreshTokenTtl)),
   }
-  await User.updateOne({ _id: user._id }, { $push: { refreshTokens: entry } }, { session })
+  // Only while the password generation that was read is still current: a change or reset that committed since cleared every
+  // refresh token and raised `tokenVersion`, and a token pushed now would be refreshed into the new version (ADR 0041).
+  // A user from before versions has none, which is 0 (`$in: [0, null]` also matches a missing field).
+  const version = user.tokenVersion ?? 0
+  const pushed = await User.updateOne(
+    { _id: user._id, tokenVersion: version === 0 ? { $in: [0, null] } : version },
+    { $push: { refreshTokens: entry } },
+    { session },
+  )
+  if (pushed.matchedCount !== 1) throw unauthorized('Invalid or expired session. Sign in again.')
   // Sign while orgId is still a raw ObjectId — populating first would make
   // `.toString()` below serialize the whole populated document instead.
   // One small read, only while DEMO_MODE is on: is this a demo organisation? The claim then follows the user into every

@@ -114,3 +114,19 @@ export async function recordLoginSuccess(subject) {
     LoginAttempt.updateOne({ key: ip.key, count: { $gt: 0 } }, { $inc: { count: -1 } }),
   ])
 }
+
+/**
+ * A successful password reset (proof of the mailbox): the guesses made against the old password are worth nothing against
+ * the new one, so this account's own counters go: the account-wide one and every (account, IP) one. An IP's counter stays,
+ * and so does every other account's, so nobody else gets another guess (ADR 0042).
+ * @param {string} email
+ * @returns {Promise<void>}
+ */
+export async function clearAccountThrottle(email) {
+  const hash = accountHash(email)
+  await Promise.all([
+    LoginAttempt.deleteOne({ key: `account:${hash}` }),
+    // `hash` is hex, so it needs no escaping in a pattern; the key index serves the anchored prefix.
+    LoginAttempt.deleteMany({ key: { $regex: `^account-ip:${hash}:` } }),
+  ])
+}

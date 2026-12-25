@@ -7,6 +7,7 @@ import User, { hashPassword } from '../models/User.js'
 import { badRequest, conflict, notFound } from '../utils/http.js'
 import { hashToken } from '../utils/tokens.js'
 import { logAdmin } from './activityLogService.js'
+import { clearAccountThrottle } from './loginThrottleService.js'
 import { noteRevoked, revoke } from './revocationService.js'
 
 /**
@@ -83,5 +84,7 @@ export async function resetWithToken(token, password) {
     'password_reset',
   )
   if (!user) throw badRequest('This reset link is invalid or has expired.', 'INVALID_RESET_TOKEN')
+  // Proof of the mailbox: this person must be able to sign in with the new password (ADR 0042).
+  await clearAccountThrottle(user.email)
   return user
 }

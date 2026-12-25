@@ -1,0 +1,67 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/frontend
+
+ ❯ src/api/refresh-failures.test.jsx (10 tests | 10 failed) 12ms
+   ❯ at start-up (5)
+     × a 401 is a guest, at once, with no banner 2ms
+     × 503: the session is kept, "Reconnecting" shows, and the next answer signs in 0ms
+     × 429 with Retry-After: the session is kept, "Reconnecting" shows, and the next answer signs in 0ms
+     × no answer at all (offline): the session is kept, "Reconnecting" shows, and the next answer signs in 0ms
+     × shows "Reconnecting" while it retries, and not after 0ms
+   ❯ mid-session, when a request gets 401 (5)
+     × a refresh that gets 503 is retried, the session is kept, and the request then succeeds 0ms
+     × a refresh that gets 429 is retried, the session is kept, and the request then succeeds 0ms
+     × a refresh that gets offline is retried, the session is kept, and the request then succeeds 0ms
+     × a refresh that keeps failing for good ends the request, not the session 0ms
+     × a 401 from the refresh ends the session 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/refresh-failures.test.jsx > at start-up > a 401 is a guest, at once, with no banner
+ FAIL  src/api/refresh-failures.test.jsx > at start-up > 503: the session is kept, "Reconnecting" shows, and the next answer signs in
+ FAIL  src/api/refresh-failures.test.jsx > at start-up > 429 with Retry-After: the session is kept, "Reconnecting" shows, and the next answer signs in
+ FAIL  src/api/refresh-failures.test.jsx > at start-up > no answer at all (offline): the session is kept, "Reconnecting" shows, and the next answer signs in
+ FAIL  src/api/refresh-failures.test.jsx > at start-up > shows "Reconnecting" while it retries, and not after
+ FAIL  src/api/refresh-failures.test.jsx > mid-session, when a request gets 401 > a refresh that gets 503 is retried, the session is kept, and the request then succeeds
+ FAIL  src/api/refresh-failures.test.jsx > mid-session, when a request gets 401 > a refresh that gets 429 is retried, the session is kept, and the request then succeeds
+ FAIL  src/api/refresh-failures.test.jsx > mid-session, when a request gets 401 > a refresh that gets offline is retried, the session is kept, and the request then succeeds
+ FAIL  src/api/refresh-failures.test.jsx > mid-session, when a request gets 401 > a refresh that keeps failing for good ends the request, not the session
+ FAIL  src/api/refresh-failures.test.jsx > mid-session, when a request gets 401 > a 401 from the refresh ends the session
+TypeError: Cannot set properties of undefined (setting 'delaysMs')
+ ❯ src/api/refresh-failures.test.jsx:15:17
+     13| const tuning = { ...refreshTuning }
+     14| beforeEach(() => {
+     15|   refreshTuning.delaysMs = [5, 5, 5, 5]
+       |                 ^
+     16|   setAccessToken(null)
+     17| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/api/refresh-failures.test.jsx > at start-up > a 401 is a guest, at once, with no banner
+ FAIL  src/api/refresh-failures.test.jsx > at start-up > 503: the session is kept, "Reconnecting" shows, and the next answer signs in
+ FAIL  src/api/refresh-failures.test.jsx > at start-up > 429 with Retry-After: the session is kept, "Reconnecting" shows, and the next answer signs in
+ FAIL  src/api/refresh-failures.test.jsx > at start-up > no answer at all (offline): the session is kept, "Reconnecting" shows, and the next answer signs in
+ FAIL  src/api/refresh-failures.test.jsx > at start-up > shows "Reconnecting" while it retries, and not after
+ FAIL  src/api/refresh-failures.test.jsx > mid-session, when a request gets 401 > a refresh that gets 503 is retried, the session is kept, and the request then succeeds
+ FAIL  src/api/refresh-failures.test.jsx > mid-session, when a request gets 401 > a refresh that gets 429 is retried, the session is kept, and the request then succeeds
+ FAIL  src/api/refresh-failures.test.jsx > mid-session, when a request gets 401 > a refresh that gets offline is retried, the session is kept, and the request then succeeds
+ FAIL  src/api/refresh-failures.test.jsx > mid-session, when a request gets 401 > a refresh that keeps failing for good ends the request, not the session
+ FAIL  src/api/refresh-failures.test.jsx > mid-session, when a request gets 401 > a 401 from the refresh ends the session
+TypeError: Cannot convert undefined or null to object
+ ❯ src/api/refresh-failures.test.jsx:19:10
+     17| })
+     18| afterEach(() => {
+     19|   Object.assign(refreshTuning, tuning)
+       |          ^
+     20|   setOnUnauthorized(() => {})
+     21| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  10 failed (10)
+   Start at  23:35:45
+   Duration  2.92s (environment 63%, setup 31%, transform 4%, import 1%, tests 1%)
+

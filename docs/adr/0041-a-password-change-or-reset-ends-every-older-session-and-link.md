@@ -19,6 +19,12 @@ the same second as the change, since a JWT's `iat` has one-second resolution.
   refresh tokens, no reset token, a `RevokedUser` row with `minVersion`, and the audit entry (`password_change`, or `password_reset`),
   which holds no password, hash or token. A change is matched on the hash it checked, so of two at once exactly one wins and the other
   gets 409 `CONFLICT`. A reset link is spent by the same update, as before (audit R1-08).
+- **A session is only started while the version that was read is still current.** `issueSession` pushes the refresh token with a
+  filter on that `tokenVersion` (a missing field is 0) and checks `matchedCount`; on a miss the answer is 401 and nothing is
+  issued (`backend/src/services/authSession.js::issueSession`). Without it a sign-in or a refresh that read the user before a change
+  and pushed after it left a token behind the cleared list, and the next refresh signed the new version (reproduced: 20 of 34 sign-ins,
+  22 of 60 refreshes). This covers the sign-in, the refresh and the grace-window sibling, against a change and a reset. Two tabs
+  refreshing together still both get a session.
 - **One merged standing per user** in the revocation cache: a removal is final, the newest role wins, the highest `minVersion` wins.
   So a demotion and a password change, in either order, and a removal after both, each hold. The process that handled the change
   refuses the old tokens at once; another replica within 5 seconds (ADR 0036).
@@ -36,6 +42,7 @@ the same second as the change, since a JWT's `iat` has one-second resolution.
 
 ## Consequences
 
+- The random 40-round version of the session race passed before the fix as well: the window is too narrow to hit by chance, so the held cases are the proof.
 - A replica other than the one that handled the change keeps the old token for up to 5 seconds (listed in [known-issues](../known-issues.md)).
 - Every device is signed out by a change; there is no "keep this one".
 - A reset request costs at least 60 ms; a mail transport slower than that keeps going after the answer and no longer shows in it.
@@ -47,4 +54,5 @@ the same second as the change, since a JWT's `iat` has one-second resolution.
 - `backend/tests/credential-version.test.js::"kills a reset link asked for before the change"`
 - `backend/tests/credential-version.test.js::"two changes at once: one wins, the other is refused"`
 - `backend/tests/credential-version.test.js::"a demotion and then a password change: the old token is refused, a new sign-in carries the new role"`
+- `backend/tests/session-race.test.js::"a sign-in with the old password ends in 401 and leaves no refresh token"` (and the refresh and sibling cases beside it; [before: 6 of 8 failed](../evidence/plan80/session-race-before.txt))
 - `backend/tests/forgot-password-timing.test.js::"a known and an unknown address take the same time, within 10% at the median"`

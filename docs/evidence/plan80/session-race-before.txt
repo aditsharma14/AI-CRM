@@ -1,0 +1,81 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+ ❯ tests/session-race.test.js (8 tests | 6 failed) 16038ms
+   ❯ a request that overlaps a password change (3)
+     × a sign-in with the old password ends in 401 and leaves no refresh token 1196ms
+     × a refresh ends in 401 and leaves no refresh token 299ms
+     × a second tab refreshing inside the grace window (the sibling) ends in 401 and leaves no refresh token 284ms
+   ❯ a request that overlaps a password reset (3)
+     × a sign-in with the old password ends in 401 and leaves no refresh token 274ms
+     × a refresh ends in 401 and leaves no refresh token 227ms
+     × a second tab refreshing inside the grace window (the sibling) ends in 401 and leaves no refresh token 246ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/session-race.test.js > a request that overlaps a password change > a sign-in with the old password ends in 401 and leaves no refresh token
+ FAIL  tests/session-race.test.js > a request that overlaps a password reset > a sign-in with the old password ends in 401 and leaves no refresh token
+AssertionError: expected 200 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 200
+
+ ❯ tests/session-race.test.js:78:27
+     76|     )
+     77|     expect(changed.status).toBe(200)
+     78|     expect(answer.status).toBe(401)
+       |                           ^
+     79|     expect(refreshCookieFrom(answer)).toBeFalsy()
+     80|     expect(await stored(u.user._id)).toBe(0)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/session-race.test.js > a request that overlaps a password change > a refresh ends in 401 and leaves no refresh token
+ FAIL  tests/session-race.test.js > a request that overlaps a password reset > a refresh ends in 401 and leaves no refresh token
+AssertionError: expected 200 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 200
+
+ ❯ tests/session-race.test.js:91:27
+     89|     )
+     90|     expect(changed.status).toBe(200)
+     91|     expect(answer.status).toBe(401)
+       |                           ^
+     92|     expect(await stored(u.user._id)).toBe(0)
+     93|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/session-race.test.js > a request that overlaps a password change > a second tab refreshing inside the grace window (the sibling) ends in 401 and leaves no refresh token
+ FAIL  tests/session-race.test.js > a request that overlaps a password reset > a second tab refreshing inside the grace window (the sibling) ends in 401 and leaves no refresh token
+AssertionError: expected 200 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 200
+
+ ❯ tests/session-race.test.js:104:27
+    102|     )
+    103|     expect(changed.status).toBe(200)
+    104|     expect(answer.status).toBe(401)
+       |                           ^
+    105|     expect(await stored(u.user._id)).toBe(0)
+    106|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 2 passed (8)
+   Start at  23:29:22
+   Duration  19.17s (tests 85%, import 7%, setup 5%, transform 3%)
+

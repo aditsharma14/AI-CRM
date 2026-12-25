@@ -1,0 +1,54 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+ ❯ tests/login-throttle-reset.test.js (4 tests | 2 failed) 7754ms
+   ❯ after a successful reset (4)
+     × 5 wrong passwords, then the reset, then the new password signs in (it was a 429) 1067ms
+     × with the account-wide limit reached from many addresses, the person still signs in, from any address 1756ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/login-throttle-reset.test.js > after a successful reset > 5 wrong passwords, then the reset, then the new password signs in (it was a 429)
+AssertionError: expected 429 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 429
+
+ ❯ tests/login-throttle-reset.test.js:40:72
+     38|     expect(await statusFrom('9.9.9.9', address, 'wrong-one')).toBe(429)
+     39|     expect((await reset(user, 'the-new-password-1')).status).toBe(200)
+     40|     expect(await statusFrom('9.9.9.9', address, 'the-new-password-1'))…
+       |                                                                        ^
+     41|   })
+     42|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/login-throttle-reset.test.js > after a successful reset > with the account-wide limit reached from many addresses, the person still signs in, from any address
+AssertionError: expected 429 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 429
+
+ ❯ tests/login-throttle-reset.test.js:48:73
+     46|     expect(await statusFrom('10.0.1.1', address, 'wrong-one')).toBe(42…
+     47|     expect((await reset(user, 'the-new-password-1')).status).toBe(200)
+     48|     expect(await statusFrom('10.0.1.1', address, 'the-new-password-1')…
+       |                                                                         ^
+     49|     expect(await statusFrom('10.0.1.2', address, 'the-new-password-1')…
+     50|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  23:31:10
+   Duration  10.59s (tests 75%, import 11%, setup 8%, transform 6%)
+

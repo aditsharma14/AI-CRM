@@ -72,7 +72,7 @@ or the removal to completion pressure, then lets the save go on, so the order is
 What this proves, and what it does not: the `"a lead is created"` row passes with the lock removed too (the save is refused with 400 either way, from a conflict on another row it writes), so only the random rounds guard that one. the deterministic rows prove the order *save held, delete second*. The other order (the delete
 commits first) is the sequential case the earlier tests cover. The 45 random rounds mix three saves with the company delete, the contact
 delete and the removal at once; they found nothing, which is evidence and not a proof for other interleavings. An agent's confirmed write
-goes through the same services (`create_note`, `create_activity`, `move_deal_stage`), so it takes the same locks; it has no test of its own here.
+goes through the same services (`create_note`, `create_activity`, `move_deal_stage`), so it takes the same locks, and `backend/tests/agent-overlap.test.js` holds a confirm against a delete of its record and against the removal of its confirmer: no orphan, no removed owner. Those rows also pass with the note's own lock switched off (the delete conflicts with the confirm through another write), so they prove the outcome, and the lock itself is proven by `overlap.test.js`.
 
 The locks serialise writes on one user row and one company row. Measured (`backend/tests/lock-cost.test.js`,
 [evidence](../evidence/plan80/lock-cost-after.txt)): 20 parallel lead creates by one owner went from p95 413 ms to 1,017 ms, by one member from
