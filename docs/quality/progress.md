@@ -4,9 +4,15 @@
 
 | Item | Status | Commit | Run ids | Next |
 |---|---|---|---|---|
-| D1 deal value bound | done | 8e86be2 | local only | |
-| D3, D4 agent confirm in one transaction | done | f9e6b61 | local only | |
-| D5 stale save (API b47e28d; screens, ADR 0038) | in progress | b47e28d | full backend run in progress | commit screens, then D2 |
+| D1 deal value bound (0 to 10 billion, 2 decimals, decided on the number itself) | done | 8e86be2, d883eef | backend shards 1-4 exit 0 ([evidence](../evidence/plan80/backend-shards-exit.txt)) | |
+| D3, D4 agent confirm in one transaction | done | f9e6b61 | same | |
+| D5 stale save: API, screens with labels, ADR 0038 | done | b47e28d, 3146762 | same | browser test with two sessions (stage 1 end) |
+| member-power-race, webhook actions re-check the sender | done | 13657b3 | same | |
+| Full backend run, 4 shards | clean: 123 of 123 files, 2001 tests, 2 skipped | | [exit codes and file list](../evidence/plan80/backend-shards-exit.txt) | |
+| Frontend full run | clean on the second run: 82 files, 1106 tests | | [output](../evidence/plan80/frontend-full-2.txt) | the first run had 2 timeouts in `demo-app.test.jsx` (7.0 s and 5.2 s against 5 s); passed alone and on rerun; cause not found, stage 7 |
+| D2 money as whole minor units | not started | | | after CI is green on the push |
+
+**Cause of the 10 s MongoDB start failures:** each test file starts its own in-memory MongoDB, about 0.9 s alone; `fileParallelism` is off. The failures came from overlapping vitest runs started by me (about 25 vitest processes at once). Nothing was raised. The original assertion text of the two `member-power-race` failures is lost (I overwrote the output file); on rerun the file passes.
 
 ## Earlier plan
 

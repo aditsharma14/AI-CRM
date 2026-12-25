@@ -1,0 +1,122 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+ ✓ tests/login-throttle.test.js (22 tests) 29886ms
+   ✓ per (account, IP): 5 failures in 15 minutes (8)
+     ✓ the sixth wrong attempt is a 429 LOGIN_RATE_LIMITED with Retry-After; the first five are 401 803ms
+     ✓ refuses even the right password while blocked, and sets no session 555ms
+     ✓ another account from the same IP is unaffected 671ms
+     ✓ Retry-After is the longest wait among the counters that are over their limit 470ms
+     ✓ a success clears this (account, IP) counter: four failures, a success, four more are still 401s 748ms
+     ✓ counts an unknown email like a known one, and answers it the same way 345ms
+     ✓ starts a fresh window once the old one has ended 611ms
+   ✓ per account across all IPs: 20 failures in 15 minutes (2)
+     ✓ blocks the account from a fresh IP once twenty failures have come from anywhere 1503ms
+     ✓ a success does not clear it: it counts the failures that came before and after 1539ms
+   ✓ per IP across all accounts: 50 failures in 15 minutes (1)
+     ✓ blocks the IP for every account, and only that IP 3775ms
+   ✓ successes are not failures (1)
+     ✓ 3 successes between 49 failures and the 50th leave the IP at 50: the 50th is a 401, the 51st a 429 3857ms
+   ✓ IPv6 visitors are counted by /64 (audit R1-12) (4)
+     ✓ 50 failures spread over one /64 and many accounts block the whole /64, as 50 from one IPv4 address would 3485ms
+     ✓ another /64 is not blocked by it 3631ms
+     ✓ the per (account, IP) counter follows the /64 too: six wrong tries from six addresses of one /64 are blocked 436ms
+     ✓ IPv4 is unchanged: 50 failures from one address block it, another address is free 3791ms
+ ✓ tests/ai-jobs.test.js (26 tests | 1 skipped) 14396ms
+   ✓ the claim (3)
+     ✓ two workers racing for one job: exactly one claims it (50 runs) 930ms
+   ✓ a crashed worker (3)
+     ✓ killed after its claim: another worker reclaims the job after lockedUntil, and attempts becomes 2 3588ms
+     ✓ a heartbeat keeps a long job: a 2.5 s call on a 1 s lease is never reclaimed 2577ms
+     ✓ a lost lease (another worker holds the job) aborts the AI call and writes nothing 434ms
+   ✓ the worker loop (3)
+     ✓ beats on every tick, idle ones included, and keeps beating while a long job runs (the container healthcheck) 699ms
+   ✓ graceful shutdown (2)
+     ✓ stop() finishes the current job and claims no new one 921ms
+   ✓ bundle hygiene (2)
+     ✓ a job whose lead is deleted while it runs writes no brief 560ms
+ ✓ tests/password-rule.test.js (60 tests) 11084ms
+   ✓ the byte arithmetic the cases rely on (1)
+     ✓ measures what the case names say 871ms
+   ✓ every schema that sets a password uses the shared rule (4)
+     ✓ change password 412ms
+   ✓ POST /auth/register-org (13)
+     ✓ 7 characters 373ms
+     ✓ 8 characters 521ms
+     ✓ spaces around a real password (kept, not trimmed) 342ms
+   ✓ PATCH /org/me/password (13)
+     ✓ spaces around a real password (kept, not trimmed) 352ms
+     ✓ 72 ASCII bytes 346ms
+ ✓ tests/chaos/worker-kill.test.js (1 test) 11929ms
+   ✓ a worker killed while it holds a lease (1)
+     ✓ SIGKILL mid-lease: a second worker finishes the job, once, and nobody runs it a third time 8497ms
+ ✓ tests/csv-import-export.test.js (30 tests) 7884ms
+   ✓ upload (5)
+     ✓ reads the header, counts rows, strips a BOM, and suggests a mapping from header names 1494ms
+     ✓ refuses text that is not UTF-8, and a declared charset that is not 308ms
+   ✓ apply (8)
+     ✓ runs in batches, each one a transaction: a failure keeps earlier batches, and a rerun finishes the rest 1485ms
+ ✓ tests/trust-proxy.test.js (14 tests) 6093ms
+   ✓ TRUST_PROXY=1 (compose, behind nginx) (4)
+     ✓ Express trusts exactly 1 hop 1305ms
+   ✓ TRUST_PROXY=2 (Caddy -> nginx -> api) (5)
+     ✓ the login throttle counts per visitor too: one visitor locked out leaves another able to try 543ms
+ ✓ tests/shared-state.test.js (3 tests) 4665ms
+   ✓ two API instances, one database (3)
+     ✓ share the single-flight: 8 concurrent requests for one brief, split across A and B, are one job and one AI call 600ms
+     ✓ share the org limit: 20 calls split across A and B, the 21st is 429 on either 582ms
+     ✓ share the per-lead refresh limit 614ms
+ ✓ tests/login-hashing.test.js (5 tests) 4695ms
+   ✓ the event loop during a burst of logins (1)
+     ✓ stays responsive: 20 simultaneous logins never hold it for more than 250 ms 2233ms
+ ✓ tests/agent.test.js (33 tests) 6411ms
+ ✓ tests/api-contract.test.js (80 tests) 10885ms
+ ✓ tests/auth-recovery-details.test.js (16 tests) 4585ms
+   ✓ accept-invite (6)
+     ✓ an invite that is still good a moment before it expires works, and the account is confirmed with the invited role 344ms
+ ✓ tests/idempotency.test.js (33 tests) 4163ms
+ ✓ tests/org-invites.test.js (10 tests) 2691ms
+ ✓ tests/org-currency.test.js (19 tests) 2588ms
+   ✓ Organization.currency (14)
+     ✓ defaults to USD, also for an org stored before the field existed 477ms
+ ✓ tests/stage-removal.test.js (7 tests) 3038ms
+   ✓ removing a stage that holds deals (4)
+     ✓ is refused with 409 STAGE_IN_USE naming the stage and the count; the pipeline is unchanged 636ms
+     ✓ is allowed once the stage is empty, and relabelling or reordering a stage with deals is always allowed 427ms
+(node:49300) Warning: The 'import-in-the-middle' hook has already been initialized
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/telemetry-job-trace.test.js (3 tests) 2089ms
+ ✓ tests/cursor-pagination.test.js (24 tests) 6215ms
+   ✓ cursor pagination: every row exactly once, in order (9)
+     ✓ lead list, default sort: same rows and order as one big query, across ties on createdAt 548ms
+     ✓ no duplicates or gaps when leads are inserted between pages 500ms
+ ✓ tests/list-filters.test.js (55 tests) 2771ms
+ ✓ tests/deals-board.test.js (10 tests) 3314ms
+ ✓ tests/email-disabled.test.js (13 tests) 4027ms
+   ✓ EMAIL_ENABLED (6)
+     ✓ defaults to false 460ms
+   ✓ invites while email is off (3)
+     ✓ no other read in the org ever contains the token: not for another admin, a member, or the inviter 464ms
+ ✓ tests/production-settings.test.js (14 tests) 3536ms
+   ✓ refresh cookie attributes (2)
+     ✓ production: HttpOnly, Secure, SameSite=Strict, scoped to /api/v1/auth, no Domain (host-only) 1354ms
+ ✓ tests/observability-config.test.js (15 tests) 989ms
+ ✓ tests/demo-reset.test.js (6 tests) 3459ms
+ ✓ tests/length-caps.test.js (14 tests) 1869ms
+ ✓ tests/backfill-orphan-dependents.test.js (1 test) 2778ms
+   ✓ backfillOrphanDependents (1)
+     ✓ a dry run reports and changes nothing; --apply removes only the orphans, then a second run finds none 306ms
+ ✓ tests/backfill-orphan-deals.test.js (4 tests) 2066ms
+ ✓ tests/activity-log.unit.test.js (12 tests) 792ms
+ ✓ tests/membership.unit.test.js (9 tests) 2000ms
+ ✓ tests/properties/list-query.property.test.js (5 tests) 1780ms
+ ✓ tests/ssrf-host.test.js (19 tests) 834ms
+ ✓ tests/ownership.unit.test.js (19 tests) 853ms
+
+ Test Files  31 passed (31)
+      Tests  581 passed | 1 skipped (582)
+   Start at  17:31:58
+   Duration  268.14s (tests 64%, setup 20%, import 15%, transform 1%)
+
+JSON report written to C:/MyCode/AI-CRM/docs/evidence/plan80/backend-shard-3.json
+exit code: 0

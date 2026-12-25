@@ -1,0 +1,49 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/frontend
+
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+ ❯ src/demo/demo-app.test.jsx (5 tests | 2 failed) 17210ms
+   ❯ the demo, through the real app (5)
+     × banner, sign-in buttons, and the Dashboard in the org currency 7047ms
+     × the manager moves a deal to Closed Won from the Pipeline 5197ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/demo/demo-app.test.jsx > the demo, through the real app > banner, sign-in buttons, and the Dashboard in the org currency
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/demo/demo-app.test.jsx:55:3
+     53|
+     54| describe('the demo, through the real app', () => {
+     55|   it('banner, sign-in buttons, and the Dashboard in the org currency',…
+       |   ^
+     56|     const user = renderDemo()
+     57|     expect(screen.getByRole('note', { name: 'Demo mode' })).toHaveText…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/demo/demo-app.test.jsx > the demo, through the real app > the manager moves a deal to Closed Won from the Pipeline
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/demo/demo-app.test.jsx:64:3
+     62|   })
+     63|
+     64|   it('the manager moves a deal to Closed Won from the Pipeline', async…
+       |   ^
+     65|     const user = renderDemo()
+     66|     await signInAs(user, 'Try as Sales Manager')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 81 passed (82)
+      Tests  2 failed | 1104 passed (1106)
+   Start at  17:43:48
+   Duration  96.02s (environment 41%, tests 29%, setup 20%, import 10%, transform 1%)
+
+Environment  jsdom was created 82 times · 527.97s total, 41% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+exit code: 1

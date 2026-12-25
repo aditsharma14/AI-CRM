@@ -1,0 +1,245 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+ ✓ tests/chaos/stepdown.test.js (2 tests) 23910ms
+   ✓ the primary steps down during writes (2)
+     ✓ every answer is a success or a clean error envelope, and lead, audit entry and outbox event stay in step 6402ms
+     ✓ a retry with the same Idempotency-Key after a failed answer leaves exactly one lead per key 6364ms
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.0.1798200423765@race.test: /invite/4458d3dbd7e7fca77779f46653756cb394ea8c5f2828b6a3594197028e079187
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.3.1798200424549@race.test: /invite/38b6128abd046ed496c9c57ed75745b59515906d3a48228e290df1cf002bec23
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.7.1798200425368@race.test: /invite/15451873c69eec64c2225f6378479d808b5e22fef0ea6e85cb55ed10412068d3
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.11.1798200426031@race.test: /invite/a63c33feaa45e4936713d34e57d9011c37d7f563dee5628c3b2ce2f63c60bbb1
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.16.1798200426725@race.test: /invite/6fb85272dbedcd9b15c081c68e46b2833d51afb4b0baee0e551d5da2262b5488
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.21.1798200427517@race.test: /invite/c8297ce819357c0a3b113c0e5fd250915db74b63dd3ffffc1f29a418d21af4ca
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.28.1798200428609@race.test: /invite/d7a3584352d9a89ffe38c4dae90d629440b573716f52520f6ae7c87b0a40ee92
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.30.1798200429260@race.test: /invite/7318a0dc1ad67af024a7cec095c5d5671556ea12921992c31b427b378bc438d1
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.31.1798200429580@race.test: /invite/17261c0c0231724a7a5d1ba8a310ea9cbf540e46ed8acff1bea1d1df2c0aece1
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.37.1798200430625@race.test: /invite/0c7247d1374b088e3d904631a528ba40b6b92227af86dc293ebd782fb2d2c760
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.41.1798200431327@race.test: /invite/06f7869bddaf2fc914d16c3ff85a1f5b14c6b1358b1d2bb363a2451a43e9c619
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.44.1798200432018@race.test: /invite/f161733fdd34b8f38cbcf2ed957a555f0d0f25a1a0ce8f2b65d973ce5b95a64d
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.46.1798200432538@race.test: /invite/4eba937e0574b06f9816bf2731cc780d4096a90fd171bce062a402b9387e5c47
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.47.1798200432858@race.test: /invite/8346b7e6b6ab8e82bdd7986e4862bd8a4879714ef435dba6dec548c361c40c1e
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.4.1798200433894@race.test: /invite/392e29b7d131d0a3403f1e44d5355498789290e818883033f344fbc834925079
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.6.1798200434421@race.test: /invite/a4e48d01e41f4d2afb4bf5dc3f4cd9972263714e65cdb45669270d3a1310860a
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.7.1798200434842@race.test: /invite/2767906cffbe8acfec0dade7b11e4fef945385557f3f05f0f9b31b298c4881c1
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.14.1798200436982@race.test: /invite/9b0660891533e9bdc58f1ea36c953ff3d0662deb0807865ece92e26bbaafa2c5
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.26.1798200439547@race.test: /invite/093970094c3fef5e326be6b921dfe819af9beba04b7c38ebf14f97dca586db82
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.29.1798200439946@race.test: /invite/545541b71c16a80fae77e1783bae53f6f58249851a62cba504d4cc85dc0568fa
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.32.1798200440354@race.test: /invite/b870cd3977f1edbd6836a91041ea3405402a06d22a1212abd2d912f4986a0715
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.36.1798200440971@race.test: /invite/8bd79841235322c91a72970e6be3c314a5ae5d193d5219f117193c1f3357058a
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.37.1798200441133@race.test: /invite/71d48da36cd24bfd2dbd97568f7f47e007d33f014d4cc4f3ab9f357962890665
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.41.1798200441535@race.test: /invite/0f0dbf9bac1f6fb6328767f6f9fa03a4b804424467c9ac6fd1161efdce778028
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.43.1798200441814@race.test: /invite/cdec0e3a16c112593066579cf9ab6155657d739932ad3c1efe0a482fc37b2672
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.47.1798200442462@race.test: /invite/80088b1e5490946a8f1c7c5e817270467ac1b30444d16d98b390c14c4d61ec67
+
+stdout | tests/member-power-race.test.js > a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+[orgAdminService] Invite link for friend.49.1798200442701@race.test: /invite/74dc168be3dce4823bbfe5f61797e598e1cd3e13ad8c800950a8d453b24627a0
+
+ ✓ tests/member-power-race.test.js (2 tests) 21159ms
+   ✓ a removal or a demotion racing the admin it is aimed at (audit N5-01) (2)
+     ✓ 50 runs: nothing a removed admin sends in flight stays active or pending 9773ms
+     ✓ 50 runs: nothing a demoted admin sends in flight stays active or pending 9540ms
+ ✓ tests/ai-chat.test.js (34 tests) 10863ms
+   ✓ the stream under stress (5)
+     ✓ a client that leaves aborts the call to the AI service and the partial answer is saved as aborted 1277ms
+     ✓ a timeout ends the stream with an error frame and the partial text is saved as error 1361ms
+   ✓ one deadline for the whole turn (2)
+     ✓ a frozen AI service ends the turn within AI_TIMEOUT_MS plus the margin (the agent plans, then falls back to retrieval) 2051ms
+     ✓ a frozen AI service ends the turn within AI_TIMEOUT_MS plus the margin (retrieval only) 2029ms
+stdout | tests/dependents-race.test.js > create against a parent that is being deleted > 50 runs: a note and an activity racing a lead delete leave no orphan
+lead: {"deleted":50,"noteMade":1,"activityMade":1} of 50
+
+stdout | tests/dependents-race.test.js > create against a parent that is being deleted > 50 runs: a note and an activity racing a contact delete leave no orphan
+contact: {"deleted":50,"noteMade":1,"activityMade":1} of 50
+
+stdout | tests/dependents-race.test.js > create against a parent that is being deleted > 50 runs: a note and an activity racing a company delete leave no orphan
+company: {"deleted":50,"noteMade":0,"activityMade":0} of 50
+
+stdout | tests/dependents-race.test.js > convert against a lead that is being deleted > 50 runs: two converts and a delete never answer ALREADY_CONVERTED for a lead nobody converted
+converts that lost to the delete: 50 of 50
+
+ ✓ tests/dependents-race.test.js (5 tests) 15497ms
+   ✓ create against a parent that is being deleted (4)
+     ✓ 50 runs: a note and an activity racing a lead delete leave no orphan 3598ms
+     ✓ 50 runs: a note and an activity racing a contact delete leave no orphan 1740ms
+     ✓ 50 runs: a note and an activity racing a company delete leave no orphan 1725ms
+   ✓ convert against a lead that is being deleted (1)
+     ✓ 50 runs: two converts and a delete never answer ALREADY_CONVERTED for a lead nobody converted 5298ms
+stdout | tests/mongo-hang.test.js > a hung MongoDB > fails a read within the socket timeout, as a network timeout the error handler turns into a 503
+hung read failed after 11237 ms with MongoNetworkTimeoutError (socketTimeoutMS 5000)
+
+ ✓ tests/mongo-hang.test.js (2 tests) 12161ms
+   ✓ a hung MongoDB (2)
+     ✓ fails a read within the socket timeout, as a network timeout the error handler turns into a 503 11273ms
+ ✓ tests/ai-brief.test.js (44 tests) 10195ms
+   ✓ rate limits (only calls that reach the AI service count) (2)
+     ✓ 20 per org per hour; cache hits are free; the 21st is 429 AI_RATE_LIMITED 1998ms
+     ✓ refresh is capped at 5 per lead per hour 418ms
+   ✓ errors from the AI service (8)
+     ✓ gives up after AI_TIMEOUT_MS plus a margin: AI_UNAVAILABLE, saying it took too long 2456ms
+ ✓ tests/refresh-lifetime.test.js (12 tests) 8058ms
+   ✓ server-side expiry (4)
+     ✓ stores expiresAt on every token, one refresh TTL after it was issued 318ms
+     ✓ a token stored before expiresAt existed is judged by createdAt plus the TTL 311ms
+   ✓ the cap: at most 10 families per user (5)
+     ✓ the login that would be the 11th revokes the oldest family and keeps the other ten 962ms
+     ✓ below the cap nothing is revoked 805ms
+     ✓ a refresh continues its family and never counts against, or trips, the cap 1504ms
+     ✓ 'oldest' is the family that started first, not the one whose newest token is oldest 1259ms
+     ✓ a user already over the cap (older data) is trimmed back to it by the next login, oldest first 301ms
+   ✓ password reset (1)
+     ✓ clears every stored token, rotated ones included 369ms
+ ✓ tests/email-verification.test.js (29 tests) 7470ms
+   ✓ registering with email on (5)
+     ✓ answers 202 with no session, mails one link, and stores only the hash 527ms
+     ✓ cannot sign in until the link is used; the link works once 742ms
+   ✓ EMAIL_REQUIRE_VERIFICATION=false (mail without gating sign-up) (2)
+     ✓ registers and signs in at once, sends no verification mail, and still mails a reset 319ms
+   ✓ registering with an address that already has an account (3)
+     ✓ answers exactly as for a new address, creates nothing, and mails the owner of the address instead 436ms
+     ✓ two registrations of a new address at once give the same answer and leave one account 492ms
+   ✓ resending the link (3)
+     ✓ sends a new link, once a minute, and the old one stops working 470ms
+     ✓ parallel requests send one mail 381ms
+   ✓ reset and invite mails (5)
+     ✓ a password reset goes by mail and is never printed 305ms
+     ✓ a reset by an unconfirmed account says the address is still unconfirmed and how to get a new link (audit R1-21) 513ms
+     ✓ a reset by a confirmed account says nothing about confirmation 311ms
+   ✓ limits beyond the cooldown (verify and resend) (3)
+     ✓ a sixth resend for one address in the window is a 429 with Retry-After, whether or not the address exists 324ms
+     ✓ guessing verification tokens from one IP is a 429 after 30 tries 341ms
+ ✓ tests/org-admin.test.js (40 tests) 5970ms
+   ✓ org profile (2)
+     ✓ is readable by every role 814ms
+   ✓ me (4)
+     ✓ changes the password and logs out every device 591ms
+ ✓ tests/chat-feedback.test.js (12 tests) 3468ms
+   ✓ feedback on an answer (12)
+     ✓ owner: rates their own answer; it is stored with the question and the org 440ms
+ ✓ tests/lead-convert.test.js (17 tests) 4611ms
+   ✓ "converted" is set by convert and by nothing else (audit R1-03) (7)
+     ✓ ten parallel converts make exactly one deal 886ms
+ ✓ tests/rate-limit.test.js (1 test) 5371ms
+ ✓ tests/cross-org-populate.test.js (10 tests) 2934ms
+ ✓ tests/outbox.test.js (37 tests) 3606ms
+stdout | tests/member-power.test.js > removing a member > a removed admin's pending invite is refused and gone from the list
+[orgAdminService] Invite link for friend.removed@power.test: /invite/f4d6030498fb990b2b1c8037c090d77d3759bca7950262e7bfb99370298cf453
+
+stdout | tests/member-power.test.js > removing a member > the audit entry says how many of each were taken back
+[orgAdminService] Invite link for one@power.test: /invite/1df5c35842644e696d01a6ada3880733d5ed2d8b548d49784d3b2d1421345287
+
+stdout | tests/member-power.test.js > removing a member > the audit entry says how many of each were taken back
+[orgAdminService] Invite link for two@power.test: /invite/d7fd7293a2c8006e23f55705a5a9d6c793d90d9f3377c54c28c159371caf1e3b
+
+stdout | tests/member-power.test.js > removing a member > what other members planted is left alone
+[orgAdminService] Invite link for keep@power.test: /invite/5d3b48bd5ae1324218ca2f59cfdf0cd0291c015dd32f1896df4d1f7fe8e13a1f
+
+stdout | tests/member-power.test.js > demoting a member > a demoted admin's invites and webhooks are taken back, and the entry counts them
+[orgAdminService] Invite link for before.demotion@power.test: /invite/025c63b055d917c4f11dec2b1a5557a64807b8b0ccf75664a2fa006a9aa87b80
+
+stdout | tests/member-power.test.js > demoting a member > a role change that keeps the power takes nothing back
+[orgAdminService] Invite link for stays@power.test: /invite/3271bc15b5c996db6792a5db85f248e1db64a3c42602ffca4e1ba1a39e201f68
+
+stdout | tests/member-power.test.js > a member joining is on the trail (audit R3-10) > accepting an invite writes a member_join entry the owner can read, and a member cannot
+[orgAdminService] Invite link for joiner@power.test: /invite/a59665b0d8907f776a506133fb5603b6c4c29262a40b56e69a10975b9809f4f0
+
+stdout | tests/member-power.test.js > who made it is shown > GET /org/invites names the inviter, and GET /integrations/webhooks the creator
+[orgAdminService] Invite link for shown@power.test: /invite/40299f705634458a1ed057646c1029e11d108f15b0d41532c57a2f4f0a59e2f3
+
+ ✓ tests/member-power.test.js (13 tests) 4370ms
+   ✓ removing a member (5)
+     ✓ a removed admin's pending invite is refused and gone from the list 439ms
+ ✓ tests/cross-org.test.js (22 tests) 1966ms
+ ✓ tests/sync-indexes.test.js (4 tests) 2164ms
+ ✓ tests/dev-token-logs.test.js (3 tests) 2905ms
+   ✓ the invite link in the console (3)
+     ✓ with email off in development, it is printed once, with the address 882ms
+stdout | tests/activity-log-visibility.test.js
+[orgAdminService] Invite link for secret.invitee@visibility.test: /invite/79da6ae8c45fd93d674dedb4257ae1713b357da8d0e558d797f1703c11ac2eb6
+
+ ✓ tests/activity-log-visibility.test.js (4 tests) 2764ms
+ ✓ tests/backfill-deal-currency.test.js (3 tests) 2150ms
+ ✓ tests/agent-confirm-atomic.test.js (5 tests) 3130ms
+   ✓ confirm is atomic (5)
+     ✓ the final save fails: no note, the action is still pending, and a retry writes exactly one 894ms
+ ✓ tests/reconcile-stage-totals.test.js (5 tests) 2491ms
+   ✓ reconcile-stage-totals (3)
+     ✓ a dry run reports a drifted org and writes nothing 315ms
+ ✓ tests/insights-currency.test.js (7 tests) 2391ms
+ ✓ tests/mass-assignment.test.js (11 tests) 2782ms
+ ✓ tests/e2e-server-guard.test.js (1 test) 1440ms
+   ✓ e2e-server.js (1)
+     ✓ exits with an error, before starting anything, when NODE_ENV=production 572ms
+(node:53144) [MONGOOSE] Warning: Mongoose: `Document.prototype.validateSync()` is deprecated and will be removed in Mongoose 10. Use `Document.prototype.validate()` instead.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:53144) [MONGOOSE] Warning: Mongoose: `Document.prototype.validateSync()` is deprecated and will be removed in Mongoose 10. Use `Document.prototype.validate()` instead.
+(node:53144) [MONGOOSE] Warning: Mongoose: `Document.prototype.validateSync()` is deprecated and will be removed in Mongoose 10. Use `Document.prototype.validate()` instead.
+ ✓ tests/error-contract.test.js (28 tests) 3763ms
+   ✓ unknown paths (8)
+     ✓ a signed-in user: GET /api/v1/nope -> 404 386ms
+ ✓ tests/client-error.test.js (4 tests) 1884ms
+ ✓ tests/agent-proposal-view.test.js (4 tests) 1577ms
+ ✓ tests/csv.test.js (16 tests) 2101ms
+ ✓ tests/openapi.test.js (7 tests) 1686ms
+
+ Test Files  30 passed (30)
+      Tests  384 passed (384)
+   Start at  17:36:31
+   Duration  296.20s (tests 62%, setup 23%, import 14%, transform 1%)
+
+    Isolate  30 workers spawned · ~409ms startup each (spawn + environment, per file)
+             at least ~11.87s faster with isolate: false — reuses workers across files instead of one per file
+
+JSON report written to C:/MyCode/AI-CRM/docs/evidence/plan80/backend-shard-4.json
+exit code: 0

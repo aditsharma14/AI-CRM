@@ -1410,3 +1410,16 @@ Security and Pages green on the final commit. There is no round 6.
 root in the base compose file.
 - The weekly mutation run after the fixes ([51010212514](https://github.com/aditsharma14/AI-CRM/actions/runs/51010212514)) passed its floors: 92.90 overall, leads 86.24, [table](docs/evidence/mutation/weekly-51010212514-all-targets.txt).
 - The observability smoke failed once on the round 5 docs commit (it counted 5 of 400 sampled traces before they had all flushed); it now counts until the number stops changing, same bounds. CI, Security and Pages on 85da53d: success.
+
+---
+
+## 2026-12-25 · Plan 80, stage 1 so far: data that lies (D1, D3, D4, D5)
+
+**Goal:** the first defects of [docs/quality/PLAN-80.md](docs/quality/PLAN-80.md).
+
+**Changed:** a deal value is 0 to 10 billion with at most 2 decimals (D1); confirming an agent action is one transaction (D3, D4); a PATCH may carry `ifUpdatedAt` and the edit dialogs send only what changed (D5, [ADR 0038](docs/adr/0038-a-save-carries-the-updatedat-it-was-based-on-and-a-stale-one-is-refused.md)); remove, rotate secret, redeliver and purge of a webhook re-check the sender in their transaction.
+
+**Verified:** every fix has a test that failed first. Backend in 4 shards, exit 0, 123 of 123 files ([evidence](docs/evidence/plan80/backend-shards-exit.txt)); frontend 82 files, 1106 tests on the second run (the first had two timeouts in the demo app test, recorded in [progress.md](docs/quality/progress.md)).
+
+**Next:** push and read CI, then D2 (money as whole minor units).
+

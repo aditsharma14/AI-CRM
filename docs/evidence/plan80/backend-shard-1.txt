@@ -1,0 +1,91 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+ ✓ tests/rate-limit-shared.test.js (20 tests) 8603ms
+   ✓ one budget for every instance (5)
+     ✓ two app instances share one budget 1951ms
+   ✓ batched counting (limits of 20 and more) (5)
+     ✓ two instances admit at most the limit plus a bounded overshoot 940ms
+   ✓ details the mutation run found untested (9)
+     ✓ the once-a-second sweep (1)
+       ✓ flushes what is pending, keeps the count while the window lasts, then forgets the window and stops 2252ms
+ ✓ tests/stage-totals.test.js (9 tests) 6596ms
+   ✓ stage counters (5)
+     ✓ equal the grouped deals after a random run of writes (seed 1) 2156ms
+     ✓ equal the grouped deals after a random run of writes (seed 2) 1116ms
+     ✓ equal the grouped deals after a random run of writes (seed 3) 1419ms
+ ✓ tests/telemetry-process.test.js (8 tests) 6787ms
+ ✓ tests/rag-index.test.js (22 tests) 9126ms
+   ✓ a company rename reindexes what mentions it (5)
+     ✓ works in batches: 1001 leads are three bulk writes, not 1001 round trips 586ms
+   ✓ what each resource sends (2)
+     ✓ the worker loop runs index jobs when no brief is waiting 3903ms
+ ✓ tests/refresh-reuse.test.js (13 tests) 4963ms
+   ✓ refresh token families (2)
+     ✓ a refresh keeps the family: the new token joins the family of the one it replaced 367ms
+   ✓ reuse (a rotated token presented after the grace window) (4)
+     ✓ leaves the user's other families (other devices) alone 471ms
+ ✓ tests/properties/limiter.property.test.js (1 test) 5889ms
+   ✓ limiter overshoot (1)
+     ✓ never refuses before the limit and overshoots by at most instances x (limit/10 + in flight) 4924ms
+ ✓ tests/auth.test.js (18 tests) 4843ms
+   ✓ POST /auth/register-org (4)
+     ✓ creates the org and its owner, returns a session and sets a locked-down refresh cookie 627ms
+   ✓ POST /auth/login (2)
+     ✓ answers a wrong password and an unknown email identically, so emails cannot be enumerated 438ms
+   ✓ POST /auth/refresh (2)
+     ✓ rotates the refresh token: a new one is issued and the old one is no longer live 326ms
+   ✓ POST /auth/reset-password (2)
+     ✓ sets the new password and logs out every device 502ms
+ ✓ tests/stale-save.test.js (40 tests) 3947ms
+   ✓ stale save on leads (6)
+     ✓ is a 409 that changes nothing when the record moved on 555ms
+ ✓ tests/webhook-relay.test.js (28 tests) 5504ms
+   ✓ fan-out (4)
+     ✓ makes one delivery per subscribed, active endpoint of the same org, and marks the event relayed for 30 days 652ms
+   ✓ limits on the receiver (3)
+     ✓ a receiver that never answers is cut off at the timeout 367ms
+   ✓ the relay loop and edge cases (4)
+     ✓ a slow receiver keeps its lease: the heartbeat renews it while the request is open 471ms
+ ✓ tests/lead-score.test.js (22 tests) 4245ms
+   ✓ the batch and the worker (3)
+     ✓ the worker process scores a lead on its own 635ms
+ ✓ tests/query-plans.test.js (16 tests) 3449ms
+ ✓ tests/audit-atomic.test.js (43 tests) 3186ms
+ ✓ tests/reset-token-race.test.js (2 tests) 2909ms
+   ✓ POST /auth/reset-password used in parallel (2)
+     ✓ ten requests with one token: exactly one succeeds, and the password is that one 976ms
+ ✓ tests/leads-service-details.test.js (19 tests) 3067ms
+ ✓ tests/properties/idempotency.property.test.js (1 test) 1974ms
+   ✓ idempotency under parallel requests (1)
+     ✓ runs the handler once and answers every request with that answer or a retryable 409 995ms
+ ✓ tests/deal-stages.test.js (18 tests) 2589ms
+ ✓ tests/signup-transaction.test.js (4 tests) 2767ms
+   ✓ register-org (2)
+     ✓ if the user write fails, no org is left behind, and a retry succeeds 1133ms
+ ✓ tests/other-resources.test.js (15 tests) 2372ms
+ ✓ tests/telemetry-metrics.test.js (8 tests) 2754ms
+   ✓ security and data signals (2)
+     ✓ counts login throttle 429s 356ms
+ ✓ tests/properties/ownership.property.test.js (4 tests) 1120ms
+ ✓ tests/backup.test.js (6 tests | 1 skipped) 1047ms
+ ✓ tests/ssrf.test.js (243 tests) 1154ms
+ ✓ tests/references.unit.test.js (19 tests) 1654ms
+ ✓ tests/config-secrets.test.js (38 tests) 1102ms
+ ✓ tests/audit-references.test.js (3 tests) 1782ms
+ ✓ tests/ready.test.js (6 tests) 1597ms
+ ✓ tests/service-edges.test.js (6 tests) 1946ms
+ ✓ tests/access-token-claims.test.js (7 tests) 2252ms
+   ✓ access token claims (7)
+     ✓ accepts a token that has sub, orgId and role 644ms
+ ✓ tests/static-rules.test.js (1 test) 1124ms
+ ✓ tests/webhook-crypto.test.js (20 tests) 980ms
+ ✓ tests/properties/deal-value.property.test.js (3 tests) 1041ms
+
+ Test Files  31 passed (31)
+      Tests  662 passed | 1 skipped (663)
+   Start at  17:26:09
+   Duration  178.53s (tests 60%, setup 23%, import 16%, transform 1%)
+
+JSON report written to C:/MyCode/AI-CRM/docs/evidence/plan80/backend-shard-1.json
+exit code: 0

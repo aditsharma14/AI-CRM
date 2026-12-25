@@ -1,0 +1,83 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+ ✓ tests/demo-seed.test.js (17 tests) 7524ms
+   ✓ what it creates (10)
+     ✓ is deterministic: the same inputs give the same names and values 1035ms
+   ✓ idempotent, and --reset touches only demo orgs (3)
+     ✓ running twice leaves the same counts and does not duplicate anything 1244ms
+     ✓ --reset rebuilds the demo orgs and leaves a real org byte-for-byte identical 1092ms
+     ✓ --reset never matches an org that merely has a demo-like name 964ms
+stdout | tests/demo-guards.test.js > a normal organisation on the same server is unaffected > every route above works for its owner
+[orgAdminService] Invite link for new@normal-org.example.com: /invite/06d0b3fe9fb9001a55a4b54ecb52e56fd8da216a7d7ef9945fddd00d1aff67ab
+
+ ✓ tests/demo-guards.test.js (18 tests) 3998ms
+ ✓ tests/login-timing.test.js (2 tests) 5173ms
+   ✓ login timing (2)
+     ✓ an unknown email takes about as long as a known one with a wrong password (median of 20 runs each) 3543ms
+ ✓ tests/ipv6-limits.test.js (5 tests) 3331ms
+   ✓ the /api limiter, guests (3)
+     ✓ three addresses of one /64 spend one budget of three; the fourth request is refused whatever its address 1424ms
+ ✓ tests/properties/stage-totals.property.test.js (1 test) 3538ms
+   ✓ stage counters (property) (1)
+     ✓ equal the grouped deals after any sequence of writes 2331ms
+ ✓ tests/cascade-delete.test.js (13 tests) 3091ms
+ ✓ tests/pipeline-closes.test.js (5 tests) 2431ms
+   ✓ changing what a stage closes (5)
+     ✓ is refused with the counts while the stage holds deals that were closed by it (409, nothing saved) 648ms
+ ✓ tests/webhooks-api.test.js (27 tests) 3284ms
+   ✓ role matrix (integrations:manage) (7)
+     ✓ owner creating an endpoint gets 201 660ms
+ ✓ tests/cross-org-refs.test.js (18 tests) 2616ms
+ ✓ tests/ownership.matrix.test.js (65 tests) 3297ms
+ ✓ tests/webhook-actor-standing.test.js (12 tests) 3548ms
+   ✓ remove by an admin who is no longer one (3)
+     ✓ is refused with 401 and changes nothing when they were removed 857ms
+ ✓ tests/closing-stages.test.js (19 tests) 3006ms
+   ✓ closing stages come from the pipeline config (4)
+     ✓ moving to a custom closing stage closes the deal as won or lost, logs once and notifies the owner 900ms
+ ✓ tests/deal-move-race.test.js (12 tests) 2762ms
+ ✓ tests/member-removal.test.js (5 tests) 2502ms
+   ✓ after DELETE /org/members/:id the old access token is refused at once (3)
+     ✓ a write, an export, the chat and a plain read all get 401 469ms
+ ✓ tests/custom-actions.test.js (24 tests) 2960ms
+   ✓ custom write actions (24)
+     ✓ convert: owner on others record -> 201 449ms
+ ✓ tests/admin-audit.test.js (7 tests) 2717ms
+   ✓ webhooks (3)
+     ✓ create, update, rotate, delete and purge each add one entry naming the actor and the host only 1017ms
+ ✓ tests/deal-value-bounds.test.js (6 tests) 2453ms
+   ✓ deal value bounds (6)
+     ✓ create, update, move-stage fields and convert refuse one above the maximum with a 400 688ms
+ ✓ tests/insights.test.js (14 tests) 2705ms
+ ✓ tests/activities-list.test.js (17 tests) 2135ms
+ ✓ tests/missing-org.test.js (2 tests) 1922ms
+ ✓ tests/refresh-ttl.test.js (15 tests) 2292ms
+   ✓ refresh cookie Max-Age (2)
+     ✓ defaults to 7 days (REFRESH_TOKEN_TTL unset) 1059ms
+ ✓ tests/notifications.test.js (7 tests) 3257ms
+   ✓ GET /notifications (2)
+     ✓ lists only the caller's own notifications, newest first, with their unread count 646ms
+ ✓ tests/content-type.test.js (16 tests) 1953ms
+   ✓ a malformed Content-Type (7)
+     ✓ leaves valid types alone, with or without parameters, and a request with no type 390ms
+ ✓ tests/deal-save.test.js (5 tests) 2590ms
+   ✓ move-stage with fields (5)
+     ✓ moves the deal and updates its fields in one call, with the counters following both 838ms
+ ✓ tests/revocation-reload.test.js (7 tests) 1918ms
+   ✓ a reload that hangs or fails (5)
+     ✓ a request is answered while the read hangs, instead of waiting for it 536ms
+ ✓ tests/properties/csv.property.test.js (3 tests) 1248ms
+ ✓ tests/feedback-evals.test.js (3 tests) 1553ms
+ ✓ tests/properties/cursor.property.test.js (4 tests) 1528ms
+ ✓ tests/telemetry-sanitize.test.js (12 tests) 1308ms
+ ✓ tests/permissions-integrations.test.js (3 tests) 1177ms
+ ✓ tests/ip-key.test.js (10 tests) 1401ms
+
+ Test Files  31 passed (31)
+      Tests  374 passed (374)
+   Start at  17:29:10
+   Duration  165.88s (tests 54%, setup 24%, import 20%, transform 2%)
+
+JSON report written to C:/MyCode/AI-CRM/docs/evidence/plan80/backend-shard-2.json
+exit code: 0

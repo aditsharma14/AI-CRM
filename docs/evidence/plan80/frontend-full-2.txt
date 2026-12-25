@@ -1,0 +1,1122 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/frontend
+
+ ✓ src/features/settings/IntegrationsTab.test.jsx > who sees the tab > owner: tab shown = true 605ms
+ ✓ src/features/settings/IntegrationsTab.test.jsx > who sees the tab > admin: tab shown = true 130ms
+ ✓ src/features/settings/IntegrationsTab.test.jsx > who sees the tab > manager: tab shown = false 55ms
+ ✓ src/layouts/AppLayout.test.jsx > mobile drawer (below md) > the menu button opens the navigation as a named dialog with every link 1552ms
+ ✓ src/features/settings/IntegrationsTab.test.jsx > who sees the tab > member: tab shown = false 135ms
+ ✓ src/features/ai/LeadBriefCard.test.jsx > LeadBriefCard > is hidden while AI is off 265ms
+ ✓ src/features/chat/ChatPage.test.jsx > ChatPage > says so, with no composer, while AI is off 335ms
+ ✓ src/features/crm-permissions.test.jsx > lead edit dialog > owner sees Delete: true 1027ms
+ ✓ src/features/settings/IntegrationsTab.test.jsx > endpoints > lists each endpoint with its status, events and the last four characters of its secret 520ms
+ ✓ src/features/settings/PendingInvites.test.jsx > Pending invites > lists each pending invite with its address and role, for someone who manages members 882ms
+ ✓ src/features/ai/LeadBriefCard.test.jsx > LeadBriefCard > generates: loading copy, then summary, next step, draft email and the AI note 477ms
+ ✓ src/features/deals/stages.test.jsx > Pipeline with an org that has custom stages > shows each deal's stage by the org's label 768ms
+ ✓ src/features/settings/PendingInvites.test.jsx > Pending invites > a manager (who cannot manage members) sees no list and the page never asks for it 233ms
+ ✓ src/features/crm-permissions.test.jsx > lead edit dialog > admin sees Delete: true 349ms
+ ✓ src/features/auth/PasswordReset.test.jsx > Reset password: the token > is removed from the address bar as soon as the page opens, and still sent with the form 1576ms
+ ✓ src/features/ai/LeadBriefCard.test.jsx > LeadBriefCard > a citation scrolls to its history entry and highlights it for 2 seconds 449ms
+ ✓ src/features/chat/ChatPage.test.jsx > ChatPage > streams the answer into one message and shows citation chips that link to the record 1373ms
+ ✓ src/features/settings/settings-save-errors.test.jsx > Settings when the API answers 400 > Profile → name: shows the error and keeps the typed name 1197ms
+ ✓ src/features/settings/PendingInvites.test.jsx > Pending invites > says so when there is none 365ms
+ ✓ src/features/crm-permissions.test.jsx > lead edit dialog > manager sees Delete: true 464ms
+ ✓ src/layouts/AppLayout.test.jsx > mobile drawer (below md) > traps focus, and Escape closes it and returns focus to the menu button 1514ms
+ ✓ src/features/settings/ImportExportTab.test.jsx > import > is open to every role, and uploads the raw CSV for the chosen kind of record 1060ms
+ ✓ src/features/ai/LeadBriefCard.test.jsx > LeadBriefCard > copies the email (subject and body), and never sends it 410ms
+ ✓ src/features/crm-permissions.test.jsx > lead edit dialog > member sees Delete: false 453ms
+ ✓ src/features/pagination-reset.test.jsx > Contacts > typing a search on page 2 asks for page 1 1478ms
+ ✓ src/layouts/AppLayout.test.jsx > mobile drawer (below md) > following a link goes there and closes the drawer 592ms
+ ✓ src/features/settings/settings-save-errors.test.jsx > Settings when the API answers 400 > Organization → name: shows the error and keeps the typed name 753ms
+ ✓ src/features/crm-save-errors.test.jsx > Contacts > when the API answers 400 > save: shows the error, keeps the dialog and the typed value; the list keeps the saved value 2023ms
+ ✓ src/features/deals/stages.test.jsx > Pipeline with an org that has custom stages > offers the org's stages, in order, and moves a deal to a custom stage by its key 1361ms
+ ✓ src/features/settings/ImportExportTab.test.jsx > import > prefills the mapping from the suggestion and asks for the name column 909ms
+ ✓ src/features/ai/LeadBriefCard.test.jsx > LeadBriefCard > Regenerate asks for a fresh brief; a cached one says so; left-out items are mentioned 712ms
+ ✓ src/features/crm-permissions.test.jsx > lead edit dialog > is read-only for a member on someone else's record 530ms
+ ✓ src/features/auth/PasswordReset.test.jsx > Reset password: the token > survives StrictMode (as main.jsx renders it): the effect runs twice, the token is still sent 1397ms
+ ✓ src/features/auth/PasswordReset.test.jsx > Reset password: the token > missing: says so, links to request a new email, and shows no form 39ms
+ ✓ src/features/settings/PendingInvites.test.jsx > Pending invites > revoking asks first, then removes the invite and refreshes the list 1052ms
+ ✓ src/features/deals/PipelinePage.errors.test.jsx > Pipeline when the API answers 400 > save: shows the error, keeps the dialog and the typed title; the table keeps the saved title 2264ms
+ ✓ src/features/load-errors.test.jsx > a failed load shows an error with Retry > Settings → Members: the members list (#10, used to crash on members.map) 2294ms
+ ✓ src/layouts/AppLayout.test.jsx > mobile drawer (below md) > closes when the route changes some other way (the account menu is not needed: a link in the page) 491ms
+ ✓ src/features/settings/IntegrationsTab.test.jsx > endpoints > creating one sends the form and shows the secret once, with a warning, until dismissed 2081ms
+ ✓ src/layouts/AppLayout.test.jsx > sidebar and rail > every sidebar link is named by aria-label, so the icon-only rail is still labelled 128ms
+ ✓ src/features/crm-permissions.test.jsx > lead edit dialog > is editable for a member on their own record 333ms
+ ✓ src/features/ai/LeadBriefCard.test.jsx > LeadBriefCard > AI_UNAVAILABLE shows its message503 494ms
+ ✓ src/features/settings/PendingInvites.test.jsx > Pending invites > an admin gets no Revoke on an admin invite, but does on a member invite 526ms
+ ✓ src/features/leads/LeadsPage.errors.test.jsx > Leads when the API answers 400 > save: shows the error, keeps the dialog and the typed value, and the table still shows the saved name 2342ms
+ ✓ src/features/settings/settings-save-errors.test.jsx > Settings when the API answers 400 > Members → add team: shows the error and keeps the typed name 753ms
+ ✓ src/features/chat/ChatPage.test.jsx > ChatPage > shows the agent's steps and a confirm card; Confirm answers it, and a reload shows its state 1635ms
+ ✓ src/features/settings/ImportExportTab.test.jsx > import > previews the first rows with per-row errors and the counts 596ms
+ ✓ src/features/ai/LeadBriefCard.test.jsx > LeadBriefCard > AI_BAD_OUTPUT shows its message502 306ms
+ ✓ src/features/pagination-reset.test.jsx > Companies > typing a search on page 2 asks for page 1 1334ms
+ ✓ src/features/crm-save-errors.test.jsx > Contacts > when the API answers 400 > create: shows the error and keeps the dialog open with the input 1008ms
+ ✓ src/features/crm-permissions.test.jsx > lead edit dialog > is editable for a manager on anyone's record 478ms
+ ✓ src/features/deals/PipelinePage.errors.test.jsx > Pipeline when the API answers 400 > stage move: shows the error and the table keeps the old stage 665ms
+ ✓ src/features/deals/stages.test.jsx > Pipeline with an org that has custom stages > never sends stageKey in PATCH /deals/:id when saving with a stage change 1049ms
+ ✓ src/layouts/AppLayout.test.jsx > sidebar and rail > collapse is remembered in localStorage and restored on the next load 570ms
+ ✓ src/features/ai/LeadBriefCard.test.jsx > LeadBriefCard > AI_RATE_LIMITED shows its message429 202ms
+ ✓ src/features/crm-permissions.test.jsx > deal edit dialog > owner sees Delete: true 248ms
+ ✓ src/layouts/AppLayout.test.jsx > sidebar and rail > works when storage throws 124ms
+ ✓ src/features/settings/PendingInvites.test.jsx > Pending invites > a refused revoke is shown and the invite stays 730ms
+ ✓ src/features/settings/ImportExportTab.test.jsx > import > a dry run reports without importing 614ms
+ ✓ src/features/settings/settings-save-errors.test.jsx > Settings when the API answers 400 > Members → delete team: shows the error and the team stays 795ms
+ ✓ src/features/chat/ChatPage.test.jsx > ChatPage > announces politely once, not per token: the live region holds status, then the finished answer 745ms
+ ✓ src/features/crm-permissions.test.jsx > deal edit dialog > admin sees Delete: true 265ms
+ ✓ src/features/settings/IntegrationsTab.test.jsx > endpoints > checks the form before sending: a URL and at least one event 1111ms
+ ✓ src/features/deals/PipelinePage.errors.test.jsx > Pipeline when the API answers 400 > delete: shows the error on the page and the row stays 570ms
+ ✓ src/layouts/AppLayout.test.jsx > header > the search button (icon-only on a phone) and Ctrl+K both open the palette 486ms
+ ✓ src/features/crm-save-errors.test.jsx > Contacts > when the API answers 400 > delete: shows the error on the page and the record stays 756ms
+ ✓ src/features/leads/LeadsPage.errors.test.jsx > Leads when the API answers 400 > create: shows the error and keeps the dialog open with the input 1109ms
+ ✓ src/features/load-errors.test.jsx > a failed load shows an error with Retry > Settings → Members: the teams list 1541ms
+ ✓ src/features/auth/PasswordReset.test.jsx > Reset password: submitting > success: goes to sign-in with a toast 1738ms
+ ✓ src/features/deals/stages.test.jsx > Pipeline with an org that has custom stages > never sends stageKey in PATCH /deals/:id when saving without one 936ms
+ ✓ src/features/crm-permissions.test.jsx > deal edit dialog > manager sees Delete: true 494ms
+ ✓ src/features/pagination-reset.test.jsx > Leads (cursor pages) > Next sends the cursor the API gave; Prev goes back; the footer counts pages 1062ms
+ ✓ src/features/ai/LeadBriefCard.test.jsx > LeadBriefCard > a lost connection says so and offers Retry 1117ms
+ ✓ src/features/leads/LeadsPage.errors.test.jsx > Leads when the API answers 400 > convert: shows the error in the dialog and the lead stays unconverted 463ms
+ ✓ src/features/crm-permissions.test.jsx > deal edit dialog > member sees Delete: false 246ms
+ ✓ src/features/settings/settings-save-errors.test.jsx > Settings when the API answers 400 > Members → invite: shows the error and keeps the email 967ms
+ ✓ src/features/chat/ChatPage.test.jsx > ChatPage > Enter sends; Shift+Enter adds a line and sends nothing 941ms
+ ✓ src/layouts/AppLayout.test.jsx > header > the account menu shows who is signed in, Escape closes it, Log out signs out 764ms
+ ✓ src/features/ai/LeadBriefCard.test.jsx > LeadBriefCard > a queued job (202) > polls at 1, 2, 4, 5, 5 s, shows queued then running, and stops once done 242ms
+ ✓ src/features/deals/PipelinePage.errors.test.jsx > Pipeline when the API answers 403 > save: shows the error, keeps the dialog and the typed title; the table keeps the saved title 937ms
+ ✓ src/features/settings/PendingInvites.test.jsx > Pending invites > a failed load shows an error with Retry 1332ms
+ ✓ src/features/crm-permissions.test.jsx > deal edit dialog > is read-only for a member on someone else's record 349ms
+ ✓ src/features/ai/LeadBriefCard.test.jsx > LeadBriefCard > a queued job (202) > a failed job (AI_BAD_OUTPUT) shows its message, stops polling, and offers Retry only where it can help 207ms
+ ✓ src/features/crm-save-errors.test.jsx > Contacts > when the API answers 403 > save: shows the error, keeps the dialog and the typed value; the list keeps the saved value 864ms
+ ✓ src/layouts/AppLayout.test.jsx > header > the bell opens the notifications panel 288ms
+ ✓ src/layouts/AppLayout.test.jsx > header > a guest sees the banner and a Sign up link, and no account menu 94ms
+ ✓ src/features/ai/LeadBriefCard.test.jsx > LeadBriefCard > a queued job (202) > a failed job (NOT_FOUND) shows its message, stops polling, and offers Retry only where it can help 79ms
+ ✓ src/features/ai/LeadBriefCard.test.jsx > LeadBriefCard > a queued job (202) > leaving the page stops the polling 101ms
+ ✓ src/features/settings/ImportExportTab.test.jsx > import > imports, shows progress while the worker runs, and ends with a summary 1411ms
+ ✓ src/features/settings/IntegrationsTab.test.jsx > endpoints > an address the server refuses (SSRF guard) is a field error on the URL 1110ms
+ ✓ src/features/deals/stages.test.jsx > Pipeline with an org that has custom stages > starts a new deal in the org's first stage 783ms
+ ✓ src/features/crm-permissions.test.jsx > deal edit dialog > is editable for a member on their own record 259ms
+ ✓ src/features/leads/LeadsPage.errors.test.jsx > Leads when the API answers 400 > delete: shows the error on the page and the row stays 710ms
+ ✓ src/features/crm-permissions.test.jsx > deal edit dialog > is editable for a manager on anyone's record 224ms
+ ✓ src/features/settings/settings-save-errors.test.jsx > Settings when the API answers 400 > Pipeline → stage names: shows the error and keeps the draft label 577ms
+ ✓ src/features/settings/ImportExportTab.test.jsx > import > a refused file (the server says why) is shown 225ms
+ ✓ src/features/pagination-reset.test.jsx > Leads (cursor pages) > typing a search on page 2 starts again without a cursor 1030ms
+Not implemented: navigation to another Document
+ ✓ src/features/deals/PipelinePage.errors.test.jsx > Pipeline when the API answers 403 > stage move: shows the error and the table keeps the old stage 610ms
+Not implemented: navigation to another Document
+ ✓ src/features/crm-save-errors.test.jsx > Contacts > when the API answers 403 > create: shows the error and keeps the dialog open with the input 586ms
+ ✓ src/features/settings/ImportExportTab.test.jsx > export > downloads the chosen records as a file, only the user's own when asked 392ms
+ ✓ src/features/auth/PasswordReset.test.jsx > Reset password: submitting > an account whose address is not confirmed yet is told so, in the toast the API sent (audit R1-21) 1366ms
+ ✓ src/features/settings/IntegrationsTab.test.jsx > endpoints > rotating the secret asks first, then shows the new secret once 625ms
+ ✓ src/features/load-errors.test.jsx > a failed load shows an error with Retry > Settings → Pipeline: the stages, not an empty list 1456ms
+ ✓ src/features/chat/ChatPage.test.jsx > ChatPage > Stop aborts the stream and shows the partial answer as stopped 948ms
+ ✓ src/features/deals/stages.test.jsx > Pipeline with an org that has custom stages > keeps the deal's own stage when the dialog opens before the stages have loaded 702ms
+ ✓ src/features/deals/stages.test.jsx > Pipeline with an org that has custom stages > falls back to the raw key for a stage the org no longer has 97ms
+ ✓ src/features/pagination-reset.test.jsx > Pipeline (cursor pages) > pages through deals with the API’s cursors 465ms
+ ✓ src/features/deals/stages.test.jsx > Dashboard funnel with custom stages > labels stages by the org's names and lists them in pipeline order 118ms
+ ✓ src/features/crm-save-errors.test.jsx > Contacts > when the API answers 403 > delete: shows the error on the page and the record stays 506ms
+ ✓ src/features/deals/PipelinePage.errors.test.jsx > Pipeline when the API answers 403 > delete: shows the error on the page and the row stays 596ms
+ ✓ src/features/settings/IntegrationsTab.test.jsx > endpoints > a switched-off endpoint shows why, and can be switched back on 429ms
+ ✓ src/features/leads/LeadsPage.errors.test.jsx > Leads when the API answers 403 > save: shows the error, keeps the dialog and the typed value, and the table still shows the saved name 922ms
+ ✓ src/features/pagination-reset.test.jsx > Leads status filter > choosing a status on page 2 starts again without a cursor 442ms
+ ✓ src/features/chat/ChatPage.test.jsx > ChatPage > an error frame keeps the partial text, says so, and Try again asks the same question once more 734ms
+ ✓ src/features/settings/settings-save-errors.test.jsx > Settings when the API answers 400 > Pipeline → add template: shows the error and keeps the inputs 1125ms
+ ✓ src/features/settings/IntegrationsTab.test.jsx > endpoints > deleting asks first 504ms
+ ✓ src/features/pagination-reset.test.jsx > Leads status filter > paging still works after a filter change, with the new list’s cursor 670ms
+ ✓ src/features/auth/PasswordReset.test.jsx > Reset password: submitting > while the request is in flight the button is disabled and says so 1203ms
+ ✓ src/features/leads/LeadsPage.errors.test.jsx > Leads when the API answers 403 > create: shows the error and keeps the dialog open with the input 701ms
+ ✓ src/features/settings/settings-save-errors.test.jsx > Settings when the API answers 400 > Pipeline → delete template: shows the error and the template stays 451ms
+ ✓ src/features/crm-save-errors.test.jsx > Contacts > when the API answers 500 > save: shows the error, keeps the dialog and the typed value; the list keeps the saved value 832ms
+ ✓ src/features/chat/ChatPage.test.jsx > ChatPage > a 429 shows the wait from Retry-After and holds Try again until it has passed 549ms
+ ✓ src/features/load-errors.test.jsx > a failed load shows an error with Retry > NotesPanel: not "No notes yet" 1361ms
+ ✓ src/features/settings/IntegrationsTab.test.jsx > delivery log > shows deliveries with their state and last result, and redelivers one 571ms
+ ✓ src/features/leads/LeadsPage.errors.test.jsx > Leads when the API answers 403 > convert: shows the error in the dialog and the lead stays unconverted 336ms
+ ✓ src/features/deals/PipelinePage.errors.test.jsx > Pipeline when the API answers 500 > save: shows the error, keeps the dialog and the typed title; the table keeps the saved title 1140ms
+ ✓ src/features/settings/settings-save-errors.test.jsx > Settings when the API answers 403 > Profile → name: shows the error and keeps the typed name 590ms
+ ✓ src/features/settings/IntegrationsTab.test.jsx > delivery log > purges dead deliveries on request 540ms
+ ✓ src/features/crm-save-errors.test.jsx > Contacts > when the API answers 500 > create: shows the error and keeps the dialog open with the input 721ms
+ ✓ src/features/chat/ChatPage.test.jsx > ChatPage > a refusal ("I don't know") is styled and labelled apart from an answer 655ms
+ ✓ src/features/auth/PasswordReset.test.jsx > Reset password: submitting > expired or used token: the expired state, with a link to request a new email 916ms
+ ✓ src/features/leads/LeadsPage.errors.test.jsx > Leads when the API answers 403 > delete: shows the error on the page and the row stays 608ms
+ ✓ src/features/deals/PipelinePage.errors.test.jsx > Pipeline when the API answers 500 > stage move: shows the error and the table keeps the old stage 669ms
+ ✓ src/features/settings/settings-save-errors.test.jsx > Settings when the API answers 403 > Organization → name: shows the error and keeps the typed name 645ms
+ ✓ src/features/crm-save-errors.test.jsx > Contacts > when the API answers 500 > delete: shows the error on the page and the record stays 618ms
+ ✓ src/features/load-errors.test.jsx > a failed load shows an error with Retry > Dashboard overview: not zeros 1319ms
+ ✓ src/features/chat/ChatPage.test.jsx > ChatPage > renders no chip for a citation it cannot place (an unknown record type) 766ms
+ ✓ src/features/deals/PipelinePage.errors.test.jsx > Pipeline when the API answers 500 > delete: shows the error on the page and the row stays 652ms
+ ✓ src/features/settings/settings-save-errors.test.jsx > Settings when the API answers 403 > Members → add team: shows the error and keeps the typed name 538ms
+ ✓ src/features/leads/LeadsPage.errors.test.jsx > Leads when the API answers 500 > save: shows the error, keeps the dialog and the typed value, and the table still shows the saved name 861ms
+ ✓ src/features/auth/PasswordReset.test.jsx > Reset password: submitting > mismatched passwords: an error under Confirm, and nothing is sent 971ms
+ ✓ src/features/crm-save-errors.test.jsx > Contacts > a later successful save clears the error 779ms
+ ✓ src/features/chat/ChatPage.test.jsx > ChatPage > a lead chip opens the cited record 647ms
+ ✓ src/features/settings/settings-save-errors.test.jsx > Settings when the API answers 403 > Members → delete team: shows the error and the team stays 589ms
+ ✓ src/features/leads/LeadsPage.errors.test.jsx > Leads when the API answers 500 > create: shows the error and keeps the dialog open with the input 731ms
+ ✓ src/features/auth/PasswordReset.test.jsx > Reset password: submitting > a password the API would refuse (8 spaces) is refused here, under the field, and nothing is sent 647ms
+ ✓ src/features/deals/PipelinePage.errors.test.jsx > Pipeline stage and details in one save > a stage change with edited details is ONE request (move-stage with the fields), never two 1063ms
+ ✓ src/features/load-errors.test.jsx > a failed load shows an error with Retry > Dashboard reports: not a 0 win count 1382ms
+ ✓ src/features/chat/ChatPage.test.jsx > ChatPage > a deal chip opens the cited record 639ms
+ ✓ src/features/crm-save-errors.test.jsx > Companies > when the API answers 400 > save: shows the error, keeps the dialog and the typed value; the list keeps the saved value 719ms
+ ✓ src/features/leads/LeadsPage.errors.test.jsx > Leads when the API answers 500 > convert: shows the error in the dialog and the lead stays unconverted 474ms
+ ✓ src/features/settings/settings-save-errors.test.jsx > Settings when the API answers 403 > Members → invite: shows the error and keeps the email 873ms
+ ✓ src/features/deals/PipelinePage.errors.test.jsx > Pipeline stage and details in one save > a failed save changes nothing: the error shows, the dialog stays, the table keeps the old stage, and a retry resends the same single request 733ms
+ ✓ src/features/crm-save-errors.test.jsx > Companies > when the API answers 400 > create: shows the error and keeps the dialog open with the input 619ms
+ ✓ src/features/chat/ChatPage.test.jsx > ChatPage > a contact chip opens the cited record 669ms
+ ✓ src/features/auth/PasswordReset.test.jsx > Reset password: submitting > a backend field error shows under New password, not as an alert, and the form stays 1015ms
+ ✓ src/features/leads/LeadsPage.errors.test.jsx > Leads when the API answers 500 > delete: shows the error on the page and the row stays 625ms
+ ✓ src/features/settings/settings-save-errors.test.jsx > Settings when the API answers 403 > Pipeline → stage names: shows the error and keeps the draft label 503ms
+ ✓ src/features/crm-save-errors.test.jsx > Companies > when the API answers 400 > delete: shows the error on the page and the record stays 433ms
+ ✓ src/features/chat/ChatPage.test.jsx > ChatPage > a company chip opens the cited record 589ms
+ ✓ src/features/deals/PipelinePage.errors.test.jsx > Pipeline stage and details in one save > editing details without a stage change still uses the plain update 819ms
+ ✓ src/features/auth/PasswordReset.test.jsx > Reset password: submitting > a 500: the generic message in an alert, and the form stays for a retry 1081ms
+ ✓ src/features/chat/ChatPage.test.jsx > ChatPage > Copy answer puts the text on the clipboard 672ms
+ ✓ src/features/crm-save-errors.test.jsx > Companies > when the API answers 403 > save: shows the error, keeps the dialog and the typed value; the list keeps the saved value 850ms
+ ✓ src/features/leads/LeadsPage.errors.test.jsx > Leads error lifecycle > clears the error when the dialog is reopened 1235ms
+ ✓ src/features/auth/PasswordReset.test.jsx > Reset password: the form > Show passwords reveals both fields, and hides them again 307ms
+ ✓ src/features/auth/PasswordReset.test.jsx > Reset password: the form > the rule is described on the password field 63ms
+ ✓ src/features/settings/settings-save-errors.test.jsx > Settings when the API answers 403 > Pipeline → add template: shows the error and keeps the inputs 1284ms
+ ✓ src/features/chat/ChatPage.test.jsx > ChatPage > leaving the page aborts the read 272ms
+ ✓ src/features/chat/ChatPage.test.jsx > threads > lists the caller’s threads, opens one with its messages, and shows a deleted record as gone, not a link 278ms
+ ✓ src/features/auth/PasswordReset.test.jsx > Forgot password > sends the email and says a link is on its way, whether or not the account exists 412ms
+ ✓ src/features/crm-save-errors.test.jsx > Companies > when the API answers 403 > create: shows the error and keeps the dialog open with the input 683ms
+ ✓ src/features/leads/LeadsPage.errors.test.jsx > Leads error lifecycle > names a network failure as such 730ms
+ ✓ src/features/chat/ChatPage.test.jsx > threads > pages the list: Show more follows the cursor 227ms
+ ✓ src/features/settings/settings-save-errors.test.jsx > Settings when the API answers 403 > Pipeline → delete template: shows the error and the template stays 577ms
+ ✓ src/features/auth/PasswordReset.test.jsx > Forgot password > a failed request shows the error and keeps the email 493ms
+ ✓ src/features/auth/PasswordReset.test.jsx > Forgot password > is linked from sign-in 86ms
+ ✓ src/features/crm-save-errors.test.jsx > Companies > when the API answers 403 > delete: shows the error on the page and the record stays 527ms
+ ✓ src/features/settings/settings-save-errors.test.jsx > Settings when the API answers 500 > Profile → name: shows the error and keeps the typed name 420ms
+ ✓ src/features/chat/ChatPage.test.jsx > threads > delete asks first; confirming removes the thread from the list at once 506ms
+ ✓ src/features/chat/ChatPage.test.jsx > threads > a failed delete puts the thread back 414ms
+ ✓ src/features/crm-save-errors.test.jsx > Companies > when the API answers 500 > save: shows the error, keeps the dialog and the typed value; the list keeps the saved value 492ms
+ ✓ src/features/settings/settings-save-errors.test.jsx > Settings when the API answers 500 > Organization → name: shows the error and keeps the typed name 417ms
+ ✓ src/features/chat/ChatPage.test.jsx > threads > New chat clears the conversation 273ms
+ ✓ src/features/crm-save-errors.test.jsx > Companies > when the API answers 500 > create: shows the error and keeps the dialog open with the input 513ms
+ ✓ src/features/settings/settings-save-errors.test.jsx > Settings when the API answers 500 > Members → add team: shows the error and keeps the typed name 526ms
+ ✓ src/features/chat/ChatPage.test.jsx > feedback > thumbs up saves at once; the same thumb again takes it back 642ms
+ ✓ src/features/crm-save-errors.test.jsx > Companies > when the API answers 500 > delete: shows the error on the page and the record stays 428ms
+ ✓ src/features/settings/settings-save-errors.test.jsx > Settings when the API answers 500 > Members → delete team: shows the error and the team stays 453ms
+ ✓ src/features/settings/settings-save-errors.test.jsx > Settings when the API answers 500 > Members → invite: shows the error and keeps the email 434ms
+ ✓ src/features/crm-save-errors.test.jsx > Companies > a later successful save clears the error 532ms
+ ✓ src/features/chat/ChatPage.test.jsx > feedback > thumbs down offers a note, and sending it replaces the rating with the note 919ms
+ ✓ src/features/settings/settings-save-errors.test.jsx > Settings when the API answers 500 > Pipeline → stage names: shows the error and keeps the draft label 476ms
+ ✓ src/features/crm-save-errors.test.jsx > Tasks > when the API answers 400 > save: shows the error, keeps the dialog and the typed value; the list keeps the saved value 482ms
+ ✓ src/features/chat/ChatPage.test.jsx > feedback > a failed save puts the thumb back and says so 558ms
+ ✓ src/features/crm-save-errors.test.jsx > Tasks > when the API answers 400 > create: shows the error and keeps the dialog open with the input 448ms
+ ✓ src/features/settings/settings-save-errors.test.jsx > Settings when the API answers 500 > Pipeline → add template: shows the error and keeps the inputs 784ms
+ ✓ src/features/auth/EmailVerification.test.jsx > the verify-email page > sends the token once and says the address is confirmed 441ms
+ ✓ src/features/settings/MembersTab.test.jsx > Members tab: who sees which controls > owner 835ms
+ ✓ src/features/crm-save-errors.test.jsx > Tasks > when the API answers 400 > delete: shows the error on the page and the record stays 350ms
+ ✓ src/features/email-disabled.test.jsx > email off > sign-in offers no "Forgot password?" 522ms
+ ✓ src/features/chat/ChatPage.test.jsx > feedback > there is no rating on the user’s own message 526ms
+ ✓ src/features/auth/EmailVerification.test.jsx > the verify-email page > shows the API reason when the link is spent or expired 107ms
+ ✓ src/features/auth/EmailVerification.test.jsx > the verify-email page > without a token it does not call the API 41ms
+ ✓ src/features/email-disabled.test.jsx > email off > /forgot-password says reset is not available yet, and asks for no email 104ms
+ ✓ src/features/settings/settings-save-errors.test.jsx > Settings when the API answers 500 > Pipeline → delete template: shows the error and the template stays 322ms
+ ✓ src/features/settings/MembersTab.test.jsx > Members tab: who sees which controls > admin 348ms
+ ✓ src/features/crm-save-errors.test.jsx > Tasks > when the API answers 403 > save: shows the error, keeps the dialog and the typed value; the list keeps the saved value 449ms
+ ✓ src/features/settings/MembersTab.test.jsx > Members tab: who sees which controls > manager 202ms
+ ✓ src/features/settings/MembersTab.test.jsx > Members tab: who sees which controls > member 192ms
+ ✓ src/features/leads/LeadsPage.conflict.test.jsx > Leads: editing > sends only the changed field and the updatedAt it saw 1321ms
+ ✓ src/features/crm-save-errors.test.jsx > Tasks > when the API answers 403 > create: shows the error and keeps the dialog open with the input 466ms
+ ✓ src/features/email-disabled.test.jsx > email off > an invite shows its link to the inviter, with a working Copy button 901ms
+ ✓ src/features/settings/MembersTab.test.jsx > Members tab: refused changes > shows a 403 on a role change through the shared error display and snaps the select back 394ms
+ ✓ src/features/deals/PipelineBoard.test.jsx > Pipeline board > shows the stages in order with their counts and a total per currency, closing and unknown-stage columns included 897ms
+ ✓ src/features/settings/settings-save-errors.test.jsx > Profile → change password > a backend field error shows under the New password field, not as a page alert 869ms
+ ✓ src/features/leads/LeadsPage.conflict.test.jsx > Leads: editing > sends nothing when nothing changed 438ms
+ ✓ src/routes.test.jsx > routes > /pipeline shows the Pipeline page at /deals 1880ms
+ ✓ src/routes.test.jsx > routes > /deals shows the Pipeline page at /deals 198ms
+ ✓ src/features/settings/SettingsPage.test.jsx > Settings: Organization tab (org:manage) > owner can rename the org: true 663ms
+ ✓ src/features/crm-save-errors.test.jsx > Tasks > when the API answers 403 > delete: shows the error on the page and the record stays 426ms
+ ✓ src/features/email-disabled.test.jsx > email off > nobody else sees a link: another admin opening Members has none (the server never returns it to them) 221ms
+ ✓ src/features/settings/SettingsPage.test.jsx > Settings: Organization tab (org:manage) > admin can rename the org: false 130ms
+ ✓ src/demo/demo-app.test.jsx > the demo, through the real app > banner, sign-in buttons, and the Dashboard in the org currency 2271ms
+ ✓ src/features/deals/PipelineBoard.test.jsx > Pipeline board > while the board loads it is a named status, "Loading the board" (the visual suite waits on names like it) 301ms
+ ✓ src/features/auth/EmailVerification.test.jsx > registering and signing in with email on > registering shows the check-your-email notice (no session) and can ask for the link again 1266ms
+ ✓ src/features/settings/SettingsPage.test.jsx > Settings: Organization tab (org:manage) > manager can rename the org: false 159ms
+ ✓ src/features/settings/MembersTab.test.jsx > Members tab: refused changes > shows a 403 on remove through the shared error display and keeps the row 528ms
+ ✓ src/features/settings/SettingsPage.test.jsx > Settings: Organization tab (org:manage) > member can rename the org: false 113ms
+ ✓ src/features/crm-save-errors.test.jsx > Tasks > when the API answers 500 > save: shows the error, keeps the dialog and the typed value; the list keeps the saved value 476ms
+ ✓ src/features/deals/PipelineBoard.test.jsx > Pipeline board > a card’s Open button opens the deal dialog 428ms
+ ✓ src/features/settings/SettingsPage.test.jsx > Settings: Members & Teams tab (members:manage) > owner sees invite and team controls: true 236ms
+ ✓ src/features/settings/MembersTab.test.jsx > Members tab: refused changes > clears the error once a later change succeeds 435ms
+ ✓ src/features/settings/settings-save-errors.test.jsx > Profile → change password > 401: shows the error in the alert 900ms
+ ✓ src/features/deals/PipelineBoard.test.jsx > Pipeline board > the owner filter asks for that owner’s board 259ms
+ ✓ src/features/leads/LeadsPage.conflict.test.jsx > Leads: editing > a 409 shows both versions, keeps the typed text, and "Keep my changes" saves again with the latest token 879ms
+ ✓ src/features/auth/EmailVerification.test.jsx > registering and signing in with email on > a sign-in refused as unconfirmed shows the same notice instead of a dead end 825ms
+ ✓ src/features/settings/SettingsPage.test.jsx > Settings: Members & Teams tab (members:manage) > admin sees invite and team controls: true 262ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > has a stories file for every component in components/ui 9ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Avatar > has at least one story 1ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Avatar > Sizes renders in the light theme (./Avatar.stories.jsx) 38ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Avatar > Sizes renders in the dark theme (./Avatar.stories.jsx) 15ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Avatar > Initials renders in the light theme (./Avatar.stories.jsx) 4ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Avatar > Initials renders in the dark theme (./Avatar.stories.jsx) 3ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Avatar > WithImage renders in the light theme (./Avatar.stories.jsx) 8ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Avatar > WithImage renders in the dark theme (./Avatar.stories.jsx) 3ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Badge > has at least one story 3ms
+ ✓ src/features/deals/PipelineBoard.test.jsx > Pipeline board > a member can lift their own cards, not someone else’s 127ms
+ ✓ src/features/email-disabled.test.jsx > email off > the next invite replaces the link, and a failed one clears it 978ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Badge > Variants renders in the light theme (./Badge.stories.jsx) 7ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Badge > Variants renders in the dark theme (./Badge.stories.jsx) 4ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Button > has at least one story 2ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Button > Variants renders in the light theme (./Button.stories.jsx) 8ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Button > Variants renders in the dark theme (./Button.stories.jsx) 7ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Button > Sizes renders in the light theme (./Button.stories.jsx) 9ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Button > Sizes renders in the dark theme (./Button.stories.jsx) 4ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Button > WithIcon renders in the light theme (./Button.stories.jsx) 11ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Button > WithIcon renders in the dark theme (./Button.stories.jsx) 4ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Button > IconOnly renders in the light theme (./Button.stories.jsx) 13ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Button > IconOnly renders in the dark theme (./Button.stories.jsx) 11ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Button > States renders in the light theme (./Button.stories.jsx) 6ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Button > States renders in the dark theme (./Button.stories.jsx) 4ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Card > has at least one story 1ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Card > Plain renders in the light theme (./Card.stories.jsx) 4ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Card > Plain renders in the dark theme (./Card.stories.jsx) 3ms
+ ✓ src/features/deals/PipelineBoard.test.jsx > Pipeline board > the owner of a card can lift it (a draggable button), others’ cards are disabled for a member 124ms
+ ✓ src/features/settings/SettingsPage.test.jsx > Settings: Members & Teams tab (members:manage) > manager sees invite and team controls: false 200ms
+ ✓ src/features/crm-save-errors.test.jsx > Tasks > when the API answers 500 > create: shows the error and keeps the dialog open with the input 511ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Card > StatCards renders in the light theme (./Card.stories.jsx) 19ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Card > StatCards renders in the dark theme (./Card.stories.jsx) 25ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Checkbox > has at least one story 1ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Checkbox > States renders in the light theme (./Checkbox.stories.jsx) 12ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Checkbox > States renders in the dark theme (./Checkbox.stories.jsx) 6ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Combobox > has at least one story 1ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Combobox > Empty renders in the light theme (./Combobox.stories.jsx) 23ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Combobox > Empty renders in the dark theme (./Combobox.stories.jsx) 8ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Combobox > Chosen renders in the light theme (./Combobox.stories.jsx) 10ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Combobox > Chosen renders in the dark theme (./Combobox.stories.jsx) 10ms
+ ✓ src/features/email-disabled.test.jsx > email on > sign-in links to Forgot password, and the page asks for an email 133ms
+ ✓ src/features/settings/SettingsPage.test.jsx > Settings: Members & Teams tab (members:manage) > member sees invite and team controls: false 159ms
+ ✓ src/features/leads/LeadsPage.conflict.test.jsx > Leads: editing > "Use their version" loads the colleague's text into the form 573ms
+ ✓ src/features/deals/PipelineBoard.test.jsx > Pipeline board > "Show more" loads the next cards of a column from the list, and keeps the server’s count 201ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Combobox > Invalid renders in the light theme (./Combobox.stories.jsx) 31ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Combobox > Invalid renders in the dark theme (./Combobox.stories.jsx) 6ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Combobox > NoOptions renders in the light theme (./Combobox.stories.jsx) 13ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Combobox > NoOptions renders in the dark theme (./Combobox.stories.jsx) 13ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Dialog > has at least one story 1ms
+ ✓ src/demo/demo-app.test.jsx > the demo, through the real app > the manager moves a deal to Closed Won from the Pipeline 1271ms
+ ✓ src/features/settings/SettingsPage.test.jsx > Settings: Pipeline & Templates tab (pipeline:configure) > owner can edit stages and templates: true 167ms
+ ✓ src/features/crm-save-errors.test.jsx > Tasks > when the API answers 500 > delete: shows the error on the page and the record stays 390ms
+ ✓ src/features/settings/settings-save-errors.test.jsx > Profile → change password > 500: shows the error in the alert 843ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Dialog > Form renders in the light theme (./Dialog.stories.jsx) 218ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Dialog > Form renders in the dark theme (./Dialog.stories.jsx) 37ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Dialog > WithDescription renders in the light theme (./Dialog.stories.jsx) 49ms
+ ✓ src/features/settings/SettingsPage.test.jsx > Settings: Pipeline & Templates tab (pipeline:configure) > admin can edit stages and templates: true 175ms
+ ✓ src/features/email-disabled.test.jsx > email on > an invite says it was sent and shows no link 563ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Dialog > WithDescription renders in the dark theme (./Dialog.stories.jsx) 33ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Dialog > Confirm renders in the light theme (./Dialog.stories.jsx) 53ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Dialog > Confirm renders in the dark theme (./Dialog.stories.jsx) 31ms
+ ✓ src/features/work-responsive.test.jsx > Tasks on a phone > shows cards, and the menu opens the edit dialog 1096ms
+ ✓ src/features/deals/PipelineBoard.test.jsx > Pipeline board > switches to the list and back; below md there is no board and no switch 391ms
+ ✓ src/features/deals/PipelineBoard.test.jsx > Pipeline board > an org with no deals gets the same empty state as the list, with a way to create one 138ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Dialog > ConfirmNotDestructive renders in the light theme (./Dialog.stories.jsx) 26ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Dialog > ConfirmNotDestructive renders in the dark theme (./Dialog.stories.jsx) 31ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Drawer > has at least one story 1ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Drawer > Left renders in the light theme (./Drawer.stories.jsx) 40ms
+ ✓ src/features/settings/SettingsPage.test.jsx > Settings: Pipeline & Templates tab (pipeline:configure) > manager can edit stages and templates: false 133ms
+ ✓ src/features/settings/SettingsPage.test.jsx > Settings: Pipeline & Templates tab (pipeline:configure) > member can edit stages and templates: false 154ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Drawer > Left renders in the dark theme (./Drawer.stories.jsx) 29ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Drawer > Right renders in the light theme (./Drawer.stories.jsx) 27ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Drawer > Right renders in the dark theme (./Drawer.stories.jsx) 20ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Drawer > Bottom renders in the light theme (./Drawer.stories.jsx) 22ms
+ ✓ src/features/crm-save-errors.test.jsx > Tasks > a later successful save clears the error 452ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Drawer > Bottom renders in the dark theme (./Drawer.stories.jsx) 43ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/DropdownMenu > has at least one story 2ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/DropdownMenu > Closed renders in the light theme (./DropdownMenu.stories.jsx) 14ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/DropdownMenu > Closed renders in the dark theme (./DropdownMenu.stories.jsx) 32ms
+ ✓ src/features/work-responsive.test.jsx > Tasks on a phone > an empty list offers to create the first one 218ms
+ ✓ src/features/work-responsive.test.jsx > Tasks on a phone > has a Tasks h1 with the primary action beside it 94ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/DropdownMenu > Open renders in the light theme (./DropdownMenu.stories.jsx) 117ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/DropdownMenu > Open renders in the dark theme (./DropdownMenu.stories.jsx) 70ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/DropdownMenu > WithLabel renders in the light theme (./DropdownMenu.stories.jsx) 65ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/DropdownMenu > WithLabel renders in the dark theme (./DropdownMenu.stories.jsx) 73ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/EmptyState > has at least one story 4ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/EmptyState > TitleOnly renders in the light theme (./EmptyState.stories.jsx) 5ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/EmptyState > TitleOnly renders in the dark theme (./EmptyState.stories.jsx) 4ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/EmptyState > WithDescription renders in the light theme (./EmptyState.stories.jsx) 4ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/EmptyState > WithDescription renders in the dark theme (./EmptyState.stories.jsx) 6ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/EmptyState > WithAction renders in the light theme (./EmptyState.stories.jsx) 6ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/EmptyState > WithAction renders in the dark theme (./EmptyState.stories.jsx) 7ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Input > has at least one story 1ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Input > States renders in the light theme (./Input.stories.jsx) 6ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Input > States renders in the dark theme (./Input.stories.jsx) 3ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Loader > has at least one story 1ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Loader > Sizes renders in the light theme (./Loader.stories.jsx) 6ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Loader > Sizes renders in the dark theme (./Loader.stories.jsx) 3ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/PageHeader > has at least one story 1ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/PageHeader > TitleOnly renders in the light theme (./PageHeader.stories.jsx) 11ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/PageHeader > TitleOnly renders in the dark theme (./PageHeader.stories.jsx) 3ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/PageHeader > WithAction renders in the light theme (./PageHeader.stories.jsx) 4ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/PageHeader > WithAction renders in the dark theme (./PageHeader.stories.jsx) 4ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/PageHeader > WithDescription renders in the light theme (./PageHeader.stories.jsx) 16ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/PageHeader > WithDescription renders in the dark theme (./PageHeader.stories.jsx) 6ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Popover > has at least one story 1ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Popover > Closed renders in the light theme (./Popover.stories.jsx) 11ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Popover > Closed renders in the dark theme (./Popover.stories.jsx) 9ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Popover > Open renders in the light theme (./Popover.stories.jsx) 43ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Popover > Open renders in the dark theme (./Popover.stories.jsx) 23ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Popover > Controlled renders in the light theme (./Popover.stories.jsx) 27ms
+ ✓ src/demo/demo-app.test.jsx > the demo, through the real app > member: a colleague’s deal is read-only and nothing has Delete; the manager has Delete 1063ms
+ ✓ src/features/crm-save-errors.test.jsx > Calendar > when the API answers 400 > save: shows the error, keeps the dialog and the typed value; the list keeps the saved value 588ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Popover > Controlled renders in the dark theme (./Popover.stories.jsx) 26ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Select > has at least one story 3ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Select > States renders in the light theme (./Select.stories.jsx) 22ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Select > States renders in the dark theme (./Select.stories.jsx) 9ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Skeleton > has at least one story 1ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Skeleton > Blocks renders in the light theme (./Skeleton.stories.jsx) 4ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Skeleton > Blocks renders in the dark theme (./Skeleton.stories.jsx) 4ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Skeleton > Page renders in the light theme (./Skeleton.stories.jsx) 8ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Skeleton > Page renders in the dark theme (./Skeleton.stories.jsx) 20ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Switch > has at least one story 5ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Switch > States renders in the light theme (./Switch.stories.jsx) 15ms
+ ✓ src/features/work-responsive.test.jsx > Pipeline on a phone > shows cards, and the menu opens the edit dialog 560ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Switch > States renders in the dark theme (./Switch.stories.jsx) 7ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Tabs > has at least one story 1ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Tabs > Strip renders in the light theme (./Tabs.stories.jsx) 16ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Tabs > Strip renders in the dark theme (./Tabs.stories.jsx) 9ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Tabs > WithPanels renders in the light theme (./Tabs.stories.jsx) 18ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Tabs > WithPanels renders in the dark theme (./Tabs.stories.jsx) 15ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Textarea > has at least one story 1ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Textarea > States renders in the light theme (./Textarea.stories.jsx) 9ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Textarea > States renders in the dark theme (./Textarea.stories.jsx) 4ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Toast > has at least one story 1ms
+ ✓ src/features/work-responsive.test.jsx > Pipeline on a phone > an empty list offers to create the first one 207ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Toast > Shown renders in the light theme (./Toast.stories.jsx) 46ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Toast > Shown renders in the dark theme (./Toast.stories.jsx) 36ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Toast > LongMessage renders in the light theme (./Toast.stories.jsx) 22ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Toast > LongMessage renders in the dark theme (./Toast.stories.jsx) 18ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Tooltip > has at least one story 1ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Tooltip > Sides renders in the light theme (./Tooltip.stories.jsx) 32ms
+ ✓ src/components/ui/stories.test.jsx > component workshop > ui/Tooltip > Sides renders in the dark theme (./Tooltip.stories.jsx) 17ms
+ ✓ src/features/work-responsive.test.jsx > Pipeline on a phone > has a Pipeline h1 with the primary action beside it 63ms
+ ✓ src/features/work-responsive.test.jsx > Calendar on a phone > has an h1 with the month buttons beside it, and a grid with shrinkable columns 171ms
+ ✓ src/features/crm-save-errors.test.jsx > Calendar > when the API answers 400 > create: shows the error and keeps the dialog open with the input 533ms
+ ✓ src/demo/demo-app.test.jsx > the demo, through the real app > manager: Delete is offered 597ms
+ ✓ src/features/leads/LeadDetailPage.test.jsx > LeadDetailPage > shows the lead and one history, newest first, each entry with an anchor id 587ms
+ ✓ src/features/crm-save-errors.test.jsx > Calendar > when the API answers 400 > delete: shows the error on the page and the record stays 518ms
+ ✓ src/features/leads/LeadDetailPage.test.jsx > LeadDetailPage > an empty history says so 130ms
+ ✓ src/features/deals/PipelinePage.conflict.test.jsx > Pipeline when a stage move loses a race > shows a toast, closes the dialog, and refetches the deals and the pipeline 1358ms
+ ✓ src/demo/demo-app.test.jsx > the demo, through the real app > an unsupported action says it is not available in the demo 986ms
+ ✓ src/features/crm-save-errors.test.jsx > Calendar > when the API answers 403 > save: shows the error, keeps the dialog and the typed value; the list keeps the saved value 542ms
+ ✓ src/features/deals/PipelinePage.conflict.test.jsx > Pipeline when a stage move loses a race > other failures keep the dialog and show no toast 529ms
+ ✓ src/features/crm-save-errors.test.jsx > Calendar > when the API answers 403 > create: shows the error and keeps the dialog open with the input 682ms
+ ✓ src/features/leads/LeadDetailPage.test.jsx > LeadDetailPage > a lead that does not exist (or is in another workspace) shows "Lead not found" and a way back 1266ms
+ ✓ src/features/leads/LeadDetailPage.test.jsx > LeadDetailPage > historyOf dates a task by its due date and an event by its start 2ms
+ ✓ src/features/crm-save-errors.test.jsx > Calendar > when the API answers 403 > delete: shows the error on the page and the record stays 561ms
+ ✓ src/features/leads/LeadDetailPage.test.jsx > the Leads list links to the page > the lead's name opens its page; the rest of the row still opens the edit dialog 792ms
+ ✓ src/features/crm-save-errors.test.jsx > Calendar > when the API answers 500 > save: shows the error, keeps the dialog and the typed value; the list keeps the saved value 730ms
+ ✓ src/layouts/AppLayout.preload.test.jsx > preloading the overlays chunk > schedules a preload for when the browser is idle, and cancels it on unmount 517ms
+ ✓ src/features/crm-save-errors.test.jsx > Calendar > when the API answers 500 > create: shows the error and keeps the dialog open with the input 676ms
+ ✓ src/layouts/AppLayout.preload.test.jsx > preloading the overlays chunk > requests the chunk when pointer enters on the menu button 137ms
+ ✓ src/layouts/AppLayout.preload.test.jsx > preloading the overlays chunk > requests the chunk when a touch starts on the menu button 139ms
+ ✓ src/layouts/AppLayout.preload.test.jsx > preloading the overlays chunk > requests the chunk when it gets focus on the menu button 136ms
+ ✓ src/layouts/AppLayout.preload.test.jsx > preloading the overlays chunk > requests the chunk when pointer enters on the account menu 145ms
+ ✓ src/features/crm-save-errors.test.jsx > Calendar > when the API answers 500 > delete: shows the error on the page and the record stays 465ms
+ ✓ src/layouts/AppLayout.preload.test.jsx > preloading the overlays chunk > requests the chunk when a touch starts on the account menu 137ms
+ ✓ src/layouts/AppLayout.preload.test.jsx > preloading the overlays chunk > requests the chunk when it gets focus on the account menu 104ms
+ ✓ src/layouts/AppLayout.preload.test.jsx > preloading the overlays chunk > requests the chunk when pointer enters on the notifications bell 151ms
+ ✓ src/layouts/AppLayout.preload.test.jsx > preloading the overlays chunk > requests the chunk when a touch starts on the notifications bell 112ms
+ ✓ src/layouts/AppLayout.preload.test.jsx > preloading the overlays chunk > requests the chunk when it gets focus on the notifications bell 91ms
+ ✓ src/features/crm-save-errors.test.jsx > Calendar > a later successful save clears the error 563ms
+ ✓ src/api/mutations.test.js > idempotent() > sends a fresh UUID per mutation 154ms
+ ✓ src/api/mutations.test.js > idempotent() > a dropped connection is retried with the same key 59ms
+ ✓ src/api/mutations.test.js > idempotent() > a 409 IDEMPOTENCY_IN_PROGRESS is retried with the same key until the replay 42ms
+ ✓ src/api/mutations.test.js > idempotent() > gives up after its retries and rethrows the network error 98ms
+ ✓ src/features/crm-save-errors.test.jsx > Tasks: done/open toggle > 400: shows the error and the task stays open 211ms
+ ✓ src/api/mutations.test.js > idempotent() > an answer the server gave (400 VALIDATION_ERROR) is not retried 26ms
+ ✓ src/api/mutations.test.js > idempotent() > an answer the server gave (422 IDEMPOTENCY_KEY_REUSED) is not retried 51ms
+ ✓ src/api/mutations.test.js > idempotent() > an answer the server gave (409 DUPLICATE_KEY) is not retried 37ms
+ ✓ src/features/crm-save-errors.test.jsx > Tasks: done/open toggle > 403: shows the error and the task stays open 94ms
+ ✓ src/api/mutations.test.js > idempotent() > an answer the server gave (500 INTERNAL_ERROR) is not retried 24ms
+ ✓ src/api/mutations.test.js > idempotent() > the refresh-on-401 replay resends the same key 52ms
+ ✓ src/features/crm-save-errors.test.jsx > Tasks: done/open toggle > 500: shows the error and the task stays open 147ms
+ ✓ src/features/leads/LeadsPage.converted.test.jsx > editing a lead and its status > offers every status except converted on a lead that is not converted 891ms
+ ✓ src/api/mutations.test.js > every retryable write sends a key > POST /leads 331ms
+ ✓ src/components/ui/Combobox.test.jsx > Combobox > is a collapsed combobox until focused, then opens a listbox of options 393ms
+ ✓ src/components/ui/Combobox.test.jsx > Combobox > ArrowDown and ArrowUp move aria-activedescendant (wrapping), focus stays in the input 166ms
+ ✓ src/components/GlobalSearch.test.jsx > GlobalSearch Escape > calls the onClose from the latest render, not the one it opened with 667ms
+ ✓ src/api/mutations.test.js > every retryable write sends a key > POST /deals 343ms
+ ✓ src/components/ui/Combobox.test.jsx > Combobox > Home and End jump to the first and last option 167ms
+ ✓ src/components/ui/Combobox.test.jsx > Combobox > Enter chooses the highlighted option and closes the list 155ms
+ ✓ src/features/leads/LeadsPage.converted.test.jsx > editing a lead and its status > a converted lead has no status field, and saving sends no status 849ms
+ ✓ src/api/mutations.test.js > every retryable write sends a key > POST /leads/:id/convert 333ms
+ ✓ src/components/GlobalSearch.test.jsx > GlobalSearch Escape > closes after the query has changed, and opens blank next time 433ms
+ ✓ src/features/crm-save-errors.test.jsx > Calendar: a failed load > shows the error with Retry, not an empty month 1142ms
+ ✓ src/components/ui/Combobox.test.jsx > Combobox > typing filters the options; no match says so 251ms
+ ✓ src/components/GlobalSearch.test.jsx > GlobalSearch as a dialog > is a modal dialog named Search 129ms
+ ✓ src/api/mutations.test.js > every retryable write sends a key > PATCH /deals/:id/move-stage 329ms
+ ✓ src/features/open-from-url.test.jsx > ?open=<id> on a list page > opens the contact in its own edit dialog, then drops the parameter 729ms
+ ✓ src/components/ui/Combobox.test.jsx > Combobox > Escape closes the list without choosing, and restores the chosen label 219ms
+ ✓ src/components/ui/Combobox.test.jsx > Combobox > clicking an option chooses it, and the selected option has aria-selected 110ms
+ ✓ src/components/GlobalSearch.test.jsx > GlobalSearch as a dialog > keeps Tab inside: from the last control to the first, and Shift+Tab back 231ms
+ ✓ src/features/crm-save-errors.test.jsx > Notes: adding a note > 400: shows the error and keeps the draft 381ms
+ ✓ src/features/open-from-url.test.jsx > ?open=<id> on a list page > opens the company in its own edit dialog, then drops the parameter 201ms
+ ✓ src/api/mutations.test.js > every retryable write sends a key > POST /ai/leads/:id/brief 320ms
+ ✓ src/api/mutations.test.js > every retryable write sends a key > move-stage sends the dialog fields alongside the stage, in one request 16ms
+ ✓ src/api/mutations.test.js > every retryable write sends a key > a create on a resource without server-side keys sends none and is never retried 6ms
+ ✓ src/features/crm-responsive.test.jsx > Contacts on a phone > shows cards, and the menu opens the edit dialog 1017ms
+ ✓ src/components/GlobalSearch.test.jsx > GlobalSearch as a dialog > returns focus to what opened it, on Escape and on a backdrop click 317ms
+ ✓ src/components/ui/Dialog.test.jsx > Dialog > is a modal dialog named by its title 390ms
+ ✓ src/features/open-from-url.test.jsx > ?open=<id> on a list page > opens the deal in its own edit dialog, then drops the parameter 213ms
+ ✓ src/features/settings/editors-validation.test.jsx > Members tab: add a team > refuses an empty name in the form, and sends nothing 588ms
+ ✓ src/features/crm-responsive.test.jsx > Contacts on a phone > an empty list offers to create the first one 193ms
+ ✓ src/features/open-from-url.test.jsx > ?open=<id> on a list page > a contact that no longer exists opens nothing and still drops the parameter 107ms
+ ✓ src/features/open-from-url.test.jsx > ?open=<id> on a list page > a company that no longer exists opens nothing and still drops the parameter 73ms
+ ✓ src/features/crm-responsive.test.jsx > Contacts on a phone > the page has a Contacts h1 with the primary action beside it 48ms
+ ✓ src/features/crm-save-errors.test.jsx > Notes: adding a note > 403: shows the error and keeps the draft 386ms
+ ✓ src/features/open-from-url.test.jsx > ?open=<id> on a list page > a deal that no longer exists opens nothing and still drops the parameter 136ms
+ ✓ src/components/ui/Dialog.test.jsx > Dialog > moves focus in, keeps Tab inside, closes on Escape and returns focus to the opener 329ms
+ ✓ src/features/settings/editors-validation.test.jsx > Members tab: add a team > sends the trimmed name and clears the field once the team is saved 474ms
+ ✓ src/components/ui/Dialog.test.jsx > Dialog > has a Close button for the phone sheet 218ms
+ ✓ src/features/crm-responsive.test.jsx > Companies on a phone > shows cards, and the menu opens the edit dialog 402ms
+ ✓ src/features/crm-save-errors.test.jsx > Notes: adding a note > 500: shows the error and keeps the draft 447ms
+ ✓ src/features/crm-responsive.test.jsx > Companies on a phone > an empty list offers to create the first one 161ms
+ ✓ src/components/ui/Dialog.test.jsx > Modal (the app API) > renders nothing closed, and calls onClose on Escape 107ms
+ ✓ src/features/crm-responsive.test.jsx > Companies on a phone > the page has a Companies h1 with the primary action beside it 50ms
+ ✓ src/features/settings/editors-validation.test.jsx > Pipeline tab: stage names > offers Save only once a label has changed 204ms
+ ✓ src/components/ui/Dialog.test.jsx > ConfirmDialog > Confirm runs onConfirm then closes; Cancel only closes 134ms
+ ✓ src/features/settings/editors-validation.test.jsx > Pipeline tab: stage names > refuses an empty label in the form, keeps the draft and sends nothing 155ms
+ ✓ src/features/settings/editors-validation.test.jsx > Pipeline tab: stage names > saves a rename, then offers Save no more 332ms
+ ✓ src/features/leads/LeadsPage.responsive.test.jsx > Leads on a phone > shows cards, and the menu opens the lead page or the edit dialog 1149ms
+ ✓ src/components/DataTable.test.jsx > wide (md and up) > is a table with every column, sticky header and first column, and clickable rows 295ms
+ ✓ src/features/leads/LeadsPage.responsive.test.jsx > Leads on a phone > an empty list says so and offers to create the first lead 178ms
+ ✓ src/features/leads/LeadsPage.responsive.test.jsx > Leads on a phone > the page has one h1 and the New lead action beside it 110ms
+ ✓ src/components/DataTable.test.jsx > wide (md and up) > sorts through the header buttons and shows the direction 70ms
+ ✓ src/components/DataTable.test.jsx > narrow (below md) > is a list of cards: the primary field and at most three key fields, not the table 42ms
+ ✓ src/components/DataTable.test.jsx > narrow (below md) > mobile flags choose the key fields; the empty-header column leads the card 32ms
+ ✓ src/components/DataTable.test.jsx > narrow (below md) > tapping a card opens the row 80ms
+ ✓ src/components/DataTable.test.jsx > narrow (below md) > the actions menu opens from the keyboard, names its row, and does not also open the row 321ms
+ ✓ src/features/notes/NotesPanel.test.jsx > NotesPanel add form > refuses an empty note in the form, and sends nothing 545ms
+ ✓ src/components/DataTable.test.jsx > narrow (below md) > without rowActions a clickable table still gets one menu item, so cards are keyboard reachable 186ms
+ ✓ src/components/DataTable.test.jsx > narrow (below md) > no onRowClick and no rowActions: no menu 9ms
+ ✓ src/components/DataTable.test.jsx > narrow (below md) > sorting is a select of the sortable columns 133ms
+ ✓ src/components/DataTable.test.jsx > states (wide) > loading shows placeholder rows and one status, no data 18ms
+ ✓ src/components/DataTable.test.jsx > states (wide) > an error says so, and is not "no data" 6ms
+ ✓ src/features/notes/NotesPanel.test.jsx > NotesPanel add form > refuses a note of only spaces 193ms
+ ✓ src/components/DataTable.test.jsx > states (wide) > empty shows its message and a first action 66ms
+ ✓ src/components/DataTable.test.jsx > states (wide) > cursor pager: Prev and Next call back, and are disabled at the ends 78ms
+ ✓ src/features/notes/NotesPanel.test.jsx > NotesPanel add form > refuses a note over 5000 characters, naming the limit 155ms
+ ✓ src/features/org-currency.test.jsx > Dashboard totals use the org currency > overview: open pipeline value and the per-stage totals 516ms
+ ✓ src/components/DataTable.test.jsx > states (wide) > page pager: shows the total and moves by page number 135ms
+ ✓ src/components/DataTable.test.jsx > states (narrow) > loading shows placeholder rows and one status, no data 8ms
+ ✓ src/components/DataTable.test.jsx > states (narrow) > an error says so, and is not "no data" 4ms
+ ✓ src/components/DataTable.test.jsx > states (narrow) > empty shows its message and a first action 66ms
+ ✓ src/demo/chat.test.js > demo chat > answers from a seed record and cites it; refuses what matches nothing 274ms
+ ✓ src/features/org-currency.test.jsx > Dashboard totals use the org currency > reports: won and lost by month 237ms
+ ✓ src/components/DataTable.test.jsx > states (narrow) > cursor pager: Prev and Next call back, and are disabled at the ends 45ms
+ ✓ src/components/DataTable.test.jsx > states (narrow) > page pager: shows the total and moves by page number 110ms
+ ✓ src/features/org-currency.test.jsx > Dashboard totals use the org currency > USD when the session has no currency (an API from before the field) 103ms
+ ✓ src/features/org-currency.test.jsx > Dashboard with deals in several currencies > shows one line per currency, never a sum, the org currency first 90ms
+ ✓ src/features/notes/NotesPanel.test.jsx > NotesPanel add form > sends the trimmed text and clears the field once the note is saved 425ms
+ ✓ src/demo/chat.test.js > demo chat > a thread is private: another user gets 404 for it and for the rating of its answer 152ms
+ ✓ src/demo/chat.test.js > demo chat > rating needs an assistant message: a user message is a 404 72ms
+ ✓ src/demo/chat.test.js > demo chat > rejects an empty message and an unknown field before streaming 25ms
+ ✓ src/features/org-currency.test.jsx > Dashboard with deals in several currencies > a stage row shows its count once and a line per currency 92ms
+ ✓ src/features/org-currency.test.jsx > Dashboard with deals in several currencies > reports: one chart per currency, each on its own scale 119ms
+ ✓ src/demo/chat.test.js > demo chat > a stopped stream keeps its partial text, marked aborted 166ms
+ ✓ src/features/org-currency.test.jsx > Settings → Organization: currency > the owner picks one; it is saved and the session uses it straight away 395ms
+ ✓ src/features/org-currency.test.jsx > Settings → Organization: currency > read-only for everyone but the owner 159ms
+ ✓ src/demo/chat.test.js > demo chat > a retry of a stopped answer keeps one copy of the question and replaces the answer 736ms
+ ✓ src/demo/chat.test.js > demo chat > a citation to a record deleted since is marked gone 78ms
+ ✓ src/demo/chat.test.js > demo chat > titles a thread from its first question and pages the list by cursor 97ms
+ ✓ src/demo/cursor.test.js > demo cursor pagination > /leads {}: every row once, in the same order as one big page 333ms
+ ✓ src/features/list-filters.test.jsx > Leads status filter > sends no status at first, then ?status=<choice>, then none again for "All statuses" 799ms
+ ✓ src/demo/cursor.test.js > demo cursor pagination > /leads {"sort":"-score"}: every row once, in the same order as one big page 103ms
+ ✓ src/demo/cursor.test.js > demo cursor pagination > /deals {"sort":"closedAt"}: every row once, in the same order as one big page 104ms
+ ✓ src/demo/cursor.test.js > demo cursor pagination > /deals {"sort":"-closedAt"}: every row once, in the same order as one big page 136ms
+ ✓ src/demo/cursor.test.js > demo cursor pagination > a cursor reused with another filter is a 400 61ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > answers every endpoint in the contract, and only those 6ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > DELETE /activities/:id 6ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > DELETE /ai/chat/messages/:id/feedback 4ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > DELETE /ai/chat/threads/:id 3ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > DELETE /companies/:id 6ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > DELETE /contacts/:id 2ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > DELETE /deals/:id 1ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > DELETE /integrations/webhooks/:id 1ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > DELETE /leads/:id 2ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > DELETE /notes/:id 6ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > GET /activities 2ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > GET /activities/:id 1ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > GET /ai/chat/threads 1ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > GET /ai/chat/threads/:id 1ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > GET /ai/jobs/:jobId 1ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > GET /companies 1ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > GET /companies/:id 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > GET /config 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > GET /contacts 1ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > GET /contacts/:id 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > GET /dashboard/overview 1ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > GET /dashboard/reports 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > GET /deals 1ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > GET /deals/:id 1ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > GET /deals/board 1ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > GET /imports/:id 1ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > GET /integrations/webhooks 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > GET /integrations/webhooks/:id/deliveries 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > GET /leads 1ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > GET /leads/:id 1ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > GET /notes 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > GET /notifications 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > GET /org 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > GET /org/email-templates 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > GET /org/members 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > GET /org/pipeline-stages 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > GET /org/teams 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > GET /search 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > PATCH /activities/:id 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > PATCH /activities/:id/toggle-status 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > PATCH /companies/:id 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > PATCH /contacts/:id 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > PATCH /deals/:id 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > PATCH /deals/:id/move-stage 1ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > PATCH /integrations/webhooks/:id 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > PATCH /leads/:id 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > PATCH /notes/:id 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > PATCH /notifications/:id/read 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > PATCH /notifications/read-all 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > POST /activities 1ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > POST /ai/agent/actions/:id/confirm 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > POST /ai/agent/actions/:id/reject 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > POST /ai/chat/messages/:id/feedback 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > POST /ai/leads/:id/brief 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > POST /ai/leads/:id/brief queued 1ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > POST /auth/login 1ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > POST /auth/logout 1ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > POST /auth/refresh 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > POST /companies 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > POST /contacts 1ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > POST /deals 1ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > POST /imports 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > POST /imports/:id/apply 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > POST /imports/:id/preview 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > POST /integrations/webhooks 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > POST /integrations/webhooks/:id/deliveries/:deliveryId/redeliver 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > POST /integrations/webhooks/:id/rotate-secret 0ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > POST /leads 1ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > POST /leads/:id/convert 1ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > POST /notes 4ms
+ ✓ src/demo/contract.test.js > the demo matches contracts/api-shapes.json > error 1ms
+ ✓ src/demo/contract.test.js > the demo chat stream matches contracts/chat-stream.json > sends every event the contract lists except error 1ms
+ ✓ src/demo/contract.test.js > the demo chat stream matches contracts/chat-stream.json > citations frame 2ms
+ ✓ src/demo/contract.test.js > the demo chat stream matches contracts/chat-stream.json > done frame 1ms
+ ✓ src/demo/contract.test.js > the demo chat stream matches contracts/chat-stream.json > meta frame 2ms
+ ✓ src/demo/contract.test.js > the demo chat stream matches contracts/chat-stream.json > proposal frame 0ms
+ ✓ src/demo/contract.test.js > the demo chat stream matches contracts/chat-stream.json > step frame 1ms
+ ✓ src/demo/contract.test.js > the demo chat stream matches contracts/chat-stream.json > thread frame 1ms
+ ✓ src/demo/contract.test.js > the demo chat stream matches contracts/chat-stream.json > token frame 3ms
+ ✓ src/demo/cursor.test.js > demo cursor pagination > a cursor reused with a search is a 400 42ms
+ ✓ src/demo/cursor.test.js > demo cursor pagination > a cursor reused with another sort is a 400 62ms
+ ✓ src/features/dashboard/DashboardPage.responsive.test.jsx > Dashboard on a phone > has the Dashboard h1 above its tabs 464ms
+ ✓ src/features/chat/AgentParts.test.jsx > steps > shows a chip per step and marks a failed one for screen readers 67ms
+ ✓ src/features/chat/AgentParts.test.jsx > a proposed change shows everything it will write (audit R1-01) > a 2000-character note is fully in the card, in a scrollable block, before anything is confirmed 20ms
+ ✓ src/demo/cursor.test.js > demo cursor pagination > ?page= on a cursor list is a 400, as on the real API 47ms
+ ✓ src/demo/cursor.test.js > demo activities for one record > ?entityType=lead&entityId= lists only that lead's activities, and needs both 59ms
+ ✓ src/features/notifications/NotificationsList.test.jsx > NotificationsList > a failed mark-read stays open, says so, and Retry marks it 679ms
+ ✓ src/features/list-filters.test.jsx > Leads status filter > sends the search box as ?q= (debounced), alongside the status 670ms
+ ✓ src/features/list-filters.test.jsx > NotesPanel > asks only for the notes of its own record 68ms
+ ✓ src/context/SessionContext.test.jsx > SessionProvider bootstrap > restores the session with exactly one refresh under StrictMode 222ms
+ ✓ src/context/SessionContext.test.jsx > SessionProvider bootstrap > ends as a guest, not an endless spinner, when there is no valid refresh cookie 53ms
+ ✓ src/features/chat/AgentParts.test.jsx > a proposed change shows everything it will write (audit R1-01) > shows every field of a task, and a card without details still shows its summary 44ms
+ ✓ src/features/dashboard/DashboardPage.responsive.test.jsx > Dashboard on a phone > the month chart scrolls inside its card and can be focused 295ms
+ ✓ src/features/dashboard/DashboardPage.responsive.test.jsx > Dashboard on a phone > uses no legacy dark: colour classes 103ms
+ ✓ src/features/notifications/NotificationsList.test.jsx > NotificationsList > a failed mark-all-read says so and Retry sends it again 139ms
+ ✓ src/features/notifications/NotificationsList.test.jsx > NotificationsList > a notification that is already read just closes the panel 102ms
+ ✓ src/components/ui/DropdownMenu.test.jsx > DropdownMenu > opens with Enter on the trigger and exposes role=menu with menuitems 496ms
+ ✓ src/context/SessionContext.test.jsx > SessionProvider actions > login applies the returned session 69ms
+ ✓ src/context/SessionContext.test.jsx > SessionProvider actions > registerOrg applies the returned session 48ms
+ ✓ src/context/SessionContext.test.jsx > SessionProvider actions > acceptInvite applies the returned session 57ms
+ ✓ src/context/SessionContext.test.jsx > SessionProvider actions > login surfaces a server rejection to the caller and stays a guest 58ms
+ ✓ src/context/SessionContext.test.jsx > SessionProvider actions > logout clears the user, the token and cached data, even if the server call fails 50ms
+ ✓ src/context/SessionContext.test.jsx > SessionProvider actions > updateLocalUser merges into the current user 54ms
+ ✓ src/components/ui/DropdownMenu.test.jsx > DropdownMenu > moves with the arrow keys and chooses with Enter 253ms
+ ✓ src/features/chat/AgentParts.test.jsx > a proposed change > sends nothing until Confirm; Confirm sends an Idempotency-Key and the card turns to Done 409ms
+ ✓ src/features/chat/AgentParts.test.jsx > a proposed change > Reject closes the card without a confirm 89ms
+ ✓ src/components/ui/DropdownMenu.test.jsx > DropdownMenu > Escape closes it and returns focus to the trigger 176ms
+ ✓ src/context/SessionContext.test.jsx > SessionProvider actions > tears the session down when the api client reports an unrecoverable 401 81ms
+ ✓ src/context/SessionContext.test.jsx > can() > answers from the permission mirror for owner 32ms
+ ✓ src/context/SessionContext.test.jsx > can() > answers from the permission mirror for admin 29ms
+ ✓ src/components/ui/Drawer.test.jsx > Drawer > opens as a named dialog and focuses inside it 386ms
+ ✓ src/features/chat/AgentParts.test.jsx > a proposed change > an expired answer (410) turns the card to Expired; a refusal (403) shows the server's words 115ms
+ ✓ src/features/chat/AgentParts.test.jsx > a proposed change > a card that is no longer pending has no buttons, only its state 12ms
+ ✓ src/context/SessionContext.test.jsx > can() > answers from the permission mirror for manager 31ms
+ ✓ src/context/SessionContext.test.jsx > can() > answers from the permission mirror for member 48ms
+ ✓ src/context/SessionContext.test.jsx > can() > is false for everything when signed out 29ms
+ ✓ src/context/SessionContext.test.jsx > useSession > throws outside a SessionProvider 15ms
+ ✓ src/features/settings/settings-responsive.test.jsx > Settings on a phone > has the Settings h1 above its tabs 517ms
+ ✓ src/components/ui/Drawer.test.jsx > Drawer > traps Tab, and Escape closes it and returns focus to the button 373ms
+ ✓ src/components/ui/Drawer.test.jsx > Drawer > Close menu button closes it 151ms
+ ✓ src/components/ui/Popover.test.jsx > Popover > opens on click as a dialog, and Escape closes it and refocuses the trigger 417ms
+ ✓ src/features/settings/settings-responsive.test.jsx > Settings on a phone > the invite form stacks on a phone and goes into a row from sm up 334ms
+ ✓ src/features/settings/settings-responsive.test.jsx > Settings on a phone > a member row wraps below sm instead of squeezing the email 231ms
+ ✓ src/components/ui/Popover.test.jsx > Popover > an outside click closes it 175ms
+ ✓ src/components/ui/Tabs.test.jsx > Tabs > is a tablist with the active tab selected and its panel shown 226ms
+ ✓ src/components/ui/Tabs.test.jsx > Tabs > arrow keys move to the next tab (and wrap), Home and End jump 235ms
+ ✓ src/components/ui/Tabs.test.jsx > Tabs > clicking a tab selects it 104ms
+ ✓ src/components/ui/Tabs.test.jsx > Tabs > never points aria-controls at a panel that is not in the page 30ms
+ ✓ src/features/auth/DemoLogin.test.jsx > demo sign-in buttons > fill the form for the chosen role and sign in through the normal endpoint 968ms
+ ✓ src/features/auth/DemoLogin.test.jsx > demo sign-in buttons > are absent on a server that is not a demo 59ms
+ ✓ src/features/deals/useBoard.test.jsx > useMoveDeal > moves the card and its value between the columns before the server answers, and sends an Idempotency-Key 590ms
+ ✓ src/features/deals/useBoard.test.jsx > useMoveDeal > 409: puts the card and the totals back, refetches, and says someone else moved it 191ms
+ ✓ src/features/deals/useBoard.test.jsx > useMoveDeal > 403: rolls back and says it is not the user’s deal 148ms
+ ✓ src/features/deals/useBoard.test.jsx > useMoveDeal > any other failure rolls back with the server’s message, or a generic one for a 5xx 176ms
+ ✓ src/features/settings/PipelineTab.closes.test.jsx > PipelineTab > keeps closes on every stage when a label is renamed and saved 1048ms
+ ✓ src/demo/idempotency.test.js > demo Idempotency-Key > a retried create is replayed: one lead, the same id, Idempotent-Replayed 200ms
+ ✓ src/demo/integrations.test.js > demo integrations > a manager cannot manage webhooks (403) 205ms
+ ✓ src/demo/idempotency.test.js > demo Idempotency-Key > a retried convert replays the same deal 75ms
+ ✓ src/demo/idempotency.test.js > demo Idempotency-Key > the same key with another body or on another path is 422 IDEMPOTENCY_KEY_REUSED 53ms
+ ✓ src/demo/idempotency.test.js > demo Idempotency-Key > a malformed key is 400 VALIDATION_ERROR and writes nothing 38ms
+ ✓ src/demo/integrations.test.js > demo integrations > a dry run writes nothing; the import creates the leads for the importer 180ms
+ ✓ src/demo/integrations.test.js > demo integrations > the export escapes cells that start a formula 59ms
+ ✓ src/demo/audit.test.js > demo audit log > deal: move-stage with fields moves and updates in one call, and a refused field changes nothing 262ms
+ ✓ src/demo/idempotency.test.js > demo Idempotency-Key > keys are per user 65ms
+ ✓ src/demo/idempotency.test.js > the contract (contracts/idempotency.json) > the demo sends the codes, statuses and header it lists, and never a 409 159ms
+ ✓ src/demo/audit.test.js > demo audit log > activity: create, update, toggle, reopen and delete are each logged once 117ms
+ ✓ src/api/client.test.js > api client: refresh on 401 > sends exactly one refresh for three concurrent 401s, then retries all three with the new token 213ms
+ ✓ src/demo/audit.test.js > demo audit log > note: create, update and delete are logged with what the note is on 50ms
+ ✓ src/demo/audit.test.js > demo audit log > contacts: create, update and delete are logged 39ms
+ ✓ src/components/ui/Toast.test.jsx > Toast > shows nothing without a message 162ms
+ ✓ src/components/ui/Toast.test.jsx > Toast > shows its message in the notifications region, announced politely 89ms
+ ✓ src/demo/audit.test.js > demo audit log > companies: create, update and delete are logged 58ms
+ ✓ src/features/leads/ScoreChip.test.jsx > scoreBand > 0.66 is hot 6ms
+ ✓ src/features/leads/ScoreChip.test.jsx > scoreBand > 0.9 is hot 1ms
+ ✓ src/features/leads/ScoreChip.test.jsx > scoreBand > 0.659 is warm 1ms
+ ✓ src/features/leads/ScoreChip.test.jsx > scoreBand > 0.33 is warm 1ms
+ ✓ src/features/leads/ScoreChip.test.jsx > scoreBand > 0.329 is cool 1ms
+ ✓ src/features/leads/ScoreChip.test.jsx > scoreBand > 0 is cool 1ms
+ ✓ src/features/leads/ScoreChip.test.jsx > ScoreChip > shows the band and the percentage, with a text label for screen readers 41ms
+ ✓ src/features/leads/ScoreChip.test.jsx > ScoreChip > a lead nobody has scored shows a dash, not zero 7ms
+ ✓ src/api/client.test.js > api client: refresh on 401 > refreshes again for a later 401 once the first refresh has settled 111ms
+ ✓ src/api/client.test.js > api client: refresh on 401 > does not refresh twice for one request: a 401 on the retry is final 52ms
+ ✓ src/api/client.test.js > api client: refresh on 401 > when the refresh fails: every waiter rejects, the token is cleared, the session is torn down 59ms
+ ✓ src/api/client.test.js > api client: refresh on 401 > never refreshes for a 401 from an /auth/ route (e.g. wrong password) 7ms
+ ✓ src/api/client.test.js > api client: refresh on 401 > passes non-401 errors straight through 8ms
+ ✓ src/api/client.test.js > api client: guests (no access token) > rejects a GET 401 without refreshing or redirecting 12ms
+ ✓ src/api/client.test.js > api client: guests (no access token) > sends a guest who tries to change something to /login 24ms
+ ✓ src/api/client.test.js > api client: guests (no access token) > …under the app’s base path, as on GitHub Pages (/AI-CRM/) 10ms
+ ✓ src/api/client.test.js > api client: request interceptor > attaches the bearer token only when one is set 12ms
+ ✓ src/components/ui/Toast.test.jsx > Toast > the Dismiss button calls onDismiss 153ms
+ ✓ src/components/ui/Toast.test.jsx > Toast > dismisses itself after its duration 38ms
+ ✓ src/features/leads/ScoreChip.test.jsx > ScoreReasons > lists why, marks each as raising or lowering, and says it is an estimate 169ms
+ ✓ src/features/leads/ScoreChip.test.jsx > ScoreReasons > renders nothing for an unscored lead 3ms
+ ✓ src/features/leads/ScoreChip.test.jsx > on the lead page > shows the chip next to the status and the reasons beside the brief 265ms
+ ✓ src/components/ui/Fields.test.jsx > Input and Textarea > Input is a labelled textbox, typed into with the keyboard 250ms
+ ✓ src/components/ui/Fields.test.jsx > Input and Textarea > invalid sets aria-invalid on both 24ms
+ ✓ src/components/ui/Fields.test.jsx > Select > is a native combobox changed with the keyboard 71ms
+ ✓ src/components/ui/Button.test.jsx > Button > is type=button by default and runs onClick 246ms
+ ✓ src/components/ui/Fields.test.jsx > Checkbox > is named by its label and toggled by Space and by clicking the label 140ms
+ ✓ src/components/ui/Button.test.jsx > Button > activates with Enter and Space from the keyboard 120ms
+ ✓ src/components/ui/Button.test.jsx > Button > loading disables it, sets aria-busy and keeps the label 60ms
+ ✓ src/components/ui/Button.test.jsx > Button > an icon-only button with an aria-label is named by it 6ms
+ ✓ src/components/ui/Button.test.jsx > Button > an icon-only button without a name reports it (console.error), and still renders 4ms
+ ✓ src/components/ui/Button.test.jsx > Button > applies the danger variant 5ms
+ ✓ src/api/chatStream.test.js > streamChat > yields the frames, even when a chunk ends in the middle of one 105ms
+ ✓ src/api/chatStream.test.js > streamChat > sends the body, the bearer token and no cookie-borne identity in the body 23ms
+ ✓ src/api/chatStream.test.js > streamChat > on a 401 refreshes once and replays with the new token 60ms
+ ✓ src/api/chatStream.test.js > streamChat > a failed refresh logs out (like the axios path) and throws 35ms
+ ✓ src/api/chatStream.test.js > streamChat > a 429 is a ChatStreamError with the code, the message and the Retry-After seconds 15ms
+ ✓ src/api/chatStream.test.js > streamChat > a non-JSON failure (a proxy page) is still a ChatStreamError 41ms
+ ✓ src/api/chatStream.test.js > streamChat > aborting ends the read with an AbortError 69ms
+ ✓ src/demo/agent.test.js > the demo agent > a move is a pending card and changes nothing until it is confirmed 359ms
+ ✓ src/demo/agent.test.js > the demo agent > a second confirm is 409 ACTION_NOT_PENDING; a reject closes the card; late is 410 223ms
+ ✓ src/demo/agent.test.js > the demo agent > only the proposer: another user gets 404, and a deal that is not the member's is refused up front 125ms
+ ✓ src/components/ui/Tooltip.test.jsx > Tooltip > appears on focus as role=tooltip and describes the trigger 501ms
+ ✓ src/components/ui/Tooltip.test.jsx > Tooltip > Escape hides it 165ms
+ ✓ src/components/ui/Switch.test.jsx > Switch > exposes role=switch and aria-checked, named by its label 219ms
+ ✓ src/lib/no-legacy-dark.test.js > legacy dark-theme classes > no source file uses a dark: variant or a *-dark colour 58ms
+ ✓ src/lib/no-legacy-dark.test.js > legacy dark-theme classes > the Tailwind config has no dark colour keys 1ms
+ ✓ src/components/ui/Switch.test.jsx > Switch > toggles with Space and with Enter 139ms
+ ✓ src/components/ui/Switch.test.jsx > Switch > does not toggle when disabled 55ms
+ ✓ src/components/ui/Switch.test.jsx > Switch > reports a switch with no name 8ms
+ ✓ src/schemas/parity.test.js > the two packages use one zod > has the same version in frontend/ and backend/ 6ms
+ ✓ src/schemas/parity.test.js > lead (create) > name only 7ms
+ ✓ src/schemas/parity.test.js > lead (create) > every field 2ms
+ ✓ src/schemas/parity.test.js > lead (create) > blank optionals are omitted 1ms
+ ✓ src/schemas/parity.test.js > lead (create) > name empty 3ms
+ ✓ src/schemas/parity.test.js > lead (create) > name only whitespace 1ms
+ ✓ src/schemas/parity.test.js > lead (create) > name 500 characters (over the 200 cap) 1ms
+ ✓ src/schemas/parity.test.js > lead (create) > email malformed 2ms
+ ✓ src/schemas/parity.test.js > lead (create) > email padded and upper case 2ms
+ ✓ src/schemas/parity.test.js > lead (create) > phone 5 characters 2ms
+ ✓ src/schemas/parity.test.js > lead (create) > phone 6 characters 2ms
+ ✓ src/schemas/parity.test.js > lead (create) > phone 20 characters 1ms
+ ✓ src/schemas/parity.test.js > lead (create) > phone 21 characters 1ms
+ ✓ src/schemas/parity.test.js > lead (create) > phone only whitespace 1ms
+ ✓ src/schemas/parity.test.js > lead (create) > status unknown 1ms
+ ✓ src/schemas/parity.test.js > lead (create) > status empty 1ms
+ ✓ src/schemas/parity.test.js > lead (create) > status converted (only convert sets it) 1ms
+ ✓ src/schemas/parity.test.js > contact (create) > name only 2ms
+ ✓ src/schemas/parity.test.js > contact (create) > every field 1ms
+ ✓ src/schemas/parity.test.js > contact (create) > blank optionals are omitted 0ms
+ ✓ src/schemas/parity.test.js > contact (create) > name empty 0ms
+ ✓ src/schemas/parity.test.js > contact (create) > email malformed 1ms
+ ✓ src/schemas/parity.test.js > contact (create) > phone too short 1ms
+ ✓ src/schemas/parity.test.js > contact (create) > phone too long 1ms
+ ✓ src/schemas/parity.test.js > contact (create) > companyId not an id 1ms
+ ✓ src/schemas/parity.test.js > contact (create) > companyId a 12-character string 1ms
+ ✓ src/schemas/parity.test.js > contact (create) > title only whitespace is blank 0ms
+ ✓ src/schemas/parity.test.js > company (create) > name only 2ms
+ ✓ src/schemas/parity.test.js > company (create) > every field 0ms
+ ✓ src/schemas/parity.test.js > company (create) > blank optionals are omitted 0ms
+ ✓ src/schemas/parity.test.js > company (create) > name empty 0ms
+ ✓ src/schemas/parity.test.js > company (create) > size unknown 0ms
+ ✓ src/schemas/parity.test.js > company (create) > size at each end of the scale 0ms
+ ✓ src/schemas/parity.test.js > deal (create) > typical 2ms
+ ✓ src/schemas/parity.test.js > deal (create) > zero is a value 0ms
+ ✓ src/schemas/parity.test.js > deal (create) > negative 1ms
+ ✓ src/schemas/parity.test.js > deal (create) > the maximum 0ms
+ ✓ src/schemas/parity.test.js > deal (create) > one above the maximum 0ms
+ ✓ src/schemas/parity.test.js > deal (create) > two decimals 0ms
+ ✓ src/schemas/parity.test.js > deal (create) > a 2-decimal amount a tolerance on v * 100 used to refuse 0ms
+ ✓ src/schemas/parity.test.js > deal (create) > ten decimals 0ms
+ ✓ src/schemas/parity.test.js > deal (create) > three decimals 0ms
+ ✓ src/schemas/parity.test.js > deal (create) > not a number 1ms
+ ✓ src/schemas/parity.test.js > deal (create) > title empty 0ms
+ ✓ src/schemas/parity.test.js > deal (create) > stage empty 1ms
+ ✓ src/schemas/parity.test.js > deal (create) > stage only whitespace 1ms
+ ✓ src/schemas/parity.test.js > task (create) > title only 4ms
+ ✓ src/schemas/parity.test.js > task (create) > every field 4ms
+ ✓ src/schemas/parity.test.js > task (create) > blank optionals are omitted 3ms
+ ✓ src/schemas/parity.test.js > task (create) > title empty 1ms
+ ✓ src/schemas/parity.test.js > task (create) > date not a date 3ms
+ ✓ src/schemas/parity.test.js > task (create) > date with a time 1ms
+ ✓ src/schemas/parity.test.js > task (create) > priority unknown 1ms
+ ✓ src/schemas/parity.test.js > task (create) > priority empty 1ms
+ ✓ src/schemas/parity.test.js > calendar event (create) > start only 2ms
+ ✓ src/schemas/parity.test.js > calendar event (create) > start and end 1ms
+ ✓ src/schemas/parity.test.js > calendar event (create) > blank end is omitted 5ms
+ ✓ src/schemas/parity.test.js > calendar event (create) > title empty 5ms
+ ✓ src/schemas/parity.test.js > calendar event (create) > start not a date 1ms
+ ✓ src/schemas/parity.test.js > calendar event (create) > end not a date 2ms
+ ✓ src/lib/tokens.test.js > tokens: parity > defines the same colors in light and dark 6ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > text text on background is at least 4.5:1 2ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > muted text on background is at least 4.5:1 1ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > secondary text on background is at least 4.5:1 1ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > primary text on background is at least 4.5:1 1ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > accent text on background is at least 4.5:1 1ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > success text on background is at least 4.5:1 1ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > warning text on background is at least 4.5:1 1ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > danger text on background is at least 4.5:1 2ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > text text on surface is at least 4.5:1 1ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > muted text on surface is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > secondary text on surface is at least 4.5:1 1ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > primary text on surface is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > accent text on surface is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > success text on surface is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > warning text on surface is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > danger text on surface is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > text text on card is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > muted text on card is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > secondary text on card is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > primary text on card is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > accent text on card is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > success text on card is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > warning text on card is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > danger text on card is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > primary-fg on its fill is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > accent-fg on its fill is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > success-fg on its fill is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > warning-fg on its fill is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > danger-fg on its fill is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > primary text on its 10% tint over a card is at least 4.5:1 1ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > accent text on its 10% tint over a card is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > success text on its 10% tint over a card is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > warning text on its 10% tint over a card is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > danger text on its 10% tint over a card is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > primary on primary-50 and accent on accent-50 are at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > the focus ring is visible (3:1) on background 1ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > the focus ring is visible (3:1) on surface 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > the focus ring is visible (3:1) on card 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > the input border (border-strong) is at least 3:1 on background 1ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > the input border (border-strong) is at least 3:1 on surface 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (light) > the input border (border-strong) is at least 3:1 on card 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > text text on background is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > muted text on background is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > secondary text on background is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > primary text on background is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > accent text on background is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > success text on background is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > warning text on background is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > danger text on background is at least 4.5:1 1ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > text text on surface is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > muted text on surface is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > secondary text on surface is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > primary text on surface is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > accent text on surface is at least 4.5:1 1ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > success text on surface is at least 4.5:1 1ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > warning text on surface is at least 4.5:1 1ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > danger text on surface is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > text text on card is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > muted text on card is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > secondary text on card is at least 4.5:1 1ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > primary text on card is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > accent text on card is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > success text on card is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > warning text on card is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > danger text on card is at least 4.5:1 1ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > primary-fg on its fill is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > accent-fg on its fill is at least 4.5:1 1ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > success-fg on its fill is at least 4.5:1 1ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > warning-fg on its fill is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > danger-fg on its fill is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > primary text on its 10% tint over a card is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > accent text on its 10% tint over a card is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > success text on its 10% tint over a card is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > warning text on its 10% tint over a card is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > danger text on its 10% tint over a card is at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > primary on primary-50 and accent on accent-50 are at least 4.5:1 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > the focus ring is visible (3:1) on background 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > the focus ring is visible (3:1) on surface 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > the focus ring is visible (3:1) on card 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > the input border (border-strong) is at least 3:1 on background 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > the input border (border-strong) is at least 3:1 on surface 0ms
+ ✓ src/lib/tokens.test.js > tokens: contrast (dark) > the input border (border-strong) is at least 3:1 on card 1ms
+ ✓ src/lib/tokens.test.js > tailwind.config.js uses the tokens > maps every color role to a --c-* variable that both themes define (no raw colors) 3ms
+ ✓ src/schemas/parity.test.js > calendar event (create) > start missing 2ms
+ ✓ src/schemas/parity.test.js > calendar event (create) > start blank 2ms
+ ✓ src/schemas/parity.test.js > note (create) > valid 2ms
+ ✓ src/schemas/parity.test.js > note (create) > empty 2ms
+ ✓ src/schemas/parity.test.js > note (create) > only whitespace 1ms
+ ✓ src/schemas/parity.test.js > note (create) > 5000 characters 2ms
+ ✓ src/schemas/parity.test.js > note (create) > 5001 characters 2ms
+ ✓ src/schemas/parity.test.js > team (create) > valid 3ms
+ ✓ src/schemas/parity.test.js > team (create) > empty 1ms
+ ✓ src/schemas/parity.test.js > team (create) > only whitespace 3ms
+ ✓ src/schemas/parity.test.js > pipeline stage names > valid 4ms
+ ✓ src/schemas/parity.test.js > pipeline stage names > a label empty 1ms
+ ✓ src/schemas/parity.test.js > pipeline stage names > a label only whitespace 1ms
+ ✓ src/schemas/parity.test.js > pipeline stage names > an order that is not a number 1ms
+ ✓ src/schemas/parity.test.js > pipeline stage names > closes that is neither won nor lost 1ms
+ ✓ src/schemas/parity.test.js > pipeline stage names > closes: null is kept (closes nothing) 2ms
+ ✓ src/schemas/parity.test.js > pipeline stage names > no stage closes as won 1ms
+ ✓ src/schemas/parity.test.js > sign in > valid 3ms
+ ✓ src/schemas/parity.test.js > sign in > an old short password still signs in 2ms
+ ✓ src/schemas/parity.test.js > sign in > email malformed 5ms
+ ✓ src/schemas/parity.test.js > sign in > password empty 1ms
+ ✓ src/schemas/parity.test.js > register an org > valid 7ms
+ ✓ src/schemas/parity.test.js > register an org > org name 1 character 1ms
+ ✓ src/schemas/parity.test.js > register an org > org name 2 characters 1ms
+ ✓ src/schemas/parity.test.js > register an org > name empty 2ms
+ ✓ src/schemas/parity.test.js > register an org > name 120 characters 1ms
+ ✓ src/schemas/parity.test.js > register an org > name 121 characters 1ms
+ ✓ src/schemas/parity.test.js > register an org > email malformed 1ms
+ ✓ src/schemas/parity.test.js > accept an invite > valid 2ms
+ ✓ src/schemas/parity.test.js > accept an invite > name empty 1ms
+ ✓ src/schemas/parity.test.js > accept an invite > name 121 characters 1ms
+ ✓ src/schemas/parity.test.js > accept an invite > password too short 1ms
+ ✓ src/schemas/parity.test.js > forgot password > valid 1ms
+ ✓ src/schemas/parity.test.js > forgot password > malformed 1ms
+ ✓ src/schemas/parity.test.js > forgot password > empty 1ms
+ ✓ src/schemas/parity.test.js > reset password > valid 2ms
+ ✓ src/schemas/parity.test.js > reset password > too short 1ms
+ ✓ src/schemas/parity.test.js > reset password > confirmation differs 1ms
+ ✓ src/schemas/parity.test.js > org profile > valid 3ms
+ ✓ src/schemas/parity.test.js > org profile > name 1 character 1ms
+ ✓ src/schemas/parity.test.js > org profile > name padded to 1 character 1ms
+ ✓ src/schemas/parity.test.js > org profile > currency unknown 1ms
+ ✓ src/schemas/parity.test.js > org profile > currency empty 1ms
+ ✓ src/schemas/parity.test.js > org profile > currency missing 1ms
+ ✓ src/schemas/parity.test.js > webhook endpoint > url and every event 2ms
+ ✓ src/schemas/parity.test.js > webhook endpoint > a few events and a description 1ms
+ ✓ src/schemas/parity.test.js > webhook endpoint > blank description 1ms
+ ✓ src/schemas/parity.test.js > webhook endpoint > url empty 1ms
+ ✓ src/schemas/parity.test.js > webhook endpoint > url only whitespace 1ms
+ ✓ src/schemas/parity.test.js > webhook endpoint > url 2048 characters 1ms
+ ✓ src/schemas/parity.test.js > webhook endpoint > url 2049 characters 1ms
+ ✓ src/schemas/parity.test.js > webhook endpoint > no events 1ms
+ ✓ src/schemas/parity.test.js > webhook endpoint > unknown event 3ms
+ ✓ src/schemas/parity.test.js > webhook endpoint > description 200 characters 1ms
+ ✓ src/schemas/parity.test.js > webhook endpoint > description 201 characters 1ms
+ ✓ src/schemas/parity.test.js > csv import mapping > name column only 3ms
+ ✓ src/schemas/parity.test.js > csv import mapping > every lead column 1ms
+ ✓ src/schemas/parity.test.js > csv import mapping > blank optional columns are omitted 1ms
+ ✓ src/schemas/parity.test.js > csv import mapping > no name column 1ms
+ ✓ src/schemas/parity.test.js > csv import mapping > name column empty 1ms
+ ✓ src/schemas/parity.test.js > invite a member > valid 5ms
+ ✓ src/schemas/parity.test.js > invite a member > the owner role can not be assigned 1ms
+ ✓ src/schemas/parity.test.js > invite a member > email malformed 2ms
+ ✓ src/schemas/parity.test.js > email template > valid 5ms
+ ✓ src/schemas/parity.test.js > email template > name empty 1ms
+ ✓ src/schemas/parity.test.js > email template > subject whitespace 1ms
+ ✓ src/schemas/parity.test.js > email template > body empty 1ms
+ ✓ src/schemas/parity.test.js > profile name > valid 2ms
+ ✓ src/schemas/parity.test.js > profile name > empty 1ms
+ ✓ src/schemas/parity.test.js > profile name > whitespace 1ms
+ ✓ src/schemas/parity.test.js > profile name > 120 characters 0ms
+ ✓ src/schemas/parity.test.js > profile name > 121 characters 0ms
+ ✓ src/schemas/parity.test.js > change password > valid 2ms
+ ✓ src/schemas/parity.test.js > change password > current empty 1ms
+ ✓ src/schemas/parity.test.js > change password > new too short 1ms
+ ✓ src/schemas/parity.test.js > change password > confirmation differs 0ms
+ ✓ src/schemas/parity.test.js > the password rule in register > 8 characters 1ms
+ ✓ src/schemas/parity.test.js > the password rule in register > 7 characters 1ms
+ ✓ src/schemas/parity.test.js > the password rule in register > 8 spaces 1ms
+ ✓ src/schemas/parity.test.js > the password rule in register > 8 characters with surrounding spaces is kept as typed 1ms
+ ✓ src/schemas/parity.test.js > the password rule in register > 72 ASCII bytes 1ms
+ ✓ src/schemas/parity.test.js > the password rule in register > 73 ASCII bytes 1ms
+ ✓ src/schemas/parity.test.js > the password rule in register > 36 two-byte characters (72 bytes) 1ms
+ ✓ src/schemas/parity.test.js > the password rule in register > 37 two-byte characters (74 bytes) 1ms
+ ✓ src/schemas/parity.test.js > the password rule in register > 18 four-byte emoji (72 bytes) 1ms
+ ✓ src/schemas/parity.test.js > the password rule in register > 19 four-byte emoji (76 bytes) 1ms
+ ✓ src/schemas/parity.test.js > the password rule in register > 8 emoji count as 8 characters 0ms
+ ✓ src/schemas/parity.test.js > the password rule in register > 7 emoji are 7 characters 1ms
+ ✓ src/schemas/parity.test.js > the password rule in accept invite > 8 characters 1ms
+ ✓ src/schemas/parity.test.js > the password rule in accept invite > 7 characters 1ms
+ ✓ src/schemas/parity.test.js > the password rule in accept invite > 8 spaces 1ms
+ ✓ src/schemas/parity.test.js > the password rule in accept invite > 8 characters with surrounding spaces is kept as typed 1ms
+ ✓ src/schemas/parity.test.js > the password rule in accept invite > 72 ASCII bytes 1ms
+ ✓ src/schemas/parity.test.js > the password rule in accept invite > 73 ASCII bytes 1ms
+ ✓ src/schemas/parity.test.js > the password rule in accept invite > 36 two-byte characters (72 bytes) 1ms
+ ✓ src/schemas/parity.test.js > the password rule in accept invite > 37 two-byte characters (74 bytes) 1ms
+ ✓ src/schemas/parity.test.js > the password rule in accept invite > 18 four-byte emoji (72 bytes) 1ms
+ ✓ src/schemas/parity.test.js > the password rule in accept invite > 19 four-byte emoji (76 bytes) 1ms
+ ✓ src/schemas/parity.test.js > the password rule in accept invite > 8 emoji count as 8 characters 1ms
+ ✓ src/schemas/parity.test.js > the password rule in accept invite > 7 emoji are 7 characters 2ms
+ ✓ src/schemas/parity.test.js > the password rule in reset > 8 characters 1ms
+ ✓ src/schemas/parity.test.js > the password rule in reset > 7 characters 1ms
+ ✓ src/schemas/parity.test.js > the password rule in reset > 8 spaces 1ms
+ ✓ src/schemas/parity.test.js > the password rule in reset > 8 characters with surrounding spaces is kept as typed 1ms
+ ✓ src/schemas/parity.test.js > the password rule in reset > 72 ASCII bytes 1ms
+ ✓ src/schemas/parity.test.js > the password rule in reset > 73 ASCII bytes 1ms
+ ✓ src/schemas/parity.test.js > the password rule in reset > 36 two-byte characters (72 bytes) 1ms
+ ✓ src/schemas/parity.test.js > the password rule in reset > 37 two-byte characters (74 bytes) 0ms
+ ✓ src/schemas/parity.test.js > the password rule in reset > 18 four-byte emoji (72 bytes) 0ms
+ ✓ src/schemas/parity.test.js > the password rule in reset > 19 four-byte emoji (76 bytes) 1ms
+ ✓ src/schemas/parity.test.js > the password rule in reset > 8 emoji count as 8 characters 1ms
+ ✓ src/schemas/parity.test.js > the password rule in reset > 7 emoji are 7 characters 1ms
+ ✓ src/schemas/parity.test.js > the password rule in change > 8 characters 1ms
+ ✓ src/schemas/parity.test.js > the password rule in change > 7 characters 1ms
+ ✓ src/schemas/parity.test.js > the password rule in change > 8 spaces 0ms
+ ✓ src/schemas/parity.test.js > the password rule in change > 8 characters with surrounding spaces is kept as typed 1ms
+ ✓ src/schemas/parity.test.js > the password rule in change > 72 ASCII bytes 0ms
+ ✓ src/schemas/parity.test.js > the password rule in change > 73 ASCII bytes 1ms
+ ✓ src/schemas/parity.test.js > the password rule in change > 36 two-byte characters (72 bytes) 0ms
+ ✓ src/schemas/parity.test.js > the password rule in change > 37 two-byte characters (74 bytes) 0ms
+ ✓ src/schemas/parity.test.js > the password rule in change > 18 four-byte emoji (72 bytes) 0ms
+ ✓ src/schemas/parity.test.js > the password rule in change > 19 four-byte emoji (76 bytes) 0ms
+ ✓ src/schemas/parity.test.js > the password rule in change > 8 emoji count as 8 characters 0ms
+ ✓ src/schemas/parity.test.js > the password rule in change > 7 emoji are 7 characters 0ms
+ ✓ src/schemas/parity.test.js > webhook events > the form offers exactly the event types the backend accepts 1ms
+ ✓ src/schemas/parity.test.js > the explained differences are all in use > lists no difference that no row exercises 1ms
+ ✓ src/schemas/parity.test.js > length cap: lead name > 200 characters -> accepted: true, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: lead name > 201 characters -> accepted: false, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: lead name > 90000 characters -> accepted: false, on both sides 0ms
+ ✓ src/schemas/parity.test.js > length cap: lead source > 200 characters -> accepted: true, on both sides 0ms
+ ✓ src/schemas/parity.test.js > length cap: lead source > 201 characters -> accepted: false, on both sides 0ms
+ ✓ src/schemas/parity.test.js > length cap: lead source > 90000 characters -> accepted: false, on both sides 0ms
+ ✓ src/schemas/parity.test.js > length cap: contact name > 200 characters -> accepted: true, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: contact name > 201 characters -> accepted: false, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: contact name > 90000 characters -> accepted: false, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: contact job title > 200 characters -> accepted: true, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: contact job title > 201 characters -> accepted: false, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: contact job title > 90000 characters -> accepted: false, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: company name > 200 characters -> accepted: true, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: company name > 201 characters -> accepted: false, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: company name > 90000 characters -> accepted: false, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: company domain > 200 characters -> accepted: true, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: company domain > 201 characters -> accepted: false, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: company domain > 90000 characters -> accepted: false, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: company industry > 200 characters -> accepted: true, on both sides 2ms
+ ✓ src/schemas/parity.test.js > length cap: company industry > 201 characters -> accepted: false, on both sides 2ms
+ ✓ src/schemas/parity.test.js > length cap: company industry > 90000 characters -> accepted: false, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: deal title > 200 characters -> accepted: true, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: deal title > 201 characters -> accepted: false, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: deal title > 90000 characters -> accepted: false, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: task title > 200 characters -> accepted: true, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: task title > 201 characters -> accepted: false, on both sides 2ms
+ ✓ src/schemas/parity.test.js > length cap: task title > 90000 characters -> accepted: false, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: task description > 2000 characters -> accepted: true, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: task description > 2001 characters -> accepted: false, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: task description > 90000 characters -> accepted: false, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: event title > 200 characters -> accepted: true, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: event title > 201 characters -> accepted: false, on both sides 4ms
+ ✓ src/schemas/parity.test.js > length cap: event title > 90000 characters -> accepted: false, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: organisation name (register) > 200 characters -> accepted: true, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: organisation name (register) > 201 characters -> accepted: false, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: organisation name (register) > 90000 characters -> accepted: false, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: organisation name (settings) > 200 characters -> accepted: true, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: organisation name (settings) > 201 characters -> accepted: false, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: organisation name (settings) > 90000 characters -> accepted: false, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: team name > 200 characters -> accepted: true, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: team name > 201 characters -> accepted: false, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: team name > 90000 characters -> accepted: false, on both sides 0ms
+ ✓ src/schemas/parity.test.js > length cap: template name > 200 characters -> accepted: true, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: template name > 201 characters -> accepted: false, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: template name > 90000 characters -> accepted: false, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: template subject > 200 characters -> accepted: true, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: template subject > 201 characters -> accepted: false, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: template subject > 90000 characters -> accepted: false, on both sides 2ms
+ ✓ src/schemas/parity.test.js > length cap: template body > 10000 characters -> accepted: true, on both sides 1ms
+ ✓ src/schemas/parity.test.js > length cap: template body > 10001 characters -> accepted: false, on both sides 0ms
+ ✓ src/schemas/parity.test.js > length cap: template body > 90000 characters -> accepted: false, on both sides 1ms
+ ✓ tests/pages-routes.test.js > lists exactly the routes in App.jsx that have no parameter 8ms
+ ✓ src/components/ui/Display.test.jsx > display components > Badge shows its text in a variant 40ms
+ ✓ src/components/ui/Display.test.jsx > display components > Avatar shows initials, or an image that is decorative 13ms
+ ✓ src/components/ui/Display.test.jsx > display components > Skeleton is hidden from assistive tech; PageSkeleton announces one loading status 71ms
+ ✓ src/components/ui/Display.test.jsx > display components > EmptyState shows a title, help and the first action 46ms
+ ✓ src/components/ui/Display.test.jsx > display components > Card renders its children; StatCard is a named group with its value 10ms
+ ✓ src/components/ui/Display.test.jsx > display components > PageHeader has one h1, a description and the primary action 12ms
+ ✓ src/components/RowIconButton.test.jsx > RowIconButton > is a button named by its label that calls onClick 171ms
+ ✓ src/components/RowIconButton.test.jsx > RowIconButton > is a 44 px square below md and 32 px from md up 8ms
+ ✓ src/components/FormField.test.jsx > FormField > without htmlFor: the label still names the input 111ms
+ ✓ src/components/FormField.test.jsx > FormField > with an error: the input is invalid and described by the error text 17ms
+ ✓ src/components/FormField.test.jsx > FormField > with a hint and no error: described by the hint, not invalid 8ms
+ ✓ src/layouts/preloadOverlays.test.js > preloadOverlays > imports the overlays chunk once, however often it is called 16ms
+ ✓ src/layouts/preloadOverlays.test.js > preloadOnIdle > uses requestIdleCallback when the browser has it, and can cancel 66ms
+ ✓ src/layouts/preloadOverlays.test.js > preloadOnIdle > falls back to a timeout without requestIdleCallback 3ms
+ ✓ src/layouts/preloadOverlays.test.js > preloadOnIdle > the canceller stops the fallback timeout 2ms
+ ✓ src/lib/editConflict.test.js > changedFields > keeps what is dirty and different, and drops a field the record never had that the form shows as empty 5ms
+ ✓ src/lib/editConflict.test.js > changedFields > keeps a field that was cleared 1ms
+ ✓ src/lib/editConflict.test.js > differences > lists the fields that differ, with a colleague company by name 1ms
+ ✓ src/lib/editConflict.test.js > readable and isConflict > writes empty as (empty) and a date as a date 22ms
+ ✓ src/lib/editConflict.test.js > readable and isConflict > knows the stale-save answer 1ms
+ ✓ src/lib/constants.test.js > canModifyRecord > lets owner change anyone's record 5ms
+ ✓ src/lib/constants.test.js > canModifyRecord > lets admin change anyone's record 1ms
+ ✓ src/lib/constants.test.js > canModifyRecord > lets manager change anyone's record 1ms
+ ✓ src/lib/constants.test.js > canModifyRecord > lets a member change only records they own 1ms
+ ✓ src/lib/constants.test.js > canModifyRecord > reads a populated owner ({ _id, name }) as well as a raw id 1ms
+ ✓ src/lib/constants.test.js > canModifyRecord > denies a member when the record has no owner field at all 1ms
+ ✓ src/lib/constants.test.js > canModifyRecord > denies guests 1ms
+ ✓ src/lib/constants.test.js > delete gating > matches the backend matrix: members have no crm:delete 1ms
+ ✓ src/lib/constants.test.js > manageableRoles > lets the owner manage admins, managers and members — never another owner 3ms
+ ✓ src/lib/constants.test.js > manageableRoles > lets an admin manage managers and members only 1ms
+ ✓ src/lib/constants.test.js > manageableRoles > gives everyone else, and guests, nothing 1ms
+ ✓ src/lib/constants.test.js > canManageMember > never offers controls on your own row 1ms
+ ✓ src/lib/constants.test.js > canManageMember > never offers controls on the owner row 0ms
+ ✓ src/lib/constants.test.js > canManageMember > lets only the owner manage an admin 0ms
+ ✓ src/lib/constants.test.js > canManageMember > lets owner and admin manage managers and members; nobody else manages anyone 1ms
+ ✓ src/lib/constants.test.js > canManageMember > denies guests 1ms
+ ✓ src/features/deals/boardModel.test.js > moveCard > moves the card, the count and the value between two columns, in the card’s own currency 20ms
+ ✓ src/features/deals/boardModel.test.js > moveCard > a currency that reaches zero leaves the column’s totals; a new one joins them, sorted 1ms
+ ✓ src/features/deals/boardModel.test.js > moveCard > into a closing column the card takes that status; out of it, it reopens 1ms
+ ✓ src/features/deals/boardModel.test.js > moveCard > a card from the unknown-stage column can be dragged into a real one 1ms
+ ✓ src/features/deals/boardModel.test.js > moveCard > does not change the board it was given 1ms
+ ✓ src/features/deals/boardModel.test.js > moveCard > the same column, an unknown card or an unknown column is a no-op 1ms
+ ✓ src/features/deals/boardModel.test.js > addCards > appends the next page of a column, skipping cards it already has 2ms
+ ✓ src/lib/password.test.js > passwordRule (mirror of backend validators.js `password`) > 7 characters 6ms
+ ✓ src/lib/password.test.js > passwordRule (mirror of backend validators.js `password`) > 8 characters 1ms
+ ✓ src/lib/password.test.js > passwordRule (mirror of backend validators.js `password`) > 8 spaces 1ms
+ ✓ src/lib/password.test.js > passwordRule (mirror of backend validators.js `password`) > tabs, newlines and a no-break space 1ms
+ ✓ src/lib/password.test.js > passwordRule (mirror of backend validators.js `password`) > spaces around a real password (kept, not trimmed) 1ms
+ ✓ src/lib/password.test.js > passwordRule (mirror of backend validators.js `password`) > 72 ASCII bytes 0ms
+ ✓ src/lib/password.test.js > passwordRule (mirror of backend validators.js `password`) > 73 ASCII bytes 0ms
+ ✓ src/lib/password.test.js > passwordRule (mirror of backend validators.js `password`) > 68 ASCII + one 4-byte emoji = 72 bytes 1ms
+ ✓ src/lib/password.test.js > passwordRule (mirror of backend validators.js `password`) > 69 ASCII + one 4-byte emoji = 73 bytes (only 70 characters) 1ms
+ ✓ src/lib/password.test.js > passwordRule (mirror of backend validators.js `password`) > 36 × é = 72 bytes 1ms
+ ✓ src/lib/password.test.js > passwordRule (mirror of backend validators.js `password`) > 37 × é = 74 bytes (only 37 characters) 0ms
+ ✓ src/lib/password.test.js > passwordRule (mirror of backend validators.js `password`) > 4 emoji: 8 UTF-16 units but 4 characters 0ms
+ ✓ src/lib/password.test.js > passwordRule (mirror of backend validators.js `password`) > 8 emoji = 32 bytes 0ms
+ ✓ src/lib/password.test.js > passwordRule (mirror of backend validators.js `password`) > returns the value untrimmed 0ms
+ ✓ src/demo/leadBrief.test.js > the demo fake brief matches FakeProvider > fixture 0 5ms
+ ✓ src/demo/leadBrief.test.js > the demo fake brief matches FakeProvider > fixture 1 1ms
+ ✓ src/demo/leadBrief.test.js > the demo fake brief matches FakeProvider > fixture 2 0ms
+ ✓ src/lib/utils.test.js > splitFieldErrors > maps a field the form shows to that field, and nothing is left for the alert 3ms
+ ✓ src/lib/utils.test.js > splitFieldErrors > keeps issues for fields the form does not show (and path-less ones) in the alert message 1ms
+ ✓ src/lib/utils.test.js > splitFieldErrors > leaves other errors whole: a 4xx that is not a validation error, a 500, no response 0ms
+ ✓ src/lib/utils.test.js > splitFieldErrors > no error: nothing to show 0ms
+
+ Test Files  82 passed (82)
+      Tests  1106 passed (1106)
+   Start at  17:46:00
+   Duration  55.10s (environment 39%, tests 32%, setup 19%, import 9%, transform 1%)
+
+Environment  jsdom was created 82 times · 292.56s total, 39% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+exit code: 0
