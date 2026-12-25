@@ -1,0 +1,53 @@
+[WebServer] INFO:     Started server process [27244]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:5057 (Press CTRL+C to quit)
+
+Running 4 tests using 1 worker
+
+  ok 1 [chromium] › e2e\journeys.spec.js:33:1 › the owner invites a member, who accepts, signs in and sees only what a member may do (8.9s)
+[WebServer] 2:04:19 am [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../@vite/client:370:50
+[WebServer] 
+[WebServer] 2:04:19 am [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../@vite/client:370:50
+[WebServer] 
+  ok 2 [chromium] › e2e\journeys.spec.js:97:1 › a manager gives a lead to a member, who works it and converts it (9.7s)
+  x  3 [chromium] › e2e\journeys.spec.js:163:1 › create, edit, clear and reload, for every record type (1.0m)
+  ok 4 [chromium] › e2e\journeys.spec.js:289:1 › the worker stops, a brief is requested, the worker comes back and the brief arrives (10.4s)
+[e2e teardown] port 5055 was still in use: killed pid 26980 (and its children)
+[e2e teardown] port 5057 was still in use: killed pid 27244 (and its children)
+
+
+  1) [chromium] › e2e\journeys.spec.js:163:1 › create, edit, clear and reload, for every record type › deal: value edited, company set, then cleared 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('row', { name: /Deal 1798230864599/ }).getByRole('cell').first()
+
+
+      228 |       .getByRole('cell')
+      229 |       .first()
+    > 230 |       .click()
+          |        ^
+      231 |     await dialog('Edit deal').getByLabel('Value').fill('250')
+      232 |     await dialog('Edit deal').getByRole('combobox', { name: 'Company' }).click()
+      233 |     await page.getByRole('option', { name: 'None' }).click()
+        at C:\MyCode\AI-CRM\frontend\e2e\journeys.spec.js:230:8
+        at C:\MyCode\AI-CRM\frontend\e2e\journeys.spec.js:214:3
+
+    Error Context: test-results\journeys-create-edit-clear-and-reload-for-every-record-type-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\journeys-create-edit-clear-and-reload-for-every-record-type-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\journeys-create-edit-clear-and-reload-for-every-record-type-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e\journeys.spec.js:163:1 › create, edit, clear and reload, for every record type 
+  3 passed (1.8m)

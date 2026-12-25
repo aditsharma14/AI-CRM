@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/frontend
+
+ ❯ src/features/forms-d16-d19.test.jsx (6 tests | 1 failed) 4020ms
+   ❯ the event form (2)
+     × sends a cleared end as a clear when an event is edited 340ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/forms-d16-d19.test.jsx > the event form > sends a cleared end as a clear when an event is edited
+AssertionError: expected { description: '', …(1) } to deeply equal { endAt: '', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "endAt": "",
++   "description": "",
+    "ifUpdatedAt": "2027-03-01T00:00:00.000Z",
+  }
+
+ ❯ src/features/forms-d16-d19.test.jsx:170:24
+    168|     await user.click(dialog.getByRole('button', { name: 'Save' }))
+    169|     await waitFor(() => expect(patches).toHaveLength(1))
+    170|     expect(patches[0]).toEqual({ endAt: '', ifUpdatedAt: EVENT.updated…
+       |                        ^
+    171|   })
+    172| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  02:07:15
+   Duration  9.88s (tests 47%, environment 25%, setup 13%, import 11%, transform 4%)
+

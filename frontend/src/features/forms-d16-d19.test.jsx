@@ -138,4 +138,35 @@ describe('the event form', () => {
     expect(await dialog.findByText('The end must not be before the start')).toBeInTheDocument()
     expect(posts).toBe(0)
   })
+
+  it('sends a cleared end as a clear when an event is edited', async () => {
+    const patches = []
+    const now = new Date()
+    const at = (hour) => new Date(now.getFullYear(), now.getMonth(), 15, hour).toISOString()
+    const EVENT = {
+      _id: 'e1',
+      type: 'event',
+      title: 'Call',
+      startAt: at(9),
+      endAt: at(10),
+      assigneeId: MANAGER.id,
+      updatedAt: '2027-03-01T00:00:00.000Z',
+    }
+    server.use(
+      http.get(`${API}/activities`, () => page([EVENT])),
+      http.get(`${API}/org/members`, () => ok([makeMember('manager')])),
+      http.patch(`${API}/activities/:id`, async ({ request }) => {
+        patches.push(await request.json())
+        return ok(EVENT)
+      }),
+    )
+    const user = userEvent.setup()
+    renderWithProviders(<CalendarPage />, { session: MANAGER })
+    await user.click(await screen.findByText('Call'))
+    const dialog = within(await screen.findByRole('dialog', { name: 'Edit event' }))
+    await user.clear(dialog.getByLabelText(/Ends/))
+    await user.click(dialog.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(patches).toHaveLength(1))
+    expect(patches[0]).toEqual({ endAt: '', ifUpdatedAt: EVENT.updatedAt })
+  })
 })

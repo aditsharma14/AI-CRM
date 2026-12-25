@@ -52,14 +52,21 @@ Object.assign(process.env, {
 
 // The worker: a separate process, like compose's `worker` service. Stopped with this script.
 let stopping = false
-const worker = spawn(process.execPath, ['src/worker.js'], {
-  cwd: fileURLToPath(new URL('..', import.meta.url)),
-  env: process.env,
-  stdio: 'inherit',
-})
-worker.on('exit', (code, signal) => {
-  if (!stopping) console.error(`e2e-server.js: the worker exited (${code ?? signal}).`)
-})
+/** @type {import('node:child_process').ChildProcess} */
+let worker
+/** The worker, started (again) by /worker on the control port: a journey stops it, asks for a brief and brings it back. */
+function startWorker() {
+  worker = spawn(process.execPath, ['src/worker.js'], {
+    cwd: fileURLToPath(new URL('..', import.meta.url)),
+    env: process.env,
+    stdio: 'inherit',
+  })
+  const mine = worker
+  mine.on('exit', (code, signal) => {
+    if (!stopping && !mine.stoppedOnPurpose) console.error(`e2e-server.js: the worker exited (${code ?? signal}).`)
+  })
+}
+startWorker()
 
 // Playwright stops this process when the run ends; take mongod down with it.
 for (const signal of ['SIGINT', 'SIGTERM']) {
@@ -81,10 +88,13 @@ await seedDemo({ counts: { leads: 8, companies: 4, contacts: 6, deals: 6, activi
 // via tests/factories.js), so no test ever reads the dev-only reset-link log. It exists only in this script, is not
 // part of the app, and listens on loopback only.
 //   POST /reset-token { "email": "…" } → 200 { "token": "<raw>" } | 404
-//   POST /seed-member { "ownerEmail": "…", "name"?: "…" } → 200 { "email", "name" } | 404
+//   POST /worker { "action": "stop" | "start" } → 200 { "running": boolean } (the lead-brief worker, for the journey where it is down)
+//   POST /issue-invite { "ownerEmail": "…", "email": "…", "role"?: "member" } → 200 { "token": "<raw>" } | 404
+//     a known token for an invite the owner made in the UI (the mail carries the real one; no spec reads a mailbox)
+//   POST /seed-member { "ownerEmail": "…", "name"?: "…", "role"?: "member" | "manager" } → 200 { "email", "name" } | 404
 //     adds a member to that user's org straight in the database (a second member needs an invite link otherwise, and
 //     with email on the API doesn't return one). The member can log in with the password `password123`.
-const { createUserWithPassword, issueResetToken } = await import('../tests/factories.js')
+const { createUserWithPassword, issueInvite, issueResetToken } = await import('../tests/factories.js')
 const { default: User } = await import('../src/models/User.js')
 
 const CONTROL_PORT = Number(process.env.E2E_CONTROL_PORT ?? 5056)
@@ -95,16 +105,34 @@ const control = http.createServer(async (req, res) => {
     res.end(JSON.stringify(body))
   }
   try {
-    if (req.method !== 'POST' || !['/reset-token', '/seed-member'].includes(req.url ?? '')) {
+    if (
+      req.method !== 'POST' ||
+      !['/reset-token', '/seed-member', '/worker', '/issue-invite'].includes(req.url ?? '')
+    ) {
       return reply(404, { error: 'not found' })
     }
     let raw = ''
     for await (const chunk of req) raw += chunk
     const body = JSON.parse(raw || '{}')
+    if (req.url === '/worker') {
+      const running = () => worker.exitCode === null && worker.signalCode === null
+      if (body.action === 'stop' && running()) {
+        worker.stoppedOnPurpose = true
+        const gone = new Promise((resolve) => worker.once('exit', resolve))
+        worker.kill()
+        await gone
+      } else if (body.action === 'start' && !running()) startWorker()
+      return reply(200, { running: running() })
+    }
+    if (req.url === '/issue-invite') {
+      const owner = await User.findOne({ email: body.ownerEmail })
+      if (!owner) return reply(404, { error: 'no such user' })
+      return reply(200, { token: await issueInvite(owner.orgId, { email: body.email, role: body.role ?? 'member' }) })
+    }
     if (req.url === '/seed-member') {
       const owner = await User.findOne({ email: body.ownerEmail })
       if (!owner) return reply(404, { error: 'no such user' })
-      const { user } = await createUserWithPassword({ _id: owner.orgId }, { role: 'member' })
+      const { user } = await createUserWithPassword({ _id: owner.orgId }, { role: body.role ?? 'member' })
       if (body.name) await User.updateOne({ _id: user._id }, { name: body.name })
       return reply(200, { email: user.email, name: body.name ?? user.name })
     }

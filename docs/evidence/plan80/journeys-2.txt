@@ -1,0 +1,21 @@
+[WebServer] INFO:     Started server process [46884]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:5057 (Press CTRL+C to quit)
+
+Running 4 tests using 1 worker
+
+  ok 1 [chromium] › e2e\journeys.spec.js:33:1 › the owner invites a member, who accepts, signs in and sees only what a member may do (8.2s)
+[WebServer] 2:09:21 am [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../@vite/client:370:50
+[WebServer] 
+[WebServer] 2:09:21 am [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../@vite/client:370:50
+[WebServer] 
+  ok 2 [chromium] › e2e\journeys.spec.js:97:1 › a manager gives a lead to a member, who works it and converts it (10.5s)
+  ok 3 [chromium] › e2e\journeys.spec.js:163:1 › create, edit, clear and reload, for every record type (15.4s)
+  ok 4 [chromium] › e2e\journeys.spec.js:287:1 › the worker stops, a brief is requested, the worker comes back and the brief arrives (16.4s)
+[e2e teardown] port 5055 was still in use: killed pid 20576 (and its children)
+[e2e teardown] port 5057 was still in use: killed pid 46884 (and its children)
+
+  4 passed (1.2m)

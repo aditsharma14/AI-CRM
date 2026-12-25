@@ -129,10 +129,13 @@ export default function CalendarPage() {
       title: values.title,
       description: values.description,
       startAt: new Date(values.startAt).toISOString(),
-      endAt: values.endAt ? new Date(values.endAt).toISOString() : undefined,
+      // A blank end is sent as '': in an edit that clears it (undefined would drop the key and the old end would stay).
+      endAt: values.endAt ? new Date(values.endAt).toISOString() : '',
     }
     const changes = editing?._id
-      ? Object.fromEntries(Object.entries(wire).filter(([field]) => dirtyFields[field]))
+      ? Object.fromEntries(
+          Object.entries(wire).filter(([field, value]) => dirtyFields[field] && value !== (editing[field] ?? '')),
+        )
       : { type: 'event', ...wire }
     try {
       if (editing?._id) {
