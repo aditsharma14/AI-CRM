@@ -47,7 +47,20 @@ export const MINOR_OF_DEAL = {
     {
       $let: {
         vars: { m: { $multiply: ['$value', 100] } },
-        in: { $cond: [{ $lte: [{ $abs: '$$m' }, Number.MAX_SAFE_INTEGER] }, { $round: ['$$m', 0] }, 0] },
+        in: {
+          $cond: [
+            { $lte: [{ $abs: '$$m' }, Number.MAX_SAFE_INTEGER] },
+            // Math.round's rule, half up: Mongo's $round goes to the even neighbour (0.125 -> 12, not 13). The fraction
+            // m - floor(m) is exact in a double, so no sum like m + 0.5 can round the wrong way.
+            {
+              $let: {
+                vars: { f: { $floor: '$$m' } },
+                in: { $cond: [{ $gte: [{ $subtract: ['$$m', '$$f'] }, 0.5] }, { $add: ['$$f', 1] }, '$$f'] },
+              },
+            },
+            0,
+          ],
+        },
       },
     },
   ],
