@@ -165,7 +165,8 @@ function OverviewTab() {
                 <div>
                   <p>{entry.message}</p>
                   <p className="text-xs text-muted">
-                    {entry.userId?.name ?? 'Someone'} · {formatDateTime(entry.createdAt)}
+                    {entry.userId?.name ?? 'Someone'}
+                    {entry.userId?.removed ? ' (removed)' : ''} · {formatDateTime(entry.createdAt)}
                   </p>
                 </div>
               </li>

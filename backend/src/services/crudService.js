@@ -3,7 +3,7 @@
 import User from '../models/User.js'
 import { canReassign, missOrForbidden, ownerField, sanitizeWrite, scopeFor } from '../policies/ownership.js'
 import { assertReferencesInOrg, scopedPopulate } from '../policies/references.js'
-import { badRequest, notFound, staleSave } from '../utils/http.js'
+import { badRequest, notFound, staleSave, unauthorized } from '../utils/http.js'
 import { buildListQuery, cursorPaginate, paginate } from '../utils/queryBuilder.js'
 import { labelFor, logActivity } from './activityLogService.js'
 import { removeDependents } from './dependentsService.js'
@@ -103,8 +103,19 @@ export function createCrudService(Model, options) {
    * @throws {import('../utils/http.js').AppError} 400 INVALID_OWNER
    */
   const assertOwnerInOrg = async (actor, body, session) => {
-    if (!canReassign(actor, resource) || body[field] === undefined || String(body[field]) === String(actor.id)) return
-    if (!(await User.exists({ _id: String(body[field]), orgId: actor.orgId }).session(session))) {
+    if (body[field] === undefined) return
+    const self = String(body[field]) === String(actor.id)
+    if (!self && !canReassign(actor, resource)) return
+    // A write, not a read: removing that member in another transaction then conflicts with this one, so a record is never
+    // left owned by someone just removed (D11, ADR 0040; the same lock as actorStanding). It is also the writer's own row
+    // when they are the owner, so a member saving while they are removed is refused, not kept.
+    const touched = await User.updateOne(
+      { _id: String(body[field]), orgId: actor.orgId },
+      { $set: { updatedAt: new Date() } },
+      { session },
+    )
+    if (touched.matchedCount !== 1) {
+      if (self) throw unauthorized('Invalid or expired access token.')
       throw badRequest(`${field} must be a member of your organization.`, 'INVALID_OWNER')
     }
   }

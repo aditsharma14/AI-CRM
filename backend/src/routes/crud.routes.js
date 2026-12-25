@@ -19,15 +19,16 @@ import {
 import { crud as companiesCrud } from '../services/companiesService.js'
 import { crud as contactsCrud } from '../services/contactsService.js'
 import { crud as notesCrud } from '../services/notesService.js'
+import { linkCounts } from '../services/referenceCleanupService.js'
 import { apiResponse, asyncHandler } from '../utils/http.js'
 
 /** The five REST endpoints for one resource, behind auth, for app.js to mount at the resource's path. */
 /**
  * @param {any} service
- * @param {{ createSchema: import('zod').ZodType, updateSchema: import('zod').ZodType, listSchema: import('zod').ZodType }} schemas
+ * @param {{ createSchema: import('zod').ZodType, updateSchema: import('zod').ZodType, listSchema: import('zod').ZodType, linkType?: 'company' | 'contact' }} schemas
  * @returns {import('express').Router}
  */
-function crudRouter(service, { createSchema, updateSchema, listSchema }) {
+function crudRouter(service, { createSchema, updateSchema, listSchema, linkType }) {
   const router = Router()
   router.use(auth)
 
@@ -40,6 +41,17 @@ function crudRouter(service, { createSchema, updateSchema, listSchema }) {
       apiResponse(res, items, meta)
     }),
   )
+
+  // How many records a delete will unlink (the delete dialog says so). Before `/:id` so it is not read as an id.
+  if (linkType)
+    router.get(
+      '/:id/links',
+      requirePermission('crm', 'delete'),
+      validate({ params: idParam }),
+      asyncHandler(async (req, res) =>
+        apiResponse(res, await linkCounts(actorOf(req).orgId, linkType, param(req, 'id'))),
+      ),
+    )
 
   router.get(
     '/:id',
@@ -81,12 +93,14 @@ export const contactsRoutes = crudRouter(contactsCrud, {
   createSchema: contactCreate,
   updateSchema: contactUpdate,
   listSchema: contactListQuery,
+  linkType: 'contact',
 })
 
 export const companiesRoutes = crudRouter(companiesCrud, {
   createSchema: companyCreate,
   updateSchema: companyUpdate,
   listSchema: companyListQuery,
+  linkType: 'company',
 })
 
 export const notesRoutes = crudRouter(notesCrud, {

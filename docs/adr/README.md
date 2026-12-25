@@ -50,3 +50,4 @@ table below ([checker](../../scripts/ci/check-doc-links.mjs)). The system as a w
 | [0037](0037-removing-or-demoting-a-member-takes-back-what-they-planted.md) | Removing or demoting a member removes their power at once, and what they planted (audit rounds 3 and 4) | Security |
 | [0038](0038-a-save-carries-the-updatedat-it-was-based-on-and-a-stale-one-is-refused.md) | A save carries the `updatedAt` it was based on, and a stale one is refused (plan 80, D5) | Data |
 | [0039](0039-deal-amounts-are-stored-and-summed-as-whole-minor-units.md) | Deal amounts are stored and summed as whole minor units (plan 80, D2) | Data |
+| [0040](0040-a-removed-members-records-move-and-a-deleted-records-links-are-cleared.md) | A removed member's records move, and a deleted record's links are cleared (plan 80, D6-D11) | Data |

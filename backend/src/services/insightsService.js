@@ -112,7 +112,11 @@ export async function dashboardOverview(orgId) {
       .sort({ createdAt: -1 })
       .limit(10)
       .populate(scopedPopulate({ path: 'userId', select: 'name' }, orgId))
-      .lean(),
+      .lean()
+      // A removed member no longer populates: the name stored at removal stands in, marked as removed (D10).
+      .then((rows) =>
+        rows.map((e) => (e.userId || !e.userName ? e : { ...e, userId: { name: e.userName, removed: true } })),
+      ),
   ])
 
   return {

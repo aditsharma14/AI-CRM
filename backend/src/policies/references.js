@@ -50,14 +50,15 @@ export async function assertReferencesInOrg(orgId, references, { session } = {})
     const distinct = [...new Set(list.map(String))]
     if (!distinct.length) continue
     // A lock is a write, so it conflicts with a concurrent delete; a plain read would not, and a dependent created while
-    // its parent is deleted would be left behind. Nothing but `version` changes (no `updatedAt`).
+    // its parent is deleted would be left behind. A CRM record only gets its `version` bumped (no `updatedAt`); a model
+    // without one (a user) gets its `updatedAt` written, which is a write all the same.
+    const bump = model.schema.path('version') ? { $inc: { version: 1 } } : { $set: { updatedAt: new Date() } }
     const found = lock
       ? (
-          await model.updateMany(
-            { _id: { $in: distinct }, orgId },
-            { $inc: { version: 1 } },
-            { session: session ?? undefined, timestamps: false },
-          )
+          await model.updateMany({ _id: { $in: distinct }, orgId }, bump, {
+            session: session ?? undefined,
+            timestamps: false,
+          })
         ).matchedCount
       : await model.countDocuments({ _id: { $in: distinct }, orgId }).session(session ?? null)
     if (found !== distinct.length) {

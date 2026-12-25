@@ -3,7 +3,6 @@
 import crypto from 'node:crypto'
 
 import { env } from '../config/index.js'
-import { ActivityLog } from '../models/Logs.js'
 import Organization from '../models/Organization.js'
 import User from '../models/User.js'
 import { assertCanAssign, assertNotSelf, manageableRoles, memberMissOrForbidden } from '../policies/membership.js'
@@ -146,47 +145,6 @@ export async function updateMemberRole(actor, userId, role) {
   return user
 }
 
-/**
- * Same policy as updateMemberRole: admins are owner-managed, never yourself.
- * @param {AuthUser} actor
- * @param {string} userId
- * @returns {Promise<void>}
- * @throws {AppError} 403, 404 (also for the org owner, who can't be removed)
- */
-export async function removeMember(actor, userId) {
-  assertNotSelf(actor, userId, 'remove yourself')
-  const user = await User.db.transaction(async (session) => {
-    const removed = await User.findOneAndDelete(
-      { _id: userId, orgId: actor.orgId, role: { $in: manageableRoles(actor) } },
-      { session },
-    )
-    if (!removed) return null
-    // Their audit entries keep their name, and their tokens stop working now (audit R2-02, ADR 0036).
-    await ActivityLog.updateMany(
-      { orgId: actor.orgId, userId: removed._id },
-      { $set: { userName: removed.name } },
-      { session },
-    )
-    await revoke(removed._id, actor.orgId, { session })
-    const taken = await takeBackPower(actor.orgId, removed._id, null, session)
-    await logAdmin(
-      {
-        orgId: actor.orgId,
-        userId: actor.id,
-        action: 'member_remove',
-        entityType: 'member',
-        entityId: removed._id,
-        message: `Removed ${removed.name} (${removed.role})${describeTaken(taken)}`,
-      },
-      { session },
-    )
-    return removed
-  })
-  if (!user)
-    throw await memberMissOrForbidden(User, actor, userId, 'Member not found, or you tried to remove the org owner.')
-  noteRevoked(user._id)
-}
-
 // ---- Pipeline stages ----
 
 /**
@@ -221,6 +179,7 @@ export async function changePassword(userId, { currentPassword, newPassword }) {
   await user.save()
 }
 
+export { removeMember } from './memberRemovalService.js'
 export {
   createEmailTemplate,
   deleteEmailTemplate,

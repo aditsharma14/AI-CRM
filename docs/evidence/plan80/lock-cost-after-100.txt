@@ -1,0 +1,3 @@
+one owner, 100 lead creates: n=100 statuses=201 p50=2062ms p95=2993ms max=3384ms
+one member, 100 lead creates: n=100 statuses=201 p50=1577ms p95=2487ms max=2843ms
+100 leads on one company (4 users): n=100 statuses=201 p50=1623ms p95=2541ms max=2894ms

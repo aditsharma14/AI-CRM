@@ -53,7 +53,8 @@ export default function NotesPanel({ entityType, entityId }) {
             <li key={note._id} className="rounded-md border border-border p-3 text-sm">
               <p>{note.body}</p>
               <p className="mt-1 text-xs text-muted">
-                {note.authorId?.name ?? 'Someone'} · {formatDateTime(note.createdAt)}
+                {note.authorId?.name ?? 'Someone'}
+                {note.authorId?.removed ? ' (removed)' : ''} · {formatDateTime(note.createdAt)}
               </p>
             </li>
           ))}

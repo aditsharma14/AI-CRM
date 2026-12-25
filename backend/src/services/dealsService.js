@@ -27,8 +27,8 @@ const crud = createCrudService(Deal, {
   indexAs: 'deal',
   parentOf: 'deal',
   references: (body) => [
-    { field: 'companyId', model: Company, ids: body.companyId },
-    { field: 'contactIds', model: Contact, ids: body.contactIds },
+    { field: 'companyId', model: Company, ids: body.companyId, lock: true },
+    { field: 'contactIds', model: Contact, ids: body.contactIds, lock: true },
   ],
   // Every create, update and delete keeps the per-stage counters (stageTotalsService) in the write's transaction.
   onChange: (orgId, before, after, session) => trackDeal(orgId, before, after, session),

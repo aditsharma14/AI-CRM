@@ -74,7 +74,12 @@ export async function runJob(job, { workerId, leaseMs = env.aiJobLeaseMs, log })
       await ImportJob.db.transaction(async (session) => {
         // The user is judged again for every batch, in the batch's own transaction: one who was removed or demoted since
         // the last batch stops the job here, and the batch is not written (audit R3-03).
-        const now = await User.findOne({ _id: job.userId, orgId: job.orgId }, { role: 1 }).session(session).lean()
+        // A write, not a read (a read does not conflict): a removal that commits meanwhile makes this batch run again.
+        const now = await User.findOneAndUpdate(
+          { _id: job.userId, orgId: job.orgId },
+          { $set: { updatedAt: new Date() } },
+          { session, projection: { role: 1 }, lean: true },
+        )
         if (!now || !hasPermission(now.role, 'crm', 'write')) throw new UserGone()
         actor.role = now.role
         // Rows are copied: a rerun of this callback (a transient error) starts from the same state.

@@ -1,0 +1,170 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+ ❯ tests/overlap.test.js (19 tests | 17 failed) 10199ms
+   ❯ a save that points at a record being deleted (9)
+     × a lead is moved to the company while the company or contact is deleted: nothing is left pointing at it 594ms
+     × a deal is created for a company while the company or contact is deleted: nothing is left pointing at it 473ms
+     × a deal is created with a contact while the company or contact is deleted: nothing is left pointing at it 449ms
+     × a deal is given a contact while the company or contact is deleted: nothing is left pointing at it 455ms
+     × a deal is given a company while the company or contact is deleted: nothing is left pointing at it 448ms
+     × a contact is created at a company while the company or contact is deleted: nothing is left pointing at it 450ms
+     × a contact is moved to a company while the company or contact is deleted: nothing is left pointing at it 452ms
+   ❯ a member saves while being removed (8)
+     × creates a leads: it is refused, or it moves with the rest; nobody removed owns it 444ms
+     × creates a deals: it is refused, or it moves with the rest; nobody removed owns it 449ms
+     × creates a contacts: it is refused, or it moves with the rest; nobody removed owns it 455ms
+     × creates a companies: it is refused, or it moves with the rest; nobody removed owns it 446ms
+     × creates a activities: it is refused, or it moves with the rest; nobody removed owns it 442ms
+     × writes a note: the note does not stay under a removed author without a name 451ms
+     × converts a lead of their own: the deal is not left owned by the removed member 472ms
+     × an admin is added to a team while removed from the org: the team does not keep them 462ms
+   ❯ an import runs while its user is removed (1)
+     × stops at the batch that overlaps, and nothing is left owned by the removed member 502ms
+   ❯ the same pairs without a hold, 45 rounds in a random order (1)
+     × leave no reference to a deleted record and no record owned by a removed member 100ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 17 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/overlap.test.js > a save that points at a record being deleted > a lead is moved to the company while the company or contact is deleted: nothing is left pointing at it
+ FAIL  tests/overlap.test.js > a save that points at a record being deleted > a deal is created for a company while the company or contact is deleted: nothing is left pointing at it
+ FAIL  tests/overlap.test.js > a save that points at a record being deleted > a deal is created with a contact while the company or contact is deleted: nothing is left pointing at it
+ FAIL  tests/overlap.test.js > a save that points at a record being deleted > a deal is given a contact while the company or contact is deleted: nothing is left pointing at it
+ FAIL  tests/overlap.test.js > a save that points at a record being deleted > a deal is given a company while the company or contact is deleted: nothing is left pointing at it
+ FAIL  tests/overlap.test.js > a save that points at a record being deleted > a contact is created at a company while the company or contact is deleted: nothing is left pointing at it
+ FAIL  tests/overlap.test.js > a save that points at a record being deleted > a contact is moved to a company while the company or contact is deleted: nothing is left pointing at it
+AssertionError: a reference to a deleted record: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/overlap.test.js:142:62
+    140|     expect(b.status, 'the delete').toBe(200)
+    141|     expect([200, 201, 400, 404], 'the save').toContain(a.status)
+    142|     expect(await check(), 'a reference to a deleted record').toBe(fals…
+       |                                                              ^
+    143|   })
+    144| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  tests/overlap.test.js > a member saves while being removed > creates a leads: it is refused, or it moves with the rest; nobody removed owns it
+ FAIL  tests/overlap.test.js > a member saves while being removed > creates a deals: it is refused, or it moves with the rest; nobody removed owns it
+ FAIL  tests/overlap.test.js > a member saves while being removed > creates a contacts: it is refused, or it moves with the rest; nobody removed owns it
+ FAIL  tests/overlap.test.js > a member saves while being removed > creates a companies: it is refused, or it moves with the rest; nobody removed owns it
+ FAIL  tests/overlap.test.js > a member saves while being removed > creates a activities: it is refused, or it moves with the rest; nobody removed owns it
+AssertionError: records owned by a removed member: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ tests/overlap.test.js:166:113
+    164|     expect([201, 401, 403]).toContain(a.status)
+    165|     expect(await User.exists({ _id: memberId })).toBeNull()
+    166|     expect(await MODELS[type].countDocuments({ [FIELD[type]]: memberId…
+       |                                                                                                                 ^
+    167|   })
+    168|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  tests/overlap.test.js > a member saves while being removed > writes a note: the note does not stay under a removed author without a name
+AssertionError: author name kept: expected undefined to be truthy
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ tests/overlap.test.js:177:110
+    175|     )
+    176|     expect(b.status).toBe(200)
+    177|     for (const n of await Note.find({ authorId: memberId }).lean()) ex…
+       |                                                                                                              ^
+    178|   })
+    179|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  tests/overlap.test.js > a member saves while being removed > converts a lead of their own: the deal is not left owned by the removed member
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ tests/overlap.test.js:188:62
+    186|     )
+    187|     expect(b.status).toBe(200)
+    188|     expect(await Deal.countDocuments({ ownerId: memberId })).toBe(0)
+       |                                                              ^
+    189|   })
+    190|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  tests/overlap.test.js > a member saves while being removed > an admin is added to a team while removed from the org: the team does not keep them
+AssertionError: expected [ '6b2e8d7ae58fd633f34779f0' ] to not include '6b2e8d7ae58fd633f34779f0'
+ ❯ tests/overlap.test.js:201:44
+    199|     expect(b.status).toBe(200)
+    200|     const team = (await Organization.findById(ctx.org._id).lean()).tea…
+    201|     expect(team.memberIds.map(String)).not.toContain(String(memberId))
+       |                                            ^
+    202|   })
+    203| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  tests/overlap.test.js > an import runs while its user is removed > stops at the batch that overlaps, and nothing is left owned by the removed member
+AssertionError: leads owned by the removed member: expected 5 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 5
+
+ ❯ tests/overlap.test.js:223:99
+    221|     )
+    222|     expect(b.status).toBe(200)
+    223|     expect(await Lead.countDocuments({ ownerId: memberId }), 'leads ow…
+       |                                                                                                   ^
+    224|     const job = await ImportJob.findById(up.body.data._id).lean()
+    225|     expect(['done', 'failed']).toContain(job.state)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  tests/overlap.test.js > the same pairs without a hold, 45 rounds in a random order > leave no reference to a deleted record and no record owned by a removed member
+AssertionError: Contact.companyId of 6b2e8d7be58fd633f3477a1a (round 0): expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/overlap.test.js:273:123
+    271|       ]) {
+    272|         for (const doc of await Model.find({ orgId: ctx.org._id, [fiel…
+    273|           expect(await pointsAtNothing(doc, field, Target), `${Model.m…
+       |                                                                                                                           ^
+    274|         }
+    275|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  17 failed | 2 passed (19)
+   Start at  21:06:14
+   Duration  13.23s (tests 79%, import 9%, setup 8%, transform 4%)
+

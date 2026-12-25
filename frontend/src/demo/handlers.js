@@ -556,11 +556,25 @@ export function createDemoApi({ now = () => new Date(), chatDelayMs = 25 } = {})
     if (spec.logged) log(actor, 'update', spec.logged, record, `Updated ${noun(spec, record)}`)
     return record
   }
+  // As the API does (ADR 0040): what pointed at a deleted company or contact stops pointing at it.
+  const unlinkAfterDelete = (resource, id) => {
+    if (resource === 'companies')
+      for (const r of ['leads', 'contacts', 'deals']) for (const x of db[r]) if (x.companyId === id) delete x.companyId
+    if (resource === 'contacts') for (const d of db.deals) d.contactIds = (d.contactIds ?? []).filter((c) => c !== id)
+  }
+  const linkCounts = (resource, id) =>
+    resource === 'contacts'
+      ? { deals: db.deals.filter((d) => (d.contactIds ?? []).includes(id)).length }
+      : Object.fromEntries(
+          ['leads', 'contacts', 'deals'].map((r) => [r, db[r].filter((x) => x.companyId === id).length]),
+        )
+
   const remove = (resource, actor, recordId) => {
     requirePermission(actor, 'crm', 'delete')
     const spec = RESOURCES[resource]
     const record = findWritable(resource, actor, recordId)
     db[resource] = db[resource].filter((r) => r !== record)
+    unlinkAfterDelete(resource, record._id)
     if (spec.logged) log(actor, 'delete', spec.logged, record, `Deleted ${noun(spec, record)}`)
   }
 
@@ -653,6 +667,9 @@ export function createDemoApi({ now = () => new Date(), chatDelayMs = 25 } = {})
   }
 
   const crudRoutes = (resource) => [
+    ...(resource === 'companies' || resource === 'contacts'
+      ? [route('get', `/${resource}/:id/links`, ({ params }) => [linkCounts(resource, params.id)])]
+      : []),
     route('get', `/${resource}`, ({ url }) => {
       const { items, meta } = list(resource, listQuery(resource, url))
       return [items, 200, meta]
@@ -718,6 +735,17 @@ export function createDemoApi({ now = () => new Date(), chatDelayMs = 25 } = {})
         isEmailVerified,
         createdAt,
       })),
+    ]),
+    route('get', '/org/members/:id/records', ({ params }) => [
+      Object.fromEntries(
+        [
+          ['leads', 'ownerId'],
+          ['deals', 'ownerId'],
+          ['contacts', 'ownerId'],
+          ['companies', 'ownerId'],
+          ['activities', 'assigneeId'],
+        ].map(([r, f]) => [r, db[r].filter((x) => x[f] === params.id).length]),
+      ),
     ]),
     route('get', '/org/invites', () => [[]]), // the demo sends no invites
     route('get', '/org/teams', () => [db.org.teams]),

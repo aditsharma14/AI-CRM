@@ -1,0 +1,133 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+ ❯ tests/delete-links.test.js (8 tests | 5 failed) 3282ms
+   ❯ deleting a company (4)
+     × unlinks its leads, contacts and deals, and the lead then converts 947ms
+     × is all or nothing: a failure while unlinking keeps the company and every link 59ms
+   ❯ deleting a contact (2)
+     × takes it out of its deals 59ms
+   ❯ deleting what a conversion points at (2)
+     × a deal: the lead it was converted from forgets it 141ms
+     × a lead: the deal made from it forgets it 96ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/delete-links.test.js > deleting a company > unlinks its leads, contacts and deals, and the lead then converts
+AssertionError: Lead: expected { Object (i0, i1, ...) } to be undefined
+
+- Expected:
+undefined
+
++ Received:
+ObjectId {
+  "i0": 7024261,
+  "i1": 1865754,
+  "i2": 7150483,
+  "i3": 5403735,
+}
+
+ ❯ tests/delete-links.test.js:50:76
+     48|       [Deal, ctx.deal._id],
+     49|     ])
+     50|       expect((await model.findById(id).lean()).companyId, model.modelN…
+       |                                                                            ^
+     51|     const convert = await request(app)
+     52|       .post(`${api}/leads/${ctx.lead._id}/convert`)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/delete-links.test.js > deleting a company > is all or nothing: a failure while unlinking keeps the company and every link
+AssertionError: expected 200 to be 500 // Object.is equality
+
+- Expected
++ Received
+
+- 500
++ 200
+
+ ❯ tests/delete-links.test.js:78:24
+     76|     const res = await del(ctx, `/companies/${ctx.company._id}`)
+     77|     spy.mockRestore()
+     78|     expect(res.status).toBe(500)
+       |                        ^
+     79|     expect(await Company.exists({ _id: ctx.company._id })).toBeTruthy()
+     80|     expect(String((await Lead.findById(ctx.lead._id).lean()).companyId…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/delete-links.test.js > deleting a contact > takes it out of its deals
+AssertionError: expected [ …(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "6b2e851d781a6d1b93527490",
++ ]
+
+ ❯ tests/delete-links.test.js:88:67
+     86|     const ctx = await orgWithCompany()
+     87|     expect((await del(ctx, `/contacts/${ctx.contact._id}`)).status).to…
+     88|     expect((await Deal.findById(ctx.deal._id).lean()).contactIds).toEq…
+       |                                                                   ^
+     89|     expect(await dangling(['deals', 'contactIds'])).toEqual([])
+     90|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/delete-links.test.js > deleting what a conversion points at > a deal: the lead it was converted from forgets it
+AssertionError: expected { Object (i0, i1, ...) } to be undefined
+
+- Expected:
+undefined
+
++ Received:
+ObjectId {
+  "i0": 7024261,
+  "i1": 1931290,
+  "i2": 7150483,
+  "i3": 5403814,
+}
+
+ ❯ tests/delete-links.test.js:108:74
+    106|     expect(String((await Lead.findById(ctx.lead._id).lean()).converted…
+    107|     expect((await del(ctx, `/deals/${dealId}`)).status).toBe(200)
+    108|     expect((await Lead.findById(ctx.lead._id).lean()).convertedToDealI…
+       |                                                                          ^
+    109|     expect(await dangling(['leads', 'convertedToDealId'])).toEqual([])
+    110|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/delete-links.test.js > deleting what a conversion points at > a lead: the deal made from it forgets it
+AssertionError: expected { Object (i0, i1, ...) } to be undefined
+
+- Expected:
+undefined
+
++ Received:
+ObjectId {
+  "i0": 7024261,
+  "i1": 1931290,
+  "i2": 7150483,
+  "i3": 5403828,
+}
+
+ ❯ tests/delete-links.test.js:118:87
+    116|       .send({})
+    117|     expect((await del(ctx, `/leads/${ctx.lead._id}`)).status).toBe(200)
+    118|     expect((await Deal.findById(converted.body.data._id).lean()).conve…
+       |                                                                                       ^
+    119|     expect(await dangling(['deals', 'convertedFromLeadId'])).toEqual([…
+    120|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 3 passed (8)
+   Start at  20:30:38
+   Duration  7.73s (tests 45%, import 22%, setup 20%, transform 12%, worker 1%)
+

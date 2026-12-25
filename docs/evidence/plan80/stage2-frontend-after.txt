@@ -1,0 +1,115 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/frontend
+
+stderr | src/features/crm-save-errors.test.jsx > Contacts > when the API answers 400 > delete: shows the error on the page and the record stays
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/v1/contacts/c1/links
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+stderr | src/features/crm-save-errors.test.jsx > Contacts > when the API answers 403 > delete: shows the error on the page and the record stays
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/v1/contacts/c1/links
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+stderr | src/features/crm-save-errors.test.jsx > Contacts > when the API answers 500 > delete: shows the error on the page and the record stays
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/v1/contacts/c1/links
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+stderr | src/features/crm-save-errors.test.jsx > Companies > when the API answers 400 > delete: shows the error on the page and the record stays
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/v1/companies/co1/links
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+stderr | src/features/crm-save-errors.test.jsx > Companies > when the API answers 403 > delete: shows the error on the page and the record stays
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/v1/companies/co1/links
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+stderr | src/features/crm-save-errors.test.jsx > Companies > when the API answers 500 > delete: shows the error on the page and the record stays
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/v1/companies/co1/links
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+ ❯ src/features/crm-save-errors.test.jsx (47 tests | 6 failed) 17511ms
+   ❯ Contacts (10)
+     ❯ when the API answers 400 (3)
+       × delete: shows the error on the page and the record stays 285ms
+     ❯ when the API answers 403 (3)
+       × delete: shows the error on the page and the record stays 216ms
+     ❯ when the API answers 500 (3)
+       × delete: shows the error on the page and the record stays 245ms
+   ❯ Companies (10)
+     ❯ when the API answers 400 (3)
+       × delete: shows the error on the page and the record stays 235ms
+     ❯ when the API answers 403 (3)
+       × delete: shows the error on the page and the record stays 267ms
+     ❯ when the API answers 500 (3)
+       × delete: shows the error on the page and the record stays 234ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/crm-save-errors.test.jsx > Contacts > when the API answers 400 > delete: shows the error on the page and the record stays
+ FAIL  src/features/crm-save-errors.test.jsx > Contacts > when the API answers 403 > delete: shows the error on the page and the record stays
+ FAIL  src/features/crm-save-errors.test.jsx > Contacts > when the API answers 500 > delete: shows the error on the page and the record stays
+Error: Unhandled request(s); add an MSW handler:
+intercepted a request without a matching request handler:
+
+  • GET /api/v1/contacts/c1/links
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+ ❯ tests/setup.js:34:11
+     32|   if (unhandled.length) {
+     33|     const messages = unhandled.splice(0)
+     34|     throw new Error(`Unhandled request(s); add an MSW handler:\n${mess…
+       |           ^
+     35|   }
+     36| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/features/crm-save-errors.test.jsx > Companies > when the API answers 400 > delete: shows the error on the page and the record stays
+ FAIL  src/features/crm-save-errors.test.jsx > Companies > when the API answers 403 > delete: shows the error on the page and the record stays
+ FAIL  src/features/crm-save-errors.test.jsx > Companies > when the API answers 500 > delete: shows the error on the page and the record stays
+Error: Unhandled request(s); add an MSW handler:
+intercepted a request without a matching request handler:
+
+  • GET /api/v1/companies/co1/links
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+ ❯ tests/setup.js:34:11
+     32|   if (unhandled.length) {
+     33|     const messages = unhandled.splice(0)
+     34|     throw new Error(`Unhandled request(s); add an MSW handler:\n${mess…
+       |           ^
+     35|   }
+     36| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 11 passed (12)
+      Tests  6 failed | 172 passed (178)
+   Start at  20:38:33
+   Duration  24.37s (environment 44%, tests 33%, setup 16%, import 5%, transform 2%)
+

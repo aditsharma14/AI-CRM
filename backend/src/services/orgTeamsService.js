@@ -93,8 +93,11 @@ export async function createTeam(actor, name) {
  * @throws {AppError} 400 VALIDATION_ERROR (a member outside the org), 404
  */
 export async function updateTeam(actor, teamId, { name, memberIds }) {
-  await assertReferencesInOrg(actor.orgId, [{ field: 'memberIds', model: User, ids: memberIds }])
   return Organization.db.transaction(async (session) => {
+    // Written, not read, inside the transaction: removing one of these members meanwhile conflicts with this save.
+    await assertReferencesInOrg(actor.orgId, [{ field: 'memberIds', model: User, ids: memberIds, lock: true }], {
+      session,
+    })
     const org = await Organization.findOne({ _id: actor.orgId, 'teams._id': teamId }).session(session)
     if (!org) throw notFound('Team not found.')
     const team = org.teams.id(teamId)

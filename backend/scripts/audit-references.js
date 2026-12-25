@@ -22,7 +22,7 @@ const ENTITY_COLLECTIONS = {
   note: 'notes',
 }
 
-const REFERENCES = [
+export const REFERENCES = [
   ...['users', 'leads', 'contacts', 'companies', 'deals', 'notes', 'activities', 'logs'].map((from) => ({
     from,
     field: 'orgId',

@@ -1,0 +1,30 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+ ❯ tests/csv-import-export.test.js (30 tests | 1 failed) 36109ms
+   ❯ a job outlives its user (2)
+     × a user removed or demoted between two batches stops the job at the next batch (audit R3-03) 30049ms
+(node:40068) Warning: The 'import-in-the-middle' hook has already been initialized
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/csv-import-export.test.js > a job outlives its user > a user removed or demoted between two batches stops the job at the next batch (audit R3-03)
+TestTimeoutError: Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/csv-import-export.test.js:431:3
+    429|
+    430| describe('a job outlives its user', () => {
+    431|   it('a user removed or demoted between two batches stops the job at t…
+       |   ^
+    432|     const User = (await import('../src/models/User.js')).default
+    433|     const { RESOURCES } = await import('../src/services/importRows.js')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 33 passed (34)
+      Tests  1 failed | 597 passed | 1 skipped (599)
+   Start at  21:19:13
+   Duration  284.14s (tests 72%, setup 16%, import 11%, transform 1%)
+

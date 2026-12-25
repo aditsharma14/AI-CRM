@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 
 import { makeUser } from '../../tests/factories.js'
 import { renderWithProviders } from '../../tests/render.jsx'
-import { API, fail, page, server } from '../../tests/server.js'
+import { API, fail, ok, page, server } from '../../tests/server.js'
 import CalendarPage from './calendar/CalendarPage.jsx'
 import CompaniesPage from './companies/CompaniesPage.jsx'
 import ContactsPage from './contacts/ContactsPage.jsx'
@@ -72,6 +72,8 @@ const shownName = (record) => record.name ?? record.title
 async function setup({ Page, path, record, extra }) {
   server.use(
     http.get(`${API}${path}`, () => page([record])),
+    // The delete dialog asks what the delete will unlink (ADR 0040); these tests are about the error, so nothing is linked.
+    http.get(`${API}${path}/:id/links`, () => ok({})),
     ...extra,
   )
   const user = userEvent.setup()

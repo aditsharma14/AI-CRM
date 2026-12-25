@@ -4,12 +4,13 @@ import { Router } from 'express'
 
 import { actorOf, auth } from '../middleware/auth.js'
 import { blockInDemo } from '../middleware/demo.js'
-import { param, requirePermission, validate } from '../middleware/guards.js'
+import { param, requirePermission, validate, validatedQuery } from '../middleware/guards.js'
 import { idParam } from '../schemas/common.js'
 import {
   emailTemplateCreate,
   emailTemplateUpdate,
   memberInvite,
+  memberRemoveQuery,
   memberRoleUpdate,
   orgProfileUpdate,
   passwordChange,
@@ -20,6 +21,7 @@ import {
 } from '../schemas/org.js'
 import * as inviteAdminService from '../services/inviteAdminService.js'
 import * as orgAdminService from '../services/orgAdminService.js'
+import { countOwned } from '../services/ownedRecordsService.js'
 import { apiResponse, asyncHandler } from '../utils/http.js'
 
 const router = Router()
@@ -84,13 +86,20 @@ router.patch(
   }),
 )
 
+router.get(
+  '/members/:id/records',
+  requirePermission('members', 'manage'),
+  validate({ params: idParam }),
+  asyncHandler(async (req, res) => apiResponse(res, await countOwned(actorOf(req).orgId, param(req, 'id')))),
+)
+
 router.delete(
   '/members/:id',
   blockInDemo('Removing a member'),
   requirePermission('members', 'manage'),
-  validate({ params: idParam }),
+  validate({ params: idParam, query: memberRemoveQuery }),
   asyncHandler(async (req, res) => {
-    await orgAdminService.removeMember(actorOf(req), param(req, 'id'))
+    await orgAdminService.removeMember(actorOf(req), param(req, 'id'), validatedQuery(req))
     apiResponse(res, null)
   }),
 )

@@ -26,7 +26,7 @@ export const crud = createCrudService(Lead, {
     if (before?.status === 'converted' && after && after.status !== 'converted') throw alreadyConverted()
     if (after) await enqueueScore(/** @type {string} */ (orgId), after._id, { session })
   },
-  references: (body) => [{ field: 'companyId', model: Company, ids: body.companyId }],
+  references: (body) => [{ field: 'companyId', model: Company, ids: body.companyId, lock: true }],
 })
 
 /** @typedef {import('../types/index.js').AuthUser} AuthUser */

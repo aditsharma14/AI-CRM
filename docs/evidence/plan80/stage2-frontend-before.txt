@@ -1,0 +1,47 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/frontend
+
+ ❯ src/features/settings/MembersTab.test.jsx (8 tests | 1 failed) 6987ms
+   ❯ Members tab: refused changes (4)
+     × says how many records the member owns, and sends the chosen new owner with the removal 5092ms
+ ❯ src/features/delete-links.test.jsx (2 tests | 2 failed) 10075ms
+   ❯ deleting a company (1)
+     × says what it will unlink 5020ms
+   ❯ deleting a contact (1)
+     × says what it will unlink 5037ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/delete-links.test.jsx > deleting a company > says what it will unlink
+ FAIL  src/features/delete-links.test.jsx > deleting a contact > says what it will unlink
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/features/delete-links.test.jsx:35:3
+     33|
+     34| describe.each(CASES)('deleting a $noun', ({ noun, Page, record, list, …
+     35|   it('says what it will unlink', async () => {
+       |   ^
+     36|     server.use(
+     37|       http.get(`${API}/${list}`, () => page([record])),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/features/settings/MembersTab.test.jsx > Members tab: refused changes > says how many records the member owns, and sends the chosen new owner with the removal
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/features/settings/MembersTab.test.jsx:120:3
+    118|   })
+    119|
+    120|   it('says how many records the member owns, and sends the chosen new …
+       |   ^
+    121|     let query = null
+    122|     server.use(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 7 passed (10)
+   Start at  20:37:13
+   Duration  22.82s (tests 41%, setup 30%, environment 17%, import 10%, transform 2%)
+

@@ -19,6 +19,7 @@ import { useDisclosure, useMutationError } from '../../hooks.js'
 import { canManageMember, INVITES_KEY, manageableRoles } from '../../lib/constants.js'
 import { inviteSchema, teamSchema } from '../../schemas/org.js'
 import PendingInvites from './PendingInvites.jsx'
+import RemoveMemberDialog from './RemoveMemberDialog.jsx'
 
 const ROLE_VARIANT = { owner: 'success', admin: 'warning', manager: 'default', member: 'default' }
 // Least privilege first, so the invite form's default ('member') is the first option.
@@ -72,7 +73,7 @@ export default function MembersTab() {
     onSuccess: invalidateMembers,
   })
   const removeMember = useMutation({
-    mutationFn: (id) => api.delete(`/org/members/${id}`),
+    mutationFn: ({ id, reassignTo }) => api.delete(`/org/members/${id}`, { params: { reassignTo } }),
     onSuccess: invalidateMembers,
   })
 
@@ -228,13 +229,13 @@ export default function MembersTab() {
         )}
       </div>
 
-      <ConfirmDialog
+      <RemoveMemberDialog
+        member={memberToRemove}
+        members={members.data ?? []}
+        currentUserId={user.id}
         isOpen={confirmRemoveMember.isOpen}
         onClose={confirmRemoveMember.close}
-        onConfirm={() => removeMember.mutate(memberToRemove._id)}
-        title="Remove this member?"
-        description={`"${memberToRemove?.name}" will lose access to this organization immediately.`}
-        confirmLabel="Remove"
+        onConfirm={(reassignTo) => removeMember.mutate({ id: memberToRemove._id, reassignTo })}
       />
       <ConfirmDialog
         isOpen={confirmDeleteTeam.isOpen}

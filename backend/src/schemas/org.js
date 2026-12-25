@@ -24,6 +24,9 @@ const assignableRole = z.enum(['admin', 'manager', 'member'])
 
 export const memberInvite = z.object({ email, role: assignableRole })
 
+/** Who receives a removed member's records (a member of the org other than them; the person removing is the default). */
+export const memberRemoveQuery = z.object({ reassignTo: objectId.optional() }).strict()
+
 export const memberRoleUpdate = z.object({ role: assignableRole })
 
 export const teamCreate = z.object({ name: title })

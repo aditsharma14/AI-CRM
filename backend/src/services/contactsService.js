@@ -12,5 +12,5 @@ export const crud = createCrudService(Contact, {
   activityLabel: 'Contact',
   indexAs: 'contact',
   parentOf: 'contact',
-  references: (body) => [{ field: 'companyId', model: Company, ids: body.companyId }],
+  references: (body) => [{ field: 'companyId', model: Company, ids: body.companyId, lock: true }],
 })

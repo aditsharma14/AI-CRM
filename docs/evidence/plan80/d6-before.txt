@@ -1,0 +1,175 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+ ❯ tests/member-records.test.js (10 tests | 10 failed) 4434ms
+   ❯ removing a member moves what they own (9)
+     × to the person removing them, by default: the lead converts, nothing is left owned by a removed user 1066ms
+     × to the member the admin chooses, and only that org: another org is untouched 577ms
+     × leaves the teams, and keeps who wrote a note 217ms
+     × writes one audit entry that counts what moved 123ms
+     × refuses another org’s user as the new owner with 400 and changes nothing 130ms
+     × refuses an unknown id as the new owner with 400 and changes nothing 109ms
+     × refuses the removed member as the new owner with 400 and changes nothing 102ms
+     × a failure half way rolls everything back: the member stays and owns their records 76ms
+     × says how many records will move: GET /org/members/:id/records 50ms
+   ❯ assigning a record to a member while they are being removed (D11) (1)
+     × never ends with a record owned by someone who is gone 455ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/member-records.test.js > removing a member moves what they own > to the person removing them, by default: the lead converts, nothing is left owned by a removed user
+AssertionError: leads: expected '6b2e8474c1637fe2a4c54692' to be '6b2e8474c1637fe2a4c5468f' // Object.is equality
+
+Expected: "6b2e8474c1637fe2a4c5468f"
+Received: "6b2e8474c1637fe2a4c54692"
+
+ ❯ tests/member-records.test.js:60:73
+     58|     const res = await remove(ctx, ctx.users.member._id)
+     59|     expect(res.status).toBe(200)
+     60|     for (const t of TYPES) expect(await ownerOf(t, ctx.mine[t]._id), t…
+       |                                                                         ^
+     61|     const convert = await request(app)
+     62|       .post(`${api}/leads/${ctx.mine.leads._id}/convert`)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  tests/member-records.test.js > removing a member moves what they own > to the member the admin chooses, and only that org: another org is untouched
+AssertionError: leads: expected '6b2e8474c1637fe2a4c546a0' to be '6b2e8474c1637fe2a4c5469f' // Object.is equality
+
+Expected: "6b2e8474c1637fe2a4c5469f"
+Received: "6b2e8474c1637fe2a4c546a0"
+
+ ❯ tests/member-records.test.js:77:73
+     75|     const res = await remove(ctx, ctx.users.member._id, `?reassignTo=$…
+     76|     expect(res.status).toBe(200)
+     77|     for (const t of TYPES) expect(await ownerOf(t, ctx.mine[t]._id), t…
+       |                                                                         ^
+     78|     expect(await ownerOf('leads', theirs._id)).toBe(String(other.users…
+     79|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  tests/member-records.test.js > removing a member moves what they own > leaves the teams, and keeps who wrote a note
+AssertionError: expected [ '6b2e8475c1637fe2a4c546b4', …(1) ] to deeply equal [ '6b2e8475c1637fe2a4c546b3' ]
+
+- Expected
++ Received
+
+  [
++   "6b2e8475c1637fe2a4c546b4",
+    "6b2e8475c1637fe2a4c546b3",
+  ]
+
+ ❯ tests/member-records.test.js:85:48
+     83|     await remove(ctx, ctx.users.member._id)
+     84|     const org = await Organization.findById(ctx.org._id).lean()
+     85|     expect(org.teams[0].memberIds.map(String)).toEqual([String(ctx.use…
+       |                                                ^
+     86|     expect(String((await Note.findById(ctx.note._id).lean()).authorId)…
+     87|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  tests/member-records.test.js > removing a member moves what they own > writes one audit entry that counts what moved
+AssertionError: expected 'Removed member 5 (member)' to match /moved 1 lead, 1 deal, 1 contact, 1 co…/
+
+- Expected:
+/moved 1 lead, 1 deal, 1 contact, 1 company, 1 task to /
+
++ Received:
+"Removed member 5 (member)"
+
+ ❯ tests/member-records.test.js:94:32
+     92|     const entries = await ActivityLog.find({ orgId: ctx.org._id, actio…
+     93|     expect(entries).toHaveLength(1)
+     94|     expect(entries[0].message).toMatch(/moved 1 lead, 1 deal, 1 contac…
+       |                                ^
+     95|     expect(await ActivityLog.countDocuments({ orgId: ctx.org._id, enti…
+     96|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  tests/member-records.test.js > removing a member moves what they own > refuses another org’s user as the new owner with 400 and changes nothing
+ FAIL  tests/member-records.test.js > removing a member moves what they own > refuses an unknown id as the new owner with 400 and changes nothing
+ FAIL  tests/member-records.test.js > removing a member moves what they own > refuses the removed member as the new owner with 400 and changes nothing
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ tests/member-records.test.js:105:24
+    103|     const ctx = await orgWithWork()
+    104|     const res = await remove(ctx, ctx.users.member._id, `?reassignTo=$…
+    105|     expect(res.status).toBe(400)
+       |                        ^
+    106|     expect(res.body.error.code).toBe('INVALID_OWNER')
+    107|     expect(await User.exists({ _id: ctx.users.member._id })).toBeTruth…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  tests/member-records.test.js > removing a member moves what they own > a failure half way rolls everything back: the member stays and owns their records
+AssertionError: expected 200 to be 500 // Object.is equality
+
+- Expected
++ Received
+
+- 500
++ 200
+
+ ❯ tests/member-records.test.js:116:24
+    114|     const res = await remove(ctx, ctx.users.member._id)
+    115|     spy.mockRestore()
+    116|     expect(res.status).toBe(500)
+       |                        ^
+    117|     expect(await User.exists({ _id: ctx.users.member._id })).toBeTruth…
+    118|     for (const t of TYPES) expect(await ownerOf(t, ctx.mine[t]._id), t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  tests/member-records.test.js > removing a member moves what they own > says how many records will move: GET /org/members/:id/records
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/member-records.test.js:127:24
+    125|       .get(`${api}/org/members/${ctx.users.member._id}/records`)
+    126|       .set(bearer(ctx.tokens.owner))
+    127|     expect(res.status).toBe(200)
+       |                        ^
+    128|     expect(res.body.data).toEqual({ leads: 1, deals: 1, contacts: 1, c…
+    129|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  tests/member-records.test.js > assigning a record to a member while they are being removed (D11) > never ends with a record owned by someone who is gone
+AssertionError: the lead is owned by a user who still exists: expected null to be truthy
+
+- Expected:
+true
+
++ Received:
+null
+
+ ❯ tests/member-records.test.js:148:95
+    146|     await removal.catch(() => {})
+    147|     const owner = String((await Lead.findById(lead._id).lean()).ownerI…
+    148|     expect(await User.exists({ _id: owner }), 'the lead is owned by a …
+       |                                                                                               ^
+    149|   })
+    150| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  10 failed (10)
+   Start at  20:27:50
+   Duration  7.81s (tests 59%, import 19%, setup 14%, transform 8%)
+

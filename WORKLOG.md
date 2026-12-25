@@ -1437,3 +1437,18 @@ root in the base compose file.
 **Limit:** a deal beyond 2^53 minor units (like 1e300) can never be stored: `--apply` and `--check` exit 1 until someone decides about it.
 
 **Next:** push, read CI; then the 3,000-run deal-history test and the two-session browser test.
+
+---
+
+## 2026-12-25 · Plan 80, stage 2: a removed member's records, a deleted record's links (D6 to D11)
+
+**Goal:** no record owned by nobody, no link to a deleted record ([ADR 0040](docs/adr/0040-a-removed-members-records-move-and-a-deleted-records-links-are-cleared.md)).
+
+**Changed:** removing a member moves their records to a member the admin chooses (default: the remover), in one transaction with one audit entry; deleting a company, contact, deal or lead clears what pointed at it; a note keeps its author's name; screens say what will move or unlink; two backfill scripts. The review found saves that overlapped a delete or a removal passing it unseen, so saves now write the row they depend on (references, the owner's user row, the import batch's user row, the team's members).
+
+**Verified:** each defect has a test that failed first ([D6](docs/evidence/plan80/d6-before.txt), [D7](docs/evidence/plan80/d7-before.txt), [overlap: 17 of 19 failed](docs/evidence/plan80/overlap-before.txt)). Backend 4 shards, frontend 1109 tests, e2e 54, lint, typecheck, format, docs, `any` and size checks. Lock cost: 20 parallel creates by one user p95 413 to 1,017 ms (none lost); at 100 about 3 s.
+
+**Limit:** the `a lead is created` overlap row passes without its lock; only the random rounds guard it. The agent's confirm has no overlap test of its own.
+
+**Next:** push, read CI; stage 3 (`credentialVersion`).
+

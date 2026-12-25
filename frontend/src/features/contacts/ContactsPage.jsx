@@ -24,6 +24,7 @@ import { canModifyRecord } from '../../lib/constants.js'
 import { changedFields } from '../../lib/editConflict.js'
 import { contactSchema } from '../../schemas/crm.js'
 import { useEditConflict } from '../../useEditConflict.js'
+import { useLinkCounts } from '../../useLinkCounts.js'
 import NotesPanel from '../notes/NotesPanel.jsx'
 
 export default function ContactsPage() {
@@ -33,6 +34,7 @@ export default function ContactsPage() {
   const [editing, setEditing] = useState(null)
   const edit = useEditConflict({ editing, setEditing })
   const confirmDelete = useDisclosure()
+  const unlinks = useLinkCounts('contacts', editing?._id, confirmDelete.isOpen)
   const { user, can } = useSession()
   const readOnly = Boolean(editing?._id) && !canModifyRecord(user, editing)
 
@@ -200,7 +202,7 @@ export default function ContactsPage() {
           close()
         }}
         title="Delete this contact?"
-        description={`This will permanently remove "${editing?.name}".`}
+        description={`This will permanently remove "${editing?.name}".${unlinks}`}
         confirmLabel="Delete"
       />
     </div>

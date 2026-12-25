@@ -23,6 +23,9 @@ function serveRoster(roster = ROSTER) {
   server.use(
     http.get(`${API}/org/members`, () => ok(roster)),
     http.get(`${API}/org/teams`, () => ok([])),
+    http.get(`${API}/org/members/:id/records`, () =>
+      ok({ leads: 0, deals: 0, contacts: 0, companies: 0, activities: 0 }),
+    ),
   )
 }
 
@@ -112,5 +115,29 @@ describe('Members tab: refused changes', () => {
     await user.selectOptions(roleSelect('The admin'), 'manager')
 
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
+  })
+
+  it('says how many records the member owns, and sends the chosen new owner with the removal', async () => {
+    let query = null
+    const user = await openMembersTab('owner')
+    server.use(
+      http.get(`${API}/org/members/:id/records`, () =>
+        ok({ leads: 3, deals: 1, contacts: 0, companies: 0, activities: 2 }),
+      ),
+      http.delete(`${API}/org/members/:id`, ({ request }) => {
+        query = new URL(request.url).searchParams.get('reassignTo')
+        return ok(null)
+      }),
+    )
+
+    await user.click(removeButton('The member'))
+    const dialog = screen.getByRole('dialog')
+    expect(await within(dialog).findByText(/They own 3 leads, 1 deal, 2 tasks/)).toBeInTheDocument()
+    // The default is the person removing them; the admin may choose another member who stays.
+    expect(within(dialog).getByRole('combobox', { name: 'Give their records to' })).toHaveValue('user-owner')
+    await user.selectOptions(within(dialog).getByRole('combobox', { name: 'Give their records to' }), 'user-manager')
+    await user.click(within(dialog).getByRole('button', { name: 'Remove' }))
+
+    await waitFor(() => expect(query).toBe('user-manager'))
   })
 })

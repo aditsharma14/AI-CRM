@@ -24,6 +24,7 @@ import { canModifyRecord } from '../../lib/constants.js'
 import { changedFields } from '../../lib/editConflict.js'
 import { COMPANY_SIZES, companySchema } from '../../schemas/crm.js'
 import { useEditConflict } from '../../useEditConflict.js'
+import { useLinkCounts } from '../../useLinkCounts.js'
 import NotesPanel from '../notes/NotesPanel.jsx'
 
 export default function CompaniesPage() {
@@ -33,6 +34,7 @@ export default function CompaniesPage() {
   const [editing, setEditing] = useState(null)
   const edit = useEditConflict({ editing, setEditing })
   const confirmDelete = useDisclosure()
+  const unlinks = useLinkCounts('companies', editing?._id, confirmDelete.isOpen)
   const { user, can } = useSession()
   const readOnly = Boolean(editing?._id) && !canModifyRecord(user, editing)
 
@@ -194,7 +196,7 @@ export default function CompaniesPage() {
           close()
         }}
         title="Delete this company?"
-        description={`This will permanently remove "${editing?.name}".`}
+        description={`This will permanently remove "${editing?.name}".${unlinks}`}
         confirmLabel="Delete"
       />
     </div>

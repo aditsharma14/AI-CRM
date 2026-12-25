@@ -1,0 +1,164 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+ ❯ tests/credential-version.test.js (10 tests | 7 failed) 5231ms
+   ❯ changing the password (D12, D13, D14) (5)
+     × refuses every older access token at once, and the old refresh token, but not a new sign-in in the same second 849ms
+     × kills a reset link asked for before the change 342ms
+     × two changes at once: one wins, the other is refused 274ms
+     × writes one audit entry that holds no password, hash or token 425ms
+   ❯ resetting the password (D13) (1)
+     × refuses the old access token at once, and a new sign-in works in the same second 286ms
+   ❯ beside role changes and removals (3)
+     × a demotion and then a password change: the old token is refused, a new sign-in carries the new role 440ms
+   ❯ a second process (1)
+     × refuses the old token within the cache time, by the same rule as a removal 277ms
+(node:43208) [MONGOOSE] Warning: Mongoose: `Document.prototype.validateSync()` is deprecated and will be removed in Mongoose 10. Use `Document.prototype.validate()` instead.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:43208) [MONGOOSE] Warning: Mongoose: `Document.prototype.validateSync()` is deprecated and will be removed in Mongoose 10. Use `Document.prototype.validate()` instead.
+(node:43208) [MONGOOSE] Warning: Mongoose: `Document.prototype.validateSync()` is deprecated and will be removed in Mongoose 10. Use `Document.prototype.validate()` instead.
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/credential-version.test.js > changing the password (D12, D13, D14) > refuses every older access token at once, and the old refresh token, but not a new sign-in in the same second
+AssertionError: expected 200 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 200
+
+ ❯ tests/credential-version.test.js:33:54
+     31|     expect((await whoami(first.accessToken)).status).toBe(200)
+     32|     expect((await change(first.accessToken, password, 'a-brand-new-pas…
+     33|     expect((await whoami(first.accessToken)).status).toBe(401)
+       |                                                      ^
+     34|     expect((await whoami(second.accessToken)).status).toBe(401)
+     35|     expect(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  tests/credential-version.test.js > changing the password (D12, D13, D14) > kills a reset link asked for before the change
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ tests/credential-version.test.js:50:25
+     48|       .post(`${api}/auth/reset-password`)
+     49|       .send({ token: link, password: 'attacker-chose-this' })
+     50|     expect(used.status).toBe(400)
+       |                         ^
+     51|     expect(used.body.error.code).toBe('INVALID_RESET_TOKEN')
+     52|     expect((await login(email, 'a-brand-new-password')).accessToken).t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  tests/credential-version.test.js > changing the password (D12, D13, D14) > two changes at once: one wins, the other is refused
+AssertionError: expected [ 200, 500 ] to deeply equal [ 200, 409 ]
+
+- Expected
++ Received
+
+  [
+    200,
+-   409,
++   500,
+  ]
+
+ ❯ tests/credential-version.test.js:74:49
+     72|       change(accessToken, password, 'second-new-password-2'),
+     73|     ])
+     74|     expect(results.map((r) => r.status).sort()).toEqual([200, 409])
+       |                                                 ^
+     75|   })
+     76|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  tests/credential-version.test.js > changing the password (D12, D13, D14) > writes one audit entry that holds no password, hash or token
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/credential-version.test.js:82:21
+     80|     await change(accessToken, password, 'a-brand-new-password')
+     81|     const entries = await ActivityLog.find({ orgId: org._id, action: '…
+     82|     expect(entries).toHaveLength(1)
+       |                     ^
+     83|     expect(String(entries[0].userId)).toBe(String(user._id))
+     84|     const text = JSON.stringify(entries[0])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  tests/credential-version.test.js > resetting the password (D13) > refuses the old access token at once, and a new sign-in works in the same second
+AssertionError: expected 200 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 200
+
+ ❯ tests/credential-version.test.js:104:52
+    102|         .status,
+    103|     ).toBe(200)
+    104|     expect((await whoami(old.accessToken)).status).toBe(401)
+       |                                                    ^
+    105|     expect((await whoami((await login(email, 'reset-to-this-one')).acc…
+    106|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  tests/credential-version.test.js > beside role changes and removals > a demotion and then a password change: the old token is refused, a new sign-in carries the new role
+AssertionError: expected 200 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 200
+
+ ❯ tests/credential-version.test.js:120:53
+    118|     const next = await login(ctx.email, ctx.password)
+    119|     expect((await change(next.accessToken, ctx.password, 'a-brand-new-…
+    120|     expect((await whoami(next.accessToken)).status).toBe(401)
+       |                                                     ^
+    121|     expect((await whoami((await login(ctx.email, 'a-brand-new-password…
+    122|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  tests/credential-version.test.js > a second process > refuses the old token within the cache time, by the same rule as a removal
+AssertionError: expected 200 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 200
+
+ ❯ tests/credential-version.test.js:153:48
+    151|     // Another replica never saw this process's note: it reads the row…
+    152|     resetRevocationCache()
+    153|     expect((await whoami(accessToken)).status).toBe(401)
+       |                                                ^
+    154|   })
+    155| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  1 failed | 32 passed (33)
+      Tests  7 failed | 369 passed (376)
+   Start at  21:00:14
+   Duration  260.72s (tests 74%, setup 14%, import 12%, transform 1%)
+

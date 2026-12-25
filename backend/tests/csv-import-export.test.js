@@ -430,7 +430,6 @@ describe('gaps found by the coverage run', () => {
 describe('a job outlives its user', () => {
   it('a user removed or demoted between two batches stops the job at the next batch (audit R3-03)', async () => {
     const User = (await import('../src/models/User.js')).default
-    const { RESOURCES } = await import('../src/services/importRows.js')
     for (const [role, change] of [
       ['manager', (id) => User.deleteOne({ _id: id })],
       ['member', (id) => User.updateOne({ _id: id }, { $set: { role: 'viewer' } }, { strict: false })],
@@ -440,11 +439,13 @@ describe('a job outlives its user', () => {
       const { body } = await upload(csv(['A,a@x.test', 'B,b@x.test', 'C,c@x.test', 'D,d@x.test']), { role })
       await apply(body.data._id, MAP, {}, role)
       limits.batchSize = 1
-      const real = RESOURCES.lead.crud.create
-      let calls = 0
-      vi.spyOn(RESOURCES.lead.crud, 'create').mockImplementation(async (...args) => {
+      // Between two batches means after the first batch's transaction has committed: a batch now writes the user's row, so a
+      // change made from outside while that transaction is open would wait for it (a removal is a transaction and retries).
+      const real = ImportJob.db.transaction.bind(ImportJob.db)
+      let batches = 0
+      vi.spyOn(ImportJob.db, 'transaction').mockImplementation(async (...args) => {
         const made = await real(...args)
-        if (++calls === 1) await change(ctx.users[role]._id)
+        if (++batches === 1) await change(ctx.users[role]._id)
         return made
       })
       await drain({ workerId: 'w' })
