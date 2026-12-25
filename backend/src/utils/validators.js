@@ -45,13 +45,15 @@ export const isoDate = z.string().refine((v) => !Number.isNaN(Date.parse(v)), 'm
 export const booleanParam = z.enum(['true', 'false']).transform((v) => v === 'true')
 /** Pipeline stage keys are org-defined, so a pattern, not an enum. */
 // A deal value: 0 to 10 billion, at most 2 decimals (all supported currencies have 2). The bound keeps every stage total
-// exactly summable: a value like 1e300 used to swallow every other deal in its total (it read as 0).
+// exactly summable: a value like 1e300 used to swallow every other deal in its total (it read as 0). "At most 2
+// decimals" is decided on the number's own decimal text: a 2-decimal amount is the double nearest to it, so rounding to 2
+// places gives the same double back; any more digits do not (a tolerance on `v * 100` refused valid amounts).
 export const DEAL_VALUE_MAX = 10_000_000_000
 export const dealValue = z
   .number()
   .min(0)
   .max(DEAL_VALUE_MAX, `must be at most ${DEAL_VALUE_MAX}`)
-  .refine((v) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-6, 'must have at most 2 decimals')
+  .refine((v) => Number(v.toFixed(2)) === v, 'must have at most 2 decimals')
 
 // What an editor was looking at: the record's `updatedAt`, as the API gave it. A PATCH that carries it is refused with a
 // 409 if the record has changed since; one that omits it is applied as before (older API clients keep working).

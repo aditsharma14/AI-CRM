@@ -82,7 +82,7 @@ export const DEAL_VALUE_MAX = 10_000_000_000
 export const dealValue = (message) =>
   money(message)
     .max(DEAL_VALUE_MAX, 'Value must be at most 10,000,000,000')
-    .refine((v) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-6, 'Value can have at most 2 decimals')
+    .refine((v) => Number(v.toFixed(2)) === v, 'Value can have at most 2 decimals')
 
 /** The same test as the backend's `z.coerce.date()`: whatever `new Date(value)` can read. */
 const isDate = (/** @type {string} */ value) => !Number.isNaN(Date.parse(value))

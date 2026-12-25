@@ -163,6 +163,20 @@ const SUITES = [
         { title: 'Big', value: 0.1, stageKey: 'new' },
       ],
       [
+        'a 2-decimal amount a tolerance on v * 100 used to refuse',
+        { title: 'Big', value: '679518137.93', stageKey: 'new' },
+        true,
+        true,
+        { title: 'Big', value: 679518137.93, stageKey: 'new' },
+      ],
+      [
+        'ten decimals',
+        { title: 'Big', value: '1.0000000001', stageKey: 'new' },
+        false,
+        false,
+        { title: 'Big', value: 1.0000000001, stageKey: 'new' },
+      ],
+      [
         'three decimals',
         { title: 'Big', value: '1.234', stageKey: 'new' },
         false,
