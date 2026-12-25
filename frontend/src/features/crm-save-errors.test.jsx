@@ -146,6 +146,7 @@ describe.each(PAGES)('$name', (spec) => {
     )
     const user = await setup(spec)
     const dialog = await openRecord(user, spec)
+    await user.type(dialog.getByLabelText(spec.label), ' 2') // a save with nothing changed sends nothing
     await user.click(dialog.getByRole('button', { name: 'Save' }))
     await dialog.findByRole('alert')
 

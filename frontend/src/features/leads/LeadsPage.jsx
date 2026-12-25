@@ -7,6 +7,7 @@ import { Link, useNavigate } from 'react-router-dom'
 
 import { convertLead } from '../../api/mutations.js'
 import { DataTable } from '../../components/DataTable.jsx'
+import { EditConflict } from '../../components/EditConflict.jsx'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
 import { FormField } from '../../components/FormField.jsx'
 import { ConfirmDialog, Modal } from '../../components/Modal.jsx'
@@ -15,8 +16,16 @@ import { Button } from '../../components/ui/Button.jsx'
 import { fieldClasses as inputClasses } from '../../components/ui/field-classes.js'
 import { PageHeader } from '../../components/ui/PageHeader.jsx'
 import { useSession } from '../../context/useSession.js'
-import { useCrudQuery, useCursorPagination, useDebounce, useDisclosure, useMutationError } from '../../hooks.js'
+import {
+  useCrudQuery,
+  useCursorPagination,
+  useDebounce,
+  useDisclosure,
+  useEditConflict,
+  useMutationError,
+} from '../../hooks.js'
 import { canModifyRecord, LEAD_STATUSES, WRITABLE_LEAD_STATUSES } from '../../lib/constants.js'
+import { changedFields } from '../../lib/editConflict.js'
 import { formatDate } from '../../lib/utils.js'
 import { leadSchema } from '../../schemas/leads.js'
 import NotesPanel from '../notes/NotesPanel.jsx'
@@ -49,6 +58,7 @@ export default function LeadsPage() {
   // A new search or status starts again at page 1 (and drops the old cursors: the API refuses them).
   const pager = useCursorPagination({ q, statusFilter })
   const [editing, setEditing] = useState(null) // null = closed, {} = new, {...} = editing
+  const edit = useEditConflict({ editing, setEditing })
   const confirmDelete = useDisclosure()
   const { user, can } = useSession()
   // Members can open anyone's lead but only change their own.
@@ -74,16 +84,18 @@ export default function LeadsPage() {
     register,
     handleSubmit,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, dirtyFields },
   } = useForm({ resolver: zodResolver(leadSchema) })
 
   const openCreate = () => {
+    edit.clear()
     dialogError.reset()
     deleteError.reset()
     reset({ name: '', email: '', phone: '', source: '' })
     setEditing({})
   }
   const openEdit = (lead) => {
+    edit.clear()
     dialogError.reset()
     deleteError.reset()
     // A converted lead keeps its status: the API refuses "converted" as a write, so the form carries none.
@@ -93,13 +105,17 @@ export default function LeadsPage() {
   const close = () => setEditing(null)
 
   const onSubmit = async (values) => {
-    const payload = values
+    // An edit sends only the fields the user changed, with the updatedAt they saw: a stale save is a 409, never an overwrite.
+    const changes = editing?._id ? changedFields(values, dirtyFields, editing) : values
     try {
-      if (editing?._id) await updateLead.mutateAsync({ id: editing._id, ...payload })
-      else await createLead.mutateAsync(payload)
+      if (editing?._id) {
+        if (Object.keys(changes).length > 0)
+          await updateLead.mutateAsync({ id: editing._id, ...changes, ifUpdatedAt: editing.updatedAt })
+      } else await createLead.mutateAsync(changes)
       close()
-    } catch {
-      // Shown via dialogError; the dialog stays open with what the user typed.
+    } catch (err) {
+      // A conflict is shown by EditConflict, any other error via dialogError; the dialog stays open with the typed text.
+      edit.noteFailure(err, changes)
     }
   }
 
@@ -210,7 +226,18 @@ export default function LeadsPage() {
           </>
         }
       >
-        <ErrorAlert message={dialogError.message} />
+        {edit.conflict ? (
+          <EditConflict
+            resource="leads"
+            id={editing._id}
+            mine={edit.conflict.mine}
+            onKeepMine={edit.keepMine}
+            kept={edit.conflict.kept}
+            onUseTheirs={(latest) => edit.useTheirs(latest, openEdit)}
+          />
+        ) : (
+          <ErrorAlert message={dialogError.message} />
+        )}
         <form id="lead-form" onSubmit={handleSubmit(onSubmit)}>
           <FormField label="Name" htmlFor="lead-name" error={errors.name}>
             <input id="lead-name" className={inputClasses(errors.name)} {...register('name')} />

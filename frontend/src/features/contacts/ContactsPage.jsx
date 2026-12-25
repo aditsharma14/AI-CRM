@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 
 import { DataTable } from '../../components/DataTable.jsx'
+import { EditConflict } from '../../components/EditConflict.jsx'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
 import { FormField } from '../../components/FormField.jsx'
 import { ConfirmDialog, Modal } from '../../components/Modal.jsx'
@@ -15,11 +16,13 @@ import {
   useCrudQuery,
   useDebounce,
   useDisclosure,
+  useEditConflict,
   useMutationError,
   useOpenFromUrl,
   usePaginationState,
 } from '../../hooks.js'
 import { canModifyRecord } from '../../lib/constants.js'
+import { changedFields } from '../../lib/editConflict.js'
 import { contactSchema } from '../../schemas/crm.js'
 import NotesPanel from '../notes/NotesPanel.jsx'
 
@@ -28,6 +31,7 @@ export default function ContactsPage() {
   const q = useDebounce(search)
   const { page, limit, setPage } = usePaginationState({ q })
   const [editing, setEditing] = useState(null)
+  const edit = useEditConflict({ editing, setEditing })
   const confirmDelete = useDisclosure()
   const { user, can } = useSession()
   const readOnly = Boolean(editing?._id) && !canModifyRecord(user, editing)
@@ -48,10 +52,11 @@ export default function ContactsPage() {
     register,
     handleSubmit,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, dirtyFields },
   } = useForm({ resolver: zodResolver(contactSchema) })
 
   const clearErrors = () => {
+    edit.clear()
     dialogError.reset()
     deleteError.reset()
   }
@@ -69,13 +74,17 @@ export default function ContactsPage() {
   useOpenFromUrl('contacts', openEdit)
 
   const onSubmit = async (values) => {
-    const payload = values
+    // An edit sends only the fields the user changed, with the updatedAt they saw: a stale save is a 409, never an overwrite.
+    const changes = editing?._id ? changedFields(values, dirtyFields, editing) : values
     try {
-      if (editing?._id) await updateContact.mutateAsync({ id: editing._id, ...payload })
-      else await createContact.mutateAsync(payload)
+      if (editing?._id) {
+        if (Object.keys(changes).length > 0)
+          await updateContact.mutateAsync({ id: editing._id, ...changes, ifUpdatedAt: editing.updatedAt })
+      } else await createContact.mutateAsync(changes)
       close()
-    } catch {
-      // Shown via dialogError; the dialog stays open with what the user typed.
+    } catch (err) {
+      // A conflict is shown by EditConflict, any other error via dialogError; the dialog stays open with the typed text.
+      edit.noteFailure(err, changes)
     }
   }
 
@@ -138,7 +147,18 @@ export default function ContactsPage() {
           </>
         }
       >
-        <ErrorAlert message={dialogError.message} />
+        {edit.conflict ? (
+          <EditConflict
+            resource="contacts"
+            id={editing._id}
+            mine={edit.conflict.mine}
+            onKeepMine={edit.keepMine}
+            kept={edit.conflict.kept}
+            onUseTheirs={(latest) => edit.useTheirs(latest, openEdit)}
+          />
+        ) : (
+          <ErrorAlert message={dialogError.message} />
+        )}
         <form id="contact-form" onSubmit={handleSubmit(onSubmit)}>
           <FormField label="Name" error={errors.name}>
             <input className={inputClasses(errors.name)} {...register('name')} />

@@ -1,5 +1,5 @@
 // A PATCH may carry `ifUpdatedAt`, the `updatedAt` the editor was looking at. If the record changed since, nothing is
-// written and the answer is 409 CONFLICT, so a stale form can no longer erase a colleague's edit. Notes and score
+// written and the answer is 409 STALE_SAVE, so a stale form can no longer erase a colleague's edit. Notes and score
 // updates do not touch `updatedAt`, so they cause no false conflict. Without the token the old behaviour stays.
 import request from 'supertest'
 import { describe, expect, it } from 'vitest'
@@ -22,7 +22,7 @@ describe.each(RESOURCES)('stale save on %s', (resource) => {
     expect((await patch(ctx, resource, rec._id, RENAME[resource])).status).toBe(200) // a colleague saves first
     const res = await patch(ctx, resource, rec._id, { ...RENAME[resource], ifUpdatedAt: seen })
     expect(res.status).toBe(409)
-    expect(res.body.error.code).toBe('CONFLICT')
+    expect(res.body.error.code).toBe('STALE_SAVE')
   })
 
   it('saves when the token is current, and answers a new updatedAt to send next time', async () => {

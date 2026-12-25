@@ -99,10 +99,10 @@ export const conflict = (message = 'Conflict', code = 'CONFLICT') => new AppErro
 
 /**
  * A save that carried `ifUpdatedAt` for a record that has been saved since: the editor was looking at an old version.
- * @returns {AppError} 409 CONFLICT
+ * @returns {AppError} 409 STALE_SAVE
  */
 export const staleSave = () =>
-  conflict('Someone else changed this record since you opened it. Reload to see their version.')
+  conflict('Someone else changed this record since you opened it. Reload to see their version.', 'STALE_SAVE')
 
 /**
  * Express 5 forwards rejected async handlers to error middleware on its own,

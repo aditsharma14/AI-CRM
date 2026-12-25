@@ -7,6 +7,7 @@ import { useForm } from 'react-hook-form'
 
 import { api } from '../../api/client.js'
 import { DataTable } from '../../components/DataTable.jsx'
+import { EditConflict } from '../../components/EditConflict.jsx'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
 import { FormField } from '../../components/FormField.jsx'
 import { ConfirmDialog, Modal } from '../../components/Modal.jsx'
@@ -15,8 +16,9 @@ import { Button } from '../../components/ui/Button.jsx'
 import { fieldClasses as inputClasses } from '../../components/ui/field-classes.js'
 import { PageHeader } from '../../components/ui/PageHeader.jsx'
 import { useSession } from '../../context/useSession.js'
-import { useCrudQuery, useDisclosure, useMutationError, usePaginationState } from '../../hooks.js'
+import { useCrudQuery, useDisclosure, useEditConflict, useMutationError, usePaginationState } from '../../hooks.js'
 import { canModifyRecord } from '../../lib/constants.js'
+import { changedFields } from '../../lib/editConflict.js'
 import { cn, formatDate } from '../../lib/utils.js'
 import { taskSchema } from '../../schemas/activities.js'
 
@@ -33,6 +35,7 @@ function useToggleTaskStatus() {
 export default function TasksPage() {
   const { page, limit, setPage } = usePaginationState()
   const [editing, setEditing] = useState(null)
+  const edit = useEditConflict({ editing, setEditing })
   const confirmDelete = useDisclosure()
   const { user, can } = useSession()
   // Tasks belong to their assignee: members can only change their own.
@@ -53,10 +56,11 @@ export default function TasksPage() {
     register,
     handleSubmit,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, dirtyFields },
   } = useForm({ resolver: zodResolver(taskSchema) })
 
   const clearErrors = () => {
+    edit.clear()
     dialogError.reset()
     pageError.reset()
   }
@@ -73,13 +77,16 @@ export default function TasksPage() {
   const close = () => setEditing(null)
 
   const onSubmit = async (values) => {
-    const payload = { ...values, type: 'task' }
+    // An edit sends only the fields the user changed, with the updatedAt they saw: a stale save is a 409, never an overwrite.
+    const changes = editing?._id ? changedFields(values, dirtyFields, editing) : { ...values, type: 'task' }
     try {
-      if (editing?._id) await updateTask.mutateAsync({ id: editing._id, ...payload })
-      else await createTask.mutateAsync(payload)
+      if (editing?._id) {
+        if (Object.keys(changes).length > 0)
+          await updateTask.mutateAsync({ id: editing._id, ...changes, ifUpdatedAt: editing.updatedAt })
+      } else await createTask.mutateAsync(changes)
       close()
-    } catch {
-      // Shown via dialogError; the dialog stays open with what the user typed.
+    } catch (err) {
+      edit.noteFailure(err, changes)
     }
   }
 
@@ -165,7 +172,18 @@ export default function TasksPage() {
           </>
         }
       >
-        <ErrorAlert message={dialogError.message} />
+        {edit.conflict ? (
+          <EditConflict
+            resource="activities"
+            id={editing._id}
+            mine={edit.conflict.mine}
+            onKeepMine={edit.keepMine}
+            kept={edit.conflict.kept}
+            onUseTheirs={(latest) => edit.useTheirs(latest, openEdit)}
+          />
+        ) : (
+          <ErrorAlert message={dialogError.message} />
+        )}
         <form id="task-form" onSubmit={handleSubmit(onSubmit)}>
           <FormField label="Title" error={errors.title}>
             <input className={inputClasses(errors.title)} {...register('title')} />

@@ -73,7 +73,9 @@ describe('Pipeline with an org that has custom stages', () => {
     await user.click(dialog.getByRole('button', { name: 'Save' }))
 
     await waitFor(() => expect(moves).toHaveLength(1))
-    expect(moves[0]).toMatchObject({ stageKey: 'demo', fields: { title: 'Alpha' } })
+    // Only what the user changed travels with the move: the stage, and the updatedAt they saw.
+    expect(moves[0]).toMatchObject({ stageKey: 'demo' })
+    expect(moves[0].fields).not.toHaveProperty('title')
   })
 
   // The API refuses stageKey on PATCH /deals/:id (stage changes must go through
@@ -97,6 +99,7 @@ describe('Pipeline with an org that has custom stages', () => {
     await waitFor(() => expect(optionLabels(dialog.getByLabelText('Stage'))).toEqual(IN_ORDER))
 
     if (newStage) await user.selectOptions(dialog.getByLabelText('Stage'), newStage)
+    else await user.type(dialog.getByLabelText('Title'), ' 2') // a save with nothing changed sends nothing
     await user.click(dialog.getByRole('button', { name: 'Save' }))
 
     // With a stage change the one save is move-stage (its `fields` never carry the stage); without, the plain PATCH.

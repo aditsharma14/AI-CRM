@@ -48,3 +48,4 @@ table below ([checker](../../scripts/ci/check-doc-links.mjs)). The system as a w
 | [0035](0035-email-through-a-port-with-verification-reset-and-invite-links.md) | Email through one port, with verification, reset and invite links (97-98 plan, phase 7) | Security, Operations |
 | [0036](0036-removing-a-member-revokes-their-token-at-once-and-the-trail-keeps-their-name.md) | Removing a member revokes their token at once, and the audit trail keeps their name (audit round 2) | Security |
 | [0037](0037-removing-or-demoting-a-member-takes-back-what-they-planted.md) | Removing or demoting a member removes their power at once, and what they planted (audit rounds 3 and 4) | Security |
+| [0038](0038-a-save-carries-the-updatedat-it-was-based-on-and-a-stale-one-is-refused.md) | A save carries the `updatedAt` it was based on, and a stale one is refused (plan 80, D5) | Data |

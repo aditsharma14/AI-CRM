@@ -8,6 +8,7 @@ import { useForm } from 'react-hook-form'
 import { api } from '../../api/client.js'
 import { moveStage } from '../../api/mutations.js'
 import { DataTable } from '../../components/DataTable.jsx'
+import { EditConflict } from '../../components/EditConflict.jsx'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
 import { FormField } from '../../components/FormField.jsx'
 import { ConfirmDialog, Modal } from '../../components/Modal.jsx'
@@ -22,11 +23,13 @@ import {
   useCrudQuery,
   useCursorPagination,
   useDisclosure,
+  useEditConflict,
   useMutationError,
   useOpenFromUrl,
   usePipelineStages,
 } from '../../hooks.js'
 import { canModifyRecord } from '../../lib/constants.js'
+import { changedFields } from '../../lib/editConflict.js'
 import { useMediaQuery } from '../../lib/useMediaQuery.js'
 import { formatCurrency } from '../../lib/utils.js'
 import { dealSchema } from '../../schemas/deals.js'
@@ -66,6 +69,7 @@ const CONFLICT_NOTICE = 'This deal was moved by someone else'
 export default function PipelinePage() {
   const pager = useCursorPagination({ sort: '-createdAt' })
   const [editing, setEditing] = useState(null)
+  const edit = useEditConflict({ editing, setEditing })
   const [notice, setNotice] = useState(null)
   // md and up gets the board unless the user picks the list; without matchMedia (jsdom) the list, as before the board.
   const isWide = useMediaQuery('(min-width: 768px)', false)
@@ -104,16 +108,18 @@ export default function PipelinePage() {
     register,
     handleSubmit,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, dirtyFields },
   } = useForm({ resolver: zodResolver(dealSchema) })
 
   const openCreate = () => {
+    edit.clear()
     dialogError.reset()
     deleteError.reset()
     reset({ title: '', value: 0, stageKey: stages[0]?.key ?? '' })
     setEditing({})
   }
   const openEdit = (deal) => {
+    edit.clear()
     dialogError.reset()
     deleteError.reset()
     reset(deal)
@@ -123,23 +129,21 @@ export default function PipelinePage() {
   useOpenFromUrl('deals', openEdit)
 
   const onSubmit = async (values) => {
-    const { stageKey, ...rest } = values
-
+    // An edit sends only the fields the user changed, with the updatedAt they saw: a stale save is a 409, never an
+    // overwrite. A stage change and the other edits are one request (one transaction on the backend), so a failure
+    // leaves the deal untouched and a retry resends the same save.
+    const changes = editing?._id ? changedFields(values, dirtyFields, editing) : values
+    const { stageKey, ...rest } = changes
+    const token = { ifUpdatedAt: editing?.updatedAt }
     try {
-      if (editing?._id) {
-        // A stage change and the other edits are one request (one transaction on the backend), so a failure
-        // leaves the deal untouched and a retry resends the same save. Without a stage change it is a plain update.
-        if (stageKey !== editing.stageKey) {
-          await moveStage.mutateAsync({ id: editing._id, stageKey, fields: rest })
-        } else {
-          await updateDeal.mutateAsync({ id: editing._id, ...rest })
-        }
-      } else {
-        await createDeal.mutateAsync(values)
-      }
+      if (!editing?._id) await createDeal.mutateAsync(values)
+      else if (stageKey !== undefined && stageKey !== editing.stageKey)
+        await moveStage.mutateAsync({ id: editing._id, stageKey, fields: { ...rest, ...token } })
+      else if (Object.keys(rest).length > 0) await updateDeal.mutateAsync({ id: editing._id, ...rest, ...token })
       close()
-    } catch {
-      // Shown via dialogError; the dialog keeps what the user typed, and nothing was saved.
+    } catch (err) {
+      // A stale save is shown by EditConflict, any other error via dialogError; the dialog keeps what the user typed.
+      edit.noteFailure(err, changes)
     }
   }
 
@@ -251,7 +255,19 @@ export default function PipelinePage() {
           </>
         }
       >
-        <ErrorAlert message={dialogError.message} />
+        {edit.conflict ? (
+          <EditConflict
+            resource="deals"
+            id={editing._id}
+            mine={edit.conflict.mine}
+            onKeepMine={edit.keepMine}
+            kept={edit.conflict.kept}
+            describe={(field, text) => (field === 'stageKey' ? labelFor(text) : undefined)}
+            onUseTheirs={(latest) => edit.useTheirs(latest, openEdit)}
+          />
+        ) : (
+          <ErrorAlert message={dialogError.message} />
+        )}
         <form id="deal-form" onSubmit={handleSubmit(onSubmit)}>
           <FormField label="Title" htmlFor="deal-title" error={errors.title}>
             <input id="deal-title" className={inputClasses(errors.title)} {...register('title')} />

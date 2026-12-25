@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 
+import { EditConflict } from '../../components/EditConflict.jsx'
 import { ErrorAlert } from '../../components/ErrorAlert.jsx'
 import { FormField } from '../../components/FormField.jsx'
 import { ConfirmDialog, Modal } from '../../components/Modal.jsx'
@@ -11,7 +12,7 @@ import { Button } from '../../components/ui/Button.jsx'
 import { fieldClasses as inputClasses } from '../../components/ui/field-classes.js'
 import { PageHeader } from '../../components/ui/PageHeader.jsx'
 import { useSession } from '../../context/useSession.js'
-import { useCrudQuery, useDisclosure, useMutationError } from '../../hooks.js'
+import { useCrudQuery, useDisclosure, useEditConflict, useMutationError } from '../../hooks.js'
 import { canModifyRecord } from '../../lib/constants.js'
 import { cn } from '../../lib/utils.js'
 import { eventSchema } from '../../schemas/activities.js'
@@ -46,6 +47,7 @@ const toDateTimeLocal = (iso) => {
 export default function CalendarPage() {
   const [month, setMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1))
   const [editing, setEditing] = useState(null)
+  const edit = useEditConflict({ editing, setEditing })
   const confirmDelete = useDisclosure()
   const { user, can } = useSession()
   // Events belong to their assignee: members can only change their own.
@@ -83,10 +85,11 @@ export default function CalendarPage() {
     register,
     handleSubmit,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, dirtyFields },
   } = useForm({ resolver: zodResolver(eventSchema) })
 
   const clearErrors = () => {
+    edit.clear()
     dialogError.reset()
     deleteError.reset()
   }
@@ -105,19 +108,25 @@ export default function CalendarPage() {
   const close = () => setEditing(null)
 
   const onSubmit = async (values) => {
-    const payload = {
-      type: 'event',
+    // The API takes ISO dates. An edit sends only the fields the user changed, with the updatedAt they saw: a stale
+    // save is a 409, never an overwrite.
+    const wire = {
       title: values.title,
       description: values.description,
       startAt: new Date(values.startAt).toISOString(),
       endAt: values.endAt ? new Date(values.endAt).toISOString() : undefined,
     }
+    const changes = editing?._id
+      ? Object.fromEntries(Object.entries(wire).filter(([field]) => dirtyFields[field]))
+      : { type: 'event', ...wire }
     try {
-      if (editing?._id) await updateEvent.mutateAsync({ id: editing._id, ...payload })
-      else await createEvent.mutateAsync(payload)
+      if (editing?._id) {
+        if (Object.keys(changes).length > 0)
+          await updateEvent.mutateAsync({ id: editing._id, ...changes, ifUpdatedAt: editing.updatedAt })
+      } else await createEvent.mutateAsync(changes)
       close()
-    } catch {
-      // Shown via dialogError; the dialog stays open with what the user typed.
+    } catch (err) {
+      edit.noteFailure(err, changes)
     }
   }
 
@@ -242,7 +251,18 @@ export default function CalendarPage() {
           </>
         }
       >
-        <ErrorAlert message={dialogError.message} />
+        {edit.conflict ? (
+          <EditConflict
+            resource="activities"
+            id={editing._id}
+            mine={edit.conflict.mine}
+            onKeepMine={edit.keepMine}
+            kept={edit.conflict.kept}
+            onUseTheirs={(latest) => edit.useTheirs(latest, openEdit)}
+          />
+        ) : (
+          <ErrorAlert message={dialogError.message} />
+        )}
         <form id="event-form" onSubmit={handleSubmit(onSubmit)}>
           <FormField label="Title" error={errors.title}>
             <input className={inputClasses(errors.title)} {...register('title')} />

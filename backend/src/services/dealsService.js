@@ -211,7 +211,7 @@ export async function moveStage(actor, dealId, stageKey, wonLostReason, fields, 
     // claimed in and enters the new one.
     await trackDeal(orgId, { stageKey: deal.stageKey, currency: moved.currency, value: moved.value }, moved, session)
     await recordStage(moved, toStage, actor, { isCreate: false, session })
-    return fields ? crud.update(actor, dealId, otherFields, { session }) : moved
+    return Object.keys(otherFields).length ? crud.update(actor, dealId, otherFields, { session }) : moved
   }
   return outer ? work(outer) : Deal.db.transaction(work)
 }

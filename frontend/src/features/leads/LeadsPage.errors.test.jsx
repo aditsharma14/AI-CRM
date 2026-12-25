@@ -105,6 +105,7 @@ describe('Leads error lifecycle', () => {
     server.use(http.patch(`${API}/leads/:id`, () => fail(403, 'FORBIDDEN', 'You can only change records you own.')))
     const user = await setup()
     let dialog = await openLead(user)
+    await user.type(dialog.getByLabelText('Phone'), '555-0100') // a save with nothing changed sends nothing
     await user.click(dialog.getByRole('button', { name: 'Save' }))
     await dialog.findByRole('alert')
 
@@ -119,6 +120,7 @@ describe('Leads error lifecycle', () => {
     server.use(http.patch(`${API}/leads/:id`, () => Response.error()))
     const user = await setup()
     const dialog = await openLead(user)
+    await user.type(dialog.getByLabelText('Phone'), '555-0100')
     await user.click(dialog.getByRole('button', { name: 'Save' }))
 
     expect(await dialog.findByRole('alert')).toHaveTextContent(
