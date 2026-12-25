@@ -19,3 +19,9 @@ description = "A twelve-character placeholder (the letter k repeated) a test pas
 condition = "AND"
 commits = ['''5d3587c7e6fe16eb1defa749d81308fa32da984b''']
 paths = ['''AI/tests/test_model_clients\.py''']
+
+[[allowlists]]
+description = "Test output saved as evidence: a webhook signing secret that an in-memory test generated seconds before, printed in a failure message (two whsec_ values); it signs nothing. Redacted in the next commit. History stays as it is"
+condition = "AND"
+commits = ['''13657b38af632fe89cdfa4af03589671d942014d''']
+paths = ['''docs/evidence/plan80/webhook-standing-before\.txt''']
