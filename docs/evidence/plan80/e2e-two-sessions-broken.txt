@@ -1,0 +1,57 @@
+[WebServer] INFO:     Started server process [25228]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:5057 (Press CTRL+C to quit)
+[WebServer] (node:22168) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:12640) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:42888) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:15328) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:39884) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 [chromium] › e2e\two-sessions.spec.js:18:1 › a second session that saves a deal after the first gets the conflict, keeps its typed text, and loses nothing (12.2s)
+[e2e teardown] port 5055 was still in use: killed pid 22168 (and its children)
+[e2e teardown] port 5057 was still in use: killed pid 25228 (and its children)
+
+
+  1) [chromium] › e2e\two-sessions.spec.js:18:1 › a second session that saves a deal after the first gets the conflict, keeps its typed text, and loses nothing 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog', { name: 'Edit deal' }).getByRole('alert')
+    Expected substring: "Someone else changed this record while you were editing"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog', { name: 'Edit deal' }).getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('dialog', { name: 'Edit deal' }).getByRole('alert')
+
+
+      61 |
+      62 |     const alert = dialogB.getByRole('alert')
+    > 63 |     await expect(alert).toContainText('Someone else changed this record while you were editing')
+         |                         ^
+      64 |     await expect(alert).toContainText('Nothing was saved')
+      65 |     // Both versions, with labels, not field names.
+      66 |     await expect(alert.getByRole('row', { name: /Value/ })).toContainText('999')
+        at C:\MyCode\AI-CRM\frontend\e2e\two-sessions.spec.js:63:25
+
+    Error Context: test-results\two-sessions-a-second-sess-2f880-yped-text-and-loses-nothing-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\two-sessions-a-second-sess-2f880-yped-text-and-loses-nothing-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\two-sessions-a-second-sess-2f880-yped-text-and-loses-nothing-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e\two-sessions.spec.js:18:1 › a second session that saves a deal after the first gets the conflict, keeps its typed text, and loses nothing 
