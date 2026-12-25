@@ -4,6 +4,7 @@ import { z } from 'zod'
 
 import {
   currency,
+  dealValue,
   listQuery,
   objectId,
   optionalObjectId,
@@ -14,7 +15,7 @@ import {
 
 export const dealCreate = z.object({
   title,
-  value: z.number().min(0),
+  value: dealValue,
   // Optional: dealsService.create defaults to the org's currency.
   currency: currency.optional(),
   // Optional: dealsService.create defaults to the org's first stage and checks it is one of the org's.

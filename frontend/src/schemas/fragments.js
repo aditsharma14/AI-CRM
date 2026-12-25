@@ -66,12 +66,23 @@ export const optionalObjectId = optional(objectId)
 export const optionalEnum = (values) => optional(z.enum(values))
 
 /**
- * A number typed into a field, which the form holds as a string. Negative is refused; there is no upper bound (the
- * API has none). A blank field reads as 0, as it always has.
+ * A number typed into a field, which the form holds as a string. Negative is refused. A blank field reads as 0, as it
+ * always has.
  * @param {string} message
  * @returns A non-negative number.
  */
 export const money = (message) => z.coerce.number().min(0, message)
+
+export const DEAL_VALUE_MAX = 10_000_000_000
+/**
+ * A deal's value, as the backend's `dealValue`: 0 to 10 billion, at most 2 decimals.
+ * @param {string} message What the field says for a negative number.
+ * @returns A number in the allowed range.
+ */
+export const dealValue = (message) =>
+  money(message)
+    .max(DEAL_VALUE_MAX, 'Value must be at most 10,000,000,000')
+    .refine((v) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-6, 'Value can have at most 2 decimals')
 
 /** The same test as the backend's `z.coerce.date()`: whatever `new Date(value)` can read. */
 const isDate = (/** @type {string} */ value) => !Number.isNaN(Date.parse(value))

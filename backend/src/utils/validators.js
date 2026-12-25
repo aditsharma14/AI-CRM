@@ -44,6 +44,15 @@ export const paginationQuery = z.object({ page, limit }).strict()
 export const isoDate = z.string().refine((v) => !Number.isNaN(Date.parse(v)), 'must be a date')
 export const booleanParam = z.enum(['true', 'false']).transform((v) => v === 'true')
 /** Pipeline stage keys are org-defined, so a pattern, not an enum. */
+// A deal value: 0 to 10 billion, at most 2 decimals (all supported currencies have 2). The bound keeps every stage total
+// exactly summable: a value like 1e300 used to swallow every other deal in its total (it read as 0).
+export const DEAL_VALUE_MAX = 10_000_000_000
+export const dealValue = z
+  .number()
+  .min(0)
+  .max(DEAL_VALUE_MAX, `must be at most ${DEAL_VALUE_MAX}`)
+  .refine((v) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-6, 'must have at most 2 decimals')
+
 export const currency = z.enum(CURRENCIES, `must be one of ${CURRENCIES.join(', ')}`)
 
 export const stageKeyParam = z.string().regex(/^[a-z0-9_-]{1,40}$/, 'must be a stage key (a-z, 0-9, _ or -)')

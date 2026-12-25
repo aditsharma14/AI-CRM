@@ -3,6 +3,7 @@
 import { z } from 'zod'
 
 import {
+  dealValue,
   listQuery,
   objectId,
   optionalEmail,
@@ -32,7 +33,7 @@ export const leadUpdate = leadCreate.partial()
 // The client sends no body at all on a plain convert — the whole object
 // is optional, not just its fields (convertToDeal defaults it to {}).
 export const leadConvert = z
-  .object({ title: optionalTitle, value: z.number().min(0).optional(), stageKey: z.string().optional() })
+  .object({ title: optionalTitle, value: dealValue.optional(), stageKey: z.string().optional() })
   .optional()
 
 /** @typedef {z.infer<typeof leadCreate>} LeadCreateInput */

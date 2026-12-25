@@ -6853,7 +6853,8 @@
                   },
                   "value": {
                     "type": "number",
-                    "minimum": 0
+                    "minimum": 0,
+                    "maximum": 10000000000
                   },
                   "currency": {
                     "type": "string",
@@ -7378,7 +7379,8 @@
                   },
                   "value": {
                     "type": "number",
-                    "minimum": 0
+                    "minimum": 0,
+                    "maximum": 10000000000
                   },
                   "currency": {
                     "type": "string",
@@ -7749,7 +7751,8 @@
                       },
                       "value": {
                         "type": "number",
-                        "minimum": 0
+                        "minimum": 0,
+                        "maximum": 10000000000
                       },
                       "currency": {
                         "type": "string",
@@ -11300,7 +11303,8 @@
                   },
                   "value": {
                     "type": "number",
-                    "minimum": 0
+                    "minimum": 0,
+                    "maximum": 10000000000
                   },
                   "stageKey": {
                     "type": "string"

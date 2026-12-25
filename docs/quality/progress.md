@@ -1,5 +1,13 @@
 # Progress
 
+## Plan 80 (current, see [PLAN-80.md](PLAN-80.md))
+
+| Item | Status | Commit | Run ids | Next |
+|---|---|---|---|---|
+| D1 deal value bound | in progress | | | failing test, then `dealValue` fragment |
+
+## Earlier plan
+
 One box per task of the [plan](plan.md); ticked with the commit subject when finished. After a restart, continue from the first unticked box and never redo a ticked one.
 
 ## Step 0
