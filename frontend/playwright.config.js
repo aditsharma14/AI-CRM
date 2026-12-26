@@ -28,7 +28,10 @@ export default defineConfig({
   reporter: process.env.CI ? 'github' : 'list',
   use: {
     baseURL: WEB_ORIGIN,
+    // A failure keeps its trace, a screenshot and a video; the servers' output is in e2e-logs/last-run.log (run-e2e.mjs).
     trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: [
@@ -38,6 +41,8 @@ export default defineConfig({
       url: `http://127.0.0.1:${AI_PORT}/health`,
       env: { AI_PORT: String(AI_PORT), AI_INTERNAL_TOKEN: AI_TOKEN, AI_PROVIDER: 'fake' },
       reuseExistingServer: false,
+      stdout: 'pipe',
+      stderr: 'pipe',
       timeout: 60_000,
     },
     {
@@ -51,6 +56,8 @@ export default defineConfig({
       },
       // Never reuse: a developer's own API on this port would mean real data.
       reuseExistingServer: false,
+      stdout: 'pipe',
+      stderr: 'pipe',
       // The first run downloads a mongod binary (~70 MB).
       timeout: 180_000,
     },

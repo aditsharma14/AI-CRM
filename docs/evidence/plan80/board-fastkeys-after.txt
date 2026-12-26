@@ -1,0 +1,831 @@
+
+[WebServer] INFO:     Started server process [29472]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:5057 (Press CTRL+C to quit)
+[WebServer] INFO:     127.0.0.1:61668 - "GET /health HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53982 - "POST /v1/score HTTP/1.1" 200 OK
+
+Running 1 test using 1 worker
+
+[WebServer] INFO:     127.0.0.1:54406 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54406 - "POST /v1/index HTTP/1.1" 200 OK
+  ok 1 [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) (4.3s)
+[e2e teardown] port 5055 was still in use: killed pid 51508 (and its children)
+[e2e teardown] port 5057 was still in use: killed pid 29472 (and its children)
+
+  1 passed (22.2s)
+[WebServer] INFO:     Started server process [22896]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:5057 (Press CTRL+C to quit)
+[WebServer] INFO:     127.0.0.1:62403 - "GET /health HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52087 - "POST /v1/score HTTP/1.1" 200 OK
+
+Running 1 test using 1 worker
+
+[WebServer] INFO:     127.0.0.1:52515 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52515 - "POST /v1/index HTTP/1.1" 200 OK
+  ok 1 [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) (4.2s)
+[e2e teardown] port 5055 was still in use: killed pid 40264 (and its children)
+[e2e teardown] port 5057 was still in use: killed pid 22896 (and its children)
+
+  1 passed (22.7s)
+[WebServer] INFO:     Started server process [38584]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:5057 (Press CTRL+C to quit)
+[WebServer] INFO:     127.0.0.1:58016 - "GET /health HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58781 - "POST /v1/score HTTP/1.1" 200 OK
+
+Running 1 test using 1 worker
+
+[WebServer] INFO:     127.0.0.1:59452 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:59452 - "POST /v1/index HTTP/1.1" 200 OK
+  ok 1 [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) (3.1s)
+[e2e teardown] port 5055 was still in use: killed pid 52296 (and its children)
+[e2e teardown] port 5057 was still in use: killed pid 38584 (and its children)
+
+  1 passed (22.9s)
+[WebServer] INFO:     Started server process [30400]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:5057 (Press CTRL+C to quit)
+[WebServer] INFO:     127.0.0.1:60673 - "GET /health HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61389 - "POST /v1/score HTTP/1.1" 200 OK
+
+Running 1 test using 1 worker
+
+[WebServer] INFO:     127.0.0.1:62040 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62040 - "POST /v1/index HTTP/1.1" 200 OK
+  ok 1 [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) (4.2s)
+[e2e teardown] port 5055 was still in use: killed pid 47308 (and its children)
+[e2e teardown] port 5057 was still in use: killed pid 30400 (and its children)
+
+  1 passed (22.8s)
+[WebServer] INFO:     Started server process [11440]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:5057 (Press CTRL+C to quit)
+[WebServer] INFO:     127.0.0.1:63011 - "GET /health HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63435 - "POST /v1/score HTTP/1.1" 200 OK
+
+Running 1 test using 1 worker
+
+[WebServer] INFO:     127.0.0.1:63843 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:63843 - "POST /v1/index HTTP/1.1" 200 OK
+  ok 1 [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) (4.3s)
+[e2e teardown] port 5055 was still in use: killed pid 45384 (and its children)
+[e2e teardown] port 5057 was still in use: killed pid 11440 (and its children)
+
+  1 passed (23.3s)
+[WebServer] INFO:     Started server process [28224]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:5057 (Press CTRL+C to quit)
+[WebServer] INFO:     127.0.0.1:64693 - "GET /health HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:65148 - "POST /v1/score HTTP/1.1" 200 OK
+
+Running 1 test using 1 worker
+
+[WebServer] INFO:     127.0.0.1:49199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49199 - "POST /v1/index HTTP/1.1" 200 OK
+  ok 1 [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) (3.3s)
+[e2e teardown] port 5055 was still in use: killed pid 12524 (and its children)
+[e2e teardown] port 5057 was still in use: killed pid 28224 (and its children)
+
+  1 passed (24.8s)
+[WebServer] INFO:     Started server process [4892]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:5057 (Press CTRL+C to quit)
+[WebServer] INFO:     127.0.0.1:65135 - "GET /health HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:49918 - "POST /v1/score HTTP/1.1" 200 OK
+
+Running 1 test using 1 worker
+
+[WebServer] INFO:     127.0.0.1:50511 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:50511 - "POST /v1/index HTTP/1.1" 200 OK
+  ok 1 [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) (3.5s)
+[e2e teardown] port 5055 was still in use: killed pid 33068 (and its children)
+[e2e teardown] port 5057 was still in use: killed pid 4892 (and its children)
+
+  1 passed (23.0s)
+[WebServer] INFO:     Started server process [45324]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:5057 (Press CTRL+C to quit)
+[WebServer] INFO:     127.0.0.1:51451 - "GET /health HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:51914 - "POST /v1/score HTTP/1.1" 200 OK
+
+Running 1 test using 1 worker
+
+[WebServer] INFO:     127.0.0.1:52294 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:52294 - "POST /v1/index HTTP/1.1" 200 OK
+  ok 1 [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) (4.2s)
+[e2e teardown] port 5055 was still in use: killed pid 38676 (and its children)
+[e2e teardown] port 5057 was still in use: killed pid 45324 (and its children)
+
+  1 passed (23.2s)
+[WebServer] INFO:     Started server process [42812]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:5057 (Press CTRL+C to quit)
+[WebServer] INFO:     127.0.0.1:53039 - "GET /health HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/score HTTP/1.1" 200 OK
+
+Running 1 test using 1 worker
+
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53519 - "POST /v1/index HTTP/1.1" 200 OK
+  ok 1 [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) (3.7s)
+[e2e teardown] port 5055 was still in use: killed pid 36832 (and its children)
+[e2e teardown] port 5057 was still in use: killed pid 42812 (and its children)
+
+  1 passed (21.6s)
+[WebServer] INFO:     Started server process [42508]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:5057 (Press CTRL+C to quit)
+[WebServer] INFO:     127.0.0.1:54698 - "GET /health HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55130 - "POST /v1/score HTTP/1.1" 200 OK
+
+Running 1 test using 1 worker
+
+[WebServer] INFO:     127.0.0.1:55561 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:55561 - "POST /v1/index HTTP/1.1" 200 OK
+  ok 1 [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) (4.2s)
+[e2e teardown] port 5055 was still in use: killed pid 50292 (and its children)
+[e2e teardown] port 5057 was still in use: killed pid 42508 (and its children)
+
+  1 passed (23.0s)

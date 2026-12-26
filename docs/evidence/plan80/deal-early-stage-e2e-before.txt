@@ -1,0 +1,199 @@
+[WebServer] INFO:     Started server process [48528]
+
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:5057 (Press CTRL+C to quit)
+
+[WebServer] INFO:     127.0.0.1:57285 - "GET /health HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:57414 - "POST /v1/score HTTP/1.1" 200 OK
+
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › e2e\pipeline-board.spec.js:122:1 › a deal made while the stages are still loading goes into the first stage
+[WebServer] INFO:     127.0.0.1:57448 - "POST /v1/index HTTP/1.1" 200 OK
+
+  1) [chromium] › e2e\pipeline-board.spec.js:122:1 › a deal made while the stages are still loading goes into the first stage 
+
+    Error: expect(locator).toBeHidden() failed
+
+    Locator:  getByRole('dialog', { name: 'New deal' })
+    Expected: hidden
+    Received: visible
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeHidden" getByRole('dialog', { name: 'New deal' }) with timeout 5000ms
+      - waiting for getByRole('dialog', { name: 'New deal' })
+        14 × locator resolved to <div role="dialog" tabindex="-1" id="radix-_r_b_" data-state="open" aria-labelledby="radix-_r_a_" class="fixed inset-0 z-overlay flex flex-col overflow-y-auto bg-surface p-4 shadow-overlay motion-safe:animate-rise-in sm:inset-auto sm:left-1/2 sm:top-1/2 sm:max-h-[90vh] sm:w-[calc(100%-2rem)] sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg sm:border sm:border-border sm:p-6">…</div>
+           - unexpected value "visible"
+
+
+      136 |   await expect(dialog.getByLabel('Stage').getByRole('option').first()).toBeAttached() // the stages have arrived
+      137 |   await dialog.getByRole('button', { name: 'Create' }).click()
+    > 138 |   await expect(dialog).toBeHidden()
+          |                        ^
+      139 |   await expect(page.getByRole('region', { name: /^New, 2 deals$/ })).toContainText('Early bird')
+      140 | })
+      141 |
+        at C:\MyCode\AI-CRM\frontend\e2e\pipeline-board.spec.js:138:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\pipeline-board-a-deal-made-907fb-g-goes-into-the-first-stage-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\pipeline-board-a-deal-made-907fb-g-goes-into-the-first-stage-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\pipeline-board-a-deal-made-907fb-g-goes-into-the-first-stage-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\pipeline-board-a-deal-made-907fb-g-goes-into-the-first-stage-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\pipeline-board-a-deal-made-907fb-g-goes-into-the-first-stage-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[e2e teardown] port 5055 was still in use: killed pid 33836 (and its children)
+[e2e teardown] port 5057 was still in use: killed pid 48528 (and its children)
+  1 failed
+    [chromium] › e2e\pipeline-board.spec.js:122:1 › a deal made while the stages are still loading goes into the first stage 

@@ -45,6 +45,12 @@ if the workflow breaks, and the stage 5 ones were each shown to fail with the pr
 The e2e server has a control port (`backend/scripts/e2e-server.js`, loopback only) for what a browser cannot do: plant a reset or invite
 token, add a member with a role, and stop or start the worker.
 
+**When a browser test fails** it leaves a trace, a screenshot and a video in `frontend/test-results/`, and `npm run e2e`
+(`frontend/e2e-support/run-e2e.mjs`) writes everything the run printed, the three servers included, to
+`frontend/e2e-logs/last-run.log`. CI uploads both folders. A flaky browser test is never hidden with a retry
+(`retries: 0`) or a longer timeout; it is repeated (`--repeat-each`) until it fails or the count is written down, and a
+spec that did not fail is "not found", not "fixed". The run limit (10 minutes) is not raised: a long repeat runs in chunks.
+
 ## Property tests
 
 fast-check (backend): `tests/properties/{cursor,list-query,csv,limiter,stage-totals}.property.test.js`. Hypothesis (AI):

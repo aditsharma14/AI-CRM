@@ -32,20 +32,36 @@ const PAGE = 20
 const INSTRUCTIONS =
   'To pick up a deal, press space or enter. Use the left and right arrow keys to choose a stage. Press space or enter again to drop the deal in that stage, or escape to cancel.'
 
-/** Arrow left and right jump to the neighbouring column; the default 25 px steps would crawl across a 280 px column. */
-function columnCoordinates(event, { context: { droppableRects, droppableContainers, collisionRect } }) {
-  if ((event.code !== 'ArrowRight' && event.code !== 'ArrowLeft') || !collisionRect) return undefined
-  event.preventDefault()
-  const columns = droppableContainers
-    .getEnabled()
-    .map((container) => ({ rect: droppableRects.get(container.id) }))
-    .filter((c) => c.rect)
-    .sort((a, b) => a.rect.left - b.rect.left)
-  const centre = collisionRect.left + collisionRect.width / 2
-  const here = columns.findIndex((c) => centre >= c.rect.left && centre <= c.rect.left + c.rect.width)
-  const next = columns[Math.min(columns.length - 1, Math.max(0, here + (event.code === 'ArrowRight' ? 1 : -1)))]
-  if (!next) return undefined
-  return { x: next.rect.left + (next.rect.width - collisionRect.width) / 2, y: next.rect.top + 8 }
+/**
+ * Arrow left and right jump to the neighbouring column; the default 25 px steps would crawl across a 280 px column.
+ * It remembers the column the last press chose (until `reset`, at the start of a drag): the card's own rectangle only
+ * catches up after a render, so presses that reach the page together (a busy main thread queues them) would all start
+ * from the same column and all but one would be lost.
+ */
+function createColumnKeys() {
+  /** @type {number | null} */
+  let chosen = null
+  return {
+    reset: () => {
+      chosen = null
+    },
+    coordinates: (event, { context: { droppableRects, droppableContainers, collisionRect } }) => {
+      if ((event.code !== 'ArrowRight' && event.code !== 'ArrowLeft') || !collisionRect) return undefined
+      event.preventDefault()
+      const columns = droppableContainers
+        .getEnabled()
+        .map((container) => ({ rect: droppableRects.get(container.id) }))
+        .filter((c) => c.rect)
+        .sort((a, b) => a.rect.left - b.rect.left)
+      const centre = collisionRect.left + collisionRect.width / 2
+      const here = chosen ?? columns.findIndex((c) => centre >= c.rect.left && centre <= c.rect.left + c.rect.width)
+      const index = Math.min(columns.length - 1, Math.max(0, here + (event.code === 'ArrowRight' ? 1 : -1)))
+      const next = columns[index]
+      if (!next) return undefined
+      chosen = index
+      return { x: next.rect.left + (next.rect.width - collisionRect.width) / 2, y: next.rect.top + 8 }
+    },
+  }
 }
 
 // Pointer: the column under the pointer. Keyboard (no pointer): the column the lifted card overlaps most.
@@ -133,13 +149,14 @@ export default function Board({ board, ownerId, onOpen, onNotice }) {
   const queryClient = useQueryClient()
   const move = useMoveDeal({ onFailure: onNotice })
   const [dragging, setDragging] = useState(null)
+  const [columnKeys] = useState(createColumnKeys)
   const [cursors, setCursors] = useState({}) // per stage: the cursor after the cards loaded so far
   const sensors = useSensors(
     // A few pixels before a drag starts, so a click is still a click.
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     // Instant scrolling: with the default smooth scroll a quick second arrow press is computed from a mid-scroll rect and
     // can skip or repeat a column (the CI flake, ~2% in 100 local runs).
-    useSensor(KeyboardSensor, { coordinateGetter: columnCoordinates, scrollBehavior: 'auto' }),
+    useSensor(KeyboardSensor, { coordinateGetter: columnKeys.coordinates, scrollBehavior: 'auto' }),
   )
 
   const labels = Object.fromEntries([...board.stages.map((s) => [s.key, s.label]), [ORPHANS, 'Unknown stage']])
@@ -193,7 +210,10 @@ export default function Board({ board, ownerId, onOpen, onNotice }) {
       sensors={sensors}
       collisionDetection={detect}
       accessibility={{ announcements, screenReaderInstructions: { draggable: INSTRUCTIONS } }}
-      onDragStart={({ active }) => setDragging(active.id)}
+      onDragStart={({ active }) => {
+        columnKeys.reset()
+        setDragging(active.id)
+      }}
       onDragEnd={onDragEnd}
       onDragCancel={() => setDragging(null)}
     >

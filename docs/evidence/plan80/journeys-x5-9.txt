@@ -1,0 +1,474 @@
+[WebServer] INFO:     Started server process [29800]
+[WebServer] INFO:     Waiting for application startup.
+
+[WebServer] INFO:     Application startup complete.
+
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:5057 (Press CTRL+C to quit)
+
+[WebServer] INFO:     127.0.0.1:59771 - "GET /health HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58645 - "POST /v1/score HTTP/1.1" 200 OK
+
+
+Running 20 tests using 1 worker
+
+[1/20] [chromium] › e2e\journeys.spec.js:44:1 › the owner invites a member, who accepts, signs in and sees only what a member may do
+[WebServer] [email] To: newbie.1798271973742@e2e.test
+[WebServer] [email] Subject: You are invited to invite Org 1798271973742 on Nimbus CRM
+[WebServer] You have been invited to join invite Org 1798271973742.
+[WebServer] Accept the invite:
+[WebServer] http://localhost:5175/invite/5ae532cf4023d58a0aedb5a7f0eb37f81971d505eee857889db39e9916a74098
+[WebServer] 
+[WebServer] The link expires in 7 days.
+[WebServer] 
+
+[WebServer] INFO:     127.0.0.1:52176 - "POST /v1/index HTTP/1.1" 200 OK
+
+[2/20] [chromium] › e2e\journeys.spec.js:107:1 › a manager gives a lead to a member, who works it and converts it
+[WebServer] INFO:     127.0.0.1:52236 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] 1:29:45 pm [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../@vite/client:370:50
+[WebServer] 
+
+[WebServer] 1:29:45 pm [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../@vite/client:370:50
+[WebServer] 
+
+[WebServer] 1:29:45 pm [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../@vite/client:370:50
+[WebServer] 
+
+[WebServer] 1:29:45 pm [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../@vite/client:370:50
+[WebServer] 
+
+[WebServer] INFO:     127.0.0.1:52236 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:52236 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:52236 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:52236 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:52236 - "POST /v1/index HTTP/1.1" 200 OK
+
+[3/20] [chromium] › e2e\journeys.spec.js:173:1 › create, edit, clear and reload, for every record type
+[WebServer] INFO:     127.0.0.1:52236 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:52236 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:52236 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:52236 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:52236 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:52236 - "POST /v1/index HTTP/1.1" 200 OK
+
+[4/20] [chromium] › e2e\journeys.spec.js:297:1 › the worker stops, a brief is requested, the worker comes back and the brief arrives
+[WebServer] INFO:     127.0.0.1:62610 - "GET /v1/info HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:62628 - "POST /v1/lead-brief HTTP/1.1" 200 OK
+
+[5/20] [chromium] › e2e\journeys.spec.js:44:1 › the owner invites a member, who accepts, signs in and sees only what a member may do
+[WebServer] INFO:     127.0.0.1:62628 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] [email] To: newbie.1798272009047@e2e.test
+[WebServer] [email] Subject: You are invited to invite Org 1798272009047 on Nimbus CRM
+[WebServer] You have been invited to join invite Org 1798272009047.
+[WebServer] Accept the invite:
+[WebServer] http://localhost:5175/invite/1f85d8fd78ca009c8b21e5b9ac9a5e935a877a727e4d7d0cfb82254ed20fbab7
+[WebServer] 
+[WebServer] The link expires in 7 days.
+[WebServer] 
+
+[WebServer] INFO:     127.0.0.1:62694 - "POST /v1/index HTTP/1.1" 200 OK
+
+[6/20] [chromium] › e2e\journeys.spec.js:107:1 › a manager gives a lead to a member, who works it and converts it
+[WebServer] INFO:     127.0.0.1:62758 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] 1:30:18 pm [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../@vite/client:370:50
+[WebServer] 
+
+[WebServer] 1:30:18 pm [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../@vite/client:370:50
+[WebServer] 
+
+[WebServer] 1:30:18 pm [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../@vite/client:370:50
+[WebServer] 
+
+[WebServer] 1:30:18 pm [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../@vite/client:370:50
+[WebServer] 
+
+[WebServer] 1:30:18 pm [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../@vite/client:370:50
+[WebServer] 
+
+[WebServer] 1:30:18 pm [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../@vite/client:370:50
+[WebServer] 
+
+[WebServer] INFO:     127.0.0.1:62758 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:62758 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:62758 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:62758 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:62758 - "POST /v1/index HTTP/1.1" 200 OK
+
+[7/20] [chromium] › e2e\journeys.spec.js:173:1 › create, edit, clear and reload, for every record type
+[WebServer] INFO:     127.0.0.1:62758 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:62758 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:62758 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:62758 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:62758 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:62758 - "POST /v1/index HTTP/1.1" 200 OK
+
+[8/20] [chromium] › e2e\journeys.spec.js:297:1 › the worker stops, a brief is requested, the worker comes back and the brief arrives
+[WebServer] INFO:     127.0.0.1:62758 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:62758 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:63107 - "POST /v1/lead-brief HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:63107 - "POST /v1/index HTTP/1.1" 200 OK
+
+[9/20] [chromium] › e2e\journeys.spec.js:44:1 › the owner invites a member, who accepts, signs in and sees only what a member may do
+[WebServer] [email] To: newbie.1798272038722@e2e.test
+[WebServer] [email] Subject: You are invited to invite Org 1798272038722 on Nimbus CRM
+[WebServer] You have been invited to join invite Org 1798272038722.
+[WebServer] Accept the invite:
+[WebServer] http://localhost:5175/invite/250fa527d845aeb806c1af0728051db2915a6b12dc80d7f15db2e1ee67af678b
+[WebServer] 
+[WebServer] The link expires in 7 days.
+[WebServer] 
+
+[WebServer] INFO:     127.0.0.1:63342 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:63342 - "POST /v1/score HTTP/1.1" 200 OK
+
+[10/20] [chromium] › e2e\journeys.spec.js:107:1 › a manager gives a lead to a member, who works it and converts it
+[WebServer] INFO:     127.0.0.1:63404 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] 1:30:49 pm [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../@vite/client:370:50
+[WebServer] 
+
+[WebServer] 1:30:49 pm [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../@vite/client:370:50
+[WebServer] 
+
+[WebServer] 1:30:49 pm [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../@vite/client:370:50
+[WebServer] 
+
+[WebServer] 1:30:49 pm [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../@vite/client:370:50
+[WebServer] 
+
+[WebServer] INFO:     127.0.0.1:63404 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:63404 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:63404 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:63404 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:63404 - "POST /v1/index HTTP/1.1" 200 OK
+
+[11/20] [chromium] › e2e\journeys.spec.js:173:1 › create, edit, clear and reload, for every record type
+[WebServer] INFO:     127.0.0.1:63404 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:63404 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:63404 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:63404 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] 1:30:57 pm [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../@vite/client:370:50
+[WebServer] 
+
+[WebServer] 1:30:57 pm [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../@vite/client:370:50
+[WebServer] 
+
+[WebServer] INFO:     127.0.0.1:63404 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:63404 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:63404 - "POST /v1/score HTTP/1.1" 200 OK
+
+[12/20] [chromium] › e2e\journeys.spec.js:297:1 › the worker stops, a brief is requested, the worker comes back and the brief arrives
+[WebServer] INFO:     127.0.0.1:64450 - "POST /v1/lead-brief HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:64450 - "POST /v1/index HTTP/1.1" 200 OK
+
+[13/20] [chromium] › e2e\journeys.spec.js:44:1 › the owner invites a member, who accepts, signs in and sees only what a member may do
+[WebServer] [email] To: newbie.1798272070875@e2e.test
+[WebServer] [email] Subject: You are invited to invite Org 1798272070875 on Nimbus CRM
+[WebServer] You have been invited to join invite Org 1798272070875.
+[WebServer] Accept the invite:
+[WebServer] http://localhost:5175/invite/f548b7004e5e0a1f4920ca6bdd3a7faff09345cb1ac1895e204cfdeaf499e0d4
+[WebServer] 
+[WebServer] The link expires in 7 days.
+[WebServer] 
+
+[WebServer] INFO:     127.0.0.1:64848 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:64848 - "POST /v1/index HTTP/1.1" 200 OK
+
+[14/20] [chromium] › e2e\journeys.spec.js:107:1 › a manager gives a lead to a member, who works it and converts it
+[WebServer] INFO:     127.0.0.1:65397 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] 1:31:20 pm [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../@vite/client:370:50
+[WebServer] 
+
+[WebServer] 1:31:20 pm [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../@vite/client:370:50
+[WebServer] 
+
+[WebServer] 1:31:20 pm [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../@vite/client:370:50
+[WebServer] 
+
+[WebServer] INFO:     127.0.0.1:65397 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:65397 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:65397 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:65397 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:65397 - "POST /v1/index HTTP/1.1" 200 OK
+
+[15/20] [chromium] › e2e\journeys.spec.js:173:1 › create, edit, clear and reload, for every record type
+[WebServer] INFO:     127.0.0.1:65397 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:65397 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:65397 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:65397 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:65397 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:65397 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:65397 - "POST /v1/score HTTP/1.1" 200 OK
+
+[16/20] [chromium] › e2e\journeys.spec.js:297:1 › the worker stops, a brief is requested, the worker comes back and the brief arrives
+[WebServer] INFO:     127.0.0.1:50261 - "POST /v1/lead-brief HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:50261 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:50261 - "POST /v1/score HTTP/1.1" 200 OK
+
+[17/20] [chromium] › e2e\journeys.spec.js:44:1 › the owner invites a member, who accepts, signs in and sees only what a member may do
+[WebServer] [email] To: newbie.1798272113929@e2e.test
+[WebServer] [email] Subject: You are invited to invite Org 1798272113929 on Nimbus CRM
+[WebServer] You have been invited to join invite Org 1798272113929.
+[WebServer] Accept the invite:
+[WebServer] http://localhost:5175/invite/d0227eb27435294018f0e423c6a3ef02393b51db3afbf782ef52aa9dd7c3e342
+[WebServer] 
+[WebServer] The link expires in 7 days.
+[WebServer] 
+
+[WebServer] INFO:     127.0.0.1:49800 - "POST /v1/index HTTP/1.1" 200 OK
+
+[18/20] [chromium] › e2e\journeys.spec.js:107:1 › a manager gives a lead to a member, who works it and converts it
+[WebServer] INFO:     127.0.0.1:50329 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] 1:32:11 pm [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../@vite/client:370:50
+[WebServer] 
+
+[WebServer] 1:32:11 pm [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../@vite/client:370:50
+[WebServer] 
+
+[WebServer] 1:32:11 pm [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../@vite/client:370:50
+[WebServer] 
+
+[WebServer] INFO:     127.0.0.1:50329 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:50329 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:50329 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:50329 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:50329 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:50329 - "POST /v1/index HTTP/1.1" 200 OK
+
+[19/20] [chromium] › e2e\journeys.spec.js:173:1 › create, edit, clear and reload, for every record type
+[WebServer] INFO:     127.0.0.1:51107 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51107 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51107 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51107 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51107 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51107 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51107 - "POST /v1/score HTTP/1.1" 200 OK
+
+[20/20] [chromium] › e2e\journeys.spec.js:297:1 › the worker stops, a brief is requested, the worker comes back and the brief arrives
+[WebServer] INFO:     127.0.0.1:65149 - "POST /v1/lead-brief HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:65149 - "POST /v1/index HTTP/1.1" 200 OK
+
+[e2e teardown] port 5055 was still in use: killed pid 25432 (and its children)
+[e2e teardown] port 5057 was still in use: killed pid 29800 (and its children)
+  20 passed (3.5m)

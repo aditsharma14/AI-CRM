@@ -1,0 +1,14 @@
+
+board chunk 1 (25 repeats) exit 0
+board chunk 2 (25 repeats) exit 0
+journeys chunk 1 (5 repeats) exit 0
+journeys chunk 2 (5 repeats) exit 0
+journeys chunk 3 (5 repeats) exit 0
+journeys chunk 4 (5 repeats) exit 1
+journeys chunk 5 (5 repeats) exit 0
+journeys chunk 6 (5 repeats) exit 0
+journeys chunk 7 (5 repeats) exit 0
+journeys chunk 8 (5 repeats) exit 0
+journeys chunk 9 (5 repeats) exit 0
+journeys chunk 10 (5 repeats) exit 0
+DONE

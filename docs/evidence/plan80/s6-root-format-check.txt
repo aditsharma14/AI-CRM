@@ -1,0 +1,28 @@
+
+> format:check
+> node scripts/format-check.mjs && node scripts/ruff.mjs format --check AI
+
+Checking formatting...
+[[33mwarn[39m] frontend/src/demo/seedData.js
+[[33mwarn[39m] .github/workflows/ci.yml
+[[33mwarn[39m] Code style issues found in 2 files. Run Prettier with --write to fix.
+Checking formatting...
+All matched files use Prettier code style!
+Checking formatting...
+All matched files use Prettier code style!
+Checking formatting...
+All matched files use Prettier code style!
+Checking formatting...
+All matched files use Prettier code style!
+Checking formatting...
+[[33mwarn[39m] frontend/e2e/pipeline-board.spec.js
+[[33mwarn[39m] frontend/eslint.config.js
+[[33mwarn[39m] frontend/package.json
+[[33mwarn[39m] frontend/playwright.config.js
+[[33mwarn[39m] Code style issues found in 4 files. Run Prettier with --write to fix.
+Checking formatting...
+All matched files use Prettier code style!
+Checking formatting...
+[[33mwarn[39m] frontend/vite.config.js
+[[33mwarn[39m] scripts/ci/any-baseline.json
+[[33mwarn[39m] Code style issues found in 2 files. Run Prettier with --write to fix.

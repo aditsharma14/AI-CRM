@@ -99,6 +99,46 @@ test('keyboard: space lifts, arrow keys choose the stage, space drops; a closing
   await expect(page.getByRole('region', { name: 'New, 0 deals' })).toBeVisible()
 })
 
+test('keyboard: arrow presses that arrive together are all counted', async ({ page }) => {
+  const { column } = await openBoard(page, [['Gamma', 500]])
+  await page.getByLabel(/^Gamma, /).focus()
+  await page.keyboard.press('Space')
+  await expect(page.getByText(/Picked up Gamma|Gamma is over New/)).toBeAttached()
+  // Key presses that reach the page together (a busy main thread queues them, then runs them back to back) before the
+  // board has re-rendered from the last one. Real key events cannot be made to arrive that close from outside the page,
+  // so the burst is dispatched inside one task. Each press must still move one stage.
+  await page.evaluate(() => {
+    for (let i = 0; i < 4; i++)
+      document.activeElement?.dispatchEvent(
+        new KeyboardEvent('keydown', { code: 'ArrowRight', key: 'ArrowRight', bubbles: true }),
+      )
+  })
+  await expect(page.getByText(/Gamma is over Closed Won/)).toBeAttached()
+  await page.keyboard.press('Space')
+  await expect(page.getByText(/Dropped Gamma in Closed Won/)).toBeAttached()
+  await expect(column('Closed Won')).toContainText('Gamma')
+})
+
+test('a deal made while the stages are still loading goes into the first stage', async ({ page }) => {
+  await openBoard(page, [['Seed', 1]])
+  // A slow answer for the pipeline stages, and a fresh page load so nothing is cached: the dialog opens before they arrive.
+  await page.route('**/api/v1/org/pipeline-stages', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500)) // the network's delay, not a wait for the page
+    await route.continue()
+  })
+  await page.goto('/deals')
+  await page
+    .getByRole('button', { name: /new deal|create your first deal/i })
+    .first()
+    .click()
+  const dialog = page.getByRole('dialog', { name: 'New deal' })
+  await dialog.getByLabel('Title').fill('Early bird')
+  await expect(dialog.getByLabel('Stage').getByRole('option').first()).toBeAttached() // the stages have arrived
+  await dialog.getByRole('button', { name: 'Create' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(page.getByRole('region', { name: /^New, 2 deals$/ })).toContainText('Early bird')
+})
+
 test('keyboard: escape cancels and the card stays', async ({ page }) => {
   const { column } = await openBoard(page, [['Delta', 40]])
   await page.getByLabel(/^Delta, /).focus()

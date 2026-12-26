@@ -60,9 +60,14 @@ The backend stays JavaScript and has no build step. [backend/tsconfig.json](../b
 
 ## File size
 
-No source file in `backend/src` or `AI/app` is over 300 lines; `npm run size:check` (the `repo` CI job) fails otherwise
+No source file in `backend/src`, `AI/app` or `frontend/src` (tests and Ladle stories aside) is over 300 lines;
+`npm run size:check` (the `repo` CI job) fails otherwise
 ([ADR 0034](adr/0034-every-source-file-is-type-checked-and-under-300-lines.md)). Split by job and re-export from the old
-module so callers do not change.
+module so callers do not change. Three demo files (`frontend/src/demo/handlers.js`, `chat.js`, `integrations.js`: one
+closure each) are over it and listed in [size-baseline.json](../scripts/ci/size-baseline.json): a ceiling that can only
+fall, and the check fails when a file got shorter than its entry. In the frontend a function is also at most 250 lines
+(ESLint `max-lines-per-function`; the same three closures are capped at their current length in
+[eslint.config.js](../frontend/eslint.config.js)).
 
 ## Tests
 

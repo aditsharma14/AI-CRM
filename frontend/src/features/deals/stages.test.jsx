@@ -1,7 +1,7 @@
 // Pipeline stages come from the org (GET /org/pipeline-stages), in `order`, never from a hardcoded frontend list.
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http } from 'msw'
+import { delay, http } from 'msw'
 import { describe, expect, it } from 'vitest'
 
 import { makeUser } from '../../../tests/factories.js'
@@ -49,6 +49,28 @@ const optionLabels = (select) =>
   within(select)
     .getAllByRole('option')
     .map((o) => o.textContent)
+
+describe('a deal made before the stages have arrived', () => {
+  it('still goes into the first stage: the form picks it up when the stages load', async () => {
+    const { creates } = serve()
+    server.use(
+      http.get(`${API}/org/pipeline-stages`, async () => {
+        await delay(300) // slower than the person: the dialog is open before the stages are known
+        return ok(CUSTOM_STAGES)
+      }),
+    )
+    const user = userEvent.setup()
+    renderWithProviders(<PipelinePage />, { session: makeUser('owner') })
+    await user.click(await screen.findByRole('button', { name: 'New deal' }))
+    const dialog = within(await screen.findByRole('dialog', { name: 'New deal' }))
+    await user.type(dialog.getByLabelText('Title'), 'Early bird')
+    await waitFor(() => expect(optionLabels(dialog.getByLabelText('Stage'))).toEqual(IN_ORDER))
+    await user.click(dialog.getByRole('button', { name: 'Create' }))
+
+    await waitFor(() => expect(creates).toHaveLength(1))
+    expect(creates[0].stageKey).toBe('discovery')
+  })
+})
 
 describe('Pipeline with an org that has custom stages', () => {
   it("shows each deal's stage by the org's label", async () => {

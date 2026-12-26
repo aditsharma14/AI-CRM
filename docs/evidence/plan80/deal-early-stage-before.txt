@@ -1,0 +1,28 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/frontend
+
+ ❯ src/features/deals/stages.test.jsx (9 tests | 1 failed) 8772ms
+   ❯ a deal made before the stages have arrived (1)
+     × still goes into the first stage: the form picks it up when the stages load 5071ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/deals/stages.test.jsx > a deal made before the stages have arrived > still goes into the first stage: the form picks it up when the stages load
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/features/deals/stages.test.jsx:54:3
+     52|
+     53| describe('a deal made before the stages have arrived', () => {
+     54|   it('still goes into the first stage: the form picks it up when the s…
+       |   ^
+     55|     const { creates } = serve()
+     56|     server.use(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  13:38:28
+   Duration  15.44s (tests 59%, environment 20%, import 10%, setup 8%, transform 3%)
+

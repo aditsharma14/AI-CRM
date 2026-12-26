@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+
+ Test Files  35 passed (35)
+      Tests  401 passed (401)
+   Start at  15:01:11
+   Duration  223.62s (tests 60%, setup 20%, import 18%, transform 2%)
+

@@ -24,7 +24,7 @@ import { apiResponse, asyncHandler } from '../utils/http.js'
 
 /** The five REST endpoints for one resource, behind auth, for app.js to mount at the resource's path. */
 /**
- * @param {any} service
+ * @param {ReturnType<typeof import("../services/crudService.js").createCrudService>} service
  * @param {{ createSchema: import('zod').ZodType, updateSchema: import('zod').ZodType, listSchema: import('zod').ZodType, linkType?: 'company' | 'contact' }} schemas
  * @returns {import('express').Router}
  */

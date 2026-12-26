@@ -30,6 +30,25 @@ export default defineConfig([
     // Helpers export plain functions next to components; Fast Refresh doesn't apply.
     rules: { 'react-refresh/only-export-components': 'off' },
   },
+  {
+    // A function longer than this is two functions. The longest page components are near it today; the three demo
+    // closures are far past it and capped at their current length, so they can shrink and not grow.
+    files: ['src/**/*.{js,jsx}'],
+    ignores: ['src/**/*.test.{js,jsx}', 'src/**/*.stories.{js,jsx}'],
+    rules: { 'max-lines-per-function': ['error', { max: 250, skipBlankLines: true, skipComments: true }] },
+  },
+  {
+    files: ['src/demo/handlers.js'],
+    rules: { 'max-lines-per-function': ['error', { max: 877, skipBlankLines: true, skipComments: true }] },
+  },
+  {
+    files: ['src/demo/chat.js'],
+    rules: { 'max-lines-per-function': ['error', { max: 296, skipBlankLines: true, skipComments: true }] },
+  },
+  {
+    files: ['src/demo/integrations.js'],
+    rules: { 'max-lines-per-function': ['error', { max: 317, skipBlankLines: true, skipComments: true }] },
+  },
   // Last: turns off stylistic rules that Prettier owns.
   prettier,
 ])

@@ -1,0 +1,15 @@
+
+> size:test
+> node --test scripts/ci/check-file-size.test.mjs
+
+✔ lineCount ignores one final newline and counts CRLF-normalised text (0.7693ms)
+✔ tooLong reports a file over the limit in either tree and none at the limit (11.9742ms)
+✔ frontend/src counts source files, not tests or stories, and a baseline entry is a ceiling that must follow the file down (16.334ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 141.6822

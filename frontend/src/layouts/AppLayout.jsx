@@ -1,172 +1,27 @@
 // Authenticated shell. From 360 px up: below md the sidebar is a drawer behind a menu button; md shows an icon rail;
 // lg and up the full sidebar, which can be collapsed to the rail (and is remembered). The header is sticky, with the
 // search palette (Ctrl+K, or the search button on a phone), notifications and the account menu.
-import {
-  Building2,
-  Calendar,
-  ChevronsUpDown,
-  Command,
-  Flame,
-  Kanban,
-  LayoutDashboard,
-  ListChecks,
-  Menu,
-  MessagesSquare,
-  Moon,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Search,
-  Settings,
-  Sun,
-  Users,
-} from 'lucide-react'
+import { Command, Menu, PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react'
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, Outlet, useLocation } from 'react-router-dom'
 
-import GlobalSearch from '../components/GlobalSearch.jsx'
-import { Avatar } from '../components/ui/Avatar.jsx'
 import { Button } from '../components/ui/Button.jsx'
 import { PageSkeleton } from '../components/ui/Skeleton.jsx'
 import { useSession } from '../context/useSession.js'
 import { NotificationsBell } from '../features/notifications/NotificationsPanel.jsx'
 import { cn } from '../lib/utils.js'
+import { BREADCRUMB_ITEMS } from './navItems.js'
 import { preloadOnIdle, preloadOverlays } from './preloadOverlays.js'
+import { NavLinks } from './ShellNav.jsx'
+import { ProfileTrigger, ThemeToggle } from './ShellParts.jsx'
+import { readCollapsed, warmUp, writeCollapsed } from './shellState.js'
 
 // The Radix overlays are a lazy chunk, requested early (preloadOverlays.js) so a first tap doesn't wait for it.
+// The search palette (and its icons and query code) is fetched the first time someone opens it, not on the first load.
+const GlobalSearch = lazy(() => import('../components/GlobalSearch.jsx'))
 const MobileNav = lazy(() => preloadOverlays().then((m) => ({ default: m.MobileNav })))
 const ProfileMenu = lazy(() => preloadOverlays().then((m) => ({ default: m.ProfileMenu })))
 const NotificationsMenu = lazy(() => preloadOverlays().then((m) => ({ default: m.NotificationsMenu })))
-
-const NAV_ITEMS = [
-  { to: '/', label: 'Dashboard', end: true, icon: LayoutDashboard },
-  { to: '/leads', label: 'Leads', icon: Flame },
-  { to: '/contacts', label: 'Contacts', icon: Users },
-  { to: '/companies', label: 'Companies', icon: Building2 },
-  { to: '/deals', label: 'Pipeline', icon: Kanban },
-  { to: '/tasks', label: 'Tasks', icon: ListChecks },
-  { to: '/calendar', label: 'Calendar', icon: Calendar },
-  // Shown to roles that may use AI (the page itself says so when the workspace has AI off).
-  { to: '/chat', label: 'Chat', icon: MessagesSquare, needs: ['ai', 'use'] },
-]
-
-// Settings isn't in NAV_ITEMS (it's rendered as its own link below the main
-// list, visible to every role), but the breadcrumb still needs to know its
-// label — this is the one extra entry that covers it.
-const SETTINGS_ITEM = { to: '/settings', label: 'Settings', icon: Settings }
-const BREADCRUMB_ITEMS = [...NAV_ITEMS, SETTINGS_ITEM]
-
-const SIDEBAR_KEY = 'sidebar-collapsed'
-
-// Storage can throw (private windows, blocked site data); the shell works the same without it.
-function readCollapsed() {
-  try {
-    return localStorage.getItem(SIDEBAR_KEY) === '1'
-  } catch {
-    return false
-  }
-}
-function writeCollapsed(value) {
-  try {
-    localStorage.setItem(SIDEBAR_KEY, value ? '1' : '0')
-  } catch {
-    // not remembered; fine
-  }
-}
-
-// Anything that signals "someone is about to open an overlay": start the download now (a no-op once started).
-const warmUp = { onPointerEnter: preloadOverlays, onTouchStart: preloadOverlays, onFocus: preloadOverlays }
-
-/**
- * A small "is dark mode on" toggle. It reads/writes the same localStorage
- * key that public/theme-init.js reads on first page load, so the
- * choice survives a refresh.
- */
-function ThemeToggle() {
-  const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains('dark'))
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', isDark)
-    try {
-      localStorage.setItem('theme', isDark ? 'dark' : 'light')
-    } catch {
-      // not remembered; fine
-    }
-  }, [isDark])
-
-  return (
-    <Button variant="ghost" iconOnly onClick={() => setIsDark((v) => !v)} aria-label="Toggle color theme">
-      {isDark ? <Sun size={18} strokeWidth={1.75} /> : <Moon size={18} strokeWidth={1.75} />}
-    </Button>
-  )
-}
-
-/** The avatar button that opens the account menu. Spreads its props so it can be a Radix trigger. */
-function ProfileTrigger({ user, ...props }) {
-  return (
-    <button
-      type="button"
-      aria-label="Account menu"
-      className="flex h-touch w-touch items-center justify-center rounded-full md:h-9 md:w-9"
-      {...props}
-    >
-      <Avatar name={user?.name} decorative />
-    </button>
-  )
-}
-
-/**
- * The links, for the sidebar (`mode="sidebar"`: icons only on the rail, labels from lg unless collapsed) and for the
- * drawer (`mode="drawer"`: always labelled). Every link has an aria-label, since a rail hides the text.
- */
-function NavLinks({ mode, collapsed, user, onNavigate }) {
-  const { can } = useSession()
-  const inDrawer = mode === 'drawer'
-  const linkClass = ({ isActive }) =>
-    cn(
-      'flex items-center gap-3 rounded-md py-2 text-sm',
-      inDrawer ? 'min-h-touch px-3' : 'min-h-10',
-      inDrawer ? '' : collapsed ? 'justify-center px-0' : 'justify-center px-0 lg:justify-start lg:px-3',
-      isActive ? 'bg-primary-50 font-medium text-primary' : 'text-secondary hover:bg-text/5',
-    )
-  const labelClass = inDrawer ? '' : cn('hidden', !collapsed && 'lg:inline')
-
-  return (
-    <>
-      {/* Organization display. There's one org per account today, so this is an honest label, not a fake
-          multi-workspace switcher: it links straight to org settings. */}
-      {user?.org && (
-        <NavLink
-          to="/settings"
-          onClick={onNavigate}
-          className={cn(
-            'mx-3 mb-2 min-h-touch items-center justify-between rounded-md border border-border-strong px-3 py-2 text-sm md:min-h-0 hover:bg-text/[0.03]',
-            inDrawer ? 'flex' : cn('hidden', !collapsed && 'lg:flex'),
-          )}
-        >
-          <span className="truncate font-medium">{user.org.name}</span>
-          <ChevronsUpDown size={14} strokeWidth={1.75} className="text-muted" />
-        </NavLink>
-      )}
-
-      <nav aria-label="Main" className="flex flex-1 flex-col gap-1 px-3">
-        {[...NAV_ITEMS.filter((item) => !item.needs || can(...item.needs)), SETTINGS_ITEM].map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end={item.end}
-            aria-label={item.label}
-            title={inDrawer ? undefined : item.label}
-            onClick={onNavigate}
-            className={linkClass}
-          >
-            <item.icon size={18} strokeWidth={1.75} />
-            <span className={labelClass}>{item.label}</span>
-          </NavLink>
-        ))}
-      </nav>
-    </>
-  )
-}
 
 export default function AppLayout() {
   const { user, isAuthenticated, logout } = useSession()
@@ -174,6 +29,8 @@ export default function AppLayout() {
 
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(readCollapsed)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
+  const [searchWasOpened, setSearchWasOpened] = useState(false)
+  if (isSearchOpen && !searchWasOpened) setSearchWasOpened(true)
 
   // The mobile drawer closes whenever the route changes, however it changed (a link, the search palette, the back
   // button). Adjusting state while rendering is React's own pattern for this; an effect would flash it open first.
@@ -361,7 +218,11 @@ export default function AppLayout() {
         </Suspense>
       )}
 
-      <GlobalSearch isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
+      {searchWasOpened && (
+        <Suspense fallback={null}>
+          <GlobalSearch isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
+        </Suspense>
+      )}
     </div>
   )
 }

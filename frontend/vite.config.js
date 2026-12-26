@@ -48,6 +48,8 @@ export default defineConfig({
   // dist/.vite/manifest.json: which chunk is the entry and what it imports (scripts/bundle-report.mjs, the CI budget).
   build: {
     manifest: true,
+    // The polyfill only matters to browsers that cannot preload modules, where the app still works (a preload is a hint).
+    modulePreload: { polyfill: false },
     rolldownOptions: {
       output: {
         // Libraries in their own chunks: they change far less often than the app, so a deploy keeps them cached.

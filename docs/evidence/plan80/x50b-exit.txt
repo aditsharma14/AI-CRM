@@ -1,0 +1,15 @@
+
+b50-board chunk 1 (25 repeats) exit 1
+b50-board chunk 2 (25 repeats) exit 1
+b50-journeys chunk 1 (5 repeats) exit 0
+b50-journeys chunk 2 (5 repeats) exit 0
+b50-journeys chunk 3 (5 repeats) exit 0
+b50-journeys chunk 4 (5 repeats) exit 0
+b50-journeys chunk 5 (5 repeats) exit 0
+b50-journeys chunk 6 (5 repeats) exit 0
+b50-journeys chunk 7 (5 repeats) exit 0
+b50-journeys chunk 8 (5 repeats) exit 0
+b50-journeys chunk 9 (5 repeats) exit 0
+b50-journeys chunk 10 (5 repeats) exit 0
+DONE
+NOTE: board chunks 1 and 2 above stopped at the 10-minute run limit (146 and 144 of 150 passed, none failed, a sixth test had been added); they were deleted and redone as x50c-exit.txt.

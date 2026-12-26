@@ -108,11 +108,8 @@ The services, wired together in [docker-compose.yml](docker-compose.yml):
 | `qdrant`   | —           | Qdrant (vector search, org-filtered) | internal only |
 | `mongo`    | —           | MongoDB 7 (dev override only)   | 27017 (127.0.0.1, `docker-compose.override.yml`) |
 
-The client always calls same-origin `/api/v1` — in dev, Vite proxies it to the `api`
-container ([vite.config.js](frontend/vite.config.js)); in production, nginx reverse-proxies
-it the same way ([nginx.conf](frontend/nginx.conf)). The `api` service queues each AI brief
-as a job in MongoDB and a `worker` service runs it (`docker compose up --scale worker=N` for more), sending the `ai`
-service only a minimal bundle; the `ai` service never touches MongoDB ([docs/ai.md](docs/ai.md#the-job-queue)).
+The client only calls same-origin `/api/v1` (Vite proxies it in dev, nginx in Docker). The `api` queues AI work as jobs in
+MongoDB, a `worker` runs them, and the `ai` service never touches MongoDB ([docs/ai.md](docs/ai.md#the-job-queue)).
 
 ## Getting started
 
@@ -184,23 +181,6 @@ pytest                     # the tests and the eval cases on the fake provider
 
 **MongoDB** — the `mongo` container from docker-compose, or any replica set via `MONGO_URI`.
 
-## Environment variables
-
-- `backend/.env.example` — every variable the API reads: Mongo URI, JWT secret and TTLs, CORS
-  origin, `TRUST_PROXY`, `EMAIL_ENABLED`, rate limits, log level, `GIT_COMMIT`.
-- `AI/.env.example` — the shared `AI_INTERNAL_TOKEN` (also in `backend/.env` with `AI_ENABLED=true`), the provider
-  (`fake`, `ollama` or `groq`), the fallback, the Ollama URL and model, the time limit. The one key is Groq's, and it is
-  free (no card); nothing here is paid.
-- The frontend needs none: it always calls same-origin `/api/v1`.
-
-## Auth model
-
-Short-lived JWT access tokens (never persisted) plus a long-lived refresh token, stored
-hashed on the user record and shipped as an httpOnly cookie. Org membership and roles gate
-admin actions (invites, renaming the org, etc.) — see
-[backend/src/middleware/guards.js](backend/src/middleware/guards.js) and
-[backend/src/utils/permissions.js](backend/src/utils/permissions.js).
-
 ## Deployment
 
 There is no hosted backend. The full stack runs with `docker compose up --build` (above); CI builds and
@@ -208,10 +188,8 @@ smoke-tests that same stack on every push ([docs/ci.md](docs/ci.md)). The public
 GitHub Pages, deployed by [pages.yml](.github/workflows/pages.yml) after a Playwright run against the exact build
 it deploys.
 
-## Project layout
+## Where things are
 
-```
-frontend/   React app (routes, features, API client) — see frontend/src/App.jsx
-backend/    Express API (routes, services, Mongoose models)
-AI/         FastAPI service: the lead brief, the chat and agent, the lead score (prompts, validation, providers) and their evals
-```
+`frontend/` (React), `backend/` (Express API and worker), `AI/` (FastAPI service). The folder map, the API contract, tenancy,
+roles and the environment variables are in [CLAUDE.md](CLAUDE.md); every variable is listed in `backend/.env.example` and
+`AI/.env.example`; the frontend needs none.

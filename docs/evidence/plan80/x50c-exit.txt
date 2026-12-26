@@ -1,0 +1,7 @@
+
+board chunk 1 (10 repeats, 60 tests) exit 0
+board chunk 2 (10 repeats, 60 tests) exit 0
+board chunk 3 (10 repeats, 60 tests) exit 0
+board chunk 4 (10 repeats, 60 tests) exit 0
+board chunk 5 (10 repeats, 60 tests) exit 0
+DONE

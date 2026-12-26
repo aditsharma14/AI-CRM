@@ -1,0 +1,1251 @@
+
+[WebServer] INFO:     Started server process [14848]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:5057 (Press CTRL+C to quit)
+[WebServer] INFO:     127.0.0.1:52791 - "GET /health HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:53199 - "POST /v1/score HTTP/1.1" 200 OK
+
+Running 1 test using 1 worker
+
+[WebServer] INFO:     127.0.0.1:53644 - "POST /v1/index HTTP/1.1" 200 OK
+  x  1 [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) (9.5s)
+[e2e teardown] port 5055 was still in use: killed pid 40508 (and its children)
+[e2e teardown] port 5057 was still in use: killed pid 14848 (and its children)
+
+
+  1) [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) 
+
+    Error: expect(locator).toBeAttached() failed
+
+    Locator: getByText(/Gamma is over Closed Won/)
+    Expected: attached
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeAttached" getByText(/Gamma is over Closed Won/) with timeout 5000ms
+      - waiting for getByText(/Gamma is over Closed Won/)
+
+
+      114 |   })
+      115 |   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+    > 116 |   await expect(page.getByText(/Gamma is over Closed Won/)).toBeAttached()
+          |                                                            ^
+      117 |   await page.keyboard.press('Space')
+      118 |   await expect(page.getByText(/Dropped Gamma in Closed Won/)).toBeAttached()
+      119 |   await expect(column('Closed Won')).toContainText('Gamma')
+        at C:\MyCode\AI-CRM\frontend\e2e\pipeline-board.spec.js:116:60
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) 
+[WebServer] INFO:     Started server process [51512]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:5057 (Press CTRL+C to quit)
+[WebServer] INFO:     127.0.0.1:56105 - "GET /health HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:56517 - "POST /v1/score HTTP/1.1" 200 OK
+
+Running 1 test using 1 worker
+
+[WebServer] INFO:     127.0.0.1:56942 - "POST /v1/index HTTP/1.1" 200 OK
+  x  1 [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) (9.3s)
+[e2e teardown] port 5055 was still in use: killed pid 38784 (and its children)
+[e2e teardown] port 5057 was still in use: killed pid 51512 (and its children)
+
+
+  1) [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) 
+
+    Error: expect(locator).toBeAttached() failed
+
+    Locator: getByText(/Gamma is over Closed Won/)
+    Expected: attached
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeAttached" getByText(/Gamma is over Closed Won/) with timeout 5000ms
+      - waiting for getByText(/Gamma is over Closed Won/)
+
+
+      114 |   })
+      115 |   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+    > 116 |   await expect(page.getByText(/Gamma is over Closed Won/)).toBeAttached()
+          |                                                            ^
+      117 |   await page.keyboard.press('Space')
+      118 |   await expect(page.getByText(/Dropped Gamma in Closed Won/)).toBeAttached()
+      119 |   await expect(column('Closed Won')).toContainText('Gamma')
+        at C:\MyCode\AI-CRM\frontend\e2e\pipeline-board.spec.js:116:60
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) 
+[WebServer] INFO:     Started server process [42136]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:5057 (Press CTRL+C to quit)
+[WebServer] INFO:     127.0.0.1:58025 - "GET /health HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58577 - "POST /v1/score HTTP/1.1" 200 OK
+
+Running 1 test using 1 worker
+
+[WebServer] INFO:     127.0.0.1:57271 - "POST /v1/index HTTP/1.1" 200 OK
+  x  1 [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) (9.4s)
+[e2e teardown] port 5055 was still in use: killed pid 42212 (and its children)
+[e2e teardown] port 5057 was still in use: killed pid 42136 (and its children)
+
+
+  1) [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) 
+
+    Error: expect(locator).toBeAttached() failed
+
+    Locator: getByText(/Gamma is over Closed Won/)
+    Expected: attached
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeAttached" getByText(/Gamma is over Closed Won/) with timeout 5000ms
+      - waiting for getByText(/Gamma is over Closed Won/)
+
+
+      114 |   })
+      115 |   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+    > 116 |   await expect(page.getByText(/Gamma is over Closed Won/)).toBeAttached()
+          |                                                            ^
+      117 |   await page.keyboard.press('Space')
+      118 |   await expect(page.getByText(/Dropped Gamma in Closed Won/)).toBeAttached()
+      119 |   await expect(column('Closed Won')).toContainText('Gamma')
+        at C:\MyCode\AI-CRM\frontend\e2e\pipeline-board.spec.js:116:60
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) 
+[WebServer] INFO:     Started server process [41056]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:5057 (Press CTRL+C to quit)
+[WebServer] INFO:     127.0.0.1:54203 - "GET /health HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:54654 - "POST /v1/score HTTP/1.1" 200 OK
+
+Running 1 test using 1 worker
+
+[WebServer] INFO:     127.0.0.1:55066 - "POST /v1/index HTTP/1.1" 200 OK
+  x  1 [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) (10.1s)
+[e2e teardown] port 5055 was still in use: killed pid 37212 (and its children)
+[e2e teardown] port 5057 was still in use: killed pid 41056 (and its children)
+
+
+  1) [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) 
+
+    Error: expect(locator).toBeAttached() failed
+
+    Locator: getByText(/Gamma is over Closed Won/)
+    Expected: attached
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeAttached" getByText(/Gamma is over Closed Won/) with timeout 5000ms
+      - waiting for getByText(/Gamma is over Closed Won/)
+
+
+      114 |   })
+      115 |   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+    > 116 |   await expect(page.getByText(/Gamma is over Closed Won/)).toBeAttached()
+          |                                                            ^
+      117 |   await page.keyboard.press('Space')
+      118 |   await expect(page.getByText(/Dropped Gamma in Closed Won/)).toBeAttached()
+      119 |   await expect(column('Closed Won')).toContainText('Gamma')
+        at C:\MyCode\AI-CRM\frontend\e2e\pipeline-board.spec.js:116:60
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) 
+[WebServer] INFO:     Started server process [19192]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:5057 (Press CTRL+C to quit)
+[WebServer] INFO:     127.0.0.1:57038 - "GET /health HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58188 - "POST /v1/score HTTP/1.1" 200 OK
+
+Running 1 test using 1 worker
+
+[WebServer] INFO:     127.0.0.1:59034 - "POST /v1/index HTTP/1.1" 200 OK
+  x  1 [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) (9.7s)
+[e2e teardown] port 5055 was still in use: killed pid 50772 (and its children)
+[e2e teardown] port 5057 was still in use: killed pid 19192 (and its children)
+
+
+  1) [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) 
+
+    Error: expect(locator).toBeAttached() failed
+
+    Locator: getByText(/Gamma is over Closed Won/)
+    Expected: attached
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeAttached" getByText(/Gamma is over Closed Won/) with timeout 5000ms
+      - waiting for getByText(/Gamma is over Closed Won/)
+
+
+      114 |   })
+      115 |   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+    > 116 |   await expect(page.getByText(/Gamma is over Closed Won/)).toBeAttached()
+          |                                                            ^
+      117 |   await page.keyboard.press('Space')
+      118 |   await expect(page.getByText(/Dropped Gamma in Closed Won/)).toBeAttached()
+      119 |   await expect(column('Closed Won')).toContainText('Gamma')
+        at C:\MyCode\AI-CRM\frontend\e2e\pipeline-board.spec.js:116:60
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) 
+[WebServer] INFO:     Started server process [31132]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:5057 (Press CTRL+C to quit)
+[WebServer] INFO:     127.0.0.1:60137 - "GET /health HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/score HTTP/1.1" 200 OK
+
+Running 1 test using 1 worker
+
+[WebServer] INFO:     127.0.0.1:60584 - "POST /v1/index HTTP/1.1" 200 OK
+  x  1 [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) (8.6s)
+[e2e teardown] port 5055 was still in use: killed pid 43776 (and its children)
+[e2e teardown] port 5057 was still in use: killed pid 31132 (and its children)
+
+
+  1) [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) 
+
+    Error: expect(locator).toBeAttached() failed
+
+    Locator: getByText(/Gamma is over Closed Won/)
+    Expected: attached
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeAttached" getByText(/Gamma is over Closed Won/) with timeout 5000ms
+      - waiting for getByText(/Gamma is over Closed Won/)
+
+
+      114 |   })
+      115 |   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+    > 116 |   await expect(page.getByText(/Gamma is over Closed Won/)).toBeAttached()
+          |                                                            ^
+      117 |   await page.keyboard.press('Space')
+      118 |   await expect(page.getByText(/Dropped Gamma in Closed Won/)).toBeAttached()
+      119 |   await expect(column('Closed Won')).toContainText('Gamma')
+        at C:\MyCode\AI-CRM\frontend\e2e\pipeline-board.spec.js:116:60
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) 
+[WebServer] INFO:     Started server process [21688]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:5057 (Press CTRL+C to quit)
+[WebServer] INFO:     127.0.0.1:62084 - "GET /health HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:62503 - "POST /v1/score HTTP/1.1" 200 OK
+
+Running 1 test using 1 worker
+
+[WebServer] INFO:     127.0.0.1:55977 - "POST /v1/index HTTP/1.1" 200 OK
+  x  1 [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) (9.2s)
+[e2e teardown] port 5055 was still in use: killed pid 46164 (and its children)
+[e2e teardown] port 5057 was still in use: killed pid 21688 (and its children)
+
+
+  1) [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) 
+
+    Error: expect(locator).toBeAttached() failed
+
+    Locator: getByText(/Gamma is over Closed Won/)
+    Expected: attached
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeAttached" getByText(/Gamma is over Closed Won/) with timeout 5000ms
+      - waiting for getByText(/Gamma is over Closed Won/)
+
+
+      114 |   })
+      115 |   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+    > 116 |   await expect(page.getByText(/Gamma is over Closed Won/)).toBeAttached()
+          |                                                            ^
+      117 |   await page.keyboard.press('Space')
+      118 |   await expect(page.getByText(/Dropped Gamma in Closed Won/)).toBeAttached()
+      119 |   await expect(column('Closed Won')).toContainText('Gamma')
+        at C:\MyCode\AI-CRM\frontend\e2e\pipeline-board.spec.js:116:60
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) 
+[WebServer] INFO:     Started server process [28244]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:5057 (Press CTRL+C to quit)
+[WebServer] INFO:     127.0.0.1:57444 - "GET /health HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:58001 - "POST /v1/score HTTP/1.1" 200 OK
+
+Running 1 test using 1 worker
+
+[WebServer] INFO:     127.0.0.1:58627 - "POST /v1/index HTTP/1.1" 200 OK
+  x  1 [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) (9.0s)
+[e2e teardown] port 5055 was still in use: killed pid 36952 (and its children)
+[e2e teardown] port 5057 was still in use: killed pid 28244 (and its children)
+
+
+  1) [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) 
+
+    Error: expect(locator).toBeAttached() failed
+
+    Locator: getByText(/Gamma is over Closed Won/)
+    Expected: attached
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeAttached" getByText(/Gamma is over Closed Won/) with timeout 5000ms
+      - waiting for getByText(/Gamma is over Closed Won/)
+
+
+      114 |   })
+      115 |   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+    > 116 |   await expect(page.getByText(/Gamma is over Closed Won/)).toBeAttached()
+          |                                                            ^
+      117 |   await page.keyboard.press('Space')
+      118 |   await expect(page.getByText(/Dropped Gamma in Closed Won/)).toBeAttached()
+      119 |   await expect(column('Closed Won')).toContainText('Gamma')
+        at C:\MyCode\AI-CRM\frontend\e2e\pipeline-board.spec.js:116:60
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) 
+[WebServer] INFO:     Started server process [40980]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:5057 (Press CTRL+C to quit)
+[WebServer] INFO:     127.0.0.1:60717 - "GET /health HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/score HTTP/1.1" 200 OK
+
+Running 1 test using 1 worker
+
+[WebServer] INFO:     127.0.0.1:61599 - "POST /v1/index HTTP/1.1" 200 OK
+  x  1 [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) (8.0s)
+[e2e teardown] port 5055 was still in use: killed pid 18392 (and its children)
+[e2e teardown] port 5057 was still in use: killed pid 40980 (and its children)
+
+
+  1) [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) 
+
+    Error: expect(locator).toBeAttached() failed
+
+    Locator: getByText(/Gamma is over Closed Won/)
+    Expected: attached
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeAttached" getByText(/Gamma is over Closed Won/) with timeout 5000ms
+      - waiting for getByText(/Gamma is over Closed Won/)
+
+
+      114 |   })
+      115 |   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+    > 116 |   await expect(page.getByText(/Gamma is over Closed Won/)).toBeAttached()
+          |                                                            ^
+      117 |   await page.keyboard.press('Space')
+      118 |   await expect(page.getByText(/Dropped Gamma in Closed Won/)).toBeAttached()
+      119 |   await expect(column('Closed Won')).toContainText('Gamma')
+        at C:\MyCode\AI-CRM\frontend\e2e\pipeline-board.spec.js:116:60
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) 
+[WebServer] INFO:     Started server process [33400]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:5057 (Press CTRL+C to quit)
+[WebServer] INFO:     127.0.0.1:57227 - "GET /health HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/index HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/score HTTP/1.1" 200 OK
+[WebServer] INFO:     127.0.0.1:57630 - "POST /v1/score HTTP/1.1" 200 OK
+
+Running 1 test using 1 worker
+
+[WebServer] INFO:     127.0.0.1:58165 - "POST /v1/index HTTP/1.1" 200 OK
+  x  1 [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) (9.8s)
+[e2e teardown] port 5055 was still in use: killed pid 44580 (and its children)
+[e2e teardown] port 5057 was still in use: killed pid 33400 (and its children)
+
+
+  1) [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) 
+
+    Error: expect(locator).toBeAttached() failed
+
+    Locator: getByText(/Gamma is over Closed Won/)
+    Expected: attached
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeAttached" getByText(/Gamma is over Closed Won/) with timeout 5000ms
+      - waiting for getByText(/Gamma is over Closed Won/)
+
+
+      114 |   })
+      115 |   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+    > 116 |   await expect(page.getByText(/Gamma is over Closed Won/)).toBeAttached()
+          |                                                            ^
+      117 |   await page.keyboard.press('Space')
+      118 |   await expect(page.getByText(/Dropped Gamma in Closed Won/)).toBeAttached()
+      119 |   await expect(column('Closed Won')).toContainText('Gamma')
+        at C:\MyCode\AI-CRM\frontend\e2e\pipeline-board.spec.js:116:60
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\pipeline-board-keyboard-ar-e76da-are-all-counted-a-held-key--chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses sent without waiting between them are all counted (a held key) 

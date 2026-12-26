@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit -p .",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "e2e": "playwright test",
+    "e2e": "node e2e-support/run-e2e.mjs",
     "preview": "vite preview",
     "e2e:demo": "playwright test -c playwright.demo.config.js",
     "ladle": "ladle serve",

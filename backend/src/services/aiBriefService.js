@@ -94,7 +94,7 @@ async function countCall(orgId, leadId, refresh, demo = false) {
 }
 
 /**
- * @param {any} doc An AiBrief row.
+ * @param {{ brief?: object | null, provider?: string, model?: string, promptVersion?: string, truncated?: boolean | number, createdAt: Date | string | number }} doc An AiBrief row.
  * @param {boolean} cached
  * @returns {Record<string, unknown>} The brief as the client gets it.
  */

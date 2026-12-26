@@ -1,0 +1,471 @@
+[WebServer] INFO:     Started server process [45504]
+[WebServer] INFO:     Waiting for application startup.
+
+[WebServer] INFO:     Application startup complete.
+
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:5057 (Press CTRL+C to quit)
+
+[WebServer] INFO:     127.0.0.1:51758 - "GET /health HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/score HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/score HTTP/1.1" 200 OK
+
+
+Running 60 tests using 1 worker
+
+[1/60] [chromium] › e2e\pipeline-board.spec.js:57:1 › dragging a card to another stage moves it, its count and its totals, with an Idempotency-Key, and survives a reload
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[2/60] [chromium] › e2e\pipeline-board.spec.js:80:1 › keyboard: space lifts, arrow keys choose the stage, space drops; a closing column accepts the drop and closes the deal
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[3/60] [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses that arrive together are all counted
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[4/60] [chromium] › e2e\pipeline-board.spec.js:122:1 › a deal made while the stages are still loading goes into the first stage
+[WebServer] INFO:     127.0.0.1:51849 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:63765 - "POST /v1/index HTTP/1.1" 200 OK
+
+[5/60] [chromium] › e2e\pipeline-board.spec.js:142:1 › keyboard: escape cancels and the card stays
+[WebServer] INFO:     127.0.0.1:63765 - "POST /v1/index HTTP/1.1" 200 OK
+
+[6/60] [chromium] › e2e\pipeline-board.spec.js:152:1 › 409: the move is refused because someone else moved the deal first: the card goes back, a toast says why, the board shows where the deal really is
+[WebServer] INFO:     127.0.0.1:63765 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:63765 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:63765 - "POST /v1/index HTTP/1.1" 200 OK
+
+[7/60] [chromium] › e2e\pipeline-board.spec.js:57:1 › dragging a card to another stage moves it, its count and its totals, with an Idempotency-Key, and survives a reload
+[WebServer] INFO:     127.0.0.1:63765 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:63765 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:63765 - "POST /v1/index HTTP/1.1" 200 OK
+
+[8/60] [chromium] › e2e\pipeline-board.spec.js:80:1 › keyboard: space lifts, arrow keys choose the stage, space drops; a closing column accepts the drop and closes the deal
+[WebServer] INFO:     127.0.0.1:63765 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:63765 - "POST /v1/index HTTP/1.1" 200 OK
+
+[9/60] [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses that arrive together are all counted
+[WebServer] INFO:     127.0.0.1:63765 - "POST /v1/index HTTP/1.1" 200 OK
+
+[10/60] [chromium] › e2e\pipeline-board.spec.js:122:1 › a deal made while the stages are still loading goes into the first stage
+[WebServer] INFO:     127.0.0.1:63765 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:63765 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:63981 - "POST /v1/index HTTP/1.1" 200 OK
+
+[11/60] [chromium] › e2e\pipeline-board.spec.js:142:1 › keyboard: escape cancels and the card stays
+[WebServer] INFO:     127.0.0.1:63981 - "POST /v1/index HTTP/1.1" 200 OK
+
+[12/60] [chromium] › e2e\pipeline-board.spec.js:152:1 › 409: the move is refused because someone else moved the deal first: the card goes back, a toast says why, the board shows where the deal really is
+[WebServer] INFO:     127.0.0.1:63981 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:63981 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:63981 - "POST /v1/index HTTP/1.1" 200 OK
+
+[13/60] [chromium] › e2e\pipeline-board.spec.js:57:1 › dragging a card to another stage moves it, its count and its totals, with an Idempotency-Key, and survives a reload
+[WebServer] INFO:     127.0.0.1:63981 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:63981 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:63981 - "POST /v1/index HTTP/1.1" 200 OK
+
+[14/60] [chromium] › e2e\pipeline-board.spec.js:80:1 › keyboard: space lifts, arrow keys choose the stage, space drops; a closing column accepts the drop and closes the deal
+[WebServer] INFO:     127.0.0.1:63981 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:63981 - "POST /v1/index HTTP/1.1" 200 OK
+
+[15/60] [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses that arrive together are all counted
+[WebServer] INFO:     127.0.0.1:63981 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:63981 - "POST /v1/index HTTP/1.1" 200 OK
+
+[16/60] [chromium] › e2e\pipeline-board.spec.js:122:1 › a deal made while the stages are still loading goes into the first stage
+[WebServer] INFO:     127.0.0.1:63981 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:63981 - "POST /v1/index HTTP/1.1" 200 OK
+
+[17/60] [chromium] › e2e\pipeline-board.spec.js:142:1 › keyboard: escape cancels and the card stays
+[WebServer] INFO:     127.0.0.1:63981 - "POST /v1/index HTTP/1.1" 200 OK
+
+[18/60] [chromium] › e2e\pipeline-board.spec.js:152:1 › 409: the move is refused because someone else moved the deal first: the card goes back, a toast says why, the board shows where the deal really is
+[WebServer] INFO:     127.0.0.1:63981 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:63981 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:63981 - "POST /v1/index HTTP/1.1" 200 OK
+
+[19/60] [chromium] › e2e\pipeline-board.spec.js:57:1 › dragging a card to another stage moves it, its count and its totals, with an Idempotency-Key, and survives a reload
+[WebServer] INFO:     127.0.0.1:63981 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:63981 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:63981 - "POST /v1/index HTTP/1.1" 200 OK
+
+[20/60] [chromium] › e2e\pipeline-board.spec.js:80:1 › keyboard: space lifts, arrow keys choose the stage, space drops; a closing column accepts the drop and closes the deal
+[WebServer] INFO:     127.0.0.1:63981 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:63981 - "POST /v1/index HTTP/1.1" 200 OK
+
+[21/60] [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses that arrive together are all counted
+[WebServer] INFO:     127.0.0.1:63981 - "POST /v1/index HTTP/1.1" 200 OK
+
+[22/60] [chromium] › e2e\pipeline-board.spec.js:122:1 › a deal made while the stages are still loading goes into the first stage
+[WebServer] INFO:     127.0.0.1:63981 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:63981 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[23/60] [chromium] › e2e\pipeline-board.spec.js:142:1 › keyboard: escape cancels and the card stays
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[24/60] [chromium] › e2e\pipeline-board.spec.js:152:1 › 409: the move is refused because someone else moved the deal first: the card goes back, a toast says why, the board shows where the deal really is
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[25/60] [chromium] › e2e\pipeline-board.spec.js:57:1 › dragging a card to another stage moves it, its count and its totals, with an Idempotency-Key, and survives a reload
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[26/60] [chromium] › e2e\pipeline-board.spec.js:80:1 › keyboard: space lifts, arrow keys choose the stage, space drops; a closing column accepts the drop and closes the deal
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[27/60] [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses that arrive together are all counted
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[28/60] [chromium] › e2e\pipeline-board.spec.js:122:1 › a deal made while the stages are still loading goes into the first stage
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[29/60] [chromium] › e2e\pipeline-board.spec.js:142:1 › keyboard: escape cancels and the card stays
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[30/60] [chromium] › e2e\pipeline-board.spec.js:152:1 › 409: the move is refused because someone else moved the deal first: the card goes back, a toast says why, the board shows where the deal really is
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[31/60] [chromium] › e2e\pipeline-board.spec.js:57:1 › dragging a card to another stage moves it, its count and its totals, with an Idempotency-Key, and survives a reload
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[32/60] [chromium] › e2e\pipeline-board.spec.js:80:1 › keyboard: space lifts, arrow keys choose the stage, space drops; a closing column accepts the drop and closes the deal
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[33/60] [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses that arrive together are all counted
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[34/60] [chromium] › e2e\pipeline-board.spec.js:122:1 › a deal made while the stages are still loading goes into the first stage
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[35/60] [chromium] › e2e\pipeline-board.spec.js:142:1 › keyboard: escape cancels and the card stays
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[36/60] [chromium] › e2e\pipeline-board.spec.js:152:1 › 409: the move is refused because someone else moved the deal first: the card goes back, a toast says why, the board shows where the deal really is
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[37/60] [chromium] › e2e\pipeline-board.spec.js:57:1 › dragging a card to another stage moves it, its count and its totals, with an Idempotency-Key, and survives a reload
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[38/60] [chromium] › e2e\pipeline-board.spec.js:80:1 › keyboard: space lifts, arrow keys choose the stage, space drops; a closing column accepts the drop and closes the deal
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[39/60] [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses that arrive together are all counted
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[40/60] [chromium] › e2e\pipeline-board.spec.js:122:1 › a deal made while the stages are still loading goes into the first stage
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[41/60] [chromium] › e2e\pipeline-board.spec.js:142:1 › keyboard: escape cancels and the card stays
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[42/60] [chromium] › e2e\pipeline-board.spec.js:152:1 › 409: the move is refused because someone else moved the deal first: the card goes back, a toast says why, the board shows where the deal really is
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[43/60] [chromium] › e2e\pipeline-board.spec.js:57:1 › dragging a card to another stage moves it, its count and its totals, with an Idempotency-Key, and survives a reload
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[44/60] [chromium] › e2e\pipeline-board.spec.js:80:1 › keyboard: space lifts, arrow keys choose the stage, space drops; a closing column accepts the drop and closes the deal
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[45/60] [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses that arrive together are all counted
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[46/60] [chromium] › e2e\pipeline-board.spec.js:122:1 › a deal made while the stages are still loading goes into the first stage
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[47/60] [chromium] › e2e\pipeline-board.spec.js:142:1 › keyboard: escape cancels and the card stays
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[48/60] [chromium] › e2e\pipeline-board.spec.js:152:1 › 409: the move is refused because someone else moved the deal first: the card goes back, a toast says why, the board shows where the deal really is
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[49/60] [chromium] › e2e\pipeline-board.spec.js:57:1 › dragging a card to another stage moves it, its count and its totals, with an Idempotency-Key, and survives a reload
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[50/60] [chromium] › e2e\pipeline-board.spec.js:80:1 › keyboard: space lifts, arrow keys choose the stage, space drops; a closing column accepts the drop and closes the deal
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[51/60] [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses that arrive together are all counted
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[52/60] [chromium] › e2e\pipeline-board.spec.js:122:1 › a deal made while the stages are still loading goes into the first stage
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[53/60] [chromium] › e2e\pipeline-board.spec.js:142:1 › keyboard: escape cancels and the card stays
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[54/60] [chromium] › e2e\pipeline-board.spec.js:152:1 › 409: the move is refused because someone else moved the deal first: the card goes back, a toast says why, the board shows where the deal really is
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[55/60] [chromium] › e2e\pipeline-board.spec.js:57:1 › dragging a card to another stage moves it, its count and its totals, with an Idempotency-Key, and survives a reload
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[56/60] [chromium] › e2e\pipeline-board.spec.js:80:1 › keyboard: space lifts, arrow keys choose the stage, space drops; a closing column accepts the drop and closes the deal
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[57/60] [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: arrow presses that arrive together are all counted
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[58/60] [chromium] › e2e\pipeline-board.spec.js:122:1 › a deal made while the stages are still loading goes into the first stage
+[WebServer] INFO:     127.0.0.1:58191 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:62157 - "POST /v1/index HTTP/1.1" 200 OK
+
+[59/60] [chromium] › e2e\pipeline-board.spec.js:142:1 › keyboard: escape cancels and the card stays
+[WebServer] INFO:     127.0.0.1:62157 - "POST /v1/index HTTP/1.1" 200 OK
+
+[60/60] [chromium] › e2e\pipeline-board.spec.js:152:1 › 409: the move is refused because someone else moved the deal first: the card goes back, a toast says why, the board shows where the deal really is
+[WebServer] INFO:     127.0.0.1:62157 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:62157 - "POST /v1/index HTTP/1.1" 200 OK
+
+[WebServer] INFO:     127.0.0.1:62157 - "POST /v1/index HTTP/1.1" 200 OK
+
+[e2e teardown] port 5055 was still in use: killed pid 43172 (and its children)
+[e2e teardown] port 5057 was still in use: killed pid 45504 (and its children)
+  60 passed (4.0m)

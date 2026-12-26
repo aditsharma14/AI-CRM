@@ -1,0 +1,5 @@
+
+> size:check
+> node scripts/ci/check-file-size.mjs
+
+No file in backend/src, AI/app, frontend/src is over 300 lines, except the 3 in the baseline.

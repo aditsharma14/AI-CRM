@@ -151,7 +151,9 @@ jobs:
         if: failure()
         with:
           name: playwright-traces
-          path: frontend/test-results
+          path: |
+            frontend/test-results
+            frontend/e2e-logs
 
   # The compose stack as a user runs it: build, start, prove the replica set and a transactional lead
   # conversion through the API (scripts/ci/docker-smoke.sh), then tear down.

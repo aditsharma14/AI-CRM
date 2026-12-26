@@ -307,11 +307,14 @@ test('the worker stops, a brief is requested, the worker comes back and the brie
   try {
     expect(await control('stop')).toBe(false)
     await page.goto(`/leads/${id}`)
+    const accepted = page.waitForResponse((r) => r.url().includes('/brief') && r.status() === 202)
     await page.getByRole('button', { name: 'Generate brief' }).click()
-    // Nothing runs it: the page says it is waiting, and a second look finds it still waiting.
+    const { jobId } = (await (await accepted).json()).data
+    // Nothing runs it. No amount of waiting proves a negative, so check the cause instead: the control port reported the
+    // worker process gone (above), and the server's own record of the job is still `queued`, never `running`.
     await expect(page.getByRole('status')).toContainText('Generating')
-    await page.waitForTimeout(1500)
-    await expect(page.getByRole('status')).toContainText('Generating')
+    const job = await page.request.get(`/api/v1/ai/jobs/${jobId}`, { headers: auth })
+    expect((await job.json()).data.state).toBe('queued')
     await expect(page.getByRole('heading', { name: 'Follow-up email (draft)' })).toHaveCount(0)
 
     expect(await control('start')).toBe(true)

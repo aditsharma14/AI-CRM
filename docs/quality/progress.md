@@ -129,3 +129,21 @@ One box per task of the [plan](plan.md); ticked with the commit subject when fin
 **Stage 5 report.** Four journeys added (invite and limits, assign and convert, create-edit-clear-reload for five record types, worker down and back); each fails with its protection undone (mut-j1, j2, j5, j6). Found and fixed: an event's cleared end was never sent. Review fixes pushed before: one shared refresh retry loop; a cleared field with a default goes back to it (ADR 0043).
 Gates: backend 4 shards exit 0 ([exit codes](../evidence/plan80/backend-shards-s5-exit.txt); shard 1 failed once on the rate-limit test, fixed above; shard 3 failed once on a 120 s Mongo start hook timeout on a run that reported 22006 s, passed on rerun, 598 tests), frontend coverage gate exit 0, build exit 0, e2e 64 passed, lint, typecheck, format, docs, any (32), size all 0.
 Open: the budget script gives 9731 against 9728 bytes gzip for the entry chunk on this Windows build; CI (Linux) passed it on 020b5cf, so I did not touch the budget, but the margin is gone: stage 6 should cut entry code. One unexplained journeys failure in the first 10 runs (log lost; 32 passes since; afterEach now prints the page alerts). Board keyboard e2e flake still open. Mutation floors for prompt 01 to 04 files: stage 7.
+
+## Stage 6 (code size, flakes, front-door docs)
+
+| Item | Status | Evidence |
+|---|---|---|
+| Entry chunk: 9723 bytes gzip (limit 9728; CI had failed at 9731) to 7678: the search palette loads on first open, the module-preload polyfill is off. Budget untouched | done | [before](../evidence/plan80/fe-s5-budget.txt), [after](../evidence/plan80/s6-fe-budget.txt) |
+| Browser test failures keep trace, screenshot, video and the server log (`e2e-logs/last-run.log`), locally and in CI | done | `frontend/e2e-support/run-e2e.mjs`, `playwright.config.js`, ci.yml |
+| Journeys flake: cause found. A "New deal" opened before the stages arrived had no stage, could not be submitted and said nothing. Fixed (the form takes the first stage when they load; the Stage field shows its error) | fixed | [unit before](../evidence/plan80/deal-early-stage-before.txt) / [after](../evidence/plan80/deal-early-stage-after.txt); [browser before](../evidence/plan80/deal-early-stage-e2e-before.txt) / [after](../evidence/plan80/deal-early-stage-e2e-after.txt) |
+| Journeys 50 repeats, no retries | 200 of 200 passed | [x50](../evidence/plan80/x50b-exit.txt) |
+| Board keyboard flake: arrow presses that arrive together were lost (10 of 10 in a burst; never with real key events); the board keeps the chosen column | fixed (weakness); the CI flake itself **not found again**, cause not proven | [before](../evidence/plan80/board-fastkeys-before.txt) / [after](../evidence/plan80/board-fastkeys-after.txt); 50 repeats, 300 of 300 ([x50](../evidence/plan80/x50c-exit.txt)) |
+| `waitForTimeout(1500)` in the worker journey: removed; it checks the cause (worker process gone, the job still `queued` in the API) | done | [run](../evidence/plan80/journey-worker-nowait.txt) |
+| Frontend files over 300 lines: 9 found, 6 split (PipelinePage, AppLayout, AuthPages, IntegrationsTab, CalendarPage, seed); 3 demo closures stay (handlers 1126, integrations, chat) on a ceiling that can only fall; `size:check` now covers `frontend/src` | partly done | [size-baseline.json](../../scripts/ci/size-baseline.json) |
+| Function length: ESLint cap 250 lines in `frontend/src` (the three demo closures capped at today's length); the longest page components are 150 to 250 and were **not** shortened | partly done | `frontend/eslint.config.js` |
+| `any` ratchet 32 to 30 | done | `scripts/ci/any-baseline.json` |
+| Front-door docs: WORKLOG 1509 to about 140 lines (older entries to docs/history.md), readme 217 to 195 | done | |
+
+Gates: backend 4 shards exit 0 (698, 401, 598, 497 tests), frontend coverage exit 0 (1167 tests), build and budget exit 0, full e2e 66 passed, lint, typecheck, docs, any, size exit 0, format after `prettier --write` on 8 files ([exit codes](../evidence/plan80/s6-exit.txt)).
+

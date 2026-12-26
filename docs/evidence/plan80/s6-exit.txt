@@ -1,0 +1,17 @@
+
+backend shard 1 exit 0
+backend shard 2 exit 0
+backend shard 3 exit 0
+backend shard 4 exit 0
+frontend coverage exit 0
+build exit 0
+budget exit 0
+e2e exit 0
+lint exit 0
+typecheck exit 0
+format:check exit 1
+docs:check exit 0
+any:check exit 0
+size:check exit 0
+size:test exit 0
+DONE
