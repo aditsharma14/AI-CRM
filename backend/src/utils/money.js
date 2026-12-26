@@ -23,8 +23,11 @@ export const fromMinor = (minor) => minor / 100
  * @returns {number | null}
  */
 export function storableMinor(value) {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) return null
-  const minor = toMinor(value)
+  // Number.isFinite is false for anything that is not a number (it never coerces), so it is also the type check.
+  if (!Number.isFinite(value)) return null
+  const amount = /** @type {number} */ (value)
+  if (amount < 0) return null
+  const minor = toMinor(amount)
   return Number.isSafeInteger(minor) ? minor : null
 }
 

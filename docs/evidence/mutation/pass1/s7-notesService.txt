@@ -1,0 +1,369 @@
+[32m20:28:19 (50164) INFO ProjectReader[39m No incremental result file found at reports/inc-notesService.json, a full mutation testing run will be performed.
+[32m20:28:19 (50164) INFO ProjectReader[39m Found 1 of 383 file(s) to be mutated.
+[32m20:28:19 (50164) INFO Instrumenter[39m Instrumented 1 source file(s) with 41 mutant(s)
+[32m20:28:20 (50164) INFO ConcurrencyTokenProvider[39m Creating 2 test runner process(es).
+[32m20:28:22 (50164) INFO DryRunExecutor[39m Starting initial test run (vitest test runner with "perTest" coverage analysis). This may take a while.
+[32m20:28:42 (50164) INFO DryRunExecutor[39m Initial test run succeeded. Ran 170 tests in 20 seconds (net 5429.17960000001 ms, overhead 14629.82039999999 ms).
+
+All tests
+  cascade-delete.test.js
+    ✓ deleting a lead > removes its notes and linked activities, and queues an index delete for each note [line 63] (killed 2)
+    ✘ deleting a lead > leaves another org's notes on a record with the same id alone [line 93] (covered 0)
+    ✘ deleting a lead > is all or nothing: a failed audit write keeps the record, its notes and its activities [line 101] (covered 0)
+    ~ deleting a deal > removes its notes and linked activities, and queues an index delete for each note [line 63] (covered 2)
+    ✘ deleting a deal > leaves another org's notes on a record with the same id alone [line 93] (covered 0)
+    ✘ deleting a deal > is all or nothing: a failed audit write keeps the record, its notes and its activities [line 101] (covered 0)
+    ~ deleting a contact > removes its notes and linked activities, and queues an index delete for each note [line 63] (covered 2)
+    ✘ deleting a contact > leaves another org's notes on a record with the same id alone [line 93] (covered 0)
+    ✘ deleting a contact > is all or nothing: a failed audit write keeps the record, its notes and its activities [line 101] (covered 0)
+    ~ deleting a company > removes its notes and linked activities, and queues an index delete for each note [line 63] (covered 2)
+    ✘ deleting a company > leaves another org's notes on a record with the same id alone [line 93] (covered 0)
+    ✘ deleting a company > is all or nothing: a failed audit write keeps the record, its notes and its activities [line 101] (covered 0)
+    ✘ a member who may not delete the record (403) deletes nothing of it [line 119] (covered 0)
+  clear-fields.test.js
+    ✘ every read agrees on a cleared field (ADR 0043) > leads.email: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ every read agrees on a cleared field (ADR 0043) > leads.phone: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ every read agrees on a cleared field (ADR 0043) > leads.source: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ every read agrees on a cleared field (ADR 0043) > leads.companyId: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ every read agrees on a cleared field (ADR 0043) > contacts.email: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ every read agrees on a cleared field (ADR 0043) > contacts.phone: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ every read agrees on a cleared field (ADR 0043) > contacts.title: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ every read agrees on a cleared field (ADR 0043) > contacts.companyId: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ every read agrees on a cleared field (ADR 0043) > contacts.tags: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ every read agrees on a cleared field (ADR 0043) > companies.domain: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ every read agrees on a cleared field (ADR 0043) > companies.industry: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ every read agrees on a cleared field (ADR 0043) > companies.size: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ every read agrees on a cleared field (ADR 0043) > deals.probability: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ every read agrees on a cleared field (ADR 0043) > deals.companyId: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ every read agrees on a cleared field (ADR 0043) > deals.contactIds: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ every read agrees on a cleared field (ADR 0043) > activities.description: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ every read agrees on a cleared field (ADR 0043) > activities.dueDate: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ every read agrees on a cleared field (ADR 0043) > activities.priority: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ every read agrees on a cleared field (ADR 0043) > activities.startAt: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ every read agrees on a cleared field (ADR 0043) > activities.endAt: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ clearing an optional field in an update > leads.email: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > leads.phone: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > leads.source: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > leads.companyId: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > contacts.email: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > contacts.phone: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > contacts.title: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > contacts.companyId: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > contacts.tags: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > companies.domain: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > companies.industry: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > companies.size: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > deals.probability: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > deals.companyId: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > deals.contactIds: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > activities.description: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > activities.dueDate: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > activities.priority: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > activities.startAt: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > activities.endAt: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > leads.email: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > leads.phone: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > leads.source: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > leads.companyId: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > contacts.email: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > contacts.phone: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > contacts.title: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > contacts.companyId: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > contacts.tags: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > companies.domain: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > companies.industry: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > companies.size: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > deals.probability: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > deals.companyId: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > deals.contactIds: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > activities.description: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > activities.dueDate: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > activities.priority: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > activities.startAt: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > activities.endAt: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > leads.name is required: "" and null are refused and nothing changes [line 147] (covered 0)
+    ✘ clearing an optional field in an update > contacts.name is required: "" and null are refused and nothing changes [line 147] (covered 0)
+    ✘ clearing an optional field in an update > companies.name is required: "" and null are refused and nothing changes [line 147] (covered 0)
+    ✘ clearing an optional field in an update > deals.title is required: "" and null are refused and nothing changes [line 147] (covered 0)
+    ✘ clearing an optional field in an update > deals.value is required: "" and null are refused and nothing changes [line 147] (covered 0)
+    ✘ clearing an optional field in an update > activities.title is required: "" and null are refused and nothing changes [line 147] (covered 0)
+    ✘ clearing an optional field in an update > activities.type is required: "" and null are refused and nothing changes [line 147] (covered 0)
+    ✘ clearing an optional field in an update > leads: the owner can never be cleared (null is 400) [line 159] (covered 0)
+    ✘ clearing an optional field in an update > deals: the owner can never be cleared (null is 400) [line 159] (covered 0)
+    ✘ clearing an optional field in an update > contacts: the owner can never be cleared (null is 400) [line 159] (covered 0)
+    ✘ clearing an optional field in an update > companies: the owner can never be cleared (null is 400) [line 159] (covered 0)
+    ✘ clearing an optional field in an update > a member who sends ownerId is still not reassigned; a manager can, but only to someone in the org [line 168] (covered 0)
+    ✘ an event cannot end before it starts (D19) > a create with endAt before startAt is 400 and saves nothing [line 186] (covered 0)
+    ✘ an event cannot end before it starts (D19) > endAt equal to startAt is allowed [line 192] (covered 0)
+    ✘ an event cannot end before it starts (D19) > a PATCH that sends only endAt is checked against the stored startAt, and only startAt against the stored endAt [line 195] (covered 0)
+    ✘ an event cannot end before it starts (D19) > clearing the start of an event that has an end is allowed [line 203] (covered 0)
+    ✘ a cleared field is a write like any other (D16) > leaves its audit entry and its outbox event, and queues the search-index and score jobs [line 210] (covered 0)
+  other-resources.test.js
+    ✘ ownership on contacts, companies, activities, notes > contacts: member update on own record -> 200 [line 23] (covered 0)
+    ✘ ownership on contacts, companies, activities, notes > contacts: member update on others record -> 403 [line 23] (covered 0)
+    ✘ ownership on contacts, companies, activities, notes > contacts: manager update on others record -> 200 [line 23] (covered 0)
+    ✘ ownership on contacts, companies, activities, notes > companies: member update on own record -> 200 [line 23] (covered 0)
+    ✘ ownership on contacts, companies, activities, notes > companies: member update on others record -> 403 [line 23] (covered 0)
+    ✘ ownership on contacts, companies, activities, notes > companies: manager update on others record -> 200 [line 23] (covered 0)
+    ✘ ownership on contacts, companies, activities, notes > activities: member update on own record -> 200 [line 23] (covered 0)
+    ✘ ownership on contacts, companies, activities, notes > activities: member update on others record -> 403 [line 23] (covered 0)
+    ✘ ownership on contacts, companies, activities, notes > activities: manager update on others record -> 200 [line 23] (covered 0)
+    ✓ ownership on contacts, companies, activities, notes > notes: member update on own record -> 200 [line 23] (killed 2)
+    ~ ownership on contacts, companies, activities, notes > notes: member update on others record -> 403 [line 23] (covered 4)
+    ~ ownership on contacts, companies, activities, notes > notes: manager update on others record -> 200 [line 23] (covered 9)
+    ✘ company size > treats '' as omitted [line 43] (covered 0)
+    ✘ company size > still refuses a size that is not on the scale [line 49] (covered 0)
+    ✘ company size > keeps a valid size [line 55] (covered 0)
+  ownership.matrix.test.js
+    ✘ ownership matrix > covers every role x action x ownership combination [line 34] (covered 0)
+    ✘ ownership matrix > leads: owner list on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: owner list on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: owner get on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: owner get on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: owner update on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: owner update on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: owner delete on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: owner delete on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: admin list on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: admin list on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: admin get on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: admin get on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: admin update on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: admin update on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: admin delete on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: admin delete on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: manager list on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: manager list on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: manager get on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: manager get on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: manager update on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: manager update on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: manager delete on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: manager delete on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: member list on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: member list on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: member get on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: member get on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: member update on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: member update on others record -> 403 [line 38] (covered 0)
+    ✘ ownership matrix > leads: member delete on own record -> 403 [line 38] (covered 0)
+    ✘ ownership matrix > leads: member delete on others record -> 403 [line 38] (covered 0)
+    ✘ ownership matrix > deals: owner list on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: owner list on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: owner get on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: owner get on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: owner update on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: owner update on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: owner delete on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: owner delete on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: admin list on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: admin list on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: admin get on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: admin get on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: admin update on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: admin update on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: admin delete on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: admin delete on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: manager list on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: manager list on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: manager get on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: manager get on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: manager update on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: manager update on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: manager delete on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: manager delete on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: member list on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: member list on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: member get on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: member get on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: member update on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: member update on others record -> 403 [line 38] (covered 0)
+    ✘ ownership matrix > deals: member delete on own record -> 403 [line 38] (covered 0)
+    ✘ ownership matrix > deals: member delete on others record -> 403 [line 38] (covered 0)
+
+[NoCoverage] StringLiteral
+src/services/notesService.js:16:54
+-     describe: (doc) => `note "${doc.body.length > 40 ? `${doc.body.slice(0, 40)}…` : doc.body}" on a ${doc.entityType}`,
++     describe: (doc) => `note "${doc.body.length > 40 ? `` : doc.body}" on a ${doc.entityType}`,
+
+[NoCoverage] MethodExpression
+src/services/notesService.js:16:57
+-     describe: (doc) => `note "${doc.body.length > 40 ? `${doc.body.slice(0, 40)}…` : doc.body}" on a ${doc.entityType}`,
++     describe: (doc) => `note "${doc.body.length > 40 ? `${doc.body}…` : doc.body}" on a ${doc.entityType}`,
+
+[NoCoverage] ArrayDeclaration
+src/services/notesService.js:21:9
+-         : [{ field: 'entityId', model: entityModel('entityType', body.entityType), ids: body.entityId, lock: true }],
++         : [],
+
+[NoCoverage] ObjectLiteral
+src/services/notesService.js:21:10
+-         : [{ field: 'entityId', model: entityModel('entityType', body.entityType), ids: body.entityId, lock: true }],
++         : [{}],
+
+[NoCoverage] StringLiteral
+src/services/notesService.js:21:19
+-         : [{ field: 'entityId', model: entityModel('entityType', body.entityType), ids: body.entityId, lock: true }],
++         : [{ field: "", model: entityModel('entityType', body.entityType), ids: body.entityId, lock: true }],
+
+[NoCoverage] StringLiteral
+src/services/notesService.js:21:50
+-         : [{ field: 'entityId', model: entityModel('entityType', body.entityType), ids: body.entityId, lock: true }],
++         : [{ field: 'entityId', model: entityModel("", body.entityType), ids: body.entityId, lock: true }],
+
+[NoCoverage] BooleanLiteral
+src/services/notesService.js:21:108
+-         : [{ field: 'entityId', model: entityModel('entityType', body.entityType), ids: body.entityId, lock: true }],
++         : [{ field: 'entityId', model: entityModel('entityType', body.entityType), ids: body.entityId, lock: false }],
+
+[NoCoverage] BlockStatement
+src/services/notesService.js:30:27
+-   function withAuthor(note) {
+-     const doc = /** @type {{ toObject?: () => Record<string, unknown> } & Record<string, unknown>} */ (note)
+-     const { authorName, ...rest } = typeof doc.toObject === 'function' ? doc.toObject() : doc
+-     return rest.authorId || !authorName ? rest : { ...rest, authorId: { name: authorName, removed: true } }
+-   }
++   function withAuthor(note) {}
+
+[NoCoverage] ConditionalExpression
+src/services/notesService.js:32:35
+-     const { authorName, ...rest } = typeof doc.toObject === 'function' ? doc.toObject() : doc
++     const { authorName, ...rest } = true ? doc.toObject() : doc
+
+[NoCoverage] ConditionalExpression
+src/services/notesService.js:32:35
+-     const { authorName, ...rest } = typeof doc.toObject === 'function' ? doc.toObject() : doc
++     const { authorName, ...rest } = false ? doc.toObject() : doc
+
+[NoCoverage] EqualityOperator
+src/services/notesService.js:32:35
+-     const { authorName, ...rest } = typeof doc.toObject === 'function' ? doc.toObject() : doc
++     const { authorName, ...rest } = typeof doc.toObject !== 'function' ? doc.toObject() : doc
+
+[NoCoverage] StringLiteral
+src/services/notesService.js:32:59
+-     const { authorName, ...rest } = typeof doc.toObject === 'function' ? doc.toObject() : doc
++     const { authorName, ...rest } = typeof doc.toObject === "" ? doc.toObject() : doc
+
+[NoCoverage] ConditionalExpression
+src/services/notesService.js:33:10
+-     return rest.authorId || !authorName ? rest : { ...rest, authorId: { name: authorName, removed: true } }
++     return true ? rest : { ...rest, authorId: { name: authorName, removed: true } }
+
+[NoCoverage] ConditionalExpression
+src/services/notesService.js:33:10
+-     return rest.authorId || !authorName ? rest : { ...rest, authorId: { name: authorName, removed: true } }
++     return false ? rest : { ...rest, authorId: { name: authorName, removed: true } }
+
+[NoCoverage] LogicalOperator
+src/services/notesService.js:33:10
+-     return rest.authorId || !authorName ? rest : { ...rest, authorId: { name: authorName, removed: true } }
++     return rest.authorId && !authorName ? rest : { ...rest, authorId: { name: authorName, removed: true } }
+
+[NoCoverage] BooleanLiteral
+src/services/notesService.js:33:27
+-     return rest.authorId || !authorName ? rest : { ...rest, authorId: { name: authorName, removed: true } }
++     return rest.authorId || authorName ? rest : { ...rest, authorId: { name: authorName, removed: true } }
+
+[NoCoverage] ObjectLiteral
+src/services/notesService.js:33:48
+-     return rest.authorId || !authorName ? rest : { ...rest, authorId: { name: authorName, removed: true } }
++     return rest.authorId || !authorName ? rest : {}
+
+[NoCoverage] ObjectLiteral
+src/services/notesService.js:33:69
+-     return rest.authorId || !authorName ? rest : { ...rest, authorId: { name: authorName, removed: true } }
++     return rest.authorId || !authorName ? rest : { ...rest, authorId: {} }
+
+[NoCoverage] BooleanLiteral
+src/services/notesService.js:33:98
+-     return rest.authorId || !authorName ? rest : { ...rest, authorId: { name: authorName, removed: true } }
++     return rest.authorId || !authorName ? rest : { ...rest, authorId: { name: authorName, removed: false } }
+
+[NoCoverage] BlockStatement
+src/services/notesService.js:44:28
+-     async getById(actor, id) {
+-       return /** @type {Awaited<ReturnType<typeof base.getById>>} */ (
+-         /** @type {unknown} */ (withAuthor(await base.getById(actor, id)))
+-       )
+-     },
++     async getById(actor, id) {},
+
+[Survived] ConditionalExpression
+src/services/notesService.js:16:31
+-     describe: (doc) => `note "${doc.body.length > 40 ? `${doc.body.slice(0, 40)}…` : doc.body}" on a ${doc.entityType}`,
++     describe: (doc) => `note "${true ? `${doc.body.slice(0, 40)}…` : doc.body}" on a ${doc.entityType}`,
+Tests ran:
+    ownership on contacts, companies, activities, notes > notes: member update on own record -> 200
+    ownership on contacts, companies, activities, notes > notes: manager update on others record -> 200
+
+
+[Survived] StringLiteral
+src/services/notesService.js:16:22
+-     describe: (doc) => `note "${doc.body.length > 40 ? `${doc.body.slice(0, 40)}…` : doc.body}" on a ${doc.entityType}`,
++     describe: (doc) => ``,
+Tests ran:
+    ownership on contacts, companies, activities, notes > notes: member update on own record -> 200
+    ownership on contacts, companies, activities, notes > notes: manager update on others record -> 200
+
+
+[Survived] ConditionalExpression
+src/services/notesService.js:16:31
+-     describe: (doc) => `note "${doc.body.length > 40 ? `${doc.body.slice(0, 40)}…` : doc.body}" on a ${doc.entityType}`,
++     describe: (doc) => `note "${false ? `${doc.body.slice(0, 40)}…` : doc.body}" on a ${doc.entityType}`,
+Tests ran:
+    ownership on contacts, companies, activities, notes > notes: member update on own record -> 200
+    ownership on contacts, companies, activities, notes > notes: manager update on others record -> 200
+
+
+[Survived] EqualityOperator
+src/services/notesService.js:16:31
+-     describe: (doc) => `note "${doc.body.length > 40 ? `${doc.body.slice(0, 40)}…` : doc.body}" on a ${doc.entityType}`,
++     describe: (doc) => `note "${doc.body.length >= 40 ? `${doc.body.slice(0, 40)}…` : doc.body}" on a ${doc.entityType}`,
+Tests ran:
+    ownership on contacts, companies, activities, notes > notes: member update on own record -> 200
+    ownership on contacts, companies, activities, notes > notes: manager update on others record -> 200
+
+
+[Survived] EqualityOperator
+src/services/notesService.js:16:31
+-     describe: (doc) => `note "${doc.body.length > 40 ? `${doc.body.slice(0, 40)}…` : doc.body}" on a ${doc.entityType}`,
++     describe: (doc) => `note "${doc.body.length <= 40 ? `${doc.body.slice(0, 40)}…` : doc.body}" on a ${doc.entityType}`,
+Tests ran:
+    ownership on contacts, companies, activities, notes > notes: member update on own record -> 200
+    ownership on contacts, companies, activities, notes > notes: manager update on others record -> 200
+
+
+[Survived] ConditionalExpression
+src/services/notesService.js:19:5
+-       body.entityId === undefined
++       true
+Tests ran:
+    ownership on contacts, companies, activities, notes > notes: member update on own record -> 200
+    ownership on contacts, companies, activities, notes > notes: member update on others record -> 403
+    ownership on contacts, companies, activities, notes > notes: manager update on others record -> 200
+
+
+[Survived] ArrayDeclaration
+src/services/notesService.js:20:9
+-         ? []
++         ? ["Stryker was here"]
+Tests ran:
+    ownership on contacts, companies, activities, notes > notes: member update on own record -> 200
+    ownership on contacts, companies, activities, notes > notes: member update on others record -> 403
+    ownership on contacts, companies, activities, notes > notes: manager update on others record -> 200
+
+
+Ran 0.49 tests per mutant on average.
+-----------------|------------------|----------|-----------|------------|----------|----------|
+                 | % Mutation score |          |           |            |          |          |
+File             |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+-----------------|--------|---------|----------|-----------|------------|----------|----------|
+All files        |  12.90 |   36.36 |        4 |         0 |          7 |       20 |        0 |
+ notesService.js |  12.90 |   36.36 |        4 |         0 |          7 |       20 |        0 |
+-----------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m20:29:07 (50164) INFO JsonReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/mutation.json
+[91m20:29:07 (50164) ERROR MutationTestReportHelper[39m Final mutation score 12.90 under breaking threshold 90, setting exit code to 1 (failure).
+[32m20:29:07 (50164) INFO MutationTestReportHelper[39m (improve mutation score or set `thresholds.break = null` to prevent this error in the future)
+[32m20:29:07 (50164) INFO HtmlReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/index.html
+[32m20:29:07 (50164) INFO MutationTestExecutor[39m Done in 47 seconds.

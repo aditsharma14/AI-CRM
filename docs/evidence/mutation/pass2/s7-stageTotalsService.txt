@@ -1,0 +1,117 @@
+[32m20:32:34 (45820) INFO ProjectReader[39m Found 1 of 385 file(s) to be mutated using incremental report with 89 mutant(s), and 46 test(s).
+[32m20:32:34 (45820) INFO Instrumenter[39m Instrumented 1 source file(s) with 89 mutant(s)
+[32m20:32:35 (45820) INFO ConcurrencyTokenProvider[39m Creating 2 test runner process(es).
+[32m20:32:37 (45820) INFO DryRunExecutor[39m Starting initial test run (vitest test runner with "perTest" coverage analysis). This may take a while.
+[32m20:33:06 (45820) INFO DryRunExecutor[39m Initial test run succeeded. Ran 55 tests in 29 seconds (net 8853.198599999978 ms, overhead 20742.801400000022 ms).
+[32m20:33:06 (45820) INFO IncrementalDiffer[39m Incremental report:
+	Mutants:	0 files changed (+0 -0)
+	Tests:		1 files changed (+9 -0)
+	Result:		57 of 89 mutant result(s) are reused.
+
+All tests
+  deal-money-minor.test.js
+    ✘ toMinor and fromMinor > are exact for every 2-decimal amount that is awkward in binary [line 15] (covered 0)
+    ~ a deal stores whole minor units > create, update and convert write an integer valueMinor next to the decimal value [line 25] (covered 38)
+    ~ a deal stores whole minor units > 0.1 and 0.2 in one stage total 0.3 on the board and in the counter, as an integer [line 40] (covered 57)
+  deal-move-race.test.js
+    ~ two moves at once > leave one audit entry and one won notification (round 1) [line 48] (covered 32)
+    ~ two moves at once > leave one audit entry and one won notification (round 2) [line 48] (covered 32)
+    ~ two moves at once > leave one audit entry and one won notification (round 3) [line 48] (covered 32)
+    ~ two moves at once > leave one audit entry and one won notification (round 4) [line 48] (covered 32)
+    ~ two moves at once > leave one audit entry and one won notification (round 5) [line 48] (covered 32)
+    ✘ a move of a stage that is stale > is 409 CONFLICT in the envelope, and logs and notifies nothing [line 62] (covered 0)
+    ✘ a move of a stage that is stale > is still 403 for a member's move of someone else's deal, and 404 across orgs [line 76] (covered 0)
+    ~ Idempotency-Key and a lost race > a 409 is final, so its key replays the same 409; a new key after a refetch can succeed [line 88] (covered 32)
+    ~ a move to the stage the deal is already in > is a 200 no-op: no audit entry, no notification [line 109] (covered 32)
+    ~ a move to the stage the deal is already in > does not close a closed deal again: one notification, closedAt kept [line 121] (covered 32)
+    ~ reopening > open -> won -> open clears closedAt and wonLostReason and sets status open [line 135] (covered 32)
+    ~ reopening > won -> lost without a reason does not keep the won reason [line 151] (covered 32)
+  deals-board.test.js
+    ~ GET /deals/board > lists the stages in pipeline order (not array order), closing stages included, each with its flag [line 68] (covered 21)
+    ✓ GET /deals/board > counts and totals cover every deal in the stage, per currency, while only the 20 newest are sent [line 80] (killed 1)
+    ~ GET /deals/board > an empty stage has a zero count, no totals and no cards [line 91] (covered 21)
+    ~ GET /deals/board > cards carry the company name, as the list does [line 95] (covered 21)
+    ~ GET /deals/board > never includes another org's deals, in the counts, the totals or the cards [line 100] (covered 21)
+    ~ GET /deals/board > ?ownerId= narrows counts, totals and cards to that owner [line 108] (covered 3)
+    ~ GET /deals/board > a deal in a stage the pipeline no longer has is reported under orphans, with its own totals [line 115] (covered 21)
+    ~ GET /deals/board > is read-only access for any role, and 401 without a token [line 121] (covered 21)
+    ~ GET /deals/board > is strict: an unknown parameter or a malformed ownerId is 400, an empty ownerId is ignored [line 126] (covered 21)
+    ✘ GET /deals/board > is not shadowed by /deals/:id [line 132] (covered 0)
+  reconcile-stage-totals.test.js
+    ~ reconcile-stage-totals > a dry run reports a drifted org and writes nothing [line 33] (covered 14)
+    ~ reconcile-stage-totals > --apply builds missing rows, fixes wrong ones and deletes rows no deal backs; a second run changes nothing [line 41] (covered 14)
+    ~ reconcile-stage-totals > an org with no deals and no rows is not counted as drifted [line 53] (covered 14)
+    ~ the backfills keep the counters in step > backfill-deal-currency moves the counted deals from the null currency to the org currency [line 61] (covered 39)
+    ~ the backfills keep the counters in step > backfill-orphan-deals moves the counted deals from the missing stage to the first open one [line 73] (covered 39)
+  stage-removal.test.js
+    ✘ removing a stage that holds deals > is refused with 409 STAGE_IN_USE naming the stage and the count; the pipeline is unchanged [line 62] (covered 0)
+    ~ removing a stage that holds deals > is allowed once the stage is empty, and relabelling or reordering a stage with deals is always allowed [line 72] (covered 32)
+    ✘ removing a stage that holds deals > only this org's deals count: another org's deal in a stage with the same key does not block [line 81] (covered 0)
+    ✘ removing a stage that holds deals > two stages with deals are both listed in the message [line 89] (covered 0)
+    ✓ the race between removing a stage and a deal entering it > a move that commits while the removal is between its check and its write: the removal loses (409), nothing is orphaned [line 101] (killed 1)
+    ~ the race between removing a stage and a deal entering it > a deal created into the stage in that window loses or wins the same way: never in a stage that is gone [line 116] (covered 33)
+    ✘ the race between removing a stage and a deal entering it > the other order: a move still in flight when the removal commits gets 409, and the deal stays where it was [line 132] (covered 0)
+  stage-totals-read.test.js
+    ✓ dealMoneyReady > is false until the org is migrated, true after, and false for an org that does not exist [line 18] (killed 3)
+    ✓ stageGroups > reads the counters of its own org only, as groups [line 29] (killed 7)
+    ✓ stageGroups > leaves out an empty counter and logs a negative one with its org, stage and currency [line 41] (killed 12)
+    ✓ stageGroups > groups the deals themselves when counters not ready, whatever the counters say [line 64] (killed 1)
+    ~ stageGroups > groups the deals themselves when money not migrated, whatever the counters say [line 64] (covered 22)
+    ~ stageGroups > groups the deals themselves when neither, whatever the counters say [line 64] (covered 21)
+    ✓ stageGroups > answers for an org that does not exist with no groups [line 82] (killed 1)
+    ✓ groupDeals > sees a deal written inside an open transaction only through that transaction [line 88] (killed 1)
+    ✓ applyDeltas > writes a counter for any delta that is not nothing, and none for one that is [line 112] (killed 2)
+  stage-totals.test.js
+    ✓ stage counters > equal the grouped deals after a random run of writes (seed 1) [line 64] (killed 34)
+    ~ stage counters > equal the grouped deals after a random run of writes (seed 2) [line 64] (covered 38)
+    ~ stage counters > equal the grouped deals after a random run of writes (seed 3) [line 64] (covered 38)
+    ~ stage counters > stay put when a write is refused (a move to an unknown stage, an update that fails validation) [line 103] (covered 33)
+    ~ stage counters > are per org: another org's deals never touch them [line 120] (covered 33)
+    ✓ an existing database after deploy, before reconcile > a write before reconcile does not make the board show the few rows it made [line 169] (killed 14)
+    ✓ an existing database after deploy, before reconcile > after reconcile the counters are what is read, not the deals [line 180] (killed 4)
+    ✓ an existing database after deploy, before reconcile > a negative counter is drift: it is logged with its org, stage and currency [line 198] (killed 4)
+    ✘ an existing database after deploy, before reconcile > a new org (register) starts ready [line 215] (covered 0)
+
+[Survived] ConditionalExpression
+src/services/stageTotalsService.js:65:7
+-     if (ops.length) await DealStageTotal.bulkWrite(ops, { session, ordered: true })
++     if (true) await DealStageTotal.bulkWrite(ops, { session, ordered: true })
+Tests ran:
+    stage counters > equal the grouped deals after a random run of writes (seed 1)
+    stage counters > equal the grouped deals after a random run of writes (seed 2)
+    stage counters > equal the grouped deals after a random run of writes (seed 3)
+  and 21 more tests!
+
+
+[Survived] StringLiteral
+src/services/stageTotalsService.js:127:65
+-     const rows = await DealStageTotal.find({ orgId: oid }).select('stageKey currency count valueMinor').lean()
++     const rows = await DealStageTotal.find({ orgId: oid }).select("").lean()
+Tests ran:
+    an existing database after deploy, before reconcile > after reconcile the counters are what is read, not the deals
+    an existing database after deploy, before reconcile > a negative counter is drift: it is logged with its org, stage and currency
+    stageGroups > reads the counters of its own org only, as groups
+  and 1 more test!
+
+
+[Survived] CallExpression
+src/services/stageTotalsService.js:130:7
+-         stageDrift.inc()
++         ;
+Tests ran:
+    an existing database after deploy, before reconcile > a negative counter is drift: it is logged with its org, stage and currency
+    stageGroups > leaves out an empty counter and logs a negative one with its org, stage and currency
+
+
+Ran 2.57 tests per mutant on average.
+-----------------------|------------------|----------|-----------|------------|----------|----------|
+                       | % Mutation score |          |           |            |          |          |
+File                   |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+-----------------------|--------|---------|----------|-----------|------------|----------|----------|
+All files              |  96.59 |   96.59 |       85 |         0 |          3 |        0 |        0 |
+ stageTotalsService.js |  96.59 |   96.59 |       85 |         0 |          3 |        0 |        0 |
+-----------------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m20:35:04 (45820) INFO JsonReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/mutation.json
+[32m20:35:04 (45820) INFO MutationTestReportHelper[39m Final mutation score of 96.59 is greater than or equal to break threshold 90
+[32m20:35:04 (45820) INFO HtmlReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/index.html
+[32m20:35:04 (45820) INFO MutationTestExecutor[39m Done in 2 minutes and 30 seconds.

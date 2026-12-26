@@ -1,0 +1,250 @@
+{
+  "_about": "Files measured one at a time by `npm run mutation:file -- <file>` (weekly.yml, job mutation-files): the tests that exercise each, so a run does not pay for the whole suite. A floor for each is in scripts/ci/mutation-floors.json. docs/testing.md#mutation-testing.",
+  "targets": [
+    {
+      "file": "src/utils/money.js",
+      "tests": [
+        "tests/money.unit.test.js",
+        "tests/deal-money-minor.test.js",
+        "tests/deal-save.test.js",
+        "tests/money-rounding.test.js",
+        "tests/insights-currency.test.js",
+        "tests/stage-totals.test.js"
+      ]
+    },
+    {
+      "file": "src/services/stageTotalsService.js",
+      "tests": [
+        "tests/stage-totals.test.js",
+        "tests/reconcile-stage-totals.test.js",
+        "tests/deals-board.test.js",
+        "tests/deal-money-minor.test.js",
+        "tests/deal-move-race.test.js",
+        "tests/stage-removal.test.js",
+        "tests/stage-totals-read.test.js",
+        ""
+      ]
+    },
+    {
+      "file": "src/services/dealsService.js",
+      "tests": [
+        "tests/deal-save.test.js",
+        "tests/deal-money-minor.test.js",
+        "tests/deal-money-legacy.test.js",
+        "tests/deal-move-race.test.js",
+        "tests/deal-stages.test.js",
+        "tests/deal-value-bounds.test.js",
+        "tests/deals-board.test.js",
+        "tests/closing-stages.test.js",
+        "tests/pipeline-closes.test.js",
+        "tests/stale-save.test.js",
+        "tests/ownership.matrix.test.js",
+        "tests/custom-actions.test.js",
+        "tests/stage-removal.test.js",
+        "tests/lead-convert.test.js",
+        "tests/deals-details.test.js",
+        ""
+      ]
+    },
+    {
+      "file": "src/services/dealBoardService.js",
+      "tests": [
+        "tests/deals-board.test.js",
+        "tests/deal-money-minor.test.js",
+        "tests/insights-currency.test.js",
+        "tests/deal-money-legacy.test.js",
+        "tests/deals-details.test.js",
+        ""
+      ]
+    },
+    {
+      "file": "src/services/memberRemovalService.js",
+      "tests": [
+        "tests/member-removal.test.js",
+        "tests/member-removal-scale.test.js",
+        "tests/member-records.test.js",
+        "tests/member-power.test.js",
+        "tests/member-power-race.test.js",
+        "tests/delete-links.test.js",
+        "tests/org-admin.test.js",
+        "tests/leavers-unit.test.js",
+        ""
+      ]
+    },
+    {
+      "file": "src/services/ownedRecordsService.js",
+      "tests": [
+        "tests/member-removal.test.js",
+        "tests/member-removal-scale.test.js",
+        "tests/member-records.test.js",
+        "tests/delete-links.test.js",
+        "tests/leavers-unit.test.js",
+        ""
+      ]
+    },
+    {
+      "file": "src/services/referenceCleanupService.js",
+      "tests": [
+        "tests/delete-links.test.js",
+        "tests/cascade-delete.test.js",
+        "tests/dependents-race.test.js",
+        "tests/backfill-dangling-references.test.js",
+        "tests/member-removal.test.js",
+        "tests/leavers-unit.test.js",
+        ""
+      ]
+    },
+    {
+      "file": "src/services/dependentsService.js",
+      "tests": [
+        "tests/cascade-delete.test.js",
+        "tests/dependents-race.test.js",
+        "tests/delete-links.test.js",
+        "tests/backfill-orphan-dependents.test.js",
+        "tests/leavers-unit.test.js",
+        ""
+      ]
+    },
+    {
+      "file": "src/services/revocationService.js",
+      "tests": [
+        "tests/revocation-reload.test.js",
+        "tests/member-removal.test.js",
+        "tests/credential-version.test.js",
+        "tests/session-race.test.js",
+        "tests/access-token-claims.test.js",
+        "tests/revocation-unit.test.js",
+        ""
+      ]
+    },
+    {
+      "file": "src/services/loginThrottleService.js",
+      "tests": [
+        "tests/login-throttle.test.js",
+        "tests/login-throttle-reset.test.js",
+        "tests/ipv6-limits.test.js",
+        "tests/ip-key.test.js",
+        "tests/login-timing.test.js",
+        "tests/login-throttle-unit.test.js",
+        ""
+      ]
+    },
+    {
+      "file": "src/services/credentialService.js",
+      "tests": [
+        "tests/credential-version.test.js",
+        "tests/reset-token-race.test.js",
+        "tests/auth-recovery-details.test.js",
+        "tests/password-rule.test.js",
+        "tests/email-takeover.test.js",
+        "tests/email-verification.test.js",
+        "tests/session-race.test.js",
+        "tests/credential-unit.test.js",
+        ""
+      ]
+    },
+    {
+      "file": "src/services/authSession.js",
+      "tests": [
+        "tests/refresh-reuse.test.js",
+        "tests/refresh-lifetime.test.js",
+        "tests/refresh-ttl.test.js",
+        "tests/session-race.test.js",
+        "tests/auth.test.js",
+        "tests/login-throttle.test.js",
+        "tests/auth-session-unit.test.js",
+        ""
+      ]
+    },
+    {
+      "file": "src/services/authService.js",
+      "tests": [
+        "tests/auth.test.js",
+        "tests/email-verification.test.js",
+        "tests/email-takeover.test.js",
+        "tests/login-timing.test.js",
+        "tests/signup-transaction.test.js",
+        "tests/session-race.test.js",
+        "tests/refresh-reuse.test.js",
+        "tests/auth-service-unit.test.js",
+        ""
+      ]
+    },
+    {
+      "file": "src/services/authEmailService.js",
+      "tests": [
+        "tests/email-verification.test.js",
+        "tests/email-takeover.test.js",
+        "tests/forgot-password-timing.test.js",
+        "tests/auth-email-unit.test.js",
+        ""
+      ]
+    },
+    {
+      "file": "src/services/pendingRegistration.js",
+      "tests": ["tests/email-takeover.test.js", "tests/email-verification.test.js", "tests/auth-email-unit.test.js", ""]
+    },
+    {
+      "file": "src/services/agentConfirmService.js",
+      "tests": [
+        "tests/agent.test.js",
+        "tests/agent-confirm-atomic.test.js",
+        "tests/agent-overlap.test.js",
+        "tests/agent-confirm-unit.test.js",
+        ""
+      ]
+    },
+    {
+      "file": "src/services/orgAdminService.js",
+      "tests": [
+        "tests/org-admin.test.js",
+        "tests/org-invites.test.js",
+        "tests/member-power.test.js",
+        "tests/member-removal.test.js",
+        "tests/member-power-race.test.js",
+        "tests/org-admin-unit.test.js",
+        ""
+      ]
+    },
+    {
+      "file": "src/services/crudService.js",
+      "tests": [
+        "tests/ownership.matrix.test.js",
+        "tests/other-resources.test.js",
+        "tests/stale-save.test.js",
+        "tests/clear-fields.test.js",
+        "tests/mass-assignment.test.js",
+        "tests/cross-org.test.js",
+        "tests/audit-atomic.test.js",
+        "tests/delete-links.test.js",
+        "tests/list-filters.test.js",
+        "tests/crud-details.test.js",
+        ""
+      ]
+    },
+    {
+      "file": "src/services/activitiesService.js",
+      "tests": [
+        "tests/activities-list.test.js",
+        "tests/activity-log-visibility.test.js",
+        "tests/clear-fields.test.js",
+        "tests/other-resources.test.js",
+        "tests/ownership.matrix.test.js",
+        "tests/custom-actions.test.js",
+        "tests/crud-details.test.js",
+        ""
+      ]
+    },
+    {
+      "file": "src/services/notesService.js",
+      "tests": [
+        "tests/other-resources.test.js",
+        "tests/ownership.matrix.test.js",
+        "tests/cascade-delete.test.js",
+        "tests/clear-fields.test.js",
+        "tests/crud-details.test.js",
+        ""
+      ]
+    }
+  ]
+}

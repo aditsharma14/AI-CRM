@@ -49,12 +49,49 @@ jobs:
         working-directory: backend
       - run: npm run mutation
         working-directory: backend
-      - run: npm run mutation:floors
+      - run: npm run mutation:floors -- --present
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: mutation-report
           path: backend/reports/mutation/
+
+  # Mutation testing of the files that hold data, money, sessions and member removal (plan 80 stage 7): one Stryker run per
+  # file in backend/mutation-targets.json, each with only its own tests, and each held by its floor in
+  # scripts/ci/mutation-floors.json (a run takes 10 to 40 minutes, so they cannot share the 90-minute job above).
+  mutation-files:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.mutation-matrix.outputs.matrix) }}
+    needs: mutation-matrix
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+      - run: npm ci
+        working-directory: backend
+      - run: npm run mutation:file -- ${{ matrix.file }}
+        working-directory: backend
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: mutation-${{ strategy.job-index }}
+          path: backend/reports/mutation/mutation.json
+
+  mutation-matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+      - id: matrix
+        run: echo "matrix=$(node scripts/ci/mutation-matrix.mjs)" >> "$GITHUB_OUTPUT"
 
   # The real-model evals (ADR 0033): the lead brief and the agent against Groq's free tier. It needs the repository secret
   # GROQ_API_KEY; without it every step is skipped and the job is green, so a fork or an unconfigured repo is not red.

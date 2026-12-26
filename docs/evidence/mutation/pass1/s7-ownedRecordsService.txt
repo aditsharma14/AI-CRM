@@ -1,0 +1,202 @@
+[32m17:31:59 (46044) INFO ProjectReader[39m No incremental result file found at reports/inc-ownedRecordsService.json, a full mutation testing run will be performed.
+[32m17:31:59 (46044) INFO ProjectReader[39m Found 1 of 359 file(s) to be mutated.
+[32m17:31:59 (46044) INFO Instrumenter[39m Instrumented 1 source file(s) with 70 mutant(s)
+[32m17:32:00 (46044) INFO ConcurrencyTokenProvider[39m Creating 2 test runner process(es).
+[32m17:32:03 (46044) INFO DryRunExecutor[39m Starting initial test run (vitest test runner with "perTest" coverage analysis). This may take a while.
+[32m17:32:29 (46044) INFO DryRunExecutor[39m Initial test run succeeded. Ran 25 tests in 25 seconds (net 7341.393100000004 ms, overhead 18424.606899999995 ms).
+
+All tests
+  delete-links.test.js
+    ✘ deleting a company > unlinks its leads, contacts and deals, and the lead then converts [line 42] (covered 0)
+    ✘ deleting a company > touches only its own org [line 59] (covered 0)
+    ✘ deleting a company > says how many records it will unlink: GET /companies/:id/links [line 66] (covered 0)
+    ✘ deleting a company > is all or nothing: a failure while unlinking keeps the company and every link [line 73] (covered 0)
+    ✘ deleting a contact > takes it out of its deals [line 85] (covered 0)
+    ✘ deleting a contact > says how many deals it will leave: GET /contacts/:id/links [line 91] (covered 0)
+    ✘ deleting what a conversion points at > a deal: the lead it was converted from forgets it [line 99] (covered 0)
+    ✘ deleting what a conversion points at > a lead: the deal made from it forgets it [line 111] (covered 0)
+  member-records.test.js
+    ✓ removing a member moves what they own > to the person removing them, by default: the lead converts, nothing is left owned by a removed user [line 56] (killed 8)
+    ✓ removing a member moves what they own > to the member the admin chooses, and only that org: another org is untouched [line 71] (killed 1)
+    ✓ removing a member moves what they own > leaves the teams, and keeps who wrote a note [line 81] (killed 3)
+    ✓ removing a member moves what they own > writes one audit entry that counts what moved [line 89] (killed 10)
+    ✓ removing a member moves what they own > refuses another org’s user as the new owner with 400 and changes nothing [line 102] (killed 5)
+    ~ removing a member moves what they own > refuses an unknown id as the new owner with 400 and changes nothing [line 102] (covered 15)
+    ~ removing a member moves what they own > refuses the removed member as the new owner with 400 and changes nothing [line 102] (covered 7)
+    ✓ removing a member moves what they own > a failure half way rolls everything back: the member stays and owns their records [line 111] (killed 1)
+    ✓ removing a member moves what they own > says how many records will move: GET /org/members/:id/records [line 122] (killed 1)
+    ~ assigning a record to a member while they are being removed (D11) > never ends with a record owned by someone who is gone [line 133] (covered 38)
+    ~ history keeps the names of people who left (D10) > the dashboard and a note still name the removed member, marked as removed [line 153] (covered 38)
+  member-removal-scale.test.js
+    ~ removes a member who owns 10,000 records in under 10 seconds, all moved [line 17] (covered 38)
+  member-removal.test.js
+    ✓ after DELETE /org/members/:id the old access token is refused at once > a write, an export, the chat and a plain read all get 401 [line 33] (killed 1)
+    ~ after DELETE /org/members/:id the old access token is refused at once > the rest of the org is not affected: the owner's own token still works [line 48] (covered 38)
+    ✘ after DELETE /org/members/:id the old access token is refused at once > a revocation expires with the access token, as the record says [line 53] (covered 0)
+    ~ the audit trail keeps naming a removed member > GET /notifications/activity-log still shows who did it, and that they were removed [line 64] (covered 38)
+    ~ the audit trail keeps naming a removed member > a removed member can be invited again, and the new account is not marked removed [line 78] (covered 38)
+
+[NoCoverage] StringLiteral
+src/services/ownedRecordsService.js:107:55
+-     return parts.length ? `moved ${parts.join(', ')}` : ''
++     return parts.length ? `moved ${parts.join(', ')}` : "Stryker was here!"
+
+[Survived] ObjectLiteral
+src/services/ownedRecordsService.js:30:46
+-     const counts = /** @type {OwnedCounts} */ ({ leads: 0, deals: 0, contacts: 0, companies: 0, activities: 0 })
++     const counts = /** @type {OwnedCounts} */ ({})
+Tests ran:
+    removing a member moves what they own > says how many records will move: GET /org/members/:id/records
+
+
+[Survived] ObjectLiteral
+src/services/ownedRecordsService.js:32:97
+-       counts[key] = await /** @type {import('mongoose').Model<unknown>} */ (model).countDocuments({
+-         orgId,
+-         [ownerField(resource)]: userId,
+-       })
++       counts[key] = await /** @type {import('mongoose').Model<unknown>} */ (model).countDocuments({})
+Tests ran:
+    removing a member moves what they own > says how many records will move: GET /org/members/:id/records
+
+
+[Survived] StringLiteral
+src/services/ownedRecordsService.js:52:35
+-     const refuse = () => badRequest('The new owner must be another member of your organization.', 'INVALID_OWNER')
++     const refuse = () => badRequest("", 'INVALID_OWNER')
+Tests ran:
+    removing a member moves what they own > refuses another org’s user as the new owner with 400 and changes nothing
+    removing a member moves what they own > refuses an unknown id as the new owner with 400 and changes nothing
+    removing a member moves what they own > refuses the removed member as the new owner with 400 and changes nothing
+
+
+[Survived] ConditionalExpression
+src/services/ownedRecordsService.js:53:7
+-     if (target === String(removedId)) throw refuse()
++     if (false) throw refuse()
+Tests ran:
+    after DELETE /org/members/:id the old access token is refused at once > a write, an export, the chat and a plain read all get 401
+    after DELETE /org/members/:id the old access token is refused at once > the rest of the org is not affected: the owner's own token still works
+    the audit trail keeps naming a removed member > GET /notifications/activity-log still shows who did it, and that they were removed
+  and 12 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/ownedRecordsService.js:56:5
+-       { $set: { updatedAt: new Date() } },
++       {},
+Tests ran:
+    after DELETE /org/members/:id the old access token is refused at once > a write, an export, the chat and a plain read all get 401
+    after DELETE /org/members/:id the old access token is refused at once > the rest of the org is not affected: the owner's own token still works
+    the audit trail keeps naming a removed member > GET /notifications/activity-log still shows who did it, and that they were removed
+  and 11 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/ownedRecordsService.js:56:13
+-       { $set: { updatedAt: new Date() } },
++       { $set: {} },
+Tests ran:
+    after DELETE /org/members/:id the old access token is refused at once > a write, an export, the chat and a plain read all get 401
+    after DELETE /org/members/:id the old access token is refused at once > the rest of the org is not affected: the owner's own token still works
+    the audit trail keeps naming a removed member > GET /notifications/activity-log still shows who did it, and that they were removed
+  and 11 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/ownedRecordsService.js:57:28
+-       { session, projection: { name: 1 } },
++       { session, projection: {} },
+Tests ran:
+    after DELETE /org/members/:id the old access token is refused at once > a write, an export, the chat and a plain read all get 401
+    after DELETE /org/members/:id the old access token is refused at once > the rest of the org is not affected: the owner's own token still works
+    the audit trail keeps naming a removed member > GET /notifications/activity-log still shows who did it, and that they were removed
+  and 11 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/ownedRecordsService.js:73:65
+-     const moved = /** @type {OwnedCounts & { teams: number }} */ ({
+-       leads: 0,
+-       deals: 0,
+-       contacts: 0,
+-       companies: 0,
+-       activities: 0,
+-       teams: 0,
+-     })
++     const moved = /** @type {OwnedCounts & { teams: number }} */ ({})
+Tests ran:
+    after DELETE /org/members/:id the old access token is refused at once > a write, an export, the chat and a plain read all get 401
+    after DELETE /org/members/:id the old access token is refused at once > the rest of the org is not affected: the owner's own token still works
+    the audit trail keeps naming a removed member > GET /notifications/activity-log still shows who did it, and that they were removed
+  and 9 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/ownedRecordsService.js:93:5
+-       { session },
++       {},
+Tests ran:
+    after DELETE /org/members/:id the old access token is refused at once > a write, an export, the chat and a plain read all get 401
+    after DELETE /org/members/:id the old access token is refused at once > the rest of the org is not affected: the owner's own token still works
+    the audit trail keeps naming a removed member > GET /notifications/activity-log still shows who did it, and that they were removed
+  and 8 more tests!
+
+
+[Survived] MethodExpression
+src/services/ownedRecordsService.js:104:17
+-     const parts = OWNED.filter(({ key }) => counts[key] > 0).map(
++     const parts = OWNED.map(
+Tests ran:
+    after DELETE /org/members/:id the old access token is refused at once > a write, an export, the chat and a plain read all get 401
+    after DELETE /org/members/:id the old access token is refused at once > the rest of the org is not affected: the owner's own token still works
+    the audit trail keeps naming a removed member > GET /notifications/activity-log still shows who did it, and that they were removed
+  and 8 more tests!
+
+
+[Survived] ConditionalExpression
+src/services/ownedRecordsService.js:104:43
+-     const parts = OWNED.filter(({ key }) => counts[key] > 0).map(
++     const parts = OWNED.filter(({ key }) => true).map(
+Tests ran:
+    after DELETE /org/members/:id the old access token is refused at once > a write, an export, the chat and a plain read all get 401
+    after DELETE /org/members/:id the old access token is refused at once > the rest of the org is not affected: the owner's own token still works
+    the audit trail keeps naming a removed member > GET /notifications/activity-log still shows who did it, and that they were removed
+  and 8 more tests!
+
+
+[Survived] EqualityOperator
+src/services/ownedRecordsService.js:104:43
+-     const parts = OWNED.filter(({ key }) => counts[key] > 0).map(
++     const parts = OWNED.filter(({ key }) => counts[key] >= 0).map(
+Tests ran:
+    after DELETE /org/members/:id the old access token is refused at once > a write, an export, the chat and a plain read all get 401
+    after DELETE /org/members/:id the old access token is refused at once > the rest of the org is not affected: the owner's own token still works
+    the audit trail keeps naming a removed member > GET /notifications/activity-log still shows who did it, and that they were removed
+  and 8 more tests!
+
+
+[Survived] ConditionalExpression
+src/services/ownedRecordsService.js:105:47
+-       ({ key, one, many }) => `${counts[key]} ${counts[key] === 1 ? one : many}`,
++       ({ key, one, many }) => `${counts[key]} ${true ? one : many}`,
+Tests ran:
+    after DELETE /org/members/:id the old access token is refused at once > a write, an export, the chat and a plain read all get 401
+    after DELETE /org/members/:id the old access token is refused at once > the rest of the org is not affected: the owner's own token still works
+    the audit trail keeps naming a removed member > GET /notifications/activity-log still shows who did it, and that they were removed
+  and 8 more tests!
+
+
+Ran 3.23 tests per mutant on average.
+------------------------|------------------|----------|-----------|------------|----------|----------|
+                        | % Mutation score |          |           |            |          |          |
+File                    |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+------------------------|--------|---------|----------|-----------|------------|----------|----------|
+All files               |  68.18 |   69.77 |       30 |         0 |         13 |        1 |        0 |
+ ownedRecordsService.js |  68.18 |   69.77 |       30 |         0 |         13 |        1 |        0 |
+------------------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m17:36:26 (46044) INFO JsonReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/mutation.json
+[91m17:36:26 (46044) ERROR MutationTestReportHelper[39m Final mutation score 68.18 under breaking threshold 90, setting exit code to 1 (failure).
+[32m17:36:26 (46044) INFO MutationTestReportHelper[39m (improve mutation score or set `thresholds.break = null` to prevent this error in the future)
+[32m17:36:26 (46044) INFO HtmlReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/index.html
+[32m17:36:26 (46044) INFO MutationTestExecutor[39m Done in 4 minutes and 27 seconds.

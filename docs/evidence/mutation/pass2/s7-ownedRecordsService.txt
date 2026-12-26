@@ -1,0 +1,130 @@
+[32m20:47:57 (50956) INFO ProjectReader[39m Found 1 of 385 file(s) to be mutated using incremental report with 70 mutant(s), and 25 test(s).
+[32m20:47:57 (50956) INFO Instrumenter[39m Instrumented 1 source file(s) with 70 mutant(s)
+[32m20:47:57 (50956) INFO ConcurrencyTokenProvider[39m Creating 2 test runner process(es).
+[32m20:47:59 (50956) INFO DryRunExecutor[39m Starting initial test run (vitest test runner with "perTest" coverage analysis). This may take a while.
+[32m20:48:24 (50956) INFO DryRunExecutor[39m Initial test run succeeded. Ran 40 tests in 24 seconds (net 7910.160600000003 ms, overhead 16304.839399999997 ms).
+[32m20:48:24 (50956) INFO IncrementalDiffer[39m Incremental report:
+	Mutants:	0 files changed (+0 -0)
+	Tests:		1 files changed (+15 -0)
+	Result:		30 of 70 mutant result(s) are reused.
+
+All tests
+  delete-links.test.js
+    ✘ deleting a company > unlinks its leads, contacts and deals, and the lead then converts [line 42] (covered 0)
+    ✘ deleting a company > touches only its own org [line 59] (covered 0)
+    ✘ deleting a company > says how many records it will unlink: GET /companies/:id/links [line 66] (covered 0)
+    ✘ deleting a company > is all or nothing: a failure while unlinking keeps the company and every link [line 73] (covered 0)
+    ✘ deleting a contact > takes it out of its deals [line 85] (covered 0)
+    ✘ deleting a contact > says how many deals it will leave: GET /contacts/:id/links [line 91] (covered 0)
+    ✘ deleting what a conversion points at > a deal: the lead it was converted from forgets it [line 99] (covered 0)
+    ✘ deleting what a conversion points at > a lead: the deal made from it forgets it [line 111] (covered 0)
+  leavers-unit.test.js
+    ✘ unlinkReferences > a company: leads, contacts and deals stop pointing at it, in this org only, and the counts say so [line 74] (covered 0)
+    ✘ unlinkReferences > a contact: only deals that list it lose it, in this org only [line 90] (covered 0)
+    ✘ unlinkReferences > a deal: leads converted to it forget it; a lead: deals converted from it forget it; each in this org only [line 100] (covered 0)
+    ✘ unlinkReferences > a company unlink rolls back with the transaction [line 110] (covered 0)
+    ✘ unlinkReferences > a contact unlink rolls back with the transaction [line 110] (covered 0)
+    ✘ unlinkReferences > a deal unlink rolls back with the transaction [line 110] (covered 0)
+    ✘ unlinkReferences > a lead unlink rolls back with the transaction [line 110] (covered 0)
+    ✓ ownedRecordsService > countOwned counts each type for this org only [line 123] (killed 1)
+    ✓ ownedRecordsService > lockNewOwner: not the removed member, not another org, not unknown; writes the row and gives the name [line 142] (killed 2)
+    ✓ ownedRecordsService > reassignOwned moves each type in this org only, leaves the team seats, counts, and rolls back as one [line 163] (killed 1)
+    ✓ ownedRecordsService > describeMoved words each count: singular, plural, tasks for activities, nothing for none [line 187] (killed 5)
+    ~ removeMember: one transaction and exact words > writes the audit entry in the transaction and says who got the records [line 197] (covered 39)
+    ✘ removeMember: one transaction and exact words > refuses to remove yourself in words, and gives the not-found words for the org owner [line 215] (covered 0)
+    ~ removeMember: one transaction and exact words > a failure at the last write undoes the user, the names kept, the revocation and the moved records [line 225] (covered 38)
+    ✘ removeDependents > counts what it removed, sees notes written earlier in the same transaction, and keeps other orgs [line 258] (covered 0)
+  member-records.test.js
+    ✓ removing a member moves what they own > to the person removing them, by default: the lead converts, nothing is left owned by a removed user [line 56] (killed 8)
+    ✓ removing a member moves what they own > to the member the admin chooses, and only that org: another org is untouched [line 71] (killed 1)
+    ✓ removing a member moves what they own > leaves the teams, and keeps who wrote a note [line 81] (killed 3)
+    ✓ removing a member moves what they own > writes one audit entry that counts what moved [line 89] (killed 10)
+    ✓ removing a member moves what they own > refuses another org’s user as the new owner with 400 and changes nothing [line 102] (killed 5)
+    ~ removing a member moves what they own > refuses an unknown id as the new owner with 400 and changes nothing [line 102] (covered 15)
+    ~ removing a member moves what they own > refuses the removed member as the new owner with 400 and changes nothing [line 102] (covered 7)
+    ✓ removing a member moves what they own > a failure half way rolls everything back: the member stays and owns their records [line 111] (killed 1)
+    ✓ removing a member moves what they own > says how many records will move: GET /org/members/:id/records [line 122] (killed 1)
+    ~ assigning a record to a member while they are being removed (D11) > never ends with a record owned by someone who is gone [line 133] (covered 38)
+    ~ history keeps the names of people who left (D10) > the dashboard and a note still name the removed member, marked as removed [line 153] (covered 38)
+  member-removal-scale.test.js
+    ~ removes a member who owns 10,000 records in under 10 seconds, all moved [line 17] (covered 38)
+  member-removal.test.js
+    ✓ after DELETE /org/members/:id the old access token is refused at once > a write, an export, the chat and a plain read all get 401 [line 33] (killed 1)
+    ~ after DELETE /org/members/:id the old access token is refused at once > the rest of the org is not affected: the owner's own token still works [line 48] (covered 38)
+    ✘ after DELETE /org/members/:id the old access token is refused at once > a revocation expires with the access token, as the record says [line 53] (covered 0)
+    ~ the audit trail keeps naming a removed member > GET /notifications/activity-log still shows who did it, and that they were removed [line 64] (covered 38)
+    ~ the audit trail keeps naming a removed member > a removed member can be invited again, and the new account is not marked removed [line 78] (covered 38)
+
+[Survived] ObjectLiteral
+src/services/ownedRecordsService.js:30:46
+-     const counts = /** @type {OwnedCounts} */ ({ leads: 0, deals: 0, contacts: 0, companies: 0, activities: 0 })
++     const counts = /** @type {OwnedCounts} */ ({})
+Tests ran:
+    ownedRecordsService > countOwned counts each type for this org only
+    removing a member moves what they own > says how many records will move: GET /org/members/:id/records
+
+
+[Survived] ObjectLiteral
+src/services/ownedRecordsService.js:56:5
+-       { $set: { updatedAt: new Date() } },
++       {},
+Tests ran:
+    ownedRecordsService > lockNewOwner: not the removed member, not another org, not unknown; writes the row and gives the name
+    removeMember: one transaction and exact words > writes the audit entry in the transaction and says who got the records
+    removeMember: one transaction and exact words > a failure at the last write undoes the user, the names kept, the revocation and the moved records
+  and 14 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/ownedRecordsService.js:56:13
+-       { $set: { updatedAt: new Date() } },
++       { $set: {} },
+Tests ran:
+    ownedRecordsService > lockNewOwner: not the removed member, not another org, not unknown; writes the row and gives the name
+    removeMember: one transaction and exact words > writes the audit entry in the transaction and says who got the records
+    removeMember: one transaction and exact words > a failure at the last write undoes the user, the names kept, the revocation and the moved records
+  and 14 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/ownedRecordsService.js:57:28
+-       { session, projection: { name: 1 } },
++       { session, projection: {} },
+Tests ran:
+    ownedRecordsService > lockNewOwner: not the removed member, not another org, not unknown; writes the row and gives the name
+    removeMember: one transaction and exact words > writes the audit entry in the transaction and says who got the records
+    removeMember: one transaction and exact words > a failure at the last write undoes the user, the names kept, the revocation and the moved records
+  and 14 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/ownedRecordsService.js:73:65
+-     const moved = /** @type {OwnedCounts & { teams: number }} */ ({
+-       leads: 0,
+-       deals: 0,
+-       contacts: 0,
+-       companies: 0,
+-       activities: 0,
+-       teams: 0,
+-     })
++     const moved = /** @type {OwnedCounts & { teams: number }} */ ({})
+Tests ran:
+    ownedRecordsService > reassignOwned moves each type in this org only, leaves the team seats, counts, and rolls back as one
+    removeMember: one transaction and exact words > writes the audit entry in the transaction and says who got the records
+    removeMember: one transaction and exact words > a failure at the last write undoes the user, the names kept, the revocation and the moved records
+  and 12 more tests!
+
+
+Ran 2.81 tests per mutant on average.
+------------------------|------------------|----------|-----------|------------|----------|----------|
+                        | % Mutation score |          |           |            |          |          |
+File                    |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+------------------------|--------|---------|----------|-----------|------------|----------|----------|
+All files               |  88.64 |   88.64 |       39 |         0 |          5 |        0 |        0 |
+ ownedRecordsService.js |  88.64 |   88.64 |       39 |         0 |          5 |        0 |        0 |
+------------------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m20:49:39 (50956) INFO JsonReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/mutation.json
+[91m20:49:39 (50956) ERROR MutationTestReportHelper[39m Final mutation score 88.64 under breaking threshold 90, setting exit code to 1 (failure).
+[32m20:49:39 (50956) INFO MutationTestReportHelper[39m (improve mutation score or set `thresholds.break = null` to prevent this error in the future)
+[32m20:49:39 (50956) INFO HtmlReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/index.html
+[32m20:49:39 (50956) INFO MutationTestExecutor[39m Done in 1 minute and 42 seconds.

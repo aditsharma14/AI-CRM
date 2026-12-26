@@ -1,0 +1,11 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+(node:38968) Warning: The 'import-in-the-middle' hook has already been initialized
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ Test Files  39 passed (39)
+      Tests  638 passed | 1 skipped (639)
+   Start at  23:22:16
+   Duration  210.99s (tests 71%, setup 17%, import 12%, transform 1%)
+

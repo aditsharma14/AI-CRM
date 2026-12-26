@@ -1,0 +1,11 @@
+stageTotalsService exit 0
+dealsService exit 0
+dealBoardService exit 0
+revocationService exit 0
+loginThrottleService exit 0
+authService exit 0
+agentConfirmService exit 0
+crudService exit 1
+activitiesService exit 1
+notesService exit 1
+ALLDONE

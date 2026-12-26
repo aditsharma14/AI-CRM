@@ -1,0 +1,180 @@
+[32m21:21:24 (39092) INFO ProjectReader[39m Found 1 of 388 file(s) to be mutated using incremental report with 98 mutant(s), and 45 test(s).
+[32m21:21:24 (39092) INFO Instrumenter[39m Instrumented 1 source file(s) with 98 mutant(s)
+[32m21:21:25 (39092) INFO ConcurrencyTokenProvider[39m Creating 2 test runner process(es).
+[32m21:21:27 (39092) INFO DryRunExecutor[39m Starting initial test run (vitest test runner with "perTest" coverage analysis). This may take a while.
+[32m21:23:39 (39092) INFO DryRunExecutor[39m Initial test run succeeded. Ran 57 tests in 2 minutes and 12 seconds (net 120453.94029999996 ms, overhead 12076.059700000042 ms).
+[32m21:23:39 (39092) INFO IncrementalDiffer[39m Incremental report:
+	Mutants:	0 files changed (+0 -0)
+	Tests:		1 files changed (+12 -0)
+	Result:		63 of 98 mutant result(s) are reused.
+
+All tests
+  auth-email-unit.test.js
+    ✓ the mails > say what they are about, to the right address, with the link of this site [line 92] (killed 3)
+    ✓ the mails > a send that fails is logged by name and subject only, and answers false [line 119] (killed 4)
+    ✓ verifyEmail > the fifth wrong password spends only that account's link, not another pending account's [line 138] (killed 2)
+    ~ verifyEmail > four wrong passwords do not spend it; the right one then confirms and clears the link and the count [line 155] (covered 36)
+    ✓ verifyEmail > a link that is confirmed by a parallel request answers the refusal, not success [line 167] (killed 2)
+    ✓ verifyEmail > a new link starts the count again [line 180] (killed 1)
+    ✓ resendVerification > answers an unknown address in no less than the floor and logs no error [line 190] (killed 2)
+    ~ resendVerification > mails one new link to an unconfirmed address asked for more than a minute ago, and none inside the minute [line 198] (covered 30)
+    ✓ resendVerification > logs a failure by name only, and still answers [line 210] (killed 4)
+    ✘ pendingRegistration > a pending registration is found, and removed with its empty org, only for that address [line 223] (covered 0)
+    ✘ pendingRegistration > is not pending when confirmed, not the owner, signed in before, shared with others, or from before email existed [line 236] (covered 0)
+    ✘ pendingRegistration > a discard inside a transaction that fails removes nothing [line 257] (covered 0)
+  email-takeover.test.js
+    ✓ a stranger registers an address that is not theirs > the owner of the address cannot activate the stranger password; only the registrant can [line 80] (killed 11)
+    ✓ a stranger registers an address that is not theirs > five wrong passwords spend the link: asking for a new one is the way on [line 98] (killed 11)
+    ✓ a stranger registers an address that is not theirs > an expired link is refused even with the right password, and a resend gives a working one [line 110] (killed 1)
+    ✓ a stranger registers an address that is not theirs > a resent link needs the password too, and the old link stops working [line 122] (killed 1)
+    ~ the real owner registers later, and two registrations wait for one address > a new registration replaces the pending one: one account, the first link is dead, the first password does not work [line 137] (covered 50)
+    ~ the real owner registers later, and two registrations wait for one address > two registrations at once leave one pending account that one of the two passwords confirms [line 158] (covered 17)
+    ✓ the real owner registers later, and two registrations wait for one address > an address that is already confirmed is never replaced: the owner is mailed, nothing is created [line 165] (killed 2)
+    ~ signing in says the same for every refusal > unknown address, wrong password, and an unconfirmed address with the right password: one answer, one bcrypt compare, the same counters [line 191] (covered 14)
+    ~ signing in says the same for every refusal > a right password for an unconfirmed address does not clear the throttle, as a wrong one does not [line 213] (covered 14)
+    ~ the public routes that take an address answer alike: confirmed, unconfirmed, unknown > resend-verification and forgot-password: same status, body and time, whatever the address [line 224] (covered 33)
+    ~ the public routes that take an address answer alike: confirmed, unconfirmed, unknown > register-org answers a new, an unconfirmed and a confirmed address the same way [line 251] (covered 17)
+    ✓ invites and password resets settle an address nobody confirmed > an invite for an address with a pending registration is accepted, and the pending one goes [line 266] (killed 2)
+    ✘ invites and password resets settle an address nobody confirmed > an invite for an address that is confirmed in another organisation is still refused [line 286] (covered 0)
+    ✓ invites and password resets settle an address nobody confirmed > a reset by an unconfirmed account confirms the address: the mailbox is proven and the new password is theirs [line 299] (killed 2)
+    ✘ with email off nothing changes > registering signs in at once, a second registration says EMAIL_TAKEN, and an unconfirmed flag blocks nothing [line 316] (covered 0)
+  email-verification.test.js
+    ✓ registering with email on > answers 202 with no session, mails one link, and stores only the hash [line 75] (killed 2)
+    ✓ registering with email on > cannot sign in until the link is used; the link works once [line 91] (killed 15)
+    ~ registering with email on > an expired or invented token is refused [line 107] (covered 22)
+    ~ registering with email on > still registers when the mail cannot be sent (the owner asks for another link) [line 123] (covered 18)
+    ✘ registering with email on > an account that was verified before email was switched on keeps signing in [line 131] (covered 0)
+    ✓ EMAIL_REQUIRE_VERIFICATION=false (mail without gating sign-up) > registers and signs in at once, sends no verification mail, and still mails a reset [line 139] (killed 1)
+    ✘ EMAIL_REQUIRE_VERIFICATION=false (mail without gating sign-up) > refuses a value that is not true or false at boot [line 151] (covered 0)
+    ✓ registering with an address that already has an account > answers exactly as for a new address, creates nothing, and mails the owner of the address instead [line 159] (killed 2)
+    ~ registering with an address that already has an account > two registrations of a new address at once give the same answer and leave one account [line 178] (covered 17)
+    ✘ registering with an address that already has an account > without verification (email on but not gating) there is no way to answer alike, so it says EMAIL_TAKEN [line 185] (covered 0)
+    ✓ resending the link > sends a new link, once a minute, and the old one stops working [line 198] (killed 9)
+    ✓ resending the link > parallel requests send one mail [line 215] (killed 2)
+    ~ resending the link > says the same, and sends nothing, for an unknown address or a verified one [line 226] (covered 16)
+    ~ reset and invite mails > a password reset goes by mail and is never printed [line 239] (covered 6)
+    ~ reset and invite mails > a reset by an unconfirmed account confirms the address: the link proved the mailbox (ADR 0044, was audit R1-21) [line 249] (covered 17)
+    ~ reset and invite mails > a reset by a confirmed account says nothing about confirmation [line 262] (covered 6)
+    ✓ reset and invite mails > an invite goes by mail, the response carries no link, and accepting it signs the invitee in verified [line 273] (killed 1)
+    ✓ reset and invite mails > when the invite mail cannot be sent, the inviting admin gets the link instead [line 291] (killed 1)
+    ✘ the transports and their settings > the console transport prints the mail in development and never its body in production [line 305] (covered 0)
+    ✘ the transports and their settings > refuses {"EMAIL_TRANSPORT":"pigeon"} at boot [line 322] (covered 0)
+    ✘ the transports and their settings > refuses {"EMAIL_TRANSPORT":"smtp"} at boot [line 322] (covered 0)
+    ✘ the transports and their settings > refuses {"SMTP_PORT":"99999"} at boot [line 322] (covered 0)
+    ✘ the transports and their settings > refuses {"SMTP_PORT":"abc"} at boot [line 322] (covered 0)
+    ✘ the transports and their settings > refuses {"SMTP_SECURE":"yes"} at boot [line 322] (covered 0)
+    ✘ the transports and their settings > production with email on needs the smtp transport [line 326] (covered 0)
+    ✘ the transports and their settings > links point at APP_URL, else the client origin, without a trailing slash [line 334] (covered 0)
+    ~ limits beyond the cooldown (verify and resend) > a sixth resend for one address in the window is a 429 with Retry-After, whether or not the address exists [line 344] (covered 30)
+    ~ limits beyond the cooldown (verify and resend) > one IP asking for many addresses is stopped at 20 a window, and its limit does not depend on the address [line 360] (covered 16)
+    ~ limits beyond the cooldown (verify and resend) > guessing verification tokens from one IP is a 429 after 30 tries [line 365] (covered 8)
+  forgot-password-timing.test.js
+    ✘ forgot-password timing (D15) > a known and an unknown address take the same time, within 10% at the median [line 16] (covered 0)
+
+[Survived] OptionalChaining
+src/services/authEmailService.js:83:10
+-       if ((after?.emailVerificationAttempts ?? 0) >= MAX_VERIFY_ATTEMPTS) {
++       if ((after.emailVerificationAttempts ?? 0) >= MAX_VERIFY_ATTEMPTS) {
+Tests ran:
+    a stranger registers an address that is not theirs > the owner of the address cannot activate the stranger password; only the registrant can
+    a stranger registers an address that is not theirs > five wrong passwords spend the link: asking for a new one is the way on
+    a stranger registers an address that is not theirs > a resent link needs the password too, and the old link stops working
+  and 3 more tests!
+
+
+[Survived] StringLiteral
+src/services/authEmailService.js:86:49
+-           { $unset: { emailVerificationTokenHash: '', emailVerificationExpires: '' } },
++           { $unset: { emailVerificationTokenHash: "Stryker was here!", emailVerificationExpires: '' } },
+Tests ran:
+    a stranger registers an address that is not theirs > five wrong passwords spend the link: asking for a new one is the way on
+    verifyEmail > the fifth wrong password spends only that account's link, not another pending account's
+
+
+[Survived] StringLiteral
+src/services/authEmailService.js:86:79
+-           { $unset: { emailVerificationTokenHash: '', emailVerificationExpires: '' } },
++           { $unset: { emailVerificationTokenHash: '', emailVerificationExpires: "Stryker was here!" } },
+Tests ran:
+    a stranger registers an address that is not theirs > five wrong passwords spend the link: asking for a new one is the way on
+    verifyEmail > the fifth wrong password spends only that account's link, not another pending account's
+
+
+[Survived] StringLiteral
+src/services/authEmailService.js:47:44
+-         $unset: { emailVerificationAttempts: '' },
++         $unset: { emailVerificationAttempts: "Stryker was here!" },
+Tests ran:
+    a stranger registers an address that is not theirs > the owner of the address cannot activate the stranger password; only the registrant can
+    a stranger registers an address that is not theirs > five wrong passwords spend the link: asking for a new one is the way on
+    a stranger registers an address that is not theirs > an expired link is refused even with the right password, and a resend gives a working one
+  and 23 more tests!
+
+
+[Survived] StringLiteral
+src/services/authEmailService.js:95:45
+-         $unset: { emailVerificationTokenHash: '', emailVerificationExpires: '', emailVerificationAttempts: '' },
++         $unset: { emailVerificationTokenHash: "Stryker was here!", emailVerificationExpires: '', emailVerificationAttempts: '' },
+Tests ran:
+    a stranger registers an address that is not theirs > the owner of the address cannot activate the stranger password; only the registrant can
+    a stranger registers an address that is not theirs > five wrong passwords spend the link: asking for a new one is the way on
+    a stranger registers an address that is not theirs > an expired link is refused even with the right password, and a resend gives a working one
+  and 9 more tests!
+
+
+[Survived] StringLiteral
+src/services/authEmailService.js:95:75
+-         $unset: { emailVerificationTokenHash: '', emailVerificationExpires: '', emailVerificationAttempts: '' },
++         $unset: { emailVerificationTokenHash: '', emailVerificationExpires: "Stryker was here!", emailVerificationAttempts: '' },
+Tests ran:
+    a stranger registers an address that is not theirs > the owner of the address cannot activate the stranger password; only the registrant can
+    a stranger registers an address that is not theirs > five wrong passwords spend the link: asking for a new one is the way on
+    a stranger registers an address that is not theirs > an expired link is refused even with the right password, and a resend gives a working one
+  and 9 more tests!
+
+
+[Survived] StringLiteral
+src/services/authEmailService.js:95:106
+-         $unset: { emailVerificationTokenHash: '', emailVerificationExpires: '', emailVerificationAttempts: '' },
++         $unset: { emailVerificationTokenHash: '', emailVerificationExpires: '', emailVerificationAttempts: "Stryker was here!" },
+Tests ran:
+    a stranger registers an address that is not theirs > the owner of the address cannot activate the stranger password; only the registrant can
+    a stranger registers an address that is not theirs > five wrong passwords spend the link: asking for a new one is the way on
+    a stranger registers an address that is not theirs > an expired link is refused even with the right password, and a resend gives a working one
+  and 9 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/authEmailService.js:124:7
+-         { returnDocument: 'after' },
++         {},
+Tests ran:
+    a stranger registers an address that is not theirs > five wrong passwords spend the link: asking for a new one is the way on
+    a stranger registers an address that is not theirs > an expired link is refused even with the right password, and a resend gives a working one
+    a stranger registers an address that is not theirs > a resent link needs the password too, and the old link stops working
+  and 9 more tests!
+
+
+[Survived] StringLiteral
+src/services/authEmailService.js:124:25
+-         { returnDocument: 'after' },
++         { returnDocument: "" },
+Tests ran:
+    a stranger registers an address that is not theirs > five wrong passwords spend the link: asking for a new one is the way on
+    a stranger registers an address that is not theirs > an expired link is refused even with the right password, and a resend gives a working one
+    a stranger registers an address that is not theirs > a resent link needs the password too, and the old link stops working
+  and 9 more tests!
+
+
+Ran 2.44 tests per mutant on average.
+---------------------|------------------|----------|-----------|------------|----------|----------|
+                     | % Mutation score |          |           |            |          |          |
+File                 |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+---------------------|--------|---------|----------|-----------|------------|----------|----------|
+All files            |  90.00 |   90.00 |       81 |         0 |          9 |        0 |        0 |
+ authEmailService.js |  90.00 |   90.00 |       81 |         0 |          9 |        0 |        0 |
+---------------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m21:27:09 (39092) INFO JsonReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/mutation.json
+[32m21:27:09 (39092) INFO MutationTestReportHelper[39m Final mutation score of 90.00 is greater than or equal to break threshold 90
+[32m21:27:09 (39092) INFO HtmlReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/index.html
+[32m21:27:09 (39092) INFO MutationTestExecutor[39m Done in 5 minutes and 44 seconds.

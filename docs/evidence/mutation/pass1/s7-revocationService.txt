@@ -1,0 +1,266 @@
+[32m17:47:05 (42732) INFO ProjectReader[39m No incremental result file found at reports/inc-revocationService.json, a full mutation testing run will be performed.
+[32m17:47:05 (42732) INFO ProjectReader[39m Found 1 of 364 file(s) to be mutated.
+[32m17:47:05 (42732) INFO Instrumenter[39m Instrumented 1 source file(s) with 87 mutant(s)
+[32m17:47:06 (42732) INFO ConcurrencyTokenProvider[39m Creating 2 test runner process(es).
+[32m17:47:09 (42732) INFO DryRunExecutor[39m Starting initial test run (vitest test runner with "perTest" coverage analysis). This may take a while.
+[32m17:48:06 (42732) INFO DryRunExecutor[39m Initial test run succeeded. Ran 37 tests in 56 seconds (net 33041.13639999999 ms, overhead 23854.86360000001 ms).
+
+All tests
+  access-token-claims.test.js
+    ~ access token claims > accepts a token that has sub, orgId and role [line 14] (covered 25)
+    ✘ access token claims > refuses a signed token with no orgId: 401 UNAUTHORIZED [line 27] (covered 0)
+    ✘ access token claims > refuses a signed token with an empty orgId: 401 UNAUTHORIZED [line 27] (covered 0)
+    ✘ access token claims > refuses a signed token with a non-string orgId: 401 UNAUTHORIZED [line 27] (covered 0)
+    ✘ access token claims > refuses a signed token with no sub: 401 UNAUTHORIZED [line 27] (covered 0)
+    ✘ access token claims > refuses a signed token with no role: 401 UNAUTHORIZED [line 27] (covered 0)
+    ✘ access token claims > refuses a signed token with an unknown role: 401 UNAUTHORIZED [line 27] (covered 0)
+  credential-version.test.js
+    ✓ changing the password (D12, D13, D14) > refuses every older access token at once, and the old refresh token, but not a new sign-in in the same second [line 27] (killed 28)
+    ~ changing the password (D12, D13, D14) > kills a reset link asked for before the change [line 42] (covered 53)
+    ~ changing the password (D12, D13, D14) > with the wrong current password changes nothing [line 55] (covered 41)
+    ~ changing the password (D12, D13, D14) > two changes at once: one wins, the other is refused [line 67] (covered 53)
+    ~ changing the password (D12, D13, D14) > writes one audit entry that holds no password, hash or token [line 77] (covered 53)
+    ✓ resetting the password (D13) > refuses the old access token at once, and a new sign-in works in the same second [line 96] (killed 8)
+    ✓ beside role changes and removals > a demotion and then a password change: the old token is refused, a new sign-in carries the new role [line 110] (killed 6)
+    ~ beside role changes and removals > a password change and then a demotion: both are remembered, the newest token works [line 124] (covered 68)
+    ✓ beside role changes and removals > a removal after a password change still refuses every token [line 136] (killed 2)
+    ✓ a second process > refuses the old token within the cache time, by the same rule as a removal [line 147] (killed 7)
+  member-removal.test.js
+    ~ after DELETE /org/members/:id the old access token is refused at once > a write, an export, the chat and a plain read all get 401 [line 33] (covered 53)
+    ~ after DELETE /org/members/:id the old access token is refused at once > the rest of the org is not affected: the owner's own token still works [line 48] (covered 33)
+    ~ after DELETE /org/members/:id the old access token is refused at once > a revocation expires with the access token, as the record says [line 53] (covered 8)
+    ~ the audit trail keeps naming a removed member > GET /notifications/activity-log still shows who did it, and that they were removed [line 64] (covered 33)
+    ~ the audit trail keeps naming a removed member > a removed member can be invited again, and the new account is not marked removed [line 78] (covered 33)
+  revocation-reload.test.js
+    ✓ a revocation noted while a reload is reading > is still refused when the read lands without it [line 25] (killed 7)
+    ✓ a revocation noted while a reload is reading > keeps the role a demoted member was given, not just the fact [line 38] (killed 5)
+    ✓ a reload that hangs or fails > a hung read is given up after the timeout and the last set is kept [line 54] (killed 2)
+    ~ a reload that hangs or fails > a rejected read keeps the last set too [line 63] (covered 46)
+    ~ a reload that hangs or fails > a request is answered while the read hangs, instead of waiting for it [line 70] (covered 27)
+    ~ a reload that hangs or fails > a request is answered when the read fails (fail open) [line 80] (covered 26)
+    ~ a reload that hangs or fails > the read carries a server-side time limit [line 86] (covered 26)
+  session-race.test.js
+    ✓ a request that overlaps a password change > a sign-in with the old password ends in 401 and leaves no refresh token [line 70] (killed 1)
+    ~ a request that overlaps a password change > a refresh ends in 401 and leaves no refresh token [line 83] (covered 53)
+    ~ a request that overlaps a password change > a second tab refreshing inside the grace window (the sibling) ends in 401 and leaves no refresh token [line 95] (covered 53)
+    ~ a request that overlaps a password reset > a sign-in with the old password ends in 401 and leaves no refresh token [line 70] (covered 27)
+    ~ a request that overlaps a password reset > a refresh ends in 401 and leaves no refresh token [line 83] (covered 27)
+    ~ a request that overlaps a password reset > a second tab refreshing inside the grace window (the sibling) ends in 401 and leaves no refresh token [line 95] (covered 27)
+    ~ two tabs refreshing together > both get a session when nothing else happens [line 110] (covered 1)
+    ~ the same pairs with no hold > 40 rounds in a random order: nothing a sign-in or refresh made outlives the change [line 120] (covered 53)
+
+[Survived] ObjectLiteral
+src/services/revocationService.js:39:20
+-           ...(role ? { role } : {}),
++           ...(role ? {} : {}),
+Tests ran:
+    beside role changes and removals > a demotion and then a password change: the old token is refused, a new sign-in carries the new role
+    beside role changes and removals > a password change and then a demotion: both are remembered, the newest token works
+
+
+[Survived] ConditionalExpression
+src/services/revocationService.js:40:13
+-           ...(minVersion === undefined ? {} : { minVersion }),
++           ...(false ? {} : { minVersion }),
+Tests ran:
+    a request that overlaps a password change > a sign-in with the old password ends in 401 and leaves no refresh token
+    a request that overlaps a password change > a refresh ends in 401 and leaves no refresh token
+    a request that overlaps a password change > a second tab refreshing inside the grace window (the sibling) ends in 401 and leaves no refresh token
+  and 18 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/revocationService.js:44:5
+-       { session },
++       {},
+Tests ran:
+    a request that overlaps a password change > a sign-in with the old password ends in 401 and leaves no refresh token
+    a request that overlaps a password change > a refresh ends in 401 and leaves no refresh token
+    a request that overlaps a password change > a second tab refreshing inside the grace window (the sibling) ends in 401 and leaves no refresh token
+  and 18 more tests!
+
+
+[Survived] MethodExpression
+src/services/revocationService.js:75:22
+-     const rows = await RevokedUser.find({ expiresAt: { $gt: new Date() } }, { userId: 1, role: 1, minVersion: 1 })
+-       .sort({ createdAt: 1 })
++     const rows = await RevokedUser.find({
++     expiresAt: {
++       $gt: new Date()
++     }
++   }, {
++     userId: 1,
++     role: 1,
++     minVersion: 1
++   })
+Tests ran:
+    a request that overlaps a password change > a sign-in with the old password ends in 401 and leaves no refresh token
+    a request that overlaps a password change > a refresh ends in 401 and leaves no refresh token
+    a request that overlaps a password change > a second tab refreshing inside the grace window (the sibling) ends in 401 and leaves no refresh token
+  and 20 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/revocationService.js:75:39
+-     const rows = await RevokedUser.find({ expiresAt: { $gt: new Date() } }, { userId: 1, role: 1, minVersion: 1 })
++     const rows = await RevokedUser.find({}, { userId: 1, role: 1, minVersion: 1 })
+Tests ran:
+    a request that overlaps a password change > a sign-in with the old password ends in 401 and leaves no refresh token
+    a request that overlaps a password change > a refresh ends in 401 and leaves no refresh token
+    a request that overlaps a password change > a second tab refreshing inside the grace window (the sibling) ends in 401 and leaves no refresh token
+  and 20 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/revocationService.js:75:75
+-     const rows = await RevokedUser.find({ expiresAt: { $gt: new Date() } }, { userId: 1, role: 1, minVersion: 1 })
++     const rows = await RevokedUser.find({ expiresAt: { $gt: new Date() } }, {})
+Tests ran:
+    a request that overlaps a password change > a sign-in with the old password ends in 401 and leaves no refresh token
+    a request that overlaps a password change > a refresh ends in 401 and leaves no refresh token
+    a request that overlaps a password change > a second tab refreshing inside the grace window (the sibling) ends in 401 and leaves no refresh token
+  and 20 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/revocationService.js:76:11
+-       .sort({ createdAt: 1 })
++       .sort({})
+Tests ran:
+    a request that overlaps a password change > a sign-in with the old password ends in 401 and leaves no refresh token
+    a request that overlaps a password change > a refresh ends in 401 and leaves no refresh token
+    a request that overlaps a password change > a second tab refreshing inside the grace window (the sibling) ends in 401 and leaves no refresh token
+  and 20 more tests!
+
+
+[Survived] StringLiteral
+src/services/revocationService.js:95:51
+-           timer = setTimeout(() => reject(new Error('revocation reload timed out')), revocationTuning.reloadTimeoutMs)
++           timer = setTimeout(() => reject(new Error("")), revocationTuning.reloadTimeoutMs)
+Tests ran:
+    a reload that hangs or fails > a hung read is given up after the timeout and the last set is kept
+    a reload that hangs or fails > a request is answered while the read hangs, instead of waiting for it
+
+
+[Survived] LogicalOperator
+src/services/revocationService.js:103:39
+-           removed: standing.removed || (read?.removed ?? false),
++           removed: standing.removed || (read?.removed && false),
+Tests ran:
+    a revocation noted while a reload is reading > keeps the role a demoted member was given, not just the fact
+
+
+[Survived] OptionalChaining
+src/services/revocationService.js:103:39
+-           removed: standing.removed || (read?.removed ?? false),
++           removed: standing.removed || (read.removed ?? false),
+Tests ran:
+    a revocation noted while a reload is reading > keeps the role a demoted member was given, not just the fact
+
+
+[Survived] OptionalChaining
+src/services/revocationService.js:104:32
+-           role: standing.role ?? read?.role ?? null,
++           role: standing.role ?? read.role ?? null,
+Tests ran:
+    a revocation noted while a reload is reading > is still refused when the read lands without it
+
+
+[Survived] MethodExpression
+src/services/revocationService.js:105:21
+-           minVersion: Math.max(standing.minVersion, read?.minVersion ?? 0),
++           minVersion: Math.min(standing.minVersion, read?.minVersion ?? 0),
+Tests ran:
+    a revocation noted while a reload is reading > is still refused when the read lands without it
+    a revocation noted while a reload is reading > keeps the role a demoted member was given, not just the fact
+
+
+[Survived] LogicalOperator
+src/services/revocationService.js:105:51
+-           minVersion: Math.max(standing.minVersion, read?.minVersion ?? 0),
++           minVersion: Math.max(standing.minVersion, read?.minVersion && 0),
+Tests ran:
+    a revocation noted while a reload is reading > is still refused when the read lands without it
+    a revocation noted while a reload is reading > keeps the role a demoted member was given, not just the fact
+
+
+[Survived] OptionalChaining
+src/services/revocationService.js:105:51
+-           minVersion: Math.max(standing.minVersion, read?.minVersion ?? 0),
++           minVersion: Math.max(standing.minVersion, read.minVersion ?? 0),
+Tests ran:
+    a revocation noted while a reload is reading > is still refused when the read lands without it
+    a revocation noted while a reload is reading > keeps the role a demoted member was given, not just the fact
+
+
+[Survived] BlockStatement
+src/services/revocationService.js:111:13
+-     } finally {
+-       clearTimeout(timer)
+-       cache.noted = null
+-     }
++     } finally {}
+Tests ran:
+    a request that overlaps a password change > a sign-in with the old password ends in 401 and leaves no refresh token
+    a request that overlaps a password change > a refresh ends in 401 and leaves no refresh token
+    a request that overlaps a password change > a second tab refreshing inside the grace window (the sibling) ends in 401 and leaves no refresh token
+  and 20 more tests!
+
+
+[Survived] CallExpression
+src/services/revocationService.js:112:5
+-       clearTimeout(timer)
++       ;
+Tests ran:
+    a request that overlaps a password change > a sign-in with the old password ends in 401 and leaves no refresh token
+    a request that overlaps a password change > a refresh ends in 401 and leaves no refresh token
+    a request that overlaps a password change > a second tab refreshing inside the grace window (the sibling) ends in 401 and leaves no refresh token
+  and 20 more tests!
+
+
+[Survived] ConditionalExpression
+src/services/revocationService.js:126:7
+-     if (Date.now() - cache.loadedAt > REVOCATION_CACHE_MS) {
++     if (true) {
+Tests ran:
+    a request that overlaps a password change > a sign-in with the old password ends in 401 and leaves no refresh token
+    a request that overlaps a password change > a refresh ends in 401 and leaves no refresh token
+    a request that overlaps a password change > a second tab refreshing inside the grace window (the sibling) ends in 401 and leaves no refresh token
+  and 23 more tests!
+
+
+[Survived] EqualityOperator
+src/services/revocationService.js:126:7
+-     if (Date.now() - cache.loadedAt > REVOCATION_CACHE_MS) {
++     if (Date.now() - cache.loadedAt >= REVOCATION_CACHE_MS) {
+Tests ran:
+    a request that overlaps a password change > a sign-in with the old password ends in 401 and leaves no refresh token
+    a request that overlaps a password change > a refresh ends in 401 and leaves no refresh token
+    a request that overlaps a password change > a second tab refreshing inside the grace window (the sibling) ends in 401 and leaves no refresh token
+  and 23 more tests!
+
+
+[Survived] ArithmeticOperator
+src/services/revocationService.js:126:7
+-     if (Date.now() - cache.loadedAt > REVOCATION_CACHE_MS) {
++     if (Date.now() + cache.loadedAt > REVOCATION_CACHE_MS) {
+Tests ran:
+    a request that overlaps a password change > a sign-in with the old password ends in 401 and leaves no refresh token
+    a request that overlaps a password change > a refresh ends in 401 and leaves no refresh token
+    a request that overlaps a password change > a second tab refreshing inside the grace window (the sibling) ends in 401 and leaves no refresh token
+  and 23 more tests!
+
+
+Ran 6.75 tests per mutant on average.
+----------------------|------------------|----------|-----------|------------|----------|----------|
+                      | % Mutation score |          |           |            |          |          |
+File                  |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+----------------------|--------|---------|----------|-----------|------------|----------|----------|
+All files             |  77.65 |   77.65 |       66 |         0 |         19 |        0 |        0 |
+ revocationService.js |  77.65 |   77.65 |       66 |         0 |         19 |        0 |        0 |
+----------------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m18:01:49 (42732) INFO JsonReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/mutation.json
+[91m18:01:49 (42732) ERROR MutationTestReportHelper[39m Final mutation score 77.65 under breaking threshold 90, setting exit code to 1 (failure).
+[32m18:01:49 (42732) INFO MutationTestReportHelper[39m (improve mutation score or set `thresholds.break = null` to prevent this error in the future)
+[32m18:01:49 (42732) INFO HtmlReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/index.html
+[32m18:01:49 (42732) INFO MutationTestExecutor[39m Done in 14 minutes and 44 seconds.

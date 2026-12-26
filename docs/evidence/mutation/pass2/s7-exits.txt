@@ -1,0 +1,21 @@
+stageTotalsService exit 0
+dealsService exit 0
+dealBoardService exit 1
+memberRemovalService exit 0
+ownedRecordsService exit 1
+referenceCleanupService exit 0
+dependentsService exit 1
+revocationService exit 0
+loginThrottleService exit 0
+credentialService exit 0
+authSession exit 0
+authService exit 1
+authEmailService exit 0
+pendingRegistration exit 0
+authRecoveryService exit 0
+agentConfirmService exit 1
+orgAdminService exit 0
+crudService exit 1
+activitiesService exit 1
+notesService exit 1
+ALLDONE

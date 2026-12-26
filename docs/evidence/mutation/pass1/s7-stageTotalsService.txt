@@ -1,0 +1,383 @@
+[32m17:10:34 (31360) INFO ProjectReader[39m No incremental result file found at reports/inc-stageTotalsService.json, a full mutation testing run will be performed.
+[32m17:10:34 (31360) INFO ProjectReader[39m Found 1 of 356 file(s) to be mutated.
+[32m17:10:34 (31360) INFO Instrumenter[39m Instrumented 1 source file(s) with 89 mutant(s)
+[32m17:10:35 (31360) INFO ConcurrencyTokenProvider[39m Creating 2 test runner process(es).
+[32m17:10:37 (31360) INFO DryRunExecutor[39m Starting initial test run (vitest test runner with "perTest" coverage analysis). This may take a while.
+[32m17:11:13 (31360) INFO DryRunExecutor[39m Initial test run succeeded. Ran 46 tests in 35 seconds (net 10375.617999999995 ms, overhead 25608.382000000005 ms).
+
+All tests
+  deal-money-minor.test.js
+    ✘ toMinor and fromMinor > are exact for every 2-decimal amount that is awkward in binary [line 15] (covered 0)
+    ~ a deal stores whole minor units > create, update and convert write an integer valueMinor next to the decimal value [line 25] (covered 38)
+    ~ a deal stores whole minor units > 0.1 and 0.2 in one stage total 0.3 on the board and in the counter, as an integer [line 40] (covered 57)
+  deal-move-race.test.js
+    ~ two moves at once > leave one audit entry and one won notification (round 1) [line 48] (covered 32)
+    ~ two moves at once > leave one audit entry and one won notification (round 2) [line 48] (covered 32)
+    ~ two moves at once > leave one audit entry and one won notification (round 3) [line 48] (covered 32)
+    ~ two moves at once > leave one audit entry and one won notification (round 4) [line 48] (covered 32)
+    ~ two moves at once > leave one audit entry and one won notification (round 5) [line 48] (covered 32)
+    ✘ a move of a stage that is stale > is 409 CONFLICT in the envelope, and logs and notifies nothing [line 62] (covered 0)
+    ✘ a move of a stage that is stale > is still 403 for a member's move of someone else's deal, and 404 across orgs [line 76] (covered 0)
+    ~ Idempotency-Key and a lost race > a 409 is final, so its key replays the same 409; a new key after a refetch can succeed [line 88] (covered 32)
+    ~ a move to the stage the deal is already in > is a 200 no-op: no audit entry, no notification [line 109] (covered 32)
+    ~ a move to the stage the deal is already in > does not close a closed deal again: one notification, closedAt kept [line 121] (covered 32)
+    ~ reopening > open -> won -> open clears closedAt and wonLostReason and sets status open [line 135] (covered 32)
+    ~ reopening > won -> lost without a reason does not keep the won reason [line 151] (covered 32)
+  deals-board.test.js
+    ~ GET /deals/board > lists the stages in pipeline order (not array order), closing stages included, each with its flag [line 68] (covered 21)
+    ✓ GET /deals/board > counts and totals cover every deal in the stage, per currency, while only the 20 newest are sent [line 80] (killed 1)
+    ~ GET /deals/board > an empty stage has a zero count, no totals and no cards [line 91] (covered 21)
+    ~ GET /deals/board > cards carry the company name, as the list does [line 95] (covered 21)
+    ~ GET /deals/board > never includes another org's deals, in the counts, the totals or the cards [line 100] (covered 21)
+    ~ GET /deals/board > ?ownerId= narrows counts, totals and cards to that owner [line 108] (covered 3)
+    ~ GET /deals/board > a deal in a stage the pipeline no longer has is reported under orphans, with its own totals [line 115] (covered 21)
+    ~ GET /deals/board > is read-only access for any role, and 401 without a token [line 121] (covered 21)
+    ~ GET /deals/board > is strict: an unknown parameter or a malformed ownerId is 400, an empty ownerId is ignored [line 126] (covered 21)
+    ✘ GET /deals/board > is not shadowed by /deals/:id [line 132] (covered 0)
+  reconcile-stage-totals.test.js
+    ~ reconcile-stage-totals > a dry run reports a drifted org and writes nothing [line 33] (covered 14)
+    ~ reconcile-stage-totals > --apply builds missing rows, fixes wrong ones and deletes rows no deal backs; a second run changes nothing [line 41] (covered 14)
+    ~ reconcile-stage-totals > an org with no deals and no rows is not counted as drifted [line 53] (covered 14)
+    ~ the backfills keep the counters in step > backfill-deal-currency moves the counted deals from the null currency to the org currency [line 61] (covered 39)
+    ~ the backfills keep the counters in step > backfill-orphan-deals moves the counted deals from the missing stage to the first open one [line 73] (covered 39)
+  stage-removal.test.js
+    ✘ removing a stage that holds deals > is refused with 409 STAGE_IN_USE naming the stage and the count; the pipeline is unchanged [line 62] (covered 0)
+    ~ removing a stage that holds deals > is allowed once the stage is empty, and relabelling or reordering a stage with deals is always allowed [line 72] (covered 32)
+    ✘ removing a stage that holds deals > only this org's deals count: another org's deal in a stage with the same key does not block [line 81] (covered 0)
+    ✘ removing a stage that holds deals > two stages with deals are both listed in the message [line 89] (covered 0)
+    ~ the race between removing a stage and a deal entering it > a move that commits while the removal is between its check and its write: the removal loses (409), nothing is orphaned [line 101] (covered 32)
+    ~ the race between removing a stage and a deal entering it > a deal created into the stage in that window loses or wins the same way: never in a stage that is gone [line 116] (covered 33)
+    ✘ the race between removing a stage and a deal entering it > the other order: a move still in flight when the removal commits gets 409, and the deal stays where it was [line 132] (covered 0)
+  stage-totals.test.js
+    ✓ stage counters > equal the grouped deals after a random run of writes (seed 1) [line 64] (killed 34)
+    ~ stage counters > equal the grouped deals after a random run of writes (seed 2) [line 64] (covered 38)
+    ~ stage counters > equal the grouped deals after a random run of writes (seed 3) [line 64] (covered 38)
+    ~ stage counters > stay put when a write is refused (a move to an unknown stage, an update that fails validation) [line 103] (covered 33)
+    ~ stage counters > are per org: another org's deals never touch them [line 120] (covered 33)
+    ✓ an existing database after deploy, before reconcile > a write before reconcile does not make the board show the few rows it made [line 169] (killed 14)
+    ✓ an existing database after deploy, before reconcile > after reconcile the counters are what is read, not the deals [line 180] (killed 4)
+    ✓ an existing database after deploy, before reconcile > a negative counter is drift: it is logged with its org, stage and currency [line 198] (killed 4)
+    ✘ an existing database after deploy, before reconcile > a new org (register) starts ready [line 215] (covered 0)
+
+[Survived] MethodExpression
+src/services/stageTotalsService.js:56:15
+-     const ops = [...merged.values()]
+-       .filter((d) => d.count !== 0 || d.valueMinor !== 0)
++     const ops = [...merged.values()]
+Tests ran:
+    removing a stage that holds deals > is allowed once the stage is empty, and relabelling or reordering a stage with deals is always allowed
+    the race between removing a stage and a deal entering it > a move that commits while the removal is between its check and its write: the removal loses (409), nothing is orphaned
+    the race between removing a stage and a deal entering it > a deal created into the stage in that window loses or wins the same way: never in a stage that is gone
+  and 20 more tests!
+
+
+[Survived] ConditionalExpression
+src/services/stageTotalsService.js:57:20
+-       .filter((d) => d.count !== 0 || d.valueMinor !== 0)
++       .filter((d) => true)
+Tests ran:
+    removing a stage that holds deals > is allowed once the stage is empty, and relabelling or reordering a stage with deals is always allowed
+    the race between removing a stage and a deal entering it > a move that commits while the removal is between its check and its write: the removal loses (409), nothing is orphaned
+    the race between removing a stage and a deal entering it > a deal created into the stage in that window loses or wins the same way: never in a stage that is gone
+  and 20 more tests!
+
+
+[Survived] ConditionalExpression
+src/services/stageTotalsService.js:65:7
+-     if (ops.length) await DealStageTotal.bulkWrite(ops, { session, ordered: true })
++     if (true) await DealStageTotal.bulkWrite(ops, { session, ordered: true })
+Tests ran:
+    removing a stage that holds deals > is allowed once the stage is empty, and relabelling or reordering a stage with deals is always allowed
+    the race between removing a stage and a deal entering it > a move that commits while the removal is between its check and its write: the removal loses (409), nothing is orphaned
+    the race between removing a stage and a deal entering it > a deal created into the stage in that window loses or wins the same way: never in a stage that is gone
+  and 20 more tests!
+
+
+[Survived] BooleanLiteral
+src/services/stageTotalsService.js:65:75
+-     if (ops.length) await DealStageTotal.bulkWrite(ops, { session, ordered: true })
++     if (ops.length) await DealStageTotal.bulkWrite(ops, { session, ordered: false })
+Tests ran:
+    removing a stage that holds deals > is allowed once the stage is empty, and relabelling or reordering a stage with deals is always allowed
+    the race between removing a stage and a deal entering it > a move that commits while the removal is between its check and its write: the removal loses (409), nothing is orphaned
+    the race between removing a stage and a deal entering it > a deal created into the stage in that window loses or wins the same way: never in a stage that is gone
+  and 20 more tests!
+
+
+[Survived] LogicalOperator
+src/services/stageTotalsService.js:99:14
+-     ]).session(session ?? null)
++     ]).session(session && null)
+Tests ran:
+    an existing database after deploy, before reconcile > a write before reconcile does not make the board show the few rows it made
+    an existing database after deploy, before reconcile > after reconcile the counters are what is read, not the deals
+    an existing database after deploy, before reconcile > a negative counter is drift: it is logged with its org, stage and currency
+  and 14 more tests!
+
+
+[Survived] BlockStatement
+src/services/stageTotalsService.js:109:45
+-   export async function dealMoneyReady(orgId) {
+-     const org = await Organization.findById(String(orgId)).select('+dealMoneyReady').lean()
+-     return Boolean(org?.dealMoneyReady)
+-   }
++   export async function dealMoneyReady(orgId) {}
+Tests ran:
+    an existing database after deploy, before reconcile > a write before reconcile does not make the board show the few rows it made
+    a deal stores whole minor units > 0.1 and 0.2 in one stage total 0.3 on the board and in the counter, as an integer
+    GET /deals/board > ?ownerId= narrows counts, totals and cards to that owner
+
+
+[Survived] StringLiteral
+src/services/stageTotalsService.js:110:65
+-     const org = await Organization.findById(String(orgId)).select('+dealMoneyReady').lean()
++     const org = await Organization.findById(String(orgId)).select("").lean()
+Tests ran:
+    an existing database after deploy, before reconcile > a write before reconcile does not make the board show the few rows it made
+    a deal stores whole minor units > 0.1 and 0.2 in one stage total 0.3 on the board and in the counter, as an integer
+    GET /deals/board > ?ownerId= narrows counts, totals and cards to that owner
+
+
+[Survived] OptionalChaining
+src/services/stageTotalsService.js:111:18
+-     return Boolean(org?.dealMoneyReady)
++     return Boolean(org.dealMoneyReady)
+Tests ran:
+    an existing database after deploy, before reconcile > a write before reconcile does not make the board show the few rows it made
+    a deal stores whole minor units > 0.1 and 0.2 in one stage total 0.3 on the board and in the counter, as an integer
+    GET /deals/board > ?ownerId= narrows counts, totals and cards to that owner
+
+
+[Survived] LogicalOperator
+src/services/stageTotalsService.js:126:7
+-     if (!org?.stageTotalsReady || !org.dealMoneyReady) return groupDeals(orgId)
++     if (!org?.stageTotalsReady && !org.dealMoneyReady) return groupDeals(orgId)
+Tests ran:
+    an existing database after deploy, before reconcile > a write before reconcile does not make the board show the few rows it made
+    an existing database after deploy, before reconcile > after reconcile the counters are what is read, not the deals
+    an existing database after deploy, before reconcile > a negative counter is drift: it is logged with its org, stage and currency
+  and 9 more tests!
+
+
+[Survived] OptionalChaining
+src/services/stageTotalsService.js:126:8
+-     if (!org?.stageTotalsReady || !org.dealMoneyReady) return groupDeals(orgId)
++     if (!org.stageTotalsReady || !org.dealMoneyReady) return groupDeals(orgId)
+Tests ran:
+    an existing database after deploy, before reconcile > a write before reconcile does not make the board show the few rows it made
+    an existing database after deploy, before reconcile > after reconcile the counters are what is read, not the deals
+    an existing database after deploy, before reconcile > a negative counter is drift: it is logged with its org, stage and currency
+  and 9 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/stageTotalsService.js:127:42
+-     const rows = await DealStageTotal.find({ orgId: oid }).select('stageKey currency count valueMinor').lean()
++     const rows = await DealStageTotal.find({}).select('stageKey currency count valueMinor').lean()
+Tests ran:
+    an existing database after deploy, before reconcile > after reconcile the counters are what is read, not the deals
+    an existing database after deploy, before reconcile > a negative counter is drift: it is logged with its org, stage and currency
+
+
+[Survived] StringLiteral
+src/services/stageTotalsService.js:127:65
+-     const rows = await DealStageTotal.find({ orgId: oid }).select('stageKey currency count valueMinor').lean()
++     const rows = await DealStageTotal.find({ orgId: oid }).select("").lean()
+Tests ran:
+    an existing database after deploy, before reconcile > after reconcile the counters are what is read, not the deals
+    an existing database after deploy, before reconcile > a negative counter is drift: it is logged with its org, stage and currency
+
+
+[Survived] ConditionalExpression
+src/services/stageTotalsService.js:129:9
+-       if (r.count < 0 || r.valueMinor < 0) {
++       if (true) {
+Tests ran:
+    an existing database after deploy, before reconcile > after reconcile the counters are what is read, not the deals
+    an existing database after deploy, before reconcile > a negative counter is drift: it is logged with its org, stage and currency
+
+
+[Survived] LogicalOperator
+src/services/stageTotalsService.js:129:9
+-       if (r.count < 0 || r.valueMinor < 0) {
++       if (r.count < 0 && r.valueMinor < 0) {
+Tests ran:
+    an existing database after deploy, before reconcile > after reconcile the counters are what is read, not the deals
+    an existing database after deploy, before reconcile > a negative counter is drift: it is logged with its org, stage and currency
+
+
+[Survived] ConditionalExpression
+src/services/stageTotalsService.js:129:9
+-       if (r.count < 0 || r.valueMinor < 0) {
++       if (false || r.valueMinor < 0) {
+Tests ran:
+    an existing database after deploy, before reconcile > after reconcile the counters are what is read, not the deals
+    an existing database after deploy, before reconcile > a negative counter is drift: it is logged with its org, stage and currency
+
+
+[Survived] EqualityOperator
+src/services/stageTotalsService.js:129:9
+-       if (r.count < 0 || r.valueMinor < 0) {
++       if (r.count <= 0 || r.valueMinor < 0) {
+Tests ran:
+    an existing database after deploy, before reconcile > after reconcile the counters are what is read, not the deals
+    an existing database after deploy, before reconcile > a negative counter is drift: it is logged with its org, stage and currency
+
+
+[Survived] EqualityOperator
+src/services/stageTotalsService.js:129:9
+-       if (r.count < 0 || r.valueMinor < 0) {
++       if (r.count >= 0 || r.valueMinor < 0) {
+Tests ran:
+    an existing database after deploy, before reconcile > after reconcile the counters are what is read, not the deals
+    an existing database after deploy, before reconcile > a negative counter is drift: it is logged with its org, stage and currency
+
+
+[Survived] ConditionalExpression
+src/services/stageTotalsService.js:129:24
+-       if (r.count < 0 || r.valueMinor < 0) {
++       if (r.count < 0 || false) {
+Tests ran:
+    an existing database after deploy, before reconcile > after reconcile the counters are what is read, not the deals
+    an existing database after deploy, before reconcile > a negative counter is drift: it is logged with its org, stage and currency
+
+
+[Survived] EqualityOperator
+src/services/stageTotalsService.js:129:24
+-       if (r.count < 0 || r.valueMinor < 0) {
++       if (r.count < 0 || r.valueMinor <= 0) {
+Tests ran:
+    an existing database after deploy, before reconcile > after reconcile the counters are what is read, not the deals
+    an existing database after deploy, before reconcile > a negative counter is drift: it is logged with its org, stage and currency
+
+
+[Survived] EqualityOperator
+src/services/stageTotalsService.js:129:24
+-       if (r.count < 0 || r.valueMinor < 0) {
++       if (r.count < 0 || r.valueMinor >= 0) {
+Tests ran:
+    an existing database after deploy, before reconcile > after reconcile the counters are what is read, not the deals
+    an existing database after deploy, before reconcile > a negative counter is drift: it is logged with its org, stage and currency
+
+
+[Survived] CallExpression
+src/services/stageTotalsService.js:130:7
+-         stageDrift.inc()
++         ;
+Tests ran:
+    an existing database after deploy, before reconcile > a negative counter is drift: it is logged with its org, stage and currency
+
+
+[Survived] StringLiteral
+src/services/stageTotalsService.js:133:9
+-           'negative deal stage counter: drift, run scripts/reconcile-stage-totals.js --apply',
++           "",
+Tests ran:
+    an existing database after deploy, before reconcile > a negative counter is drift: it is logged with its org, stage and currency
+
+
+[Survived] MethodExpression
+src/services/stageTotalsService.js:137:10
+-     return rows
+-       .filter((r) => r.count > 0)
++     return rows
+Tests ran:
+    an existing database after deploy, before reconcile > after reconcile the counters are what is read, not the deals
+    an existing database after deploy, before reconcile > a negative counter is drift: it is logged with its org, stage and currency
+
+
+[Survived] ArrowFunction
+src/services/stageTotalsService.js:138:13
+-       .filter((r) => r.count > 0)
++       .filter(() => undefined)
+Tests ran:
+    an existing database after deploy, before reconcile > after reconcile the counters are what is read, not the deals
+    an existing database after deploy, before reconcile > a negative counter is drift: it is logged with its org, stage and currency
+
+
+[Survived] ConditionalExpression
+src/services/stageTotalsService.js:138:20
+-       .filter((r) => r.count > 0)
++       .filter((r) => true)
+Tests ran:
+    an existing database after deploy, before reconcile > after reconcile the counters are what is read, not the deals
+    an existing database after deploy, before reconcile > a negative counter is drift: it is logged with its org, stage and currency
+
+
+[Survived] ConditionalExpression
+src/services/stageTotalsService.js:138:20
+-       .filter((r) => r.count > 0)
++       .filter((r) => false)
+Tests ran:
+    an existing database after deploy, before reconcile > after reconcile the counters are what is read, not the deals
+    an existing database after deploy, before reconcile > a negative counter is drift: it is logged with its org, stage and currency
+
+
+[Survived] EqualityOperator
+src/services/stageTotalsService.js:138:20
+-       .filter((r) => r.count > 0)
++       .filter((r) => r.count >= 0)
+Tests ran:
+    an existing database after deploy, before reconcile > after reconcile the counters are what is read, not the deals
+    an existing database after deploy, before reconcile > a negative counter is drift: it is logged with its org, stage and currency
+
+
+[Survived] ArrowFunction
+src/services/stageTotalsService.js:139:10
+-       .map((r) => ({
+-         _id: { stageKey: r.stageKey, currency: /** @type {string} */ (r.currency) },
+-         count: r.count,
+-         valueMinor: r.valueMinor,
+-         value: fromMinor(r.valueMinor),
+-       }))
++       .map(() => undefined)
+Tests ran:
+    an existing database after deploy, before reconcile > after reconcile the counters are what is read, not the deals
+    an existing database after deploy, before reconcile > a negative counter is drift: it is logged with its org, stage and currency
+
+
+[Survived] EqualityOperator
+src/services/stageTotalsService.js:138:20
+-       .filter((r) => r.count > 0)
++       .filter((r) => r.count <= 0)
+Tests ran:
+    an existing database after deploy, before reconcile > after reconcile the counters are what is read, not the deals
+    an existing database after deploy, before reconcile > a negative counter is drift: it is logged with its org, stage and currency
+
+
+[Survived] ObjectLiteral
+src/services/stageTotalsService.js:139:18
+-       .map((r) => ({
+-         _id: { stageKey: r.stageKey, currency: /** @type {string} */ (r.currency) },
+-         count: r.count,
+-         valueMinor: r.valueMinor,
+-         value: fromMinor(r.valueMinor),
+-       }))
++       .map((r) => ({}))
+Tests ran:
+    an existing database after deploy, before reconcile > after reconcile the counters are what is read, not the deals
+    an existing database after deploy, before reconcile > a negative counter is drift: it is logged with its org, stage and currency
+
+
+[Survived] ObjectLiteral
+src/services/stageTotalsService.js:140:12
+-         _id: { stageKey: r.stageKey, currency: /** @type {string} */ (r.currency) },
++         _id: {},
+Tests ran:
+    an existing database after deploy, before reconcile > after reconcile the counters are what is read, not the deals
+    an existing database after deploy, before reconcile > a negative counter is drift: it is logged with its org, stage and currency
+
+
+Ran 2.83 tests per mutant on average.
+-----------------------|------------------|----------|-----------|------------|----------|----------|
+                       | % Mutation score |          |           |            |          |          |
+File                   |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+-----------------------|--------|---------|----------|-----------|------------|----------|----------|
+All files              |  64.77 |   64.77 |       57 |         0 |         31 |        0 |        0 |
+ stageTotalsService.js |  64.77 |   64.77 |       57 |         0 |         31 |        0 |        0 |
+-----------------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m17:17:25 (31360) INFO JsonReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/mutation.json
+[91m17:17:25 (31360) ERROR MutationTestReportHelper[39m Final mutation score 64.77 under breaking threshold 90, setting exit code to 1 (failure).
+[32m17:17:25 (31360) INFO MutationTestReportHelper[39m (improve mutation score or set `thresholds.break = null` to prevent this error in the future)
+[32m17:17:25 (31360) INFO HtmlReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/index.html
+[32m17:17:25 (31360) INFO MutationTestExecutor[39m Done in 6 minutes and 52 seconds.

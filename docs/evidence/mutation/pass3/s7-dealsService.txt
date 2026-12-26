@@ -1,0 +1,376 @@
+[32m22:04:39 (36692) INFO ProjectReader[39m Found 1 of 388 file(s) to be mutated using incremental report with 174 mutant(s), and 255 test(s).
+[32m22:04:39 (36692) INFO Instrumenter[39m Instrumented 1 source file(s) with 174 mutant(s)
+[32m22:04:40 (36692) INFO ConcurrencyTokenProvider[39m Creating 2 test runner process(es).
+[32m22:04:42 (36692) INFO DryRunExecutor[39m Starting initial test run (vitest test runner with "perTest" coverage analysis). This may take a while.
+[32m22:05:56 (36692) INFO DryRunExecutor[39m Initial test run succeeded. Ran 258 tests in 1 minute and 13 seconds (net 23898.10079999997 ms, overhead 49584.89920000003 ms).
+[32m22:05:56 (36692) INFO IncrementalDiffer[39m Incremental report:
+	Mutants:	0 files changed (+0 -0)
+	Tests:		1 files changed (+4 -1)
+	Result:		146 of 174 mutant result(s) are reused.
+
+All tests
+  closing-stages.test.js
+    ✓ closing stages come from the pipeline config > moving to a custom closing stage closes the deal as won or lost, logs once and notifies the owner [line 40] (killed 4)
+    ~ closing stages come from the pipeline config > creating a deal in a custom closing stage closes it, with a close entry and a notification [line 55] (covered 81)
+    ~ closing stages come from the pipeline config > a stage keyed "won" that is flagged closes: null does not close the deal [line 64] (covered 79)
+    ✓ closing stages come from the pipeline config > an org from before the flag still closes on won/lost, and the warning is logged once per org [line 77] (killed 7)
+    ✘ the pipeline update keeps the closing config valid > accepts one won and several lost, returns and stores `closes`, and a GET round trip keeps it [line 95] (covered 0)
+    ✘ the pipeline update keeps the closing config valid > flags the won and lost keys of a client that sends no `closes` [line 106] (covered 0)
+    ✘ the pipeline update keeps the closing config valid > keeps an explicit null on a stage keyed won, next to the stage that really closes as won [line 118] (covered 0)
+    ✘ the pipeline update keeps the closing config valid > refuses two won stages with 400 VALIDATION_ERROR and keeps the stages [line 138] (covered 0)
+    ✘ the pipeline update keeps the closing config valid > refuses no won stage with 400 VALIDATION_ERROR and keeps the stages [line 138] (covered 0)
+    ✘ the pipeline update keeps the closing config valid > refuses no lost stage with 400 VALIDATION_ERROR and keeps the stages [line 138] (covered 0)
+    ✘ the pipeline update keeps the closing config valid > refuses an empty pipeline with 400 VALIDATION_ERROR and keeps the stages [line 138] (covered 0)
+    ✘ the pipeline update keeps the closing config valid > refuses an unknown closes value with 400 VALIDATION_ERROR and keeps the stages [line 138] (covered 0)
+    ✘ the pipeline update keeps the closing config valid > un-flagging the only won stage is refused, even with no deal in it [line 147] (covered 0)
+    ✘ the pipeline update keeps the closing config valid > removing a stage that holds deals is refused (STAGE_IN_USE) and leaves the deals as they are [line 159] (covered 0)
+    ~ the pipeline update keeps the closing config valid > removing one of two lost stages that still holds closed deals is refused; those deals stay lost [line 174] (covered 81)
+    ~ the pipeline update keeps the closing config valid > removing the only lost stage is refused even though deals hold it [line 185] (covered 81)
+    ✘ backfill-closing-stages > is a dry run by default: reports the orgs it would change and writes nothing [line 203] (covered 0)
+    ✘ backfill-closing-stages > --apply flags won and lost, leaves other stages alone, and a second run changes nothing [line 211] (covered 0)
+    ✘ backfill-closing-stages > never overrides a stage that already says what it does, including an explicit null [line 220] (covered 0)
+  custom-actions.test.js
+    ~ custom write actions > convert: owner on own record -> 201 [line 50] (covered 64)
+    ~ custom write actions > convert: owner on others record -> 201 [line 50] (covered 64)
+    ~ custom write actions > convert: admin on own record -> 201 [line 50] (covered 64)
+    ~ custom write actions > convert: admin on others record -> 201 [line 50] (covered 64)
+    ~ custom write actions > convert: manager on own record -> 201 [line 50] (covered 64)
+    ~ custom write actions > convert: manager on others record -> 201 [line 50] (covered 64)
+    ~ custom write actions > convert: member on own record -> 201 [line 50] (covered 64)
+    ✘ custom write actions > convert: member on others record -> 403 [line 50] (covered 0)
+    ~ custom write actions > move-stage: owner on own record -> 200 [line 50] (covered 79)
+    ~ custom write actions > move-stage: owner on others record -> 200 [line 50] (covered 79)
+    ~ custom write actions > move-stage: admin on own record -> 200 [line 50] (covered 79)
+    ~ custom write actions > move-stage: admin on others record -> 200 [line 50] (covered 79)
+    ~ custom write actions > move-stage: manager on own record -> 200 [line 50] (covered 79)
+    ~ custom write actions > move-stage: manager on others record -> 200 [line 50] (covered 79)
+    ~ custom write actions > move-stage: member on own record -> 200 [line 50] (covered 79)
+    ~ custom write actions > move-stage: member on others record -> 403 [line 50] (covered 8)
+    ✘ custom write actions > toggle: owner on own record -> 200 [line 50] (covered 0)
+    ✘ custom write actions > toggle: owner on others record -> 200 [line 50] (covered 0)
+    ✘ custom write actions > toggle: admin on own record -> 200 [line 50] (covered 0)
+    ✘ custom write actions > toggle: admin on others record -> 200 [line 50] (covered 0)
+    ✘ custom write actions > toggle: manager on own record -> 200 [line 50] (covered 0)
+    ✘ custom write actions > toggle: manager on others record -> 200 [line 50] (covered 0)
+    ✘ custom write actions > toggle: member on own record -> 200 [line 50] (covered 0)
+    ✘ custom write actions > toggle: member on others record -> 403 [line 50] (covered 0)
+  deal-money-legacy.test.js
+    ✓ a deal that cannot be stored counts as 0 in the counters > an edit to 500 adds 50000 and takes back nothing [line 87] (killed 8)
+    ✓ a deal that cannot be stored counts as 0 in the counters > a move keeps the count and adds nothing [line 93] (killed 6)
+    ✘ a deal that cannot be stored counts as 0 in the counters > a delete takes back the count and nothing else [line 99] (covered 0)
+    ~ a deal that cannot be stored counts as 0 in the counters > a currency change moves the count and adds nothing [line 104] (covered 11)
+    ✓ new code on a database that is not migrated yet > the board and the dashboard read 350.50, then still do after the migration [line 112] (killed 1)
+    ✘ new code on a database that is not migrated yet > the won and lost report reads the decimals too [line 131] (covered 0)
+    ✘ --rollback > on a database never migrated changes nothing, however often it runs [line 140] (covered 0)
+    ✘ --rollback > run twice does not overwrite what the previous code wrote after the first [line 149] (covered 0)
+    ✘ --rollback > a counter that went wrong while migrated is rebuilt from the deals, not from its integer [line 164] (covered 0)
+    ✘ a deal the previous code edited after the migration > is listed by the dry run, repaired by apply, and then --check passes [line 176] (covered 0)
+    ~ apply, rollback, apply with edits by old and new code in between > seed 11 [line 246] (covered 113)
+    ~ apply, rollback, apply with edits by old and new code in between > seed 22 [line 246] (covered 90)
+    ~ apply, rollback, apply with edits by old and new code in between > seed 33 [line 246] (covered 69)
+    ~ apply, rollback, apply with edits by old and new code in between > seed 44 [line 246] (covered 69)
+    ~ apply, rollback, apply with edits by old and new code in between > seed 55 [line 246] (covered 113)
+  deal-money-minor.test.js
+    ✘ toMinor and fromMinor > are exact for every 2-decimal amount that is awkward in binary [line 15] (covered 0)
+    ~ a deal stores whole minor units > create, update and convert write an integer valueMinor next to the decimal value [line 25] (covered 115)
+    ~ a deal stores whole minor units > 0.1 and 0.2 in one stage total 0.3 on the board and in the counter, as an integer [line 40] (covered 66)
+  deal-move-race.test.js
+    ~ two moves at once > leave one audit entry and one won notification (round 1) [line 48] (covered 90)
+    ~ two moves at once > leave one audit entry and one won notification (round 2) [line 48] (covered 90)
+    ~ two moves at once > leave one audit entry and one won notification (round 3) [line 48] (covered 90)
+    ~ two moves at once > leave one audit entry and one won notification (round 4) [line 48] (covered 90)
+    ~ two moves at once > leave one audit entry and one won notification (round 5) [line 48] (covered 90)
+    ✓ a move of a stage that is stale > is 409 CONFLICT in the envelope, and logs and notifies nothing [line 62] (killed 1)
+    ~ a move of a stage that is stale > is still 403 for a member's move of someone else's deal, and 404 across orgs [line 76] (covered 8)
+    ~ Idempotency-Key and a lost race > a 409 is final, so its key replays the same 409; a new key after a refetch can succeed [line 88] (covered 90)
+    ~ a move to the stage the deal is already in > is a 200 no-op: no audit entry, no notification [line 109] (covered 79)
+    ~ a move to the stage the deal is already in > does not close a closed deal again: one notification, closedAt kept [line 121] (covered 80)
+    ~ reopening > open -> won -> open clears closedAt and wonLostReason and sets status open [line 135] (covered 88)
+    ✓ reopening > won -> lost without a reason does not keep the won reason [line 151] (killed 1)
+  deal-save.test.js
+    ✓ move-stage with fields > moves the deal and updates its fields in one call, with the counters following both [line 38] (killed 23)
+    ✓ move-stage with fields > updates the fields alone when the deal is already in that stage [line 52] (killed 1)
+    ✓ move-stage with fields > rolls the move back when the fields are refused (a company outside the org) [line 61] (killed 3)
+    ~ move-stage with fields > refuses a stageKey inside fields (the stage has one place to be set) [line 74] (covered 65)
+    ~ move-stage with fields > keeps the ownership policy: a member cannot save fields on another member`s deal [line 83] (covered 73)
+  deal-stages.test.js
+    ~ create > rejects a stage the org does not have, and stores nothing [line 50] (covered 36)
+    ~ create > rejects another org's stage key [line 56] (covered 36)
+    ~ create > accepts a custom stage of the requesting org [line 60] (covered 65)
+    ~ create > without a stageKey, starts the deal in the first stage of the default pipeline [line 69] (covered 66)
+    ~ create > without a stageKey, starts the deal in the first stage of a custom pipeline (lowest order, not array position) [line 69] (covered 66)
+    ✓ update > refuses to change stageKey (a valid stage): stage changes go through move-stage [line 80] (killed 4)
+    ~ update > refuses to change stageKey (an unknown stage): stage changes go through move-stage [line 80] (covered 7)
+    ~ update > still updates the other fields [line 91] (covered 11)
+    ~ move-stage > rejects a stage the org does not have, and leaves the deal and the audit log alone [line 100] (covered 30)
+    ~ move-stage > rejects another org's stage key [line 107] (covered 30)
+    ✓ move-stage > accepts a custom stage of the requesting org [line 112] (killed 1)
+    ✓ move-stage > checks access before the stage: a member moving someone else’s deal to a bad stage gets 403 [line 126] (killed 2)
+    ✓ closing stages on create > creating in won closes the deal: status, closedAt, one close entry, one notification [line 143] (killed 6)
+    ~ closing stages on create > creating in lost closes the deal: status, closedAt, one close entry, one notification [line 143] (covered 81)
+    ✓ closing stages on create > creating in an open stage leaves it open: no closedAt, no close entry, no notification [line 164] (killed 1)
+    ~ closing stages on create > a closing stage closes whatever the org calls it [line 174] (covered 81)
+    ✓ closing stages on move-stage > moving to won closes the deal, keeps the reason, logs one move and notifies the owner once [line 184] (killed 4)
+    ✓ closing stages on move-stage > moving a closed deal back to an open stage reopens it, logs the move, and does not notify [line 200] (killed 3)
+  deal-value-bounds.test.js
+    ~ deal value bounds > create, update, move-stage fields and convert refuse one above the maximum with a 400 [line 26] (covered 66)
+    ~ deal value bounds > create, update, move-stage fields and convert refuse 1e300 with a 400 [line 26] (covered 66)
+    ~ deal value bounds > create, update, move-stage fields and convert refuse three decimals with a 400 [line 26] (covered 66)
+    ~ deal value bounds > create, update, move-stage fields and convert refuse negative with a 400 [line 26] (covered 66)
+    ~ deal value bounds > accepts the maximum and two decimals [line 43] (covered 66)
+    ~ deal value bounds > keeps a small deal in the board total next to a refused huge one [line 50] (covered 66)
+  deals-board.test.js
+    ~ GET /deals/board > lists the stages in pipeline order (not array order), closing stages included, each with its flag [line 68] (covered 12)
+    ~ GET /deals/board > counts and totals cover every deal in the stage, per currency, while only the 20 newest are sent [line 80] (covered 12)
+    ~ GET /deals/board > an empty stage has a zero count, no totals and no cards [line 91] (covered 12)
+    ~ GET /deals/board > cards carry the company name, as the list does [line 95] (covered 12)
+    ~ GET /deals/board > never includes another org's deals, in the counts, the totals or the cards [line 100] (covered 12)
+    ~ GET /deals/board > ?ownerId= narrows counts, totals and cards to that owner [line 108] (covered 12)
+    ~ GET /deals/board > a deal in a stage the pipeline no longer has is reported under orphans, with its own totals [line 115] (covered 12)
+    ~ GET /deals/board > is read-only access for any role, and 401 without a token [line 121] (covered 12)
+    ~ GET /deals/board > is strict: an unknown parameter or a malformed ownerId is 400, an empty ownerId is ignored [line 126] (covered 12)
+    ✘ GET /deals/board > is not shadowed by /deals/:id [line 132] (covered 0)
+  deals-details.test.js
+    ✓ create > an org with no stages refuses in words [line 43] (killed 3)
+    ✓ create > goes in the first stage and the org currency, counts once, and revises the pipeline once [line 53] (killed 1)
+    ~ create > created in a closing stage it is closed at once and its version is counted [line 63] (covered 81)
+    ~ create > a failure after the audit entry leaves no deal, no counter, no job and the same revision [line 71] (covered 44)
+    ✓ moveStage > moves it, counts both stages, queues the index job, and revises the pipeline once [line 86] (killed 1)
+    ✓ moveStage > a failure after the audit entry leaves the deal where it was, with its counters and revision [line 102] (killed 1)
+    ✓ moveStage > a deal someone else moved after it was read is refused in words, and not moved [line 120] (killed 1)
+    ✓ moveStage > a stage that is gone when the move claims it is refused in words, and the deal stays [line 136] (killed 1)
+    ~ the board > adds a stage per currency in whole minor units, sorts the currencies, lists newest first, and reports orphans [line 152] (covered 66)
+    ✓ a move that races with another write > a deal changed (not moved) since it was read is a stale save; one moved too is the move conflict [line 231] (killed 3)
+    ✓ a move that races with another write > a deal deleted after it was read is a 404, not a conflict [line 248] (killed 2)
+    ✓ a move that races with another write > a move to the stage it is already in, with fields, is saved in the caller's transaction [line 257] (killed 1)
+  lead-convert.test.js
+    ✓ stage rules on convert > rejects an unknown stageKey, and the lead stays unconverted [line 69] (killed 5)
+    ~ stage rules on convert > rejects another org's stage key [line 75] (covered 34)
+    ✓ stage rules on convert > without a stageKey, puts the deal in the first stage of the default pipeline [line 84] (killed 3)
+    ✓ stage rules on convert > without a stageKey, puts the deal in the first stage of a custom pipeline (lowest order, not array position) [line 84] (killed 3)
+    ✓ converting into a closing stage > into won: the deal is closed (status, closedAt, close entry, notification) and the convert is logged [line 94] (killed 3)
+    ~ converting into a closing stage > into lost: the deal is closed (status, closedAt, close entry, notification) and the convert is logged [line 94] (covered 79)
+    ~ converting into a closing stage > into an open stage: no close entry and only the "converted" notification [line 117] (covered 63)
+    ~ converting into a closing stage > gives the deal to the lead's owner, not the manager converting it [line 127] (covered 64)
+    ✓ atomicity > if marking the lead converted fails, the deal and every log entry and notification are rolled back [line 135] (killed 1)
+    ~ atomicity > a lead converted twice in parallel yields exactly one deal [line 156] (covered 64)
+    ✘ "converted" is set by convert and by nothing else (audit R1-03) > PATCH status=converted -> 400, the lead stays as it was and has no deal [line 168] (covered 0)
+    ✘ "converted" is set by convert and by nothing else (audit R1-03) > POST a lead with status=converted -> 400 and nothing is created [line 177] (covered 0)
+    ~ "converted" is set by convert and by nothing else (audit R1-03) > a converted lead cannot go back to new, as owner -> 400 [line 187] (covered 64)
+    ~ "converted" is set by convert and by nothing else (audit R1-03) > a converted lead cannot go back to new, as manager -> 400 [line 187] (covered 64)
+    ~ "converted" is set by convert and by nothing else (audit R1-03) > a converted lead cannot go back to new, as member -> 400 [line 187] (covered 64)
+    ~ "converted" is set by convert and by nothing else (audit R1-03) > a converted lead can still be edited without touching its status [line 198] (covered 64)
+    ~ "converted" is set by convert and by nothing else (audit R1-03) > ten parallel converts make exactly one deal [line 206] (covered 64)
+  ownership.matrix.test.js
+    ✘ ownership matrix > covers every role x action x ownership combination [line 34] (covered 0)
+    ✘ ownership matrix > leads: owner list on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: owner list on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: owner get on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: owner get on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: owner update on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: owner update on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: owner delete on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: owner delete on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: admin list on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: admin list on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: admin get on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: admin get on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: admin update on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: admin update on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: admin delete on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: admin delete on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: manager list on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: manager list on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: manager get on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: manager get on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: manager update on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: manager update on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: manager delete on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: manager delete on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: member list on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: member list on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: member get on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: member get on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: member update on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: member update on others record -> 403 [line 38] (covered 0)
+    ✘ ownership matrix > leads: member delete on own record -> 403 [line 38] (covered 0)
+    ✘ ownership matrix > leads: member delete on others record -> 403 [line 38] (covered 0)
+    ✘ ownership matrix > deals: owner list on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: owner list on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: owner get on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: owner get on others record -> 200 [line 38] (covered 0)
+    ~ ownership matrix > deals: owner update on own record -> 200 [line 38] (covered 11)
+    ~ ownership matrix > deals: owner update on others record -> 200 [line 38] (covered 11)
+    ✘ ownership matrix > deals: owner delete on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: owner delete on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: admin list on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: admin list on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: admin get on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: admin get on others record -> 200 [line 38] (covered 0)
+    ~ ownership matrix > deals: admin update on own record -> 200 [line 38] (covered 11)
+    ~ ownership matrix > deals: admin update on others record -> 200 [line 38] (covered 11)
+    ✘ ownership matrix > deals: admin delete on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: admin delete on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: manager list on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: manager list on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: manager get on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: manager get on others record -> 200 [line 38] (covered 0)
+    ~ ownership matrix > deals: manager update on own record -> 200 [line 38] (covered 11)
+    ~ ownership matrix > deals: manager update on others record -> 200 [line 38] (covered 11)
+    ✘ ownership matrix > deals: manager delete on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: manager delete on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: member list on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: member list on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: member get on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: member get on others record -> 200 [line 38] (covered 0)
+    ~ ownership matrix > deals: member update on own record -> 200 [line 38] (covered 11)
+    ~ ownership matrix > deals: member update on others record -> 403 [line 38] (covered 11)
+    ✘ ownership matrix > deals: member delete on own record -> 403 [line 38] (covered 0)
+    ✘ ownership matrix > deals: member delete on others record -> 403 [line 38] (covered 0)
+  pipeline-closes.test.js
+    ~ changing what a stage closes > is refused with the counts while the stage holds deals that were closed by it (409, nothing saved) [line 31] (covered 81)
+    ~ changing what a stage closes > is refused the other way too: a stage that holds open deals cannot start closing them [line 44] (covered 65)
+    ✓ changing what a stage closes > works once the deals are moved out, and the numbers follow the pipeline [line 54] (killed 1)
+    ~ changing what a stage closes > an unchanged stage list, a relabel and a reorder are still fine while stages hold deals [line 74] (covered 81)
+    ~ changing what a stage closes > the refusal lists every stage in the way [line 85] (covered 81)
+  stage-removal.test.js
+    ✘ removing a stage that holds deals > is refused with 409 STAGE_IN_USE naming the stage and the count; the pipeline is unchanged [line 62] (covered 0)
+    ✓ removing a stage that holds deals > is allowed once the stage is empty, and relabelling or reordering a stage with deals is always allowed [line 72] (killed 8)
+    ✘ removing a stage that holds deals > only this org's deals count: another org's deal in a stage with the same key does not block [line 81] (covered 0)
+    ✘ removing a stage that holds deals > two stages with deals are both listed in the message [line 89] (covered 0)
+    ✓ the race between removing a stage and a deal entering it > a move that commits while the removal is between its check and its write: the removal loses (409), nothing is orphaned [line 101] (killed 15)
+    ✓ the race between removing a stage and a deal entering it > a deal created into the stage in that window loses or wins the same way: never in a stage that is gone [line 116] (killed 15)
+    ✓ the race between removing a stage and a deal entering it > the other order: a move still in flight when the removal commits gets 409, and the deal stays where it was [line 132] (killed 1)
+  stale-save.test.js
+    ✘ stale save on leads > is a 409 that changes nothing when the record moved on [line 17] (covered 0)
+    ✘ stale save on leads > saves when the token is current, and answers a new updatedAt to send next time [line 28] (covered 0)
+    ✘ stale save on leads > still saves without the token (older API clients) [line 38] (covered 0)
+    ✘ stale save on leads > answers 404 across orgs, whatever the token says [line 44] (covered 0)
+    ✘ stale save on leads > does not store the token on the record [line 52] (covered 0)
+    ✘ stale save on leads > rejects a token that is not a date with a 400 [line 59] (covered 0)
+    ~ stale save on deals > is a 409 that changes nothing when the record moved on [line 17] (covered 11)
+    ~ stale save on deals > saves when the token is current, and answers a new updatedAt to send next time [line 28] (covered 11)
+    ~ stale save on deals > still saves without the token (older API clients) [line 38] (covered 11)
+    ~ stale save on deals > answers 404 across orgs, whatever the token says [line 44] (covered 11)
+    ~ stale save on deals > does not store the token on the record [line 52] (covered 11)
+    ✘ stale save on deals > rejects a token that is not a date with a 400 [line 59] (covered 0)
+    ✘ stale save on contacts > is a 409 that changes nothing when the record moved on [line 17] (covered 0)
+    ✘ stale save on contacts > saves when the token is current, and answers a new updatedAt to send next time [line 28] (covered 0)
+    ✘ stale save on contacts > still saves without the token (older API clients) [line 38] (covered 0)
+    ✘ stale save on contacts > answers 404 across orgs, whatever the token says [line 44] (covered 0)
+    ✘ stale save on contacts > does not store the token on the record [line 52] (covered 0)
+    ✘ stale save on contacts > rejects a token that is not a date with a 400 [line 59] (covered 0)
+    ✘ stale save on companies > is a 409 that changes nothing when the record moved on [line 17] (covered 0)
+    ✘ stale save on companies > saves when the token is current, and answers a new updatedAt to send next time [line 28] (covered 0)
+    ✘ stale save on companies > still saves without the token (older API clients) [line 38] (covered 0)
+    ✘ stale save on companies > answers 404 across orgs, whatever the token says [line 44] (covered 0)
+    ✘ stale save on companies > does not store the token on the record [line 52] (covered 0)
+    ✘ stale save on companies > rejects a token that is not a date with a 400 [line 59] (covered 0)
+    ✘ stale save on activities > is a 409 that changes nothing when the record moved on [line 17] (covered 0)
+    ✘ stale save on activities > saves when the token is current, and answers a new updatedAt to send next time [line 28] (covered 0)
+    ✘ stale save on activities > still saves without the token (older API clients) [line 38] (covered 0)
+    ✘ stale save on activities > answers 404 across orgs, whatever the token says [line 44] (covered 0)
+    ✘ stale save on activities > does not store the token on the record [line 52] (covered 0)
+    ✘ stale save on activities > rejects a token that is not a date with a 400 [line 59] (covered 0)
+    ✘ stale save on notes > is a 409 that changes nothing when the record moved on [line 17] (covered 0)
+    ✘ stale save on notes > saves when the token is current, and answers a new updatedAt to send next time [line 28] (covered 0)
+    ✘ stale save on notes > still saves without the token (older API clients) [line 38] (covered 0)
+    ✘ stale save on notes > answers 404 across orgs, whatever the token says [line 44] (covered 0)
+    ✘ stale save on notes > does not store the token on the record [line 52] (covered 0)
+    ✘ stale save on notes > rejects a token that is not a date with a 400 [line 59] (covered 0)
+    ✘ what is not a change of the record > a note added in between gives no conflict [line 67] (covered 0)
+    ✘ what is not a change of the record > a score update gives no conflict [line 79] (covered 0)
+    ✘ what is not a change of the record > two edits of different fields without the token both survive: only the changed field is sent [line 87] (covered 0)
+    ✓ deal move-stage with fields > checks the token once, before the move, and a fresh token is not defeated by the move itself [line 98] (killed 5)
+
+[NoCoverage] StringLiteral
+src/services/dealsService.js:53:28
+-     if (!org) throw notFound('Organization not found.')
++     if (!org) throw notFound("")
+
+[Survived] StringLiteral
+src/services/dealsService.js:60:7
+-         'pipeline stages carry no `closes` flag: closing on the keys won/lost. Run scripts/backfill-closing-stages.js --apply',
++         "",
+Tests ran:
+    closing stages come from the pipeline config > an org from before the flag still closes on won/lost, and the warning is logged once per org
+
+
+[Survived] LogicalOperator
+src/services/dealsService.js:130:21
+-       deal.version = (deal.version ?? 1) + 1
++       deal.version = (deal.version && 1) + 1
+Tests ran:
+    converting into a closing stage > into won: the deal is closed (status, closedAt, close entry, notification) and the convert is logged
+    converting into a closing stage > into lost: the deal is closed (status, closedAt, close entry, notification) and the convert is logged
+    atomicity > if marking the lead converted fails, the deal and every log entry and notification are rolled back
+  and 11 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/dealsService.js:131:21
+-       await deal.save({ session })
++       await deal.save({})
+Tests ran:
+    converting into a closing stage > into won: the deal is closed (status, closedAt, close entry, notification) and the convert is logged
+    converting into a closing stage > into lost: the deal is closed (status, closedAt, close entry, notification) and the convert is logged
+    atomicity > if marking the lead converted fails, the deal and every log entry and notification are rolled back
+  and 11 more tests!
+
+
+[Survived] BooleanLiteral
+src/services/dealsService.js:31:72
+-       { field: 'contactIds', model: Contact, ids: body.contactIds, lock: true },
++       { field: 'contactIds', model: Contact, ids: body.contactIds, lock: false },
+Tests ran:
+    a deal that cannot be stored counts as 0 in the counters > an edit to 500 adds 50000 and takes back nothing
+    a deal that cannot be stored counts as 0 in the counters > a currency change moves the count and adds nothing
+    new code on a database that is not migrated yet > the board and the dashboard read 350.50, then still do after the migration
+  and 80 more tests!
+
+
+[Survived] ConditionalExpression
+src/services/dealsService.js:118:7
+-     if (!session) return Deal.db.transaction((tx) => create(actor, body, { session: tx }))
++     if (false) return Deal.db.transaction((tx) => create(actor, body, { session: tx }))
+Tests ran:
+    new code on a database that is not migrated yet > the board and the dashboard read 350.50, then still do after the migration
+    apply, rollback, apply with edits by old and new code in between > seed 11
+    apply, rollback, apply with edits by old and new code in between > seed 33
+  and 67 more tests!
+
+
+[Survived] StringLiteral
+src/services/dealsService.js:175:53
+-     const scope = { orgId, ...scopeFor(actor, 'deal', 'write') }
++     const scope = { orgId, ...scopeFor(actor, 'deal', "") }
+Tests ran:
+    a deal that cannot be stored counts as 0 in the counters > a move keeps the count and adds nothing
+    apply, rollback, apply with edits by old and new code in between > seed 11
+    apply, rollback, apply with edits by old and new code in between > seed 22
+  and 47 more tests!
+
+
+[Survived] StringLiteral
+src/services/dealsService.js:237:104
+-     return wonLostReason ? { $set: { ...$set, wonLostReason }, $inc } : { $set, $unset: { wonLostReason: '' }, $inc }
++     return wonLostReason ? { $set: { ...$set, wonLostReason }, $inc } : { $set, $unset: { wonLostReason: "Stryker was here!" }, $inc }
+Tests ran:
+    two moves at once > leave one audit entry and one won notification (round 1)
+    two moves at once > leave one audit entry and one won notification (round 2)
+    two moves at once > leave one audit entry and one won notification (round 3)
+  and 11 more tests!
+
+
+Ran 5.89 tests per mutant on average.
+-----------------|------------------|----------|-----------|------------|----------|----------|
+                 | % Mutation score |          |           |            |          |          |
+File             |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+-----------------|--------|---------|----------|-----------|------------|----------|----------|
+All files        |  95.00 |   95.60 |      150 |         2 |          7 |        1 |        0 |
+ dealsService.js |  95.00 |   95.60 |      150 |         2 |          7 |        1 |        0 |
+-----------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m22:08:51 (36692) INFO JsonReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/mutation.json
+[32m22:08:51 (36692) INFO MutationTestReportHelper[39m Final mutation score of 95.00 is greater than or equal to break threshold 90
+[32m22:08:51 (36692) INFO HtmlReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/index.html
+[32m22:08:51 (36692) INFO MutationTestExecutor[39m Done in 4 minutes and 12 seconds.

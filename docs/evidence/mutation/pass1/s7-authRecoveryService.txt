@@ -1,0 +1,5 @@
+[32m19:46:57 (16396) INFO ProjectReader[39m No incremental result file found at reports/inc-authRecoveryService.json, a full mutation testing run will be performed.
+[32m19:46:57 (16396) INFO ProjectReader[39m Found 1 of 377 file(s) to be mutated.
+[32m19:46:57 (16396) INFO Instrumenter[39m Instrumented 1 source file(s) with 99 mutant(s)
+[32m19:46:59 (16396) INFO ConcurrencyTokenProvider[39m Creating 2 test runner process(es).
+[32m19:47:04 (16396) INFO DryRunExecutor[39m Starting initial test run (vitest test runner with "perTest" coverage analysis). This may take a while.

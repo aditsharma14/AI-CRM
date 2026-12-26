@@ -1,0 +1,95 @@
+[32m17:44:01 (11372) INFO ProjectReader[39m No incremental result file found at reports/inc-dependentsService.json, a full mutation testing run will be performed.
+[32m17:44:01 (11372) INFO ProjectReader[39m Found 1 of 362 file(s) to be mutated.
+[32m17:44:01 (11372) INFO Instrumenter[39m Instrumented 1 source file(s) with 17 mutant(s)
+[32m17:44:02 (11372) INFO ConcurrencyTokenProvider[39m Creating 2 test runner process(es).
+[32m17:44:05 (11372) INFO DryRunExecutor[39m Starting initial test run (vitest test runner with "perTest" coverage analysis). This may take a while.
+[32m17:44:39 (11372) INFO DryRunExecutor[39m Initial test run succeeded. Ran 26 tests in 34 seconds (net 18038.781999999992 ms, overhead 16319.218000000008 ms).
+
+All tests
+  cascade-delete.test.js
+    ✓ deleting a lead > removes its notes and linked activities, and queues an index delete for each note [line 63] (killed 8)
+    ~ deleting a lead > leaves another org's notes on a record with the same id alone [line 93] (covered 9)
+    ✓ deleting a lead > is all or nothing: a failed audit write keeps the record, its notes and its activities [line 101] (killed 3)
+    ~ deleting a deal > removes its notes and linked activities, and queues an index delete for each note [line 63] (covered 17)
+    ~ deleting a deal > leaves another org's notes on a record with the same id alone [line 93] (covered 9)
+    ~ deleting a deal > is all or nothing: a failed audit write keeps the record, its notes and its activities [line 101] (covered 17)
+    ~ deleting a contact > removes its notes and linked activities, and queues an index delete for each note [line 63] (covered 17)
+    ~ deleting a contact > leaves another org's notes on a record with the same id alone [line 93] (covered 9)
+    ~ deleting a contact > is all or nothing: a failed audit write keeps the record, its notes and its activities [line 101] (covered 17)
+    ~ deleting a company > removes its notes and linked activities, and queues an index delete for each note [line 63] (covered 17)
+    ~ deleting a company > leaves another org's notes on a record with the same id alone [line 93] (covered 9)
+    ~ deleting a company > is all or nothing: a failed audit write keeps the record, its notes and its activities [line 101] (covered 17)
+    ✘ a member who may not delete the record (403) deletes nothing of it [line 119] (covered 0)
+  delete-links.test.js
+    ✓ deleting a company > unlinks its leads, contacts and deals, and the lead then converts [line 42] (killed 1)
+    ~ deleting a company > touches only its own org [line 59] (covered 9)
+    ✘ deleting a company > says how many records it will unlink: GET /companies/:id/links [line 66] (covered 0)
+    ~ deleting a company > is all or nothing: a failure while unlinking keeps the company and every link [line 73] (covered 8)
+    ~ deleting a contact > takes it out of its deals [line 85] (covered 9)
+    ✘ deleting a contact > says how many deals it will leave: GET /contacts/:id/links [line 91] (covered 0)
+    ~ deleting what a conversion points at > a deal: the lead it was converted from forgets it [line 99] (covered 9)
+    ~ deleting what a conversion points at > a lead: the deal made from it forgets it [line 111] (covered 9)
+  dependents-race.test.js
+    ✓ create against a parent that is being deleted > 50 runs: a note and an activity racing a lead delete leave no orphan [line 40] (killed 1)
+    ~ create against a parent that is being deleted > 50 runs: a note and an activity racing a contact delete leave no orphan [line 40] (covered 9)
+    ~ create against a parent that is being deleted > 50 runs: a note and an activity racing a company delete leave no orphan [line 40] (covered 9)
+    ✘ create against a parent that is being deleted > the orphan backfill, run as a dry run afterwards, finds nothing [line 70] (covered 0)
+    ~ convert against a lead that is being deleted > 50 runs: two converts and a delete never answer ALREADY_CONVERTED for a lead nobody converted [line 76] (covered 9)
+
+[Survived] ObjectLiteral
+src/services/dependentsService.js:22:66
+-     const notes = await Note.find({ orgId, entityType, entityId }, { _id: 1 }, { session }).lean()
++     const notes = await Note.find({ orgId, entityType, entityId }, {}, { session }).lean()
+Tests ran:
+    deleting a company > unlinks its leads, contacts and deals, and the lead then converts
+    deleting a company > touches only its own org
+    deleting a company > is all or nothing: a failure while unlinking keeps the company and every link
+  and 19 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/dependentsService.js:22:78
+-     const notes = await Note.find({ orgId, entityType, entityId }, { _id: 1 }, { session }).lean()
++     const notes = await Note.find({ orgId, entityType, entityId }, { _id: 1 }, {}).lean()
+Tests ran:
+    deleting a company > unlinks its leads, contacts and deals, and the lead then converts
+    deleting a company > touches only its own org
+    deleting a company > is all or nothing: a failure while unlinking keeps the company and every link
+  and 19 more tests!
+
+
+[Survived] ConditionalExpression
+src/services/dependentsService.js:23:7
+-     if (notes.length) {
++     if (true) {
+Tests ran:
+    deleting a company > unlinks its leads, contacts and deals, and the lead then converts
+    deleting a company > touches only its own org
+    deleting a company > is all or nothing: a failure while unlinking keeps the company and every link
+  and 19 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/dependentsService.js:32:10
+-     return { notes: notes.length, activities: activities.deletedCount, unlinked }
++     return {}
+Tests ran:
+    deleting a company > unlinks its leads, contacts and deals, and the lead then converts
+    deleting a company > touches only its own org
+    deleting a contact > takes it out of its deals
+  and 18 more tests!
+
+
+Ran 6.71 tests per mutant on average.
+----------------------|------------------|----------|-----------|------------|----------|----------|
+                      | % Mutation score |          |           |            |          |          |
+File                  |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+----------------------|--------|---------|----------|-----------|------------|----------|----------|
+All files             |  76.47 |   76.47 |       13 |         0 |          4 |        0 |        0 |
+ dependentsService.js |  76.47 |   76.47 |       13 |         0 |          4 |        0 |        0 |
+----------------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m17:46:59 (11372) INFO JsonReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/mutation.json
+[91m17:46:59 (11372) ERROR MutationTestReportHelper[39m Final mutation score 76.47 under breaking threshold 90, setting exit code to 1 (failure).
+[32m17:46:59 (11372) INFO MutationTestReportHelper[39m (improve mutation score or set `thresholds.break = null` to prevent this error in the future)
+[32m17:46:59 (11372) INFO HtmlReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/index.html
+[32m17:46:59 (11372) INFO MutationTestExecutor[39m Done in 2 minutes and 58 seconds.

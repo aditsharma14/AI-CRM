@@ -21,12 +21,19 @@ export function belowFloor(scores, floors) {
     .map(([file, floor]) => ({ file, floor, score: scores[file] ?? null }))
 }
 
+/** The floors of the files a report holds: a run of one file checks that file only. */
+export function onlyPresent(floors, scores) {
+  return Object.fromEntries(Object.entries(floors).filter(([file]) => file in scores))
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'))
   const report = JSON.parse(
     readFileSync(new URL('../../backend/reports/mutation/mutation.json', import.meta.url), 'utf8'),
   )
-  const failed = belowFloor(fileScores(report), read('./mutation-floors.json'))
+  const scores = fileScores(report)
+  const floors = read('./mutation-floors.json')
+  const failed = belowFloor(scores, process.argv.includes('--present') ? onlyPresent(floors, scores) : floors)
   for (const f of failed)
     console.error(`${f.file}: ${f.score?.toFixed(2) ?? 'not in the report'} is under its floor ${f.floor}`)
   if (failed.length) process.exit(1)

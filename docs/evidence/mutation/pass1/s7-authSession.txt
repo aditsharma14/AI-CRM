@@ -1,0 +1,504 @@
+[32m18:31:16 (37876) INFO ProjectReader[39m No incremental result file found at reports/inc-authSession.json, a full mutation testing run will be performed.
+[32m18:31:16 (37876) INFO ProjectReader[39m Found 1 of 369 file(s) to be mutated.
+[32m18:31:17 (37876) INFO Instrumenter[39m Instrumented 1 source file(s) with 122 mutant(s)
+[32m18:31:18 (37876) INFO ConcurrencyTokenProvider[39m Creating 2 test runner process(es).
+[32m18:31:21 (37876) INFO DryRunExecutor[39m Starting initial test run (vitest test runner with "perTest" coverage analysis). This may take a while.
+[32m18:33:09 (37876) INFO DryRunExecutor[39m Initial test run succeeded. Ran 88 tests in 1 minute and 48 seconds (net 82011.68909999995 ms, overhead 26433.310900000055 ms).
+
+All tests
+  auth.test.js
+    ✓ POST /auth/register-org > creates the org and its owner, returns a session and sets a locked-down refresh cookie [line 35] (killed 12)
+    ✘ POST /auth/register-org > rejects an email that is already registered [line 56] (covered 0)
+    ~ POST /auth/register-org > rejects a name over 120 characters (the User model refuses it; now zod says so by field) [line 65] (covered 65)
+    ✘ POST /auth/register-org > rejects a password shorter than 8 characters [line 77] (covered 0)
+    ~ POST /auth/login > returns a session for the right password [line 87] (covered 65)
+    ✘ POST /auth/login > answers a wrong password and an unknown email identically, so emails cannot be enumerated [line 95] (covered 0)
+    ~ POST /auth/refresh > rotates the refresh token: a new one is issued and the old one is no longer live [line 111] (covered 66)
+    ✘ POST /auth/refresh > returns 401 with no cookie at all [line 125] (covered 0)
+    ~ POST /auth/logout > revokes the refresh token and clears the cookie [line 131] (covered 66)
+    ✘ POST /auth/logout > succeeds even without a cookie [line 142] (covered 0)
+    ~ POST /auth/accept-invite > joins the inviter's org with the invited role, and the token is single-use [line 148] (covered 65)
+    ✘ POST /auth/accept-invite > rejects an expired invite [line 163] (covered 0)
+    ✘ POST /auth/accept-invite > rejects an unknown token [line 174] (covered 0)
+    ✘ POST /auth/accept-invite > rejects an invite for an email that already has an account [line 182] (covered 0)
+    ✘ POST /auth/forgot-password > answers 200 for an unknown email (never reveals who is registered) [line 192] (covered 0)
+    ✘ POST /auth/forgot-password > stores only a hash of the reset token, expiring in about 15 minutes [line 199] (covered 0)
+    ✓ POST /auth/reset-password > sets the new password and logs out every device [line 216] (killed 3)
+    ~ POST /auth/reset-password > rejects an expired token and leaves the password alone [line 241] (covered 65)
+  login-throttle.test.js
+    ✘ the documented limits > are 5 per (account, IP), 20 per account and 50 per IP, in a 15-minute window [line 41] (covered 0)
+    ✘ per (account, IP): 5 failures in 15 minutes > the sixth wrong attempt is a 429 LOGIN_RATE_LIMITED with Retry-After; the first five are 401 [line 48] (covered 0)
+    ✘ per (account, IP): 5 failures in 15 minutes > refuses even the right password while blocked, and sets no session [line 60] (covered 0)
+    ✓ per (account, IP): 5 failures in 15 minutes > another account from the same IP is unaffected [line 69] (killed 4)
+    ✘ per (account, IP): 5 failures in 15 minutes > Retry-After is the longest wait among the counters that are over their limit [line 76] (covered 0)
+    ~ per (account, IP): 5 failures in 15 minutes > a success clears this (account, IP) counter: four failures, a success, four more are still 401s [line 91] (covered 65)
+    ✘ per (account, IP): 5 failures in 15 minutes > counts an unknown email like a known one, and answers it the same way [line 98] (covered 0)
+    ✘ per (account, IP): 5 failures in 15 minutes > exactly five of twelve simultaneous wrong attempts get through: the limit holds under concurrency [line 106] (covered 0)
+    ✘ per (account, IP): 5 failures in 15 minutes > starts a fresh window once the old one has ended [line 114] (covered 0)
+    ✘ per account across all IPs: 20 failures in 15 minutes > blocks the account from a fresh IP once twenty failures have come from anywhere [line 126] (covered 0)
+    ~ per account across all IPs: 20 failures in 15 minutes > a success does not clear it: it counts the failures that came before and after [line 134] (covered 65)
+    ~ per IP across all accounts: 50 failures in 15 minutes > blocks the IP for every account, and only that IP [line 145] (covered 65)
+    ~ successes are not failures > 3 successes between 49 failures and the 50th leave the IP at 50: the 50th is a 401, the 51st a 429 [line 157] (covered 65)
+    ✘ the keyed hash > is keyed by LOGIN_THROTTLE_KEY: another key gives other counters, the same key the same ones [line 178] (covered 0)
+    ✘ the keyed hash > does not depend on the JWT signing secret [line 193] (covered 0)
+    ✘ what is stored > keeps no email address in the counters [line 207] (covered 0)
+    ✘ what is stored > expires each counter at the end of its window [line 216] (covered 0)
+    ✘ the answer for an unknown email and a wrong password > is the same status, code and message [line 229] (covered 0)
+    ✘ IPv6 visitors are counted by /64 (audit R1-12) > 50 failures spread over one /64 and many accounts block the whole /64, as 50 from one IPv4 address would [line 243] (covered 0)
+    ✘ IPv6 visitors are counted by /64 (audit R1-12) > another /64 is not blocked by it [line 250] (covered 0)
+    ✘ IPv6 visitors are counted by /64 (audit R1-12) > the per (account, IP) counter follows the /64 too: six wrong tries from six addresses of one /64 are blocked [line 255] (covered 0)
+    ✘ IPv6 visitors are counted by /64 (audit R1-12) > IPv4 is unchanged: 50 failures from one address block it, another address is free [line 263] (covered 0)
+  refresh-lifetime.test.js
+    ✓ server-side expiry > stores expiresAt on every token, one refresh TTL after it was issued [line 41] (killed 3)
+    ~ server-side expiry > refuses a token past its expiresAt even though the cookie hasn't expired [line 50] (covered 72)
+    ~ server-side expiry > expiresAt decides, not createdAt: an old createdAt with a later expiresAt still refreshes [line 59] (covered 66)
+    ✓ server-side expiry > a token stored before expiresAt existed is judged by createdAt plus the TTL [line 68] (killed 1)
+    ✓ pruning on every write > a login drops expired entries (by expiresAt, and legacy ones by createdAt) and keeps live ones [line 94] (killed 4)
+    ~ pruning on every write > a refresh drops expired entries too [line 106] (covered 66)
+    ✓ the cap: at most 10 families per user > the login that would be the 11th revokes the oldest family and keeps the other ten [line 126] (killed 24)
+    ~ the cap: at most 10 families per user > below the cap nothing is revoked [line 139] (covered 71)
+    ✓ the cap: at most 10 families per user > a refresh continues its family and never counts against, or trips, the cap [line 146] (killed 2)
+    ~ the cap: at most 10 families per user > 'oldest' is the family that started first, not the one whose newest token is oldest [line 156] (covered 91)
+    ✓ the cap: at most 10 families per user > a user already over the cap (older data) is trimmed back to it by the next login, oldest first [line 170] (killed 6)
+    ~ password reset > clears every stored token, rotated ones included [line 194] (covered 71)
+  refresh-reuse.test.js
+    ~ refresh token families > a refresh keeps the family: the new token joins the family of the one it replaced [line 49] (covered 66)
+    ~ refresh token families > each login starts its own family [line 61] (covered 71)
+    ~ two tabs refreshing at once (inside the grace window) > both concurrent refreshes with the same token succeed, and nothing is revoked [line 69] (covered 73)
+    ~ two tabs refreshing at once (inside the grace window) > a rotated token presented again within the window gets a sibling in the same family [line 83] (covered 73)
+    ~ reuse (a rotated token presented after the grace window) > is refused and revokes the whole family, including the newest token [line 97] (covered 73)
+    ~ reuse (a rotated token presented after the grace window) > leaves the user's other families (other devices) alone [line 113] (covered 78)
+    ~ reuse (a rotated token presented after the grace window) > logs one security event with ids only, never the token or its hash [line 123] (covered 73)
+    ~ reuse (a rotated token presented after the grace window) > logs nothing for a refresh inside the grace window [line 151] (covered 73)
+    ✓ expiry, logout and older tokens > an expired token is refused without revoking its family [line 162] (killed 3)
+    ~ expiry, logout and older tokens > a refresh prunes entries older than the refresh TTL [line 174] (covered 66)
+    ~ expiry, logout and older tokens > logout revokes the whole family, rotated tokens included, and no other [line 189] (covered 71)
+    ~ expiry, logout and older tokens > logging out twice, or with an unknown token, is a 200 that changes nothing [line 201] (covered 71)
+    ~ expiry, logout and older tokens > a token stored before families existed still refreshes, and its successor starts a family [line 213] (covered 67)
+  refresh-ttl.test.js
+    ✘ ttlToMs > 30s -> 30000 ms [line 27] (covered 0)
+    ✘ ttlToMs > 15m -> 900000 ms [line 27] (covered 0)
+    ✘ ttlToMs > 2h -> 7200000 ms [line 27] (covered 0)
+    ✘ ttlToMs > 7d -> 604800000 ms [line 27] (covered 0)
+    ✘ ttlToMs > rejects "7" [line 31] (covered 0)
+    ✘ ttlToMs > rejects "7w" [line 31] (covered 0)
+    ✘ ttlToMs > rejects "" [line 31] (covered 0)
+    ✘ ttlToMs > rejects "abc" [line 31] (covered 0)
+    ✘ ttlToMs > rejects "-1d" [line 31] (covered 0)
+    ✘ ttlToMs > rejects "1.5h" [line 31] (covered 0)
+    ✘ ttlToMs > rejects "0d" [line 31] (covered 0)
+    ✘ ttlToMs > rejects " 7d" [line 31] (covered 0)
+    ~ refresh cookie Max-Age > defaults to 7 days (REFRESH_TOKEN_TTL unset) [line 37] (covered 65)
+    ~ refresh cookie Max-Age > follows REFRESH_TOKEN_TTL: 2h -> Max-Age=7200 [line 41] (covered 65)
+    ✘ boot check > an unreadable REFRESH_TOKEN_TTL stops the server at boot [line 48] (covered 0)
+  session-race.test.js
+    ✓ a request that overlaps a password change > a sign-in with the old password ends in 401 and leaves no refresh token [line 70] (killed 8)
+    ✓ a request that overlaps a password change > a refresh ends in 401 and leaves no refresh token [line 83] (killed 3)
+    ✓ a request that overlaps a password change > a second tab refreshing inside the grace window (the sibling) ends in 401 and leaves no refresh token [line 95] (killed 3)
+    ~ a request that overlaps a password reset > a sign-in with the old password ends in 401 and leaves no refresh token [line 70] (covered 66)
+    ~ a request that overlaps a password reset > a refresh ends in 401 and leaves no refresh token [line 83] (covered 67)
+    ~ a request that overlaps a password reset > a second tab refreshing inside the grace window (the sibling) ends in 401 and leaves no refresh token [line 95] (covered 74)
+    ~ two tabs refreshing together > both get a session when nothing else happens [line 110] (covered 73)
+    ~ the same pairs with no hold > 40 rounds in a random order: nothing a sign-in or refresh made outlives the change [line 120] (covered 78)
+
+[NoCoverage] BooleanLiteral
+src/services/authSession.js:40:39
+-   function signAccessToken(user, demo = false) {
++   function signAccessToken(user, demo = true) {
+
+[NoCoverage] ObjectLiteral
+src/services/authSession.js:51:18
+-         ...(demo ? { demo: true } : {}),
++         ...(demo ? {} : {}),
+
+[NoCoverage] BooleanLiteral
+src/services/authSession.js:51:26
+-         ...(demo ? { demo: true } : {}),
++         ...(demo ? { demo: false } : {}),
+
+[NoCoverage] ObjectLiteral
+src/services/authSession.js:77:90
+-       org: org ? { id: org._id, name: org.name, plan: org.plan, currency: org.currency } : { id: user.orgId },
++       org: org ? { id: org._id, name: org.name, plan: org.plan, currency: org.currency } : {},
+
+[NoCoverage] BlockStatement
+src/services/authSession.js:132:49
+-   export async function isDemoOrg(orgId, session) {
+-     const org = await Organization.findById(orgId)
+-       .select('+isDemo')
+-       .session(session ?? null)
+-       .lean()
+-     return org?.isDemo === true
+-   }
++   export async function isDemoOrg(orgId, session) {}
+
+[NoCoverage] StringLiteral
+src/services/authSession.js:134:13
+-       .select('+isDemo')
++       .select("")
+
+[NoCoverage] LogicalOperator
+src/services/authSession.js:135:14
+-       .session(session ?? null)
++       .session(session && null)
+
+[NoCoverage] ConditionalExpression
+src/services/authSession.js:137:10
+-     return org?.isDemo === true
++     return true
+
+[NoCoverage] ConditionalExpression
+src/services/authSession.js:137:10
+-     return org?.isDemo === true
++     return false
+
+[NoCoverage] EqualityOperator
+src/services/authSession.js:137:10
+-     return org?.isDemo === true
++     return org?.isDemo !== true
+
+[NoCoverage] OptionalChaining
+src/services/authSession.js:137:10
+-     return org?.isDemo === true
++     return org.isDemo === true
+
+[NoCoverage] BooleanLiteral
+src/services/authSession.js:137:26
+-     return org?.isDemo === true
++     return org?.isDemo === false
+
+[NoCoverage] ArrayDeclaration
+src/services/authSession.js:191:44
+-     const entries = stored?.refreshTokens ?? []
++     const entries = stored?.refreshTokens ?? ["Stryker was here"]
+
+[Survived] LogicalOperator
+src/services/authSession.js:50:11
+-         tv: user.tokenVersion ?? 0,
++         tv: user.tokenVersion && 0,
+Tests ran:
+    per (account, IP): 5 failures in 15 minutes > another account from the same IP is unaffected
+    per (account, IP): 5 failures in 15 minutes > a success clears this (account, IP) counter: four failures, a success, four more are still 401s
+    per account across all IPs: 20 failures in 15 minutes > a success does not clear it: it counts the failures that came before and after
+  and 45 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/authSession.js:54:5
+-       {
+-         // Boundary cast: the TTL comes from untyped env config (e.g. '15m');
+-         // jsonwebtoken types want its own duration-string type.
+-         expiresIn: /** @type {import('jsonwebtoken').SignOptions['expiresIn']} */ (env.accessTokenTtl),
+-       },
++       {},
+Tests ran:
+    per (account, IP): 5 failures in 15 minutes > another account from the same IP is unaffected
+    per (account, IP): 5 failures in 15 minutes > a success clears this (account, IP) counter: four failures, a success, four more are still 401s
+    per account across all IPs: 20 failures in 15 minutes > a success does not clear it: it counts the failures that came before and after
+  and 45 more tests!
+
+
+[Survived] ConditionalExpression
+src/services/authSession.js:70:15
+-     const org = orgRef && typeof orgRef === 'object' ? /** @type {PopulatedOrg} */ (orgRef) : null
++     const org = true ? /** @type {PopulatedOrg} */ (orgRef) : null
+Tests ran:
+    per (account, IP): 5 failures in 15 minutes > another account from the same IP is unaffected
+    per (account, IP): 5 failures in 15 minutes > a success clears this (account, IP) counter: four failures, a success, four more are still 401s
+    per account across all IPs: 20 failures in 15 minutes > a success does not clear it: it counts the failures that came before and after
+  and 45 more tests!
+
+
+[Survived] LogicalOperator
+src/services/authSession.js:70:15
+-     const org = orgRef && typeof orgRef === 'object' ? /** @type {PopulatedOrg} */ (orgRef) : null
++     const org = orgRef || typeof orgRef === 'object' ? /** @type {PopulatedOrg} */ (orgRef) : null
+Tests ran:
+    per (account, IP): 5 failures in 15 minutes > another account from the same IP is unaffected
+    per (account, IP): 5 failures in 15 minutes > a success clears this (account, IP) counter: four failures, a success, four more are still 401s
+    per account across all IPs: 20 failures in 15 minutes > a success does not clear it: it counts the failures that came before and after
+  and 45 more tests!
+
+
+[Survived] ConditionalExpression
+src/services/authSession.js:70:25
+-     const org = orgRef && typeof orgRef === 'object' ? /** @type {PopulatedOrg} */ (orgRef) : null
++     const org = orgRef && true ? /** @type {PopulatedOrg} */ (orgRef) : null
+Tests ran:
+    per (account, IP): 5 failures in 15 minutes > another account from the same IP is unaffected
+    per (account, IP): 5 failures in 15 minutes > a success clears this (account, IP) counter: four failures, a success, four more are still 401s
+    per account across all IPs: 20 failures in 15 minutes > a success does not clear it: it counts the failures that came before and after
+  and 45 more tests!
+
+
+[Survived] LogicalOperator
+src/services/authSession.js:76:16
+-       avatarUrl: user.avatarUrl ?? null,
++       avatarUrl: user.avatarUrl && null,
+Tests ran:
+    per (account, IP): 5 failures in 15 minutes > another account from the same IP is unaffected
+    per (account, IP): 5 failures in 15 minutes > a success clears this (account, IP) counter: four failures, a success, four more are still 401s
+    per account across all IPs: 20 failures in 15 minutes > a success does not clear it: it counts the failures that came before and after
+  and 45 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/authSession.js:99:94
+-     await User.updateOne({ _id: user._id }, { $pull: { refreshTokens: expiredEntries(now) } }, { session })
++     await User.updateOne({ _id: user._id }, { $pull: { refreshTokens: expiredEntries(now) } }, {})
+Tests ran:
+    per (account, IP): 5 failures in 15 minutes > another account from the same IP is unaffected
+    per (account, IP): 5 failures in 15 minutes > a success clears this (account, IP) counter: four failures, a success, four more are still 401s
+    per account across all IPs: 20 failures in 15 minutes > a success does not clear it: it counts the failures that came before and after
+  and 45 more tests!
+
+
+[Survived] ConditionalExpression
+src/services/authSession.js:112:36
+-       { _id: user._id, tokenVersion: version === 0 ? { $in: [0, null] } : version },
++       { _id: user._id, tokenVersion: false ? { $in: [0, null] } : version },
+Tests ran:
+    per (account, IP): 5 failures in 15 minutes > another account from the same IP is unaffected
+    per (account, IP): 5 failures in 15 minutes > a success clears this (account, IP) counter: four failures, a success, four more are still 401s
+    per account across all IPs: 20 failures in 15 minutes > a success does not clear it: it counts the failures that came before and after
+  and 45 more tests!
+
+
+[Survived] StringLiteral
+src/services/authSession.js:116:53
+-     if (pushed.matchedCount !== 1) throw unauthorized('Invalid or expired session. Sign in again.')
++     if (pushed.matchedCount !== 1) throw unauthorized("")
+Tests ran:
+    a request that overlaps a password change > a sign-in with the old password ends in 401 and leaves no refresh token
+    a request that overlaps a password change > a refresh ends in 401 and leaves no refresh token
+    a request that overlaps a password change > a second tab refreshing inside the grace window (the sibling) ends in 401 and leaves no refresh token
+  and 3 more tests!
+
+
+[Survived] ConditionalExpression
+src/services/authSession.js:121:16
+-     const demo = env.demoMode && (await isDemoOrg(user.orgId, session))
++     const demo = true
+Tests ran:
+    per (account, IP): 5 failures in 15 minutes > another account from the same IP is unaffected
+    per (account, IP): 5 failures in 15 minutes > a success clears this (account, IP) counter: four failures, a success, four more are still 401s
+    per account across all IPs: 20 failures in 15 minutes > a success does not clear it: it counts the failures that came before and after
+  and 45 more tests!
+
+
+[Survived] ConditionalExpression
+src/services/authSession.js:121:16
+-     const demo = env.demoMode && (await isDemoOrg(user.orgId, session))
++     const demo = false
+Tests ran:
+    per (account, IP): 5 failures in 15 minutes > another account from the same IP is unaffected
+    per (account, IP): 5 failures in 15 minutes > a success clears this (account, IP) counter: four failures, a success, four more are still 401s
+    per account across all IPs: 20 failures in 15 minutes > a success does not clear it: it counts the failures that came before and after
+  and 45 more tests!
+
+
+[Survived] LogicalOperator
+src/services/authSession.js:121:16
+-     const demo = env.demoMode && (await isDemoOrg(user.orgId, session))
++     const demo = env.demoMode || (await isDemoOrg(user.orgId, session))
+Tests ran:
+    per (account, IP): 5 failures in 15 minutes > another account from the same IP is unaffected
+    per (account, IP): 5 failures in 15 minutes > a success clears this (account, IP) counter: four failures, a success, four more are still 401s
+    per account across all IPs: 20 failures in 15 minutes > a success does not clear it: it counts the failures that came before and after
+  and 45 more tests!
+
+
+[Survived] StringLiteral
+src/services/authSession.js:123:32
+-     await user.populate('orgId', 'name plan currency')
++     await user.populate('orgId', "")
+Tests ran:
+    per (account, IP): 5 failures in 15 minutes > another account from the same IP is unaffected
+    per (account, IP): 5 failures in 15 minutes > a success clears this (account, IP) counter: four failures, a success, four more are still 401s
+    per account across all IPs: 20 failures in 15 minutes > a success does not clear it: it counts the failures that came before and after
+  and 45 more tests!
+
+
+[Survived] ConditionalExpression
+src/services/authSession.js:173:7
+-     if (entry.expiresAt) return entry.expiresAt <= now
++     if (true) return entry.expiresAt <= now
+Tests ran:
+    a request that overlaps a password change > a second tab refreshing inside the grace window (the sibling) ends in 401 and leaves no refresh token
+    a request that overlaps a password reset > a second tab refreshing inside the grace window (the sibling) ends in 401 and leaves no refresh token
+    two tabs refreshing together > both get a session when nothing else happens
+  and 10 more tests!
+
+
+[Survived] ConditionalExpression
+src/services/authSession.js:174:10
+-     return (entry.createdAt?.getTime() ?? 0) <= now.getTime() - ttlToMs(env.refreshTokenTtl)
++     return true
+Tests ran:
+    server-side expiry > a token stored before expiresAt existed is judged by createdAt plus the TTL
+
+
+[Survived] ConditionalExpression
+src/services/authSession.js:174:10
+-     return (entry.createdAt?.getTime() ?? 0) <= now.getTime() - ttlToMs(env.refreshTokenTtl)
++     return false
+Tests ran:
+    server-side expiry > a token stored before expiresAt existed is judged by createdAt plus the TTL
+
+
+[Survived] EqualityOperator
+src/services/authSession.js:174:10
+-     return (entry.createdAt?.getTime() ?? 0) <= now.getTime() - ttlToMs(env.refreshTokenTtl)
++     return (entry.createdAt?.getTime() ?? 0) < now.getTime() - ttlToMs(env.refreshTokenTtl)
+Tests ran:
+    server-side expiry > a token stored before expiresAt existed is judged by createdAt plus the TTL
+
+
+[Survived] EqualityOperator
+src/services/authSession.js:174:10
+-     return (entry.createdAt?.getTime() ?? 0) <= now.getTime() - ttlToMs(env.refreshTokenTtl)
++     return (entry.createdAt?.getTime() ?? 0) > now.getTime() - ttlToMs(env.refreshTokenTtl)
+Tests ran:
+    server-side expiry > a token stored before expiresAt existed is judged by createdAt plus the TTL
+
+
+[Survived] EqualityOperator
+src/services/authSession.js:173:31
+-     if (entry.expiresAt) return entry.expiresAt <= now
++     if (entry.expiresAt) return entry.expiresAt < now
+Tests ran:
+    a request that overlaps a password change > a second tab refreshing inside the grace window (the sibling) ends in 401 and leaves no refresh token
+    a request that overlaps a password reset > a second tab refreshing inside the grace window (the sibling) ends in 401 and leaves no refresh token
+    two tabs refreshing together > both get a session when nothing else happens
+  and 9 more tests!
+
+
+[Survived] LogicalOperator
+src/services/authSession.js:174:11
+-     return (entry.createdAt?.getTime() ?? 0) <= now.getTime() - ttlToMs(env.refreshTokenTtl)
++     return (entry.createdAt?.getTime() && 0) <= now.getTime() - ttlToMs(env.refreshTokenTtl)
+Tests ran:
+    server-side expiry > a token stored before expiresAt existed is judged by createdAt plus the TTL
+
+
+[Survived] OptionalChaining
+src/services/authSession.js:174:11
+-     return (entry.createdAt?.getTime() ?? 0) <= now.getTime() - ttlToMs(env.refreshTokenTtl)
++     return (entry.createdAt.getTime() ?? 0) <= now.getTime() - ttlToMs(env.refreshTokenTtl)
+Tests ran:
+    server-side expiry > a token stored before expiresAt existed is judged by createdAt plus the TTL
+
+
+[Survived] ArithmeticOperator
+src/services/authSession.js:174:47
+-     return (entry.createdAt?.getTime() ?? 0) <= now.getTime() - ttlToMs(env.refreshTokenTtl)
++     return (entry.createdAt?.getTime() ?? 0) <= now.getTime() + ttlToMs(env.refreshTokenTtl)
+Tests ran:
+    server-side expiry > a token stored before expiresAt existed is judged by createdAt plus the TTL
+
+
+[Survived] LogicalOperator
+src/services/authSession.js:189:14
+-       .session(session ?? null)
++       .session(session && null)
+Tests ran:
+    per (account, IP): 5 failures in 15 minutes > another account from the same IP is unaffected
+    per (account, IP): 5 failures in 15 minutes > a success clears this (account, IP) counter: four failures, a success, four more are still 401s
+    per account across all IPs: 20 failures in 15 minutes > a success does not clear it: it counts the failures that came before and after
+  and 45 more tests!
+
+
+[Survived] OptionalChaining
+src/services/authSession.js:191:19
+-     const entries = stored?.refreshTokens ?? []
++     const entries = stored.refreshTokens ?? []
+Tests ran:
+    per (account, IP): 5 failures in 15 minutes > another account from the same IP is unaffected
+    per (account, IP): 5 failures in 15 minutes > a success clears this (account, IP) counter: four failures, a success, four more are still 401s
+    per account across all IPs: 20 failures in 15 minutes > a success does not clear it: it counts the failures that came before and after
+  and 45 more tests!
+
+
+[Survived] OptionalChaining
+src/services/authSession.js:196:59
+-       started.set(id, Math.min(started.get(id) ?? Infinity, t.createdAt?.getTime() ?? 0))
++       started.set(id, Math.min(started.get(id) ?? Infinity, t.createdAt.getTime() ?? 0))
+Tests ran:
+    the same pairs with no hold > 40 rounds in a random order: nothing a sign-in or refresh made outlives the change
+    pruning on every write > a login drops expired entries (by expiresAt, and legacy ones by createdAt) and keeps live ones
+    the cap: at most 10 families per user > the login that would be the 11th revokes the oldest family and keeps the other ten
+  and 10 more tests!
+
+
+[Survived] EqualityOperator
+src/services/authSession.js:199:7
+-     if (excess <= 0) return
++     if (excess < 0) return
+Tests ran:
+    per (account, IP): 5 failures in 15 minutes > another account from the same IP is unaffected
+    per (account, IP): 5 failures in 15 minutes > a success clears this (account, IP) counter: four failures, a success, four more are still 401s
+    per account across all IPs: 20 failures in 15 minutes > a success does not clear it: it counts the failures that came before and after
+  and 45 more tests!
+
+
+[Survived] ArrowFunction
+src/services/authSession.js:207:33
+-     const hashes = entries.filter((t) => doomed.has(familyOf(t, t.hash))).map((t) => t.hash)
++     const hashes = entries.filter(() => undefined).map((t) => t.hash)
+Tests ran:
+    the cap: at most 10 families per user > the login that would be the 11th revokes the oldest family and keeps the other ten
+    the cap: at most 10 families per user > 'oldest' is the family that started first, not the one whose newest token is oldest
+    the cap: at most 10 families per user > a user already over the cap (older data) is trimmed back to it by the next login, oldest first
+
+
+[Survived] ArrowFunction
+src/services/authSession.js:207:77
+-     const hashes = entries.filter((t) => doomed.has(familyOf(t, t.hash))).map((t) => t.hash)
++     const hashes = entries.filter((t) => doomed.has(familyOf(t, t.hash))).map(() => undefined)
+Tests ran:
+    the cap: at most 10 families per user > the login that would be the 11th revokes the oldest family and keeps the other ten
+    the cap: at most 10 families per user > 'oldest' is the family that started first, not the one whose newest token is oldest
+    the cap: at most 10 families per user > a user already over the cap (older data) is trimmed back to it by the next login, oldest first
+
+
+[Survived] ArrayDeclaration
+src/services/authSession.js:210:58
+-       { $pull: { refreshTokens: { $or: [{ familyId: { $in: [...doomed] } }, { hash: { $in: hashes } }] } } },
++       { $pull: { refreshTokens: { $or: [{ familyId: { $in: [] } }, { hash: { $in: hashes } }] } } },
+Tests ran:
+    the cap: at most 10 families per user > the login that would be the 11th revokes the oldest family and keeps the other ten
+    the cap: at most 10 families per user > 'oldest' is the family that started first, not the one whose newest token is oldest
+    the cap: at most 10 families per user > a user already over the cap (older data) is trimmed back to it by the next login, oldest first
+
+
+[Survived] ObjectLiteral
+src/services/authSession.js:211:5
+-       { session },
++       {},
+Tests ran:
+    the cap: at most 10 families per user > the login that would be the 11th revokes the oldest family and keeps the other ten
+    the cap: at most 10 families per user > 'oldest' is the family that started first, not the one whose newest token is oldest
+    the cap: at most 10 families per user > a user already over the cap (older data) is trimmed back to it by the next login, oldest first
+
+
+[Survived] MethodExpression
+src/services/authSession.js:222:60
+-   export const familyOf = (entry, hash) => entry.familyId ?? hashToken(hash).slice(0, 32)
++   export const familyOf = (entry, hash) => entry.familyId ?? hashToken(hash)
+Tests ran:
+    expiry, logout and older tokens > a token stored before families existed still refreshes, and its successor starts a family
+
+
+Ran 10.93 tests per mutant on average.
+----------------|------------------|----------|-----------|------------|----------|----------|
+                | % Mutation score |          |           |            |          |          |
+File            |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+----------------|--------|---------|----------|-----------|------------|----------|----------|
+All files       |  63.33 |   71.03 |       76 |         0 |         31 |       13 |        0 |
+ authSession.js |  63.33 |   71.03 |       76 |         0 |         31 |       13 |        0 |
+----------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m18:56:31 (37876) INFO JsonReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/mutation.json
+[91m18:56:31 (37876) ERROR MutationTestReportHelper[39m Final mutation score 63.33 under breaking threshold 90, setting exit code to 1 (failure).
+[32m18:56:31 (37876) INFO MutationTestReportHelper[39m (improve mutation score or set `thresholds.break = null` to prevent this error in the future)
+[32m18:56:31 (37876) INFO HtmlReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/index.html
+[32m18:56:31 (37876) INFO MutationTestExecutor[39m Done in 25 minutes and 15 seconds.

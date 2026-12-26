@@ -94,6 +94,54 @@ Targets and scores, first run then now (killed or timed out of all mutants; the 
 - `leadsService.js` (85.3% in weekly run 50846932965, 88.1% in a local run; the gap of almost 3 points between the two is not explained, and the floor stays at 85, 0.3 under the CI score; R2-01 added dependents code, so the cascade test joined the mutation run and an already-converted test was added): 9 of its 16 survivors are module-level options of `createCrudService` (`searchFields`, `populate`, `activityLabel`, `indexAs`, `references`) and the `alreadyConverted` arrow: Stryker's runner reports them as survivors, but applied by hand each one fails tests (`searchFields: []` 1, `populate: {}` 2, `activityLabel: ''` 1, `indexAs: ''` 1, `references` 4, `alreadyConverted` 6 failing tests). Counting them as killed would give 93.4%; the floor does not. Five more are equivalent: `scopeFor(..., '')` for `'write'` and `'delete'` (every non-read action gives the same own-records scope), the `status === 'converted'` pre-check (the conditional write that follows refuses the same convert), `returnDocument: 'after'` (the result is only tested for truthiness). The last two (the `enqueueScore` `after` check, the `{ session }` of the audit write at the end of `remove`) need a fault injected after the last write.
 - `authRecoveryService.js` (90.1%, was 89.5%): `invite.expiresAt < new Date()` against `<=` and `!org || !invite` against `!org && !invite` are equivalent (equal milliseconds; an org found by the hash always has the invite); the `$unset` values and `returnDocument` do not change what the reset returns; the message of a lost invite race (`modifiedCount !== 1`) is reached only by a write conflict; `issueSession(user, { session })` needs a fault inside the transaction. The `$pull` object is killed since Phase 9 by a test that accepts one invite while another is pending.
 
+**Stage 7 of plan 80: the files that hold data, money, sessions and member removal.** Every backend file that plan 80 changed for
+integrity, leavers and links, account security, editing and the email fix is measured one at a time with
+`npm run mutation:file -- <file>` ([mutation-file.mjs](../backend/scripts/mutation-file.mjs): only that file's tests from
+[mutation-targets.json](../backend/mutation-targets.json), then its floor), and the weekly `mutation-files` job runs the same list as a matrix
+(a run takes 10 to 40 minutes, so the files cannot share one job). Each has a floor at its measured score in
+[mutation-floors.json](../scripts/ci/mutation-floors.json). The first number is the first Stryker run of the file; the second is after the
+killing tests of the stage ([pass 1](evidence/mutation/pass1/), [final](evidence/mutation/)). Never lower a floor.
+
+| File | First | Final | Killing tests |
+|---|---|---|---|
+| `utils/money.js` | 64.7% | **100%** | [money.unit.test.js](../backend/tests/money.unit.test.js) (the type check was redundant with `Number.isFinite` and was removed) |
+| `services/stageTotalsService.js` | 64.8% | **97.7%** | [stage-totals-read.test.js](../backend/tests/stage-totals-read.test.js): own org only, not-ready orgs, negative counters, empty deltas |
+| `services/dealsService.js` | 81.9% | **95.0%** | [deals-details.test.js](../backend/tests/deals-details.test.js): create and move undone with their audit entry, counters and revision; the conflict words |
+| `services/dealBoardService.js` | 83.3% | **94.4%** | the same file: currencies added in minor units and sorted, newest first with a tie-break, orphans |
+| `services/memberRemovalService.js` | 71.0% | **93.5%** | [leavers-unit.test.js](../backend/tests/leavers-unit.test.js): one transaction, the names kept for the removed member only, the words |
+| `services/ownedRecordsService.js` | 68.2% | **88.6%** | the same file: counts per org, the new-owner lock, the move rolled back as one |
+| `services/referenceCleanupService.js` | 71.2% | **93.2%** | the same file: nothing crosses an org, each unlink rolls back |
+| `services/dependentsService.js` | 76.5% | **88.2%** | the same file |
+| `services/revocationService.js` | 77.7% | **92.9%** | [revocation-unit.test.js](../backend/tests/revocation-unit.test.js): rows, expiry, oldest-first folding, notes made during a reload |
+| `services/loginThrottleService.js` | 81.5% | **94.6%** | [login-throttle-unit.test.js](../backend/tests/login-throttle-unit.test.js) |
+| `services/credentialService.js` | 67.6% | **93.0%** | [credential-unit.test.js](../backend/tests/credential-unit.test.js): a reset confirms the address, a change does not; one transaction |
+| `services/authSession.js` | 63.3% | **92.5%** | [auth-session-unit.test.js](../backend/tests/auth-session-unit.test.js): claims, expiry rule, the cap of 10 sign-ins |
+| `services/authService.js` | 81.3% | **91.5%** | [auth-service-unit.test.js](../backend/tests/auth-service-unit.test.js): refresh rotation, the grace window to the millisecond, logout, parallel registration |
+| `services/authEmailService.js` | 70.0% | **90.0%** | [auth-email-unit.test.js](../backend/tests/auth-email-unit.test.js): subjects, a spent link touches only its own account, the resend floor |
+| `services/pendingRegistration.js` | 79.3% | **100%** | the same file |
+| `services/authRecoveryService.js` | 90.1% | **90.9%** | floor raised from 89.5; the weekly default run also runs the takeover tests now |
+| `services/agentConfirmService.js` | 71.6% | **92.0%** | [agent-confirm-unit.test.js](../backend/tests/agent-confirm-unit.test.js): who may touch an action, each refusal, what is left |
+| `services/orgAdminService.js` | 59.6% | **91.4%** | [org-admin-unit.test.js](../backend/tests/org-admin-unit.test.js): role change and invite are one transaction |
+| `services/crudService.js` | 71.3% | **86.7%** | [crud-details.test.js](../backend/tests/crud-details.test.js): who may be named owner, write plus audit plus index job stand or fall together |
+| `services/activitiesService.js` | 54.8% | **91.1%** | the same file |
+| `services/notesService.js` | 12.9% | **90.3%** | the same file |
+
+The first run of `authRecoveryService.js` in this stage printed no table (its run passed the 90 break); its floor now follows the measured 90.9. A score
+here is the local one: the weekly CI run of the new matrix has not happened yet, and the note above about local and CI scores differing by
+up to 3 points on `leadsService.js` applies. If a first CI run is under a floor, that is a finding to read, not a floor to lower in the same commit.
+
+Survivors left in these files, by class (the lists are in the run files named `s7-<file>.txt` in [evidence/mutation/](evidence/mutation/)):
+
+- **`$unset` values** (`{ field: '' }`): MongoDB ignores the value of an `$unset`, so changing it changes nothing (credentialService, authEmailService, referenceCleanupService, dealsService).
+- **Static initialisers** (`LOGIN_LIMITS = {}`, `LOGIN_WINDOW_MS`, a default argument): Stryker's Vitest runner cannot switch a mutant evaluated at import; the values are asserted by tests anyway ([login-throttle-unit.test.js](../backend/tests/login-throttle-unit.test.js)).
+- **`scopeFor(actor, resource, 'write' | 'delete')` with another non-read word**: every non-read action gives the same own-records scope (CLAUDE.md section 5), so the word cannot change the answer (crudService, activitiesService).
+- **A guard that is harmless where it does not apply** (`if (parentOf)`, `if (indexAs)` for a resource without it, `bulkWrite([])`, `notes.length`): the call it guards does nothing for an empty or absent input.
+- **`{ session }` left out of a `save()` of a document that already carries its session**: Mongoose remembers the session a document was loaded with, so the save is in the same transaction either way. Every other `{ session }` is killed by a test that fails after the audit entry and counts what is left.
+- **A projection or `select` that returns more fields**, and **`returnDocument`** where the caller does not read the result: the output is mapped to the same fields.
+- **Millisecond boundaries** of an expiry (`<` against `<=` on `invite.expiresAt`, the cache age): equal only when two clocks read the same millisecond.
+- **A pending registration's `emailVerificationSentAt` written in the create** and **`discardPending` called with nothing to discard**: the mail step sets the same field a moment later and the discard of nothing is a no-op; the gap is the one ADR 0044 documents.
+- **A removed organisation's 404 words** (`Organization not found.`): reachable only when the org document is gone under a valid token.
+
 **Survivors accepted, and why.** Each class below is a reason, not an excuse; the numbers are from the final run.
 
 - **Module-level initialisers (static mutants), fixed in Phase 5.** Stryker's Vitest runner cannot switch a mutant that is evaluated when

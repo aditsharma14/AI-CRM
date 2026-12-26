@@ -1,0 +1,590 @@
+[32m22:29:50 (28792) INFO ProjectReader[39m Found 1 of 389 file(s) to be mutated using incremental report with 142 mutant(s), and 348 test(s).
+[32m22:29:51 (28792) INFO Instrumenter[39m Instrumented 1 source file(s) with 142 mutant(s)
+[32m22:29:51 (28792) INFO ConcurrencyTokenProvider[39m Creating 2 test runner process(es).
+[32m22:29:54 (28792) INFO DryRunExecutor[39m Starting initial test run (vitest test runner with "perTest" coverage analysis). This may take a while.
+[32m22:30:44 (28792) INFO DryRunExecutor[39m Initial test run succeeded. Ran 353 tests in 50 seconds (net 14146.810199999982 ms, overhead 36639.18980000002 ms).
+[32m22:30:44 (28792) INFO IncrementalDiffer[39m Incremental report:
+	Mutants:	0 files changed (+0 -0)
+	Tests:		1 files changed (+9 -4)
+	Result:		109 of 142 mutant result(s) are reused.
+
+All tests
+  audit-atomic.test.js
+    ✓ lead create > when the audit write fails, the write rolls back [line 192] (killed 1)
+    ✓ lead create > otherwise it leaves exactly one audit entry, with a clear message [line 203] (killed 6)
+    ✓ lead update > when the audit write fails, the write rolls back [line 192] (killed 1)
+    ✓ lead update > otherwise it leaves exactly one audit entry, with a clear message [line 203] (killed 6)
+    ✘ lead delete > when the audit write fails, the write rolls back [line 192] (covered 0)
+    ✘ lead delete > otherwise it leaves exactly one audit entry, with a clear message [line 203] (covered 0)
+    ~ contact create > when the audit write fails, the write rolls back [line 192] (covered 50)
+    ~ contact create > otherwise it leaves exactly one audit entry, with a clear message [line 203] (covered 50)
+    ~ contact update > when the audit write fails, the write rolls back [line 192] (covered 49)
+    ~ contact update > otherwise it leaves exactly one audit entry, with a clear message [line 203] (covered 49)
+    ✓ contact delete > when the audit write fails, the write rolls back [line 192] (killed 5)
+    ✓ contact delete > otherwise it leaves exactly one audit entry, with a clear message [line 203] (killed 5)
+    ~ company create > when the audit write fails, the write rolls back [line 192] (covered 49)
+    ~ company create > otherwise it leaves exactly one audit entry, with a clear message [line 203] (covered 49)
+    ~ company update > when the audit write fails, the write rolls back [line 192] (covered 48)
+    ~ company update > otherwise it leaves exactly one audit entry, with a clear message [line 203] (covered 48)
+    ~ company delete > when the audit write fails, the write rolls back [line 192] (covered 36)
+    ~ company delete > otherwise it leaves exactly one audit entry, with a clear message [line 203] (covered 36)
+    ~ deal create > when the audit write fails, the write rolls back [line 192] (covered 50)
+    ~ deal create > otherwise it leaves exactly one audit entry, with a clear message [line 203] (covered 50)
+    ~ deal update > when the audit write fails, the write rolls back [line 192] (covered 49)
+    ~ deal update > otherwise it leaves exactly one audit entry, with a clear message [line 203] (covered 49)
+    ~ deal delete > when the audit write fails, the write rolls back [line 192] (covered 36)
+    ~ deal delete > otherwise it leaves exactly one audit entry, with a clear message [line 203] (covered 36)
+    ~ activity create > when the audit write fails, the write rolls back [line 192] (covered 46)
+    ~ activity create > otherwise it leaves exactly one audit entry, with a clear message [line 203] (covered 46)
+    ~ activity update > when the audit write fails, the write rolls back [line 192] (covered 45)
+    ~ activity update > otherwise it leaves exactly one audit entry, with a clear message [line 203] (covered 45)
+    ~ activity delete > when the audit write fails, the write rolls back [line 192] (covered 32)
+    ~ activity delete > otherwise it leaves exactly one audit entry, with a clear message [line 203] (covered 32)
+    ✘ activity toggle > when the audit write fails, the write rolls back [line 192] (covered 0)
+    ✘ activity toggle > otherwise it leaves exactly one audit entry, with a clear message [line 203] (covered 0)
+    ~ note create > when the audit write fails, the write rolls back [line 192] (covered 48)
+    ~ note create > otherwise it leaves exactly one audit entry, with a clear message [line 203] (covered 48)
+    ~ note update > when the audit write fails, the write rolls back [line 192] (covered 47)
+    ~ note update > otherwise it leaves exactly one audit entry, with a clear message [line 203] (covered 47)
+    ~ note delete > when the audit write fails, the write rolls back [line 192] (covered 34)
+    ~ note delete > otherwise it leaves exactly one audit entry, with a clear message [line 203] (covered 34)
+    ✘ a toggle back > is logged as a reopen [line 215] (covered 0)
+    ~ a deal created in a closing stage > rolls back when its close entry fails [line 227] (covered 50)
+    ✓ a deal created in a closing stage > rolls back when its notification fails, taking the audit entries with it [line 234] (killed 2)
+    ~ a deal created in a closing stage > writes the deal, its two entries and one notification when nothing fails [line 244] (covered 50)
+    ~ writes that already ran in a transaction stay atomic > lead convert rolls back when the notification fails [line 254] (covered 50)
+  clear-fields.test.js
+    ✓ every read agrees on a cleared field (ADR 0043) > leads.email: PATCH, GET, the list and the database say the same [line 97] (killed 22)
+    ✓ every read agrees on a cleared field (ADR 0043) > leads.phone: PATCH, GET, the list and the database say the same [line 97] (killed 1)
+    ~ every read agrees on a cleared field (ADR 0043) > leads.source: PATCH, GET, the list and the database say the same [line 97] (covered 105)
+    ✓ every read agrees on a cleared field (ADR 0043) > leads.companyId: PATCH, GET, the list and the database say the same [line 97] (killed 4)
+    ✓ every read agrees on a cleared field (ADR 0043) > contacts.email: PATCH, GET, the list and the database say the same [line 97] (killed 1)
+    ~ every read agrees on a cleared field (ADR 0043) > contacts.phone: PATCH, GET, the list and the database say the same [line 97] (covered 104)
+    ~ every read agrees on a cleared field (ADR 0043) > contacts.title: PATCH, GET, the list and the database say the same [line 97] (covered 104)
+    ~ every read agrees on a cleared field (ADR 0043) > contacts.companyId: PATCH, GET, the list and the database say the same [line 97] (covered 104)
+    ~ every read agrees on a cleared field (ADR 0043) > contacts.tags: PATCH, GET, the list and the database say the same [line 97] (covered 102)
+    ✓ every read agrees on a cleared field (ADR 0043) > companies.domain: PATCH, GET, the list and the database say the same [line 97] (killed 1)
+    ~ every read agrees on a cleared field (ADR 0043) > companies.industry: PATCH, GET, the list and the database say the same [line 97] (covered 102)
+    ~ every read agrees on a cleared field (ADR 0043) > companies.size: PATCH, GET, the list and the database say the same [line 97] (covered 102)
+    ✓ every read agrees on a cleared field (ADR 0043) > deals.probability: PATCH, GET, the list and the database say the same [line 97] (killed 1)
+    ~ every read agrees on a cleared field (ADR 0043) > deals.companyId: PATCH, GET, the list and the database say the same [line 97] (covered 105)
+    ~ every read agrees on a cleared field (ADR 0043) > deals.contactIds: PATCH, GET, the list and the database say the same [line 97] (covered 103)
+    ~ every read agrees on a cleared field (ADR 0043) > activities.description: PATCH, GET, the list and the database say the same [line 97] (covered 89)
+    ~ every read agrees on a cleared field (ADR 0043) > activities.dueDate: PATCH, GET, the list and the database say the same [line 97] (covered 89)
+    ~ every read agrees on a cleared field (ADR 0043) > activities.priority: PATCH, GET, the list and the database say the same [line 97] (covered 89)
+    ~ every read agrees on a cleared field (ADR 0043) > activities.startAt: PATCH, GET, the list and the database say the same [line 97] (covered 89)
+    ~ every read agrees on a cleared field (ADR 0043) > activities.endAt: PATCH, GET, the list and the database say the same [line 97] (covered 89)
+    ✓ clearing an optional field in an update > leads.email: "" and null both remove it from the database [line 116] (killed 1)
+    ~ clearing an optional field in an update > leads.phone: "" and null both remove it from the database [line 116] (covered 89)
+    ~ clearing an optional field in an update > leads.source: "" and null both remove it from the database [line 116] (covered 89)
+    ~ clearing an optional field in an update > leads.companyId: "" and null both remove it from the database [line 116] (covered 89)
+    ~ clearing an optional field in an update > contacts.email: "" and null both remove it from the database [line 116] (covered 89)
+    ~ clearing an optional field in an update > contacts.phone: "" and null both remove it from the database [line 116] (covered 89)
+    ~ clearing an optional field in an update > contacts.title: "" and null both remove it from the database [line 116] (covered 89)
+    ~ clearing an optional field in an update > contacts.companyId: "" and null both remove it from the database [line 116] (covered 89)
+    ~ clearing an optional field in an update > contacts.tags: "" and null both remove it from the database [line 116] (covered 87)
+    ~ clearing an optional field in an update > companies.domain: "" and null both remove it from the database [line 116] (covered 87)
+    ~ clearing an optional field in an update > companies.industry: "" and null both remove it from the database [line 116] (covered 87)
+    ~ clearing an optional field in an update > companies.size: "" and null both remove it from the database [line 116] (covered 87)
+    ~ clearing an optional field in an update > deals.probability: "" and null both remove it from the database [line 116] (covered 87)
+    ~ clearing an optional field in an update > deals.companyId: "" and null both remove it from the database [line 116] (covered 89)
+    ~ clearing an optional field in an update > deals.contactIds: "" and null both remove it from the database [line 116] (covered 87)
+    ~ clearing an optional field in an update > activities.description: "" and null both remove it from the database [line 116] (covered 83)
+    ~ clearing an optional field in an update > activities.dueDate: "" and null both remove it from the database [line 116] (covered 83)
+    ~ clearing an optional field in an update > activities.priority: "" and null both remove it from the database [line 116] (covered 83)
+    ~ clearing an optional field in an update > activities.startAt: "" and null both remove it from the database [line 116] (covered 83)
+    ~ clearing an optional field in an update > activities.endAt: "" and null both remove it from the database [line 116] (covered 83)
+    ~ clearing an optional field in an update > leads.email: "" in a create still means "not given" [line 134] (covered 50)
+    ~ clearing an optional field in an update > leads.phone: "" in a create still means "not given" [line 134] (covered 50)
+    ~ clearing an optional field in an update > leads.source: "" in a create still means "not given" [line 134] (covered 50)
+    ~ clearing an optional field in an update > leads.companyId: "" in a create still means "not given" [line 134] (covered 50)
+    ~ clearing an optional field in an update > contacts.email: "" in a create still means "not given" [line 134] (covered 50)
+    ~ clearing an optional field in an update > contacts.phone: "" in a create still means "not given" [line 134] (covered 50)
+    ~ clearing an optional field in an update > contacts.title: "" in a create still means "not given" [line 134] (covered 50)
+    ~ clearing an optional field in an update > contacts.companyId: "" in a create still means "not given" [line 134] (covered 50)
+    ~ clearing an optional field in an update > contacts.tags: "" in a create still means "not given" [line 134] (covered 50)
+    ~ clearing an optional field in an update > companies.domain: "" in a create still means "not given" [line 134] (covered 49)
+    ~ clearing an optional field in an update > companies.industry: "" in a create still means "not given" [line 134] (covered 49)
+    ~ clearing an optional field in an update > companies.size: "" in a create still means "not given" [line 134] (covered 49)
+    ~ clearing an optional field in an update > deals.probability: "" in a create still means "not given" [line 134] (covered 50)
+    ~ clearing an optional field in an update > deals.companyId: "" in a create still means "not given" [line 134] (covered 50)
+    ~ clearing an optional field in an update > deals.contactIds: "" in a create still means "not given" [line 134] (covered 50)
+    ~ clearing an optional field in an update > activities.description: "" in a create still means "not given" [line 134] (covered 46)
+    ~ clearing an optional field in an update > activities.dueDate: "" in a create still means "not given" [line 134] (covered 46)
+    ~ clearing an optional field in an update > activities.priority: "" in a create still means "not given" [line 134] (covered 46)
+    ~ clearing an optional field in an update > activities.startAt: "" in a create still means "not given" [line 134] (covered 46)
+    ~ clearing an optional field in an update > activities.endAt: "" in a create still means "not given" [line 134] (covered 46)
+    ~ clearing an optional field in an update > leads.name is required: "" and null are refused and nothing changes [line 147] (covered 50)
+    ~ clearing an optional field in an update > contacts.name is required: "" and null are refused and nothing changes [line 147] (covered 50)
+    ~ clearing an optional field in an update > companies.name is required: "" and null are refused and nothing changes [line 147] (covered 49)
+    ~ clearing an optional field in an update > deals.title is required: "" and null are refused and nothing changes [line 147] (covered 50)
+    ~ clearing an optional field in an update > deals.value is required: "" and null are refused and nothing changes [line 147] (covered 50)
+    ~ clearing an optional field in an update > activities.title is required: "" and null are refused and nothing changes [line 147] (covered 46)
+    ~ clearing an optional field in an update > activities.type is required: "" and null are refused and nothing changes [line 147] (covered 46)
+    ~ clearing an optional field in an update > leads: the owner can never be cleared (null is 400) [line 159] (covered 50)
+    ~ clearing an optional field in an update > deals: the owner can never be cleared (null is 400) [line 159] (covered 50)
+    ~ clearing an optional field in an update > contacts: the owner can never be cleared (null is 400) [line 159] (covered 50)
+    ~ clearing an optional field in an update > companies: the owner can never be cleared (null is 400) [line 159] (covered 49)
+    ✓ clearing an optional field in an update > a member who sends ownerId is still not reassigned; a manager can, but only to someone in the org [line 168] (killed 12)
+    ✘ an event cannot end before it starts (D19) > a create with endAt before startAt is 400 and saves nothing [line 186] (covered 0)
+    ~ an event cannot end before it starts (D19) > endAt equal to startAt is allowed [line 192] (covered 46)
+    ~ an event cannot end before it starts (D19) > a PATCH that sends only endAt is checked against the stored startAt, and only startAt against the stored endAt [line 195] (covered 75)
+    ~ an event cannot end before it starts (D19) > clearing the start of an event that has an end is allowed [line 203] (covered 83)
+    ✓ a cleared field is a write like any other (D16) > leaves its audit entry and its outbox event, and queues the search-index and score jobs [line 210] (killed 4)
+  cross-org.test.js
+    ✓ cross-org isolation > org A owner: get /leads/:id on org B's record -> 404 [line 44] (killed 1)
+    ✓ cross-org isolation > org A owner: patch /leads/:id on org B's record -> 404 [line 44] (killed 5)
+    ✘ cross-org isolation > org A owner: delete /leads/:id on org B's record -> 404 [line 44] (covered 0)
+    ✘ cross-org isolation > org A owner: post /leads/:id/convert on org B's record -> 404 [line 44] (covered 0)
+    ~ cross-org isolation > org A owner: get /deals/:id on org B's record -> 404 [line 44] (covered 7)
+    ~ cross-org isolation > org A owner: patch /deals/:id on org B's record -> 404 [line 44] (covered 27)
+    ✓ cross-org isolation > org A owner: delete /deals/:id on org B's record -> 404 [line 44] (killed 1)
+    ✘ cross-org isolation > org A owner: patch /deals/:id/move-stage on org B's record -> 404 [line 44] (covered 0)
+    ~ cross-org isolation > org A owner: get /activities/:id on org B's record -> 404 [line 44] (covered 7)
+    ~ cross-org isolation > org A owner: patch /activities/:id on org B's record -> 404 [line 44] (covered 27)
+    ✘ cross-org isolation > org A owner: patch /activities/:id/toggle-status on org B's record -> 404 [line 44] (covered 0)
+    ~ cross-org isolation > org A owner: delete /activities/:id on org B's record -> 404 [line 44] (covered 8)
+    ~ cross-org isolation > org A owner: get /contacts/:id on org B's record -> 404 [line 44] (covered 7)
+    ~ cross-org isolation > org A owner: patch /contacts/:id on org B's record -> 404 [line 44] (covered 27)
+    ~ cross-org isolation > org A owner: delete /contacts/:id on org B's record -> 404 [line 44] (covered 8)
+    ~ cross-org isolation > org A owner: get /companies/:id on org B's record -> 404 [line 44] (covered 7)
+    ✓ cross-org isolation > org A owner: patch /companies/:id on org B's record -> 404 [line 44] (killed 1)
+    ~ cross-org isolation > org A owner: delete /companies/:id on org B's record -> 404 [line 44] (covered 8)
+    ~ cross-org isolation > org A owner: get /notes/:id on org B's record -> 404 [line 44] (covered 7)
+    ~ cross-org isolation > org A owner: patch /notes/:id on org B's record -> 404 [line 44] (covered 27)
+    ~ cross-org isolation > org A owner: delete /notes/:id on org B's record -> 404 [line 44] (covered 8)
+    ✓ cross-org isolation > org A's list never contains org B's records [line 61] (killed 1)
+  crud-details.test.js
+    ✓ naming an owner > another org's user is refused in words, a member of this org is accepted and its row is touched [line 37] (killed 2)
+    ~ naming an owner > a member cannot give a record away: another owner is dropped, themselves is kept [line 54] (covered 50)
+    ✓ naming an owner > a writer whose own row is gone is refused as having an invalid token, in words [line 63] (killed 4)
+    ✓ a write, its audit entry, its index job and the owner lock stand or fall together > create, update and delete each queue the index job, and a failure after the audit entry leaves nothing [line 74] (killed 5)
+    ✓ a write, its audit entry, its index job and the owner lock stand or fall together > a failure after the audit entry undoes the record, the job and the owner lock [line 95] (killed 6)
+    ✓ reading > a lead list shows its company by name, in both list shapes; an unknown id says what it was [line 122] (killed 3)
+    ✘ activities > toggle flips done and open, counts the version, says what it did, and is one transaction [line 146] (covered 0)
+    ✘ activities > a member toggles their own task but not another's (403); another org's and an unknown id are 404 [line 168] (covered 0)
+    ~ activities > an end before the stored start (or a start after the stored end) is refused in words, both ways [line 182] (covered 45)
+    ✘ activities > lists the tasks linked to one record, and only those [line 205] (covered 0)
+    ~ notes > the audit entry quotes the first 40 characters of a long note, and all of a short one [line 217] (covered 48)
+    ✓ notes > a note cannot be attached to another org's record, and a removed author is still named [line 229] (killed 1)
+    ~ what an activity and a note may point at, and what they say > an activity linked to another org's record is refused naming the field; its own org's is kept; the audit entry says what it was [line 267] (covered 46)
+    ✘ what an activity and a note may point at, and what they say > a list names the assignee and nothing else about them [line 297] (covered 0)
+    ~ what an activity and a note may point at, and what they say > a time-range edit of an activity that is not there or not yours is a 404, not a crash [line 304] (covered 27)
+    ~ what an activity and a note may point at, and what they say > a note of exactly 40 characters is quoted whole; a note can be edited without naming its record again [line 321] (covered 79)
+    ~ what an activity and a note may point at, and what they say > a note whose author is gone and was never named shows no author, not an invented one [line 333] (covered 6)
+  delete-links.test.js
+    ✓ deleting a company > unlinks its leads, contacts and deals, and the lead then converts [line 42] (killed 1)
+    ~ deleting a company > touches only its own org [line 59] (covered 36)
+    ✘ deleting a company > says how many records it will unlink: GET /companies/:id/links [line 66] (covered 0)
+    ~ deleting a company > is all or nothing: a failure while unlinking keeps the company and every link [line 73] (covered 11)
+    ~ deleting a contact > takes it out of its deals [line 85] (covered 36)
+    ✘ deleting a contact > says how many deals it will leave: GET /contacts/:id/links [line 91] (covered 0)
+    ~ deleting what a conversion points at > a deal: the lead it was converted from forgets it [line 99] (covered 72)
+    ~ deleting what a conversion points at > a lead: the deal made from it forgets it [line 111] (covered 50)
+  list-filters.test.js
+    ✓ supported filters narrow the list > leads ?{"status":"qualified"} [line 119] (killed 2)
+    ~ supported filters narrow the list > leads ?{"ownerId":":member"} [line 119] (covered 10)
+    ~ supported filters narrow the list > leads ?{"companyId":":coA"} [line 119] (covered 10)
+    ~ supported filters narrow the list > leads ?{"status":"qualified","ownerId":":manager"} [line 119] (covered 10)
+    ~ supported filters narrow the list > deals ?{"stageKey":"won"} [line 119] (covered 10)
+    ~ supported filters narrow the list > deals ?{"status":"lost"} [line 119] (covered 10)
+    ~ supported filters narrow the list > deals ?{"ownerId":":member"} [line 119] (covered 10)
+    ~ supported filters narrow the list > deals ?{"companyId":":coA"} [line 119] (covered 10)
+    ~ supported filters narrow the list > deals ?{"status":"open","ownerId":":member"} [line 119] (covered 10)
+    ~ supported filters narrow the list > contacts ?{"companyId":":coA"} [line 119] (covered 9)
+    ~ supported filters narrow the list > contacts ?{"ownerId":":manager"} [line 119] (covered 9)
+    ~ supported filters narrow the list > contacts ?{"companyId":":coA","ownerId":":member"} [line 119] (covered 9)
+    ✓ supported filters narrow the list > companies ?{"ownerId":":member"} [line 119] (killed 1)
+    ~ supported filters narrow the list > companies ?{"ownerId":":manager"} [line 119] (covered 9)
+    ~ supported filters narrow the list > notes ?{"entityType":"lead"} [line 119] (covered 9)
+    ~ supported filters narrow the list > notes ?{"entityId":":leadX"} [line 119] (covered 9)
+    ~ supported filters narrow the list > notes ?{"entityType":"deal","entityId":":dealX"} [line 119] (covered 9)
+    ✘ supported filters narrow the list > notifications ?{"read":"false"} [line 119] (covered 0)
+    ✘ supported filters narrow the list > notifications ?{"read":"true"} [line 119] (covered 0)
+    ✘ bad filters are rejected, never ignored > leads: an unknown key is a 400 naming it [line 161] (covered 0)
+    ✘ bad filters are rejected, never ignored > deals: an unknown key is a 400 naming it [line 161] (covered 0)
+    ✘ bad filters are rejected, never ignored > contacts: an unknown key is a 400 naming it [line 161] (covered 0)
+    ✘ bad filters are rejected, never ignored > companies: an unknown key is a 400 naming it [line 161] (covered 0)
+    ✘ bad filters are rejected, never ignored > notes: an unknown key is a 400 naming it [line 161] (covered 0)
+    ✘ bad filters are rejected, never ignored > notifications: an unknown key is a 400 naming it [line 161] (covered 0)
+    ✘ bad filters are rejected, never ignored > leads: {"status":"nope"} is a 400 naming the field [line 165] (covered 0)
+    ✘ bad filters are rejected, never ignored > deals: {"status":"nope"} is a 400 naming the field [line 165] (covered 0)
+    ✘ bad filters are rejected, never ignored > deals: {"stageKey":"Has Spaces!"} is a 400 naming the field [line 165] (covered 0)
+    ✘ bad filters are rejected, never ignored > contacts: {"companyId":"not-an-id"} is a 400 naming the field [line 165] (covered 0)
+    ✘ bad filters are rejected, never ignored > companies: {"ownerId":"xyz"} is a 400 naming the field [line 165] (covered 0)
+    ✘ bad filters are rejected, never ignored > notes: {"entityType":"planet"} is a 400 naming the field [line 165] (covered 0)
+    ✘ bad filters are rejected, never ignored > notifications: {"read":"maybe"} is a 400 naming the field [line 165] (covered 0)
+    ✘ bad filters are rejected, never ignored > leads: a raw $ operator is a 400 [line 169] (covered 0)
+    ✘ bad filters are rejected, never ignored > deals: a raw $ operator is a 400 [line 169] (covered 0)
+    ✘ bad filters are rejected, never ignored > contacts: a raw $ operator is a 400 [line 169] (covered 0)
+    ✘ bad filters are rejected, never ignored > companies: a raw $ operator is a 400 [line 169] (covered 0)
+    ✘ bad filters are rejected, never ignored > notes: a raw $ operator is a 400 [line 169] (covered 0)
+    ✘ bad filters are rejected, never ignored > notifications: a raw $ operator is a 400 [line 169] (covered 0)
+    ✘ bad filters are rejected, never ignored > leads: a repeated key (array value) is a 400 [line 175] (covered 0)
+    ✘ bad filters are rejected, never ignored > deals: a repeated key (array value) is a 400 [line 175] (covered 0)
+    ✘ bad filters are rejected, never ignored > contacts: a repeated key (array value) is a 400 [line 175] (covered 0)
+    ✘ bad filters are rejected, never ignored > companies: a repeated key (array value) is a 400 [line 175] (covered 0)
+    ✘ bad filters are rejected, never ignored > notes: a repeated key (array value) is a 400 [line 175] (covered 0)
+    ✘ bad filters are rejected, never ignored > notifications: a repeated key (array value) is a 400 [line 175] (covered 0)
+    ✘ bad filters are rejected, never ignored > leads: an unsupported sort field is a 400 [line 184] (covered 0)
+    ✘ bad filters are rejected, never ignored > deals: an unsupported sort field is a 400 [line 184] (covered 0)
+    ✘ bad filters are rejected, never ignored > contacts: an unsupported sort field is a 400 [line 184] (covered 0)
+    ✘ bad filters are rejected, never ignored > companies: an unsupported sort field is a 400 [line 184] (covered 0)
+    ✘ bad filters are rejected, never ignored > notes: an unsupported sort field is a 400 [line 184] (covered 0)
+    ✘ bad filters are rejected, never ignored > notifications: an unsupported sort field is a 400 [line 184] (covered 0)
+    ✘ bad filters are rejected, never ignored > deals: ?q= on a resource without search is a 400 [line 188] (covered 0)
+    ✘ bad filters are rejected, never ignored > notes: ?q= on a resource without search is a 400 [line 188] (covered 0)
+    ✘ bad filters are rejected, never ignored > notifications: ?q= on a resource without search is a 400 [line 188] (covered 0)
+    ~ bad filters are rejected, never ignored > still accepts the plain pagination params everywhere (no page on the cursor lists) [line 192] (covered 10)
+    ✘ activity log > takes no filters: an unknown key is a 400 [line 202] (covered 0)
+  mass-assignment.test.js
+    ~ members cannot reassign or re-tenant records > ignores ownerId on a member update of their own lead [line 22] (covered 49)
+    ~ members cannot reassign or re-tenant records > ignores orgId on any update [line 34] (covered 49)
+    ~ members cannot reassign or re-tenant records > forces ownerId to the member on create, whatever they send [line 43] (covered 50)
+    ~ members cannot reassign or re-tenant records > ignores assigneeId on a member update of their own activity [line 52] (covered 45)
+    ~ members cannot reassign or re-tenant records > forces assigneeId to the member on activity create [line 62] (covered 46)
+    ~ members cannot reassign or re-tenant records > never changes a note's authorId, even for the org owner [line 71] (covered 47)
+    ~ managers and above can reassign within the org only > lets a manager reassign a lead to another member of the org [line 83] (covered 64)
+    ~ managers and above can reassign within the org only > lets a manager create a lead owned by someone else in the org [line 93] (covered 51)
+    ~ managers and above can reassign within the org only > lets a manager reassign an activity [line 102] (covered 60)
+    ~ managers and above can reassign within the org only > rejects reassigning a lead to another org's user with 400 [line 112] (covered 26)
+    ~ managers and above can reassign within the org only > rejects creating a lead owned by another org's user with 400 [line 123] (covered 28)
+  other-resources.test.js
+    ~ ownership on contacts, companies, activities, notes > contacts: member update on own record -> 200 [line 23] (covered 49)
+    ~ ownership on contacts, companies, activities, notes > contacts: member update on others record -> 403 [line 23] (covered 27)
+    ~ ownership on contacts, companies, activities, notes > contacts: manager update on others record -> 200 [line 23] (covered 49)
+    ~ ownership on contacts, companies, activities, notes > companies: member update on own record -> 200 [line 23] (covered 48)
+    ~ ownership on contacts, companies, activities, notes > companies: member update on others record -> 403 [line 23] (covered 26)
+    ~ ownership on contacts, companies, activities, notes > companies: manager update on others record -> 200 [line 23] (covered 48)
+    ~ ownership on contacts, companies, activities, notes > activities: member update on own record -> 200 [line 23] (covered 45)
+    ~ ownership on contacts, companies, activities, notes > activities: member update on others record -> 403 [line 23] (covered 27)
+    ~ ownership on contacts, companies, activities, notes > activities: manager update on others record -> 200 [line 23] (covered 45)
+    ~ ownership on contacts, companies, activities, notes > notes: member update on own record -> 200 [line 23] (covered 47)
+    ~ ownership on contacts, companies, activities, notes > notes: member update on others record -> 403 [line 23] (covered 27)
+    ~ ownership on contacts, companies, activities, notes > notes: manager update on others record -> 200 [line 23] (covered 47)
+    ~ company size > treats '' as omitted [line 43] (covered 49)
+    ✘ company size > still refuses a size that is not on the scale [line 49] (covered 0)
+    ~ company size > keeps a valid size [line 55] (covered 49)
+  ownership.matrix.test.js
+    ✘ ownership matrix > covers every role x action x ownership combination [line 34] (covered 0)
+    ~ ownership matrix > leads: owner list on own record -> 200 [line 38] (covered 10)
+    ~ ownership matrix > leads: owner list on others record -> 200 [line 38] (covered 10)
+    ✓ ownership matrix > leads: owner get on own record -> 200 [line 38] (killed 2)
+    ✓ ownership matrix > leads: owner get on others record -> 200 [line 38] (killed 1)
+    ~ ownership matrix > leads: owner update on own record -> 200 [line 38] (covered 49)
+    ~ ownership matrix > leads: owner update on others record -> 200 [line 38] (covered 49)
+    ✘ ownership matrix > leads: owner delete on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: owner delete on others record -> 200 [line 38] (covered 0)
+    ~ ownership matrix > leads: admin list on own record -> 200 [line 38] (covered 10)
+    ~ ownership matrix > leads: admin list on others record -> 200 [line 38] (covered 10)
+    ~ ownership matrix > leads: admin get on own record -> 200 [line 38] (covered 6)
+    ~ ownership matrix > leads: admin get on others record -> 200 [line 38] (covered 6)
+    ~ ownership matrix > leads: admin update on own record -> 200 [line 38] (covered 49)
+    ~ ownership matrix > leads: admin update on others record -> 200 [line 38] (covered 49)
+    ✘ ownership matrix > leads: admin delete on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: admin delete on others record -> 200 [line 38] (covered 0)
+    ~ ownership matrix > leads: manager list on own record -> 200 [line 38] (covered 10)
+    ~ ownership matrix > leads: manager list on others record -> 200 [line 38] (covered 10)
+    ~ ownership matrix > leads: manager get on own record -> 200 [line 38] (covered 6)
+    ~ ownership matrix > leads: manager get on others record -> 200 [line 38] (covered 6)
+    ~ ownership matrix > leads: manager update on own record -> 200 [line 38] (covered 49)
+    ~ ownership matrix > leads: manager update on others record -> 200 [line 38] (covered 49)
+    ✘ ownership matrix > leads: manager delete on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: manager delete on others record -> 200 [line 38] (covered 0)
+    ~ ownership matrix > leads: member list on own record -> 200 [line 38] (covered 10)
+    ✓ ownership matrix > leads: member list on others record -> 200 [line 38] (killed 1)
+    ~ ownership matrix > leads: member get on own record -> 200 [line 38] (covered 6)
+    ✓ ownership matrix > leads: member get on others record -> 200 [line 38] (killed 1)
+    ~ ownership matrix > leads: member update on own record -> 200 [line 38] (covered 49)
+    ~ ownership matrix > leads: member update on others record -> 403 [line 38] (covered 27)
+    ✘ ownership matrix > leads: member delete on own record -> 403 [line 38] (covered 0)
+    ✘ ownership matrix > leads: member delete on others record -> 403 [line 38] (covered 0)
+    ~ ownership matrix > deals: owner list on own record -> 200 [line 38] (covered 10)
+    ~ ownership matrix > deals: owner list on others record -> 200 [line 38] (covered 10)
+    ~ ownership matrix > deals: owner get on own record -> 200 [line 38] (covered 6)
+    ~ ownership matrix > deals: owner get on others record -> 200 [line 38] (covered 6)
+    ~ ownership matrix > deals: owner update on own record -> 200 [line 38] (covered 49)
+    ~ ownership matrix > deals: owner update on others record -> 200 [line 38] (covered 49)
+    ~ ownership matrix > deals: owner delete on own record -> 200 [line 38] (covered 36)
+    ~ ownership matrix > deals: owner delete on others record -> 200 [line 38] (covered 36)
+    ~ ownership matrix > deals: admin list on own record -> 200 [line 38] (covered 10)
+    ~ ownership matrix > deals: admin list on others record -> 200 [line 38] (covered 10)
+    ~ ownership matrix > deals: admin get on own record -> 200 [line 38] (covered 6)
+    ~ ownership matrix > deals: admin get on others record -> 200 [line 38] (covered 6)
+    ~ ownership matrix > deals: admin update on own record -> 200 [line 38] (covered 49)
+    ~ ownership matrix > deals: admin update on others record -> 200 [line 38] (covered 49)
+    ~ ownership matrix > deals: admin delete on own record -> 200 [line 38] (covered 36)
+    ~ ownership matrix > deals: admin delete on others record -> 200 [line 38] (covered 36)
+    ~ ownership matrix > deals: manager list on own record -> 200 [line 38] (covered 10)
+    ~ ownership matrix > deals: manager list on others record -> 200 [line 38] (covered 10)
+    ~ ownership matrix > deals: manager get on own record -> 200 [line 38] (covered 6)
+    ~ ownership matrix > deals: manager get on others record -> 200 [line 38] (covered 6)
+    ~ ownership matrix > deals: manager update on own record -> 200 [line 38] (covered 49)
+    ~ ownership matrix > deals: manager update on others record -> 200 [line 38] (covered 49)
+    ~ ownership matrix > deals: manager delete on own record -> 200 [line 38] (covered 36)
+    ~ ownership matrix > deals: manager delete on others record -> 200 [line 38] (covered 36)
+    ~ ownership matrix > deals: member list on own record -> 200 [line 38] (covered 10)
+    ~ ownership matrix > deals: member list on others record -> 200 [line 38] (covered 10)
+    ~ ownership matrix > deals: member get on own record -> 200 [line 38] (covered 6)
+    ~ ownership matrix > deals: member get on others record -> 200 [line 38] (covered 6)
+    ~ ownership matrix > deals: member update on own record -> 200 [line 38] (covered 49)
+    ~ ownership matrix > deals: member update on others record -> 403 [line 38] (covered 27)
+    ✘ ownership matrix > deals: member delete on own record -> 403 [line 38] (covered 0)
+    ✘ ownership matrix > deals: member delete on others record -> 403 [line 38] (covered 0)
+  stale-save.test.js
+    ✓ stale save on leads > is a 409 that changes nothing when the record moved on [line 17] (killed 3)
+    ~ stale save on leads > saves when the token is current, and answers a new updatedAt to send next time [line 28] (covered 50)
+    ~ stale save on leads > still saves without the token (older API clients) [line 38] (covered 49)
+    ✓ stale save on leads > answers 404 across orgs, whatever the token says [line 44] (killed 1)
+    ~ stale save on leads > does not store the token on the record [line 52] (covered 50)
+    ✘ stale save on leads > rejects a token that is not a date with a 400 [line 59] (covered 0)
+    ~ stale save on deals > is a 409 that changes nothing when the record moved on [line 17] (covered 54)
+    ~ stale save on deals > saves when the token is current, and answers a new updatedAt to send next time [line 28] (covered 50)
+    ~ stale save on deals > still saves without the token (older API clients) [line 38] (covered 49)
+    ~ stale save on deals > answers 404 across orgs, whatever the token says [line 44] (covered 28)
+    ~ stale save on deals > does not store the token on the record [line 52] (covered 50)
+    ✘ stale save on deals > rejects a token that is not a date with a 400 [line 59] (covered 0)
+    ✓ stale save on contacts > is a 409 that changes nothing when the record moved on [line 17] (killed 1)
+    ~ stale save on contacts > saves when the token is current, and answers a new updatedAt to send next time [line 28] (covered 50)
+    ~ stale save on contacts > still saves without the token (older API clients) [line 38] (covered 49)
+    ~ stale save on contacts > answers 404 across orgs, whatever the token says [line 44] (covered 28)
+    ~ stale save on contacts > does not store the token on the record [line 52] (covered 50)
+    ✘ stale save on contacts > rejects a token that is not a date with a 400 [line 59] (covered 0)
+    ~ stale save on companies > is a 409 that changes nothing when the record moved on [line 17] (covered 53)
+    ~ stale save on companies > saves when the token is current, and answers a new updatedAt to send next time [line 28] (covered 49)
+    ~ stale save on companies > still saves without the token (older API clients) [line 38] (covered 48)
+    ~ stale save on companies > answers 404 across orgs, whatever the token says [line 44] (covered 27)
+    ~ stale save on companies > does not store the token on the record [line 52] (covered 49)
+    ✘ stale save on companies > rejects a token that is not a date with a 400 [line 59] (covered 0)
+    ~ stale save on activities > is a 409 that changes nothing when the record moved on [line 17] (covered 50)
+    ~ stale save on activities > saves when the token is current, and answers a new updatedAt to send next time [line 28] (covered 46)
+    ~ stale save on activities > still saves without the token (older API clients) [line 38] (covered 45)
+    ~ stale save on activities > answers 404 across orgs, whatever the token says [line 44] (covered 28)
+    ~ stale save on activities > does not store the token on the record [line 52] (covered 46)
+    ✘ stale save on activities > rejects a token that is not a date with a 400 [line 59] (covered 0)
+    ~ stale save on notes > is a 409 that changes nothing when the record moved on [line 17] (covered 52)
+    ~ stale save on notes > saves when the token is current, and answers a new updatedAt to send next time [line 28] (covered 48)
+    ~ stale save on notes > still saves without the token (older API clients) [line 38] (covered 47)
+    ~ stale save on notes > answers 404 across orgs, whatever the token says [line 44] (covered 28)
+    ~ stale save on notes > does not store the token on the record [line 52] (covered 48)
+    ✘ stale save on notes > rejects a token that is not a date with a 400 [line 59] (covered 0)
+    ~ what is not a change of the record > a note added in between gives no conflict [line 67] (covered 82)
+    ~ what is not a change of the record > a score update gives no conflict [line 79] (covered 50)
+    ✓ what is not a change of the record > two edits of different fields without the token both survive: only the changed field is sent [line 87] (killed 1)
+    ~ deal move-stage with fields > checks the token once, before the move, and a fresh token is not defeated by the move itself [line 98] (covered 49)
+
+[Survived] OptionalChaining
+src/services/crudService.js:230:88
+-               const fallback = /** @type {{ getDefault?: () => unknown } | undefined} */ (
+-                 Model.schema.path(key)
+-               )?.getDefault?.()
++               const fallback = /** @type {{ getDefault?: () => unknown } | undefined} */ Model.schema.path(key)?.getDefault()
+Tests ran:
+    every read agrees on a cleared field (ADR 0043) > leads.email: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > leads.phone: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > leads.source: PATCH, GET, the list and the database say the same
+  and 39 more tests!
+
+
+[Survived] OptionalChaining
+src/services/crudService.js:230:88
+-               const fallback = /** @type {{ getDefault?: () => unknown } | undefined} */ (
+-                 Model.schema.path(key)
+-               )?.getDefault?.()
++               const fallback = /** @type {{ getDefault?: () => unknown } | undefined} */ Model.schema.path(key).getDefault?.()
+Tests ran:
+    every read agrees on a cleared field (ADR 0043) > leads.email: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > leads.phone: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > leads.source: PATCH, GET, the list and the database say the same
+  and 39 more tests!
+
+
+[Survived] StringLiteral
+src/services/crudService.js:233:54
+-               if (fallback === undefined) unset[key] = ''
++               if (fallback === undefined) unset[key] = "Stryker was here!"
+Tests ran:
+    every read agrees on a cleared field (ADR 0043) > leads.email: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > leads.phone: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > leads.source: PATCH, GET, the list and the database say the same
+  and 33 more tests!
+
+
+[Survived] ConditionalExpression
+src/services/crudService.js:108:9
+-       if (!self && !canReassign(actor, resource)) return
++       if (false) return
+Tests ran:
+    every read agrees on a cleared field (ADR 0043) > leads.email: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > leads.phone: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > leads.source: PATCH, GET, the list and the database say the same
+  and 111 more tests!
+
+
+[Survived] ConditionalExpression
+src/services/crudService.js:76:9
+-       if (!activityLabel) return
++       if (false) return
+Tests ran:
+    every read agrees on a cleared field (ADR 0043) > leads.email: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > leads.phone: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > leads.source: PATCH, GET, the list and the database say the same
+  and 192 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/crudService.js:114:7
+-         { $set: { updatedAt: new Date() } },
++         {},
+Tests ran:
+    every read agrees on a cleared field (ADR 0043) > leads.email: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > leads.phone: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > leads.source: PATCH, GET, the list and the database say the same
+  and 111 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/crudService.js:114:15
+-         { $set: { updatedAt: new Date() } },
++         { $set: {} },
+Tests ran:
+    every read agrees on a cleared field (ADR 0043) > leads.email: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > leads.phone: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > leads.source: PATCH, GET, the list and the database say the same
+  and 111 more tests!
+
+
+[Survived] ConditionalExpression
+src/services/crudService.js:144:11
+-         if (list.cursor) return cursorPaginate(Model, plan, { resource, query }, scoped)
++         if (false) return cursorPaginate(Model, plan, { resource, query }, scoped)
+Tests ran:
+    every read agrees on a cleared field (ADR 0043) > leads.email: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > leads.phone: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > leads.source: PATCH, GET, the list and the database say the same
+  and 49 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/crudService.js:172:85
+-           if (references) await assertReferencesInOrg(actor.orgId, references(clean), { session: tx })
++           if (references) await assertReferencesInOrg(actor.orgId, references(clean), {})
+Tests ran:
+    every read agrees on a cleared field (ADR 0043) > leads.email: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > leads.phone: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > leads.source: PATCH, GET, the list and the database say the same
+  and 91 more tests!
+
+
+[Survived] ConditionalExpression
+src/services/crudService.js:186:13
+-           if (indexAs)
++           if (true)
+Tests ran:
+    every read agrees on a cleared field (ADR 0043) > leads.email: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > leads.phone: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > leads.source: PATCH, GET, the list and the database say the same
+  and 106 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/crudService.js:212:85
+-           if (references) await assertReferencesInOrg(actor.orgId, references(clean), { session: tx })
++           if (references) await assertReferencesInOrg(actor.orgId, references(clean), {})
+Tests ran:
+    every read agrees on a cleared field (ADR 0043) > leads.email: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > leads.phone: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > leads.source: PATCH, GET, the list and the database say the same
+  and 115 more tests!
+
+
+[Survived] ConditionalExpression
+src/services/crudService.js:212:13
+-           if (references) await assertReferencesInOrg(actor.orgId, references(clean), { session: tx })
++           if (false) await assertReferencesInOrg(actor.orgId, references(clean), { session: tx })
+Tests ran:
+    every read agrees on a cleared field (ADR 0043) > leads.email: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > leads.phone: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > leads.source: PATCH, GET, the list and the database say the same
+  and 132 more tests!
+
+
+[Survived] BooleanLiteral
+src/services/crudService.js:248:28
+-               runValidators: true,
++               runValidators: false,
+Tests ran:
+    every read agrees on a cleared field (ADR 0043) > leads.email: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > leads.phone: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > leads.source: PATCH, GET, the list and the database say the same
+  and 132 more tests!
+
+
+[Survived] StringLiteral
+src/services/crudService.js:216:84
+-           const scoped = { _id: id, orgId: actor.orgId, ...scopeFor(actor, resource, 'write') }
++           const scoped = { _id: id, orgId: actor.orgId, ...scopeFor(actor, resource, "") }
+Tests ran:
+    every read agrees on a cleared field (ADR 0043) > leads.email: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > leads.phone: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > leads.source: PATCH, GET, the list and the database say the same
+  and 132 more tests!
+
+
+[Survived] ConditionalExpression
+src/services/crudService.js:258:13
+-           if (indexAs)
++           if (true)
+Tests ran:
+    every read agrees on a cleared field (ADR 0043) > leads.email: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > leads.phone: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > leads.source: PATCH, GET, the list and the database say the same
+  and 113 more tests!
+
+
+[Survived] StringLiteral
+src/services/crudService.js:281:71
+-             { _id: id, orgId: actor.orgId, ...scopeFor(actor, resource, 'delete') },
++             { _id: id, orgId: actor.orgId, ...scopeFor(actor, resource, "") },
+Tests ran:
+    a write, its audit entry, its index job and the owner lock stand or fall together > create, update and delete each queue the index job, and a failure after the audit entry leaves nothing
+    a write, its audit entry, its index job and the owner lock stand or fall together > a failure after the audit entry undoes the record, the job and the owner lock
+    ownership matrix > deals: owner delete on own record -> 200
+  and 25 more tests!
+
+
+[Survived] ConditionalExpression
+src/services/crudService.js:286:13
+-           if (parentOf) await removeDependents(actor.orgId, parentOf, doc._id, tx)
++           if (true) await removeDependents(actor.orgId, parentOf, doc._id, tx)
+Tests ran:
+    a write, its audit entry, its index job and the owner lock stand or fall together > create, update and delete each queue the index job, and a failure after the audit entry leaves nothing
+    a write, its audit entry, its index job and the owner lock stand or fall together > a failure after the audit entry undoes the record, the job and the owner lock
+    ownership matrix > deals: owner delete on own record -> 200
+  and 20 more tests!
+
+
+[Survived] ConditionalExpression
+src/services/crudService.js:287:13
+-           if (indexAs)
++           if (true)
+Tests ran:
+    a write, its audit entry, its index job and the owner lock stand or fall together > create, update and delete each queue the index job, and a failure after the audit entry leaves nothing
+    a write, its audit entry, its index job and the owner lock stand or fall together > a failure after the audit entry undoes the record, the job and the owner lock
+    ownership matrix > deals: owner delete on own record -> 200
+  and 19 more tests!
+
+
+Ran 29.38 tests per mutant on average.
+----------------|------------------|----------|-----------|------------|----------|----------|
+                | % Mutation score |          |           |            |          |          |
+File            |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+----------------|--------|---------|----------|-----------|------------|----------|----------|
+All files       |  86.76 |   86.76 |      118 |         0 |         18 |        0 |        0 |
+ crudService.js |  86.76 |   86.76 |      118 |         0 |         18 |        0 |        0 |
+----------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m22:38:34 (28792) INFO JsonReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/mutation.json
+[91m22:38:34 (28792) ERROR MutationTestReportHelper[39m Final mutation score 86.76 under breaking threshold 90, setting exit code to 1 (failure).
+[32m22:38:34 (28792) INFO MutationTestReportHelper[39m (improve mutation score or set `thresholds.break = null` to prevent this error in the future)
+[32m22:38:34 (28792) INFO HtmlReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/index.html
+[32m22:38:34 (28792) INFO MutationTestExecutor[39m Done in 8 minutes and 43 seconds.

@@ -159,3 +159,15 @@ root in the base compose file.
 **Verified:** see progress.md (new tests failed before, 4 backend shards, frontend, e2e, root checks).
 
 **Limits:** unconfirmed pending registrations are never expired; with email off `EMAIL_TAKEN` still shows a known address. **Next:** stage 7.
+
+---
+
+## 2026-12-26 · Stage 7: mutation floors for the files plan 80 changed
+
+**Goal:** every file changed by prompts 01 to 04 and the email fixes gets a Stryker floor at its measured score; each survivor in tenancy, ownership, sessions, money and member removal is killed by a test or explained.
+
+**Changed:** 13 new backend test files (money, stage-totals-read, deals-details, leavers-unit, revocation-unit, login-throttle-unit, credential-unit, auth-session-unit, auth-service-unit, auth-email-unit, agent-confirm-unit, org-admin-unit, crud-details); `mutation-targets.json`, `npm run mutation:file`, `stryker.files.config.mjs`, a weekly matrix job; 20 new floors, one raised; `utils/money.js` lost a redundant type check.
+
+**Verified:** see progress.md (4 backend shards, lint, typecheck, format, docs, any, size, the floors tests, one per-file run through the new script).
+
+**Limits:** the weekly matrix has not run in CI; scores are local and CI scores have differed by up to 3 points before. Webhook files and agent tools are not covered. **Next:** read the first weekly run.

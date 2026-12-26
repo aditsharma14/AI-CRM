@@ -12,7 +12,8 @@
     "start": "node --import ./src/telemetry/register.js src/server.js",
     "worker": "node --watch --import ./src/telemetry/register.js src/worker.js | pino-pretty",
     "openapi": "node scripts/generate-openapi.js",
-    "mutation": "stryker run"
+    "mutation": "stryker run",
+    "mutation:file": "node scripts/mutation-file.mjs"
   },
   "keywords": [],
   "author": "",

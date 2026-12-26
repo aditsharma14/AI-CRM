@@ -1,0 +1,446 @@
+[32m19:58:16 (14692) INFO ProjectReader[39m No incremental result file found at reports/inc-orgAdminService.json, a full mutation testing run will be performed.
+[32m19:58:16 (14692) INFO ProjectReader[39m Found 1 of 378 file(s) to be mutated.
+[32m19:58:17 (14692) INFO Instrumenter[39m Instrumented 1 source file(s) with 94 mutant(s)
+[32m19:58:18 (14692) INFO ConcurrencyTokenProvider[39m Creating 2 test runner process(es).
+[32m19:58:22 (14692) INFO DryRunExecutor[39m Starting initial test run (vitest test runner with "perTest" coverage analysis). This may take a while.
+[32m19:59:21 (14692) INFO DryRunExecutor[39m Initial test run succeeded. Ran 70 tests in 59 seconds (net 27619.28219999998 ms, overhead 32035.71780000002 ms).
+
+All tests
+  member-power-race.test.js
+    ~ a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending [line 120] (covered 39)
+    ~ a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending [line 124] (covered 66)
+  member-power.test.js
+    ✓ removing a member > a removed admin's pending invite is refused and gone from the list [line 43] (killed 3)
+    ✘ removing a member > a removed admin's webhook is disabled, keeps its history, and gets no later event [line 53] (covered 0)
+    ✘ removing a member > a removed member's queued import and pending proposal are cancelled [line 81] (covered 0)
+    ~ removing a member > the audit entry says how many of each were taken back [line 107] (covered 39)
+    ~ removing a member > what other members planted is left alone [line 116] (covered 39)
+    ~ demoting a member > a demoted admin is refused at once: webhook, invite and export all fail with the old token [line 126] (covered 27)
+    ✓ demoting a member > a token that names the new role still works [line 133] (killed 1)
+    ~ demoting a member > a demoted admin's invites and webhooks are taken back, and the entry counts them [line 145] (covered 66)
+    ~ demoting a member > a role change that keeps the power takes nothing back [line 155] (covered 66)
+    ✘ accepting an invite > is refused when the issuer lost the power to grant that role, even if the invite was not pulled [line 165] (covered 0)
+    ✘ accepting an invite > still works for an invite from before the issuer was recorded [line 175] (covered 0)
+    ~ a member joining is on the trail (audit R3-10) > accepting an invite writes a member_join entry the owner can read, and a member cannot [line 182] (covered 39)
+    ~ who made it is shown > GET /org/invites names the inviter, and GET /integrations/webhooks the creator [line 197] (covered 39)
+  member-removal.test.js
+    ✘ after DELETE /org/members/:id the old access token is refused at once > a write, an export, the chat and a plain read all get 401 [line 33] (covered 0)
+    ✘ after DELETE /org/members/:id the old access token is refused at once > the rest of the org is not affected: the owner's own token still works [line 48] (covered 0)
+    ✘ after DELETE /org/members/:id the old access token is refused at once > a revocation expires with the access token, as the record says [line 53] (covered 0)
+    ✘ the audit trail keeps naming a removed member > GET /notifications/activity-log still shows who did it, and that they were removed [line 64] (covered 0)
+    ✘ the audit trail keeps naming a removed member > a removed member can be invited again, and the new account is not marked removed [line 78] (covered 0)
+  org-admin.test.js
+    ✓ org profile > is readable by every role [line 28] (killed 3)
+    ✘ org profile > can be renamed by the owner only [line 36] (covered 0)
+    ✓ members and roles > lists the members of the caller org only [line 45] (killed 2)
+    ✓ members and roles > lets owner and admin invite; stores only a hash with a 7-day expiry [line 54] (killed 21)
+    ✓ members and roles > lets only the owner invite an admin [line 73] (killed 1)
+    ✘ members and roles > forbids managers and members from inviting [line 88] (covered 0)
+    ✓ members and roles > rejects inviting an email that already has an account [line 98] (killed 3)
+    ✓ members and roles > changes a member role [line 107] (killed 15)
+    ✓ members and roles > never assigns 'owner' and never touches the owner's role [line 116] (killed 2)
+    ✘ members and roles > removes a member but never the owner [line 132] (covered 0)
+    ~ role policy (owner-only admin management, never yourself) > owner sets admin to manager -> 200 [line 181] (covered 27)
+    ~ role policy (owner-only admin management, never yourself) > owner sets member to admin -> 200 [line 181] (covered 27)
+    ~ role policy (owner-only admin management, never yourself) > admin sets member to manager -> 200 [line 181] (covered 27)
+    ~ role policy (owner-only admin management, never yourself) > admin sets manager to member -> 200 [line 181] (covered 27)
+    ~ role policy (owner-only admin management, never yourself) > admin sets peerAdmin to member -> 403 [line 181] (covered 20)
+    ✓ role policy (owner-only admin management, never yourself) > admin sets member to admin -> 403 [line 181] (killed 1)
+    ~ role policy (owner-only admin management, never yourself) > admin sets self to manager -> 403 [line 181] (covered 6)
+    ~ role policy (owner-only admin management, never yourself) > owner sets self to admin -> 403 [line 181] (covered 6)
+    ✘ role policy (owner-only admin management, never yourself) > manager sets member to manager -> 403 [line 181] (covered 0)
+    ✘ role policy (owner-only admin management, never yourself) > member sets manager to member -> 403 [line 181] (covered 0)
+    ✘ role policy (owner-only admin management, never yourself) > owner removes admin -> 200 [line 206] (covered 0)
+    ✘ role policy (owner-only admin management, never yourself) > admin removes member -> 200 [line 206] (covered 0)
+    ✘ role policy (owner-only admin management, never yourself) > admin removes peerAdmin -> 403 [line 206] (covered 0)
+    ✘ role policy (owner-only admin management, never yourself) > admin removes self -> 403 [line 206] (covered 0)
+    ✘ role policy (owner-only admin management, never yourself) > owner removes self -> 403 [line 206] (covered 0)
+    ✘ role policy (owner-only admin management, never yourself) > manager removes member -> 403 [line 206] (covered 0)
+    ✘ teams > creates, fills, lists (populated), renames and deletes a team [line 223] (covered 0)
+    ✘ teams > forbids managers from managing teams [line 247] (covered 0)
+    ✘ teams > answers 404 for another org's team id [line 251] (covered 0)
+    ✘ teams > answers 404 when deleting a team id that does not exist [line 262] (covered 0)
+    ✘ teams > answers 404 when deleting another org's team, and leaves it intact [line 268] (covered 0)
+    ✘ email templates > creates, lists, partially updates and deletes a template [line 278] (covered 0)
+    ✘ email templates > forbids managers from configuring templates [line 301] (covered 0)
+    ✘ email templates > answers 404 when deleting a template id that does not exist [line 309] (covered 0)
+    ✘ pipeline stages > starts with the six default stages and can be replaced by the owner [line 320] (covered 0)
+    ✘ pipeline stages > forbids members from configuring the pipeline [line 335] (covered 0)
+    ✓ me > updates the caller profile [line 341] (killed 4)
+    ✘ me > rejects a name over 120 characters, by field [line 353] (covered 0)
+    ✘ me > rejects a wrong current password and keeps every session [line 363] (covered 0)
+    ✘ me > changes the password and logs out every device [line 375] (covered 0)
+  org-invites.test.js
+    ✘ GET /org/invites > lists the pending invites with an id, address, role and expiry, and never a token or hash [line 28] (covered 0)
+    ✘ GET /org/invites > works for an admin; a manager and a member get 403 [line 47] (covered 0)
+    ✘ GET /org/invites > shows only this organisation’s invites [line 53] (covered 0)
+    ✘ GET /org/invites > needs a sign-in [line 59] (covered 0)
+    ✘ DELETE /org/invites/:id > revokes the invite: it leaves the list, its link no longer works, and the audit log says who and which address [line 65] (covered 0)
+    ✘ DELETE /org/invites/:id > a second revoke, and an unknown id, are 404 [line 82] (covered 0)
+    ✘ DELETE /org/invites/:id > another organisation’s invite is a 404, and stays [line 90] (covered 0)
+    ✘ DELETE /org/invites/:id > only the owner revokes an admin invite (an admin gets 403 and the invite stays); an admin revokes a manager invite [line 97] (covered 0)
+    ✘ DELETE /org/invites/:id > a manager and a member cannot revoke [line 110] (covered 0)
+    ✘ DELETE /org/invites/:id > a malformed id is a 400 [line 118] (covered 0)
+
+[NoCoverage] StringLiteral
+src/services/orgAdminService.js:33:28
+-     if (!org) throw notFound('Organization not found.')
++     if (!org) throw notFound("")
+
+[NoCoverage] StringLiteral
+src/services/orgAdminService.js:68:32
+-       if (!found) throw notFound('Organization not found.')
++       if (!found) throw notFound("")
+
+[NoCoverage] BlockStatement
+src/services/orgAdminService.js:95:25
+-     if (env.emailEnabled) {
+-       return (await sendInvite(email, rawToken, org.name)) ? null : { inviteUrl: `/invite/${rawToken}` }
+-     }
++     if (env.emailEnabled) {}
+
+[NoCoverage] ObjectLiteral
+src/services/orgAdminService.js:96:67
+-       return (await sendInvite(email, rawToken, org.name)) ? null : { inviteUrl: `/invite/${rawToken}` }
++       return (await sendInvite(email, rawToken, org.name)) ? null : {}
+
+[NoCoverage] StringLiteral
+src/services/orgAdminService.js:96:80
+-       return (await sendInvite(email, rawToken, org.name)) ? null : { inviteUrl: `/invite/${rawToken}` }
++       return (await sendInvite(email, rawToken, org.name)) ? null : { inviteUrl: `` }
+
+[NoCoverage] StringLiteral
+src/services/orgAdminService.js:117:22
+-       throw badRequest('Ownership is transferred separately, not assigned like a role.', 'CANNOT_ASSIGN_OWNER')
++       throw badRequest("", 'CANNOT_ASSIGN_OWNER')
+
+[NoCoverage] StringLiteral
+src/services/orgAdminService.js:117:88
+-       throw badRequest('Ownership is transferred separately, not assigned like a role.', 'CANNOT_ASSIGN_OWNER')
++       throw badRequest('Ownership is transferred separately, not assigned like a role.', "")
+
+[NoCoverage] StringLiteral
+src/services/orgAdminService.js:165:29
+-     if (!user) throw notFound('Account not found.')
++     if (!user) throw notFound("")
+
+[Survived] ConditionalExpression
+src/services/orgAdminService.js:33:7
+-     if (!org) throw notFound('Organization not found.')
++     if (false) throw notFound('Organization not found.')
+Tests ran:
+    org profile > is readable by every role
+
+
+[Survived] MethodExpression
+src/services/orgAdminService.js:44:10
+-     return User.find({ orgId }).select('name email role isEmailVerified createdAt').sort({ createdAt: 1 })
++     return User.find({
++     orgId
++   }).select('name email role isEmailVerified createdAt')
+Tests ran:
+    members and roles > lists the members of the caller org only
+
+
+[Survived] StringLiteral
+src/services/orgAdminService.js:44:38
+-     return User.find({ orgId }).select('name email role isEmailVerified createdAt').sort({ createdAt: 1 })
++     return User.find({ orgId }).select("").sort({ createdAt: 1 })
+Tests ran:
+    members and roles > lists the members of the caller org only
+
+
+[Survived] ObjectLiteral
+src/services/orgAdminService.js:44:88
+-     return User.find({ orgId }).select('name email role isEmailVerified createdAt').sort({ createdAt: 1 })
++     return User.find({ orgId }).select('name email role isEmailVerified createdAt').sort({})
+Tests ran:
+    members and roles > lists the members of the caller org only
+
+
+[Survived] StringLiteral
+src/services/orgAdminService.js:61:22
+-       throw badRequest('An account with this email already exists.', 'EMAIL_TAKEN')
++       throw badRequest("", 'EMAIL_TAKEN')
+Tests ran:
+    members and roles > rejects inviting an email that already has an account
+
+
+[Survived] ConditionalExpression
+src/services/orgAdminService.js:68:9
+-       if (!found) throw notFound('Organization not found.')
++       if (false) throw notFound('Organization not found.')
+Tests ran:
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+    members and roles > lets owner and admin invite; stores only a hash with a 7-day expiry
+  and 8 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/orgAdminService.js:76:22
+-       await found.save({ session })
++       await found.save({})
+Tests ran:
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+    members and roles > lets owner and admin invite; stores only a hash with a 7-day expiry
+  and 8 more tests!
+
+
+[Survived] LogicalOperator
+src/services/orgAdminService.js:84:19
+-           entityId: found.inviteTokens.at(-1)?._id ?? orgId,
++           entityId: found.inviteTokens.at(-1)?._id && orgId,
+Tests ran:
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+    members and roles > lets owner and admin invite; stores only a hash with a 7-day expiry
+  and 8 more tests!
+
+
+[Survived] OptionalChaining
+src/services/orgAdminService.js:84:19
+-           entityId: found.inviteTokens.at(-1)?._id ?? orgId,
++           entityId: found.inviteTokens.at(-1)._id ?? orgId,
+Tests ran:
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+    members and roles > lets owner and admin invite; stores only a hash with a 7-day expiry
+  and 8 more tests!
+
+
+[Survived] UnaryOperator
+src/services/orgAdminService.js:84:41
+-           entityId: found.inviteTokens.at(-1)?._id ?? orgId,
++           entityId: found.inviteTokens.at(+1)?._id ?? orgId,
+Tests ran:
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+    members and roles > lets owner and admin invite; stores only a hash with a 7-day expiry
+  and 8 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/orgAdminService.js:87:7
+-         { session },
++         {},
+Tests ran:
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+    members and roles > lets owner and admin invite; stores only a hash with a 7-day expiry
+  and 8 more tests!
+
+
+[Survived] ConditionalExpression
+src/services/orgAdminService.js:95:7
+-     if (env.emailEnabled) {
++     if (false) {
+Tests ran:
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+    members and roles > lets owner and admin invite; stores only a hash with a 7-day expiry
+  and 8 more tests!
+
+
+[Survived] ConditionalExpression
+src/services/orgAdminService.js:98:7
+-     if (env.nodeEnv !== 'production') {
++     if (true) {
+Tests ran:
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+    members and roles > lets owner and admin invite; stores only a hash with a 7-day expiry
+  and 8 more tests!
+
+
+[Survived] ConditionalExpression
+src/services/orgAdminService.js:98:7
+-     if (env.nodeEnv !== 'production') {
++     if (false) {
+Tests ran:
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+    members and roles > lets owner and admin invite; stores only a hash with a 7-day expiry
+  and 8 more tests!
+
+
+[Survived] EqualityOperator
+src/services/orgAdminService.js:98:7
+-     if (env.nodeEnv !== 'production') {
++     if (env.nodeEnv === 'production') {
+Tests ran:
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+    members and roles > lets owner and admin invite; stores only a hash with a 7-day expiry
+  and 8 more tests!
+
+
+[Survived] StringLiteral
+src/services/orgAdminService.js:98:23
+-     if (env.nodeEnv !== 'production') {
++     if (env.nodeEnv !== "") {
+Tests ran:
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+    members and roles > lets owner and admin invite; stores only a hash with a 7-day expiry
+  and 8 more tests!
+
+
+[Survived] BlockStatement
+src/services/orgAdminService.js:98:37
+-     if (env.nodeEnv !== 'production') {
+-       console.log(`[orgAdminService] Invite link for ${email}: /invite/${rawToken}`)
+-     }
++     if (env.nodeEnv !== 'production') {}
+Tests ran:
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+    members and roles > lets owner and admin invite; stores only a hash with a 7-day expiry
+  and 8 more tests!
+
+
+[Survived] StringLiteral
+src/services/orgAdminService.js:99:17
+-       console.log(`[orgAdminService] Invite link for ${email}: /invite/${rawToken}`)
++       console.log(``)
+Tests ran:
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a removed admin sends in flight stays active or pending
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+    members and roles > lets owner and admin invite; stores only a hash with a 7-day expiry
+  and 8 more tests!
+
+
+[Survived] ConditionalExpression
+src/services/orgAdminService.js:116:7
+-     if (role === 'owner')
++     if (false)
+Tests ran:
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+    members and roles > changes a member role
+    members and roles > never assigns 'owner' and never touches the owner's role
+  and 12 more tests!
+
+
+[Survived] StringLiteral
+src/services/orgAdminService.js:116:16
+-     if (role === 'owner')
++     if (role === "")
+Tests ran:
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+    members and roles > changes a member role
+    members and roles > never assigns 'owner' and never touches the owner's role
+  and 12 more tests!
+
+
+[Survived] StringLiteral
+src/services/orgAdminService.js:118:32
+-     assertNotSelf(actor, userId, 'change your own role')
++     assertNotSelf(actor, userId, "")
+Tests ran:
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+    members and roles > changes a member role
+    members and roles > never assigns 'owner' and never touches the owner's role
+  and 12 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/orgAdminService.js:126:7
+-         { returnDocument: 'before', session },
++         {},
+Tests ran:
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+    members and roles > changes a member role
+    members and roles > never assigns 'owner' and never touches the owner's role
+  and 9 more tests!
+
+
+[Survived] StringLiteral
+src/services/orgAdminService.js:126:25
+-         { returnDocument: 'before', session },
++         { returnDocument: "", session },
+Tests ran:
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+    members and roles > changes a member role
+    members and roles > never assigns 'owner' and never touches the owner's role
+  and 9 more tests!
+
+
+[Survived] StringLiteral
+src/services/orgAdminService.js:127:14
+-       ).select('name email role')
++       ).select("")
+Tests ran:
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+    members and roles > changes a member role
+    members and roles > never assigns 'owner' and never touches the owner's role
+  and 9 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/orgAdminService.js:130:43
+-       await revoke(before._id, actor.orgId, { session, role })
++       await revoke(before._id, actor.orgId, {})
+Tests ran:
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+    members and roles > changes a member role
+    role policy (owner-only admin management, never yourself) > owner sets admin to manager -> 200
+  and 7 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/orgAdminService.js:141:7
+-         { session },
++         {},
+Tests ran:
+    a removal or a demotion racing the admin it is aimed at (audit N5-01) > 50 runs: nothing a demoted admin sends in flight stays active or pending
+    members and roles > changes a member role
+    role policy (owner-only admin management, never yourself) > owner sets admin to manager -> 200
+  and 7 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/orgAdminService.js:163:5
+-       { returnDocument: 'after', runValidators: true },
++       {},
+Tests ran:
+    me > updates the caller profile
+
+
+[Survived] StringLiteral
+src/services/orgAdminService.js:163:23
+-       { returnDocument: 'after', runValidators: true },
++       { returnDocument: "", runValidators: true },
+Tests ran:
+    me > updates the caller profile
+
+
+[Survived] BooleanLiteral
+src/services/orgAdminService.js:163:47
+-       { returnDocument: 'after', runValidators: true },
++       { returnDocument: 'after', runValidators: false },
+Tests ran:
+    me > updates the caller profile
+
+
+[Survived] ConditionalExpression
+src/services/orgAdminService.js:165:7
+-     if (!user) throw notFound('Account not found.')
++     if (false) throw notFound('Account not found.')
+Tests ran:
+    me > updates the caller profile
+
+
+Ran 3.63 tests per mutant on average.
+--------------------|------------------|----------|-----------|------------|----------|----------|
+                    | % Mutation score |          |           |            |          |          |
+File                |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+--------------------|--------|---------|----------|-----------|------------|----------|----------|
+All files           |  59.57 |   65.12 |       56 |         0 |         30 |        8 |        0 |
+ orgAdminService.js |  59.57 |   65.12 |       56 |         0 |         30 |        8 |        0 |
+--------------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m20:09:07 (14692) INFO JsonReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/mutation.json
+[91m20:09:07 (14692) ERROR MutationTestReportHelper[39m Final mutation score 59.57 under breaking threshold 90, setting exit code to 1 (failure).
+[32m20:09:07 (14692) INFO MutationTestReportHelper[39m (improve mutation score or set `thresholds.break = null` to prevent this error in the future)
+[32m20:09:07 (14692) INFO HtmlReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/index.html
+[32m20:09:07 (14692) INFO MutationTestExecutor[39m Done in 10 minutes and 50 seconds.

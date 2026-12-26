@@ -1,0 +1,180 @@
+[32m18:01:56 (24852) INFO ProjectReader[39m No incremental result file found at reports/inc-loginThrottleService.json, a full mutation testing run will be performed.
+[32m18:01:56 (24852) INFO ProjectReader[39m Found 1 of 365 file(s) to be mutated.
+[32m18:01:56 (24852) INFO Instrumenter[39m Instrumented 1 source file(s) with 92 mutant(s)
+[32m18:01:57 (24852) INFO ConcurrencyTokenProvider[39m Creating 2 test runner process(es).
+[32m18:02:00 (24852) INFO DryRunExecutor[39m Starting initial test run (vitest test runner with "perTest" coverage analysis). This may take a while.
+[32m18:03:13 (24852) INFO DryRunExecutor[39m Initial test run succeeded. Ran 33 tests in 1 minute and 13 seconds (net 56471.95080000003 ms, overhead 16835.049199999972 ms).
+
+All tests
+  ipv6-limits.test.js
+    ~ the /api limiter, guests > three addresses of one /64 spend one budget of three; the fourth request is refused whatever its address [line 35] (covered 3)
+    ~ the /api limiter, guests > another /64, and an IPv4 visitor, have budgets of their own [line 45] (covered 3)
+    ~ the /api limiter, guests > an IPv4 visitor is still counted by the exact address [line 53] (covered 3)
+    ~ the mail limits > resend: addresses of one /64 share the per-IP limit [line 63] (covered 32)
+    ~ the mail limits > verify: addresses of one /64 share the per-IP limit, another /64 does not [line 77] (covered 26)
+  login-throttle-reset.test.js
+    ✓ after a successful reset > 5 wrong passwords, then the reset, then the new password signs in (it was a 429) [line 35] (killed 3)
+    ✓ after a successful reset > with the account-wide limit reached from many addresses, the person still signs in, from any address [line 43] (killed 2)
+    ✓ after a successful reset > gives nobody else more guesses: an address at its own limit stays blocked for other accounts, and another account keeps its count [line 52] (killed 2)
+    ~ after a successful reset > a reset that fails (a spent link) clears nothing [line 66] (covered 60)
+  login-throttle.test.js
+    ✘ the documented limits > are 5 per (account, IP), 20 per account and 50 per IP, in a 15-minute window [line 41] (covered 0)
+    ✓ per (account, IP): 5 failures in 15 minutes > the sixth wrong attempt is a 429 LOGIN_RATE_LIMITED with Retry-After; the first five are 401 [line 48] (killed 43)
+    ~ per (account, IP): 5 failures in 15 minutes > refuses even the right password while blocked, and sets no session [line 60] (covered 60)
+    ✓ per (account, IP): 5 failures in 15 minutes > another account from the same IP is unaffected [line 69] (killed 4)
+    ✓ per (account, IP): 5 failures in 15 minutes > Retry-After is the longest wait among the counters that are over their limit [line 76] (killed 4)
+    ✓ per (account, IP): 5 failures in 15 minutes > a success clears this (account, IP) counter: four failures, a success, four more are still 401s [line 91] (killed 3)
+    ~ per (account, IP): 5 failures in 15 minutes > counts an unknown email like a known one, and answers it the same way [line 98] (covered 60)
+    ~ per (account, IP): 5 failures in 15 minutes > exactly five of twelve simultaneous wrong attempts get through: the limit holds under concurrency [line 106] (covered 60)
+    ✓ per (account, IP): 5 failures in 15 minutes > starts a fresh window once the old one has ended [line 114] (killed 1)
+    ~ per account across all IPs: 20 failures in 15 minutes > blocks the account from a fresh IP once twenty failures have come from anywhere [line 126] (covered 60)
+    ✓ per account across all IPs: 20 failures in 15 minutes > a success does not clear it: it counts the failures that came before and after [line 134] (killed 4)
+    ✓ per IP across all accounts: 50 failures in 15 minutes > blocks the IP for every account, and only that IP [line 145] (killed 2)
+    ✓ successes are not failures > 3 successes between 49 failures and the 50th leave the IP at 50: the 50th is a 401, the 51st a 429 [line 157] (killed 4)
+    ~ the keyed hash > is keyed by LOGIN_THROTTLE_KEY: another key gives other counters, the same key the same ones [line 178] (covered 53)
+    ~ the keyed hash > does not depend on the JWT signing secret [line 193] (covered 53)
+    ✓ what is stored > keeps no email address in the counters [line 207] (killed 1)
+    ~ what is stored > expires each counter at the end of its window [line 216] (covered 53)
+    ~ the answer for an unknown email and a wrong password > is the same status, code and message [line 229] (covered 53)
+    ~ IPv6 visitors are counted by /64 (audit R1-12) > 50 failures spread over one /64 and many accounts block the whole /64, as 50 from one IPv4 address would [line 243] (covered 60)
+    ~ IPv6 visitors are counted by /64 (audit R1-12) > another /64 is not blocked by it [line 250] (covered 60)
+    ~ IPv6 visitors are counted by /64 (audit R1-12) > the per (account, IP) counter follows the /64 too: six wrong tries from six addresses of one /64 are blocked [line 255] (covered 60)
+    ~ IPv6 visitors are counted by /64 (audit R1-12) > IPv4 is unchanged: 50 failures from one address block it, another address is free [line 263] (covered 60)
+  login-timing.test.js
+    ~ login timing > an unknown email takes about as long as a known one with a wrong password (median of 20 runs each) [line 37] (covered 53)
+    ✘ login timing > the dummy hash is a real bcrypt hash at the same cost as stored passwords [line 55] (covered 0)
+
+[NoCoverage] AssignmentOperator
+src/services/loginThrottleService.js:68:27
+-     for (let attempt = 0; ; attempt += 1) {
++     for (let attempt = 0; ; attempt -= 1) {
+
+[NoCoverage] BlockStatement
+src/services/loginThrottleService.js:75:19
+-       } catch (err) {
+-         if (attempt === 0 && /** @type {{ code?: number }} */ (err).code === 11000) continue
+-         throw err
+-       }
++       } catch (err) {}
+
+[NoCoverage] ConditionalExpression
+src/services/loginThrottleService.js:76:11
+-         if (attempt === 0 && /** @type {{ code?: number }} */ (err).code === 11000) continue
++         if (true) continue
+
+[NoCoverage] ConditionalExpression
+src/services/loginThrottleService.js:76:11
+-         if (attempt === 0 && /** @type {{ code?: number }} */ (err).code === 11000) continue
++         if (false) continue
+
+[NoCoverage] LogicalOperator
+src/services/loginThrottleService.js:76:11
+-         if (attempt === 0 && /** @type {{ code?: number }} */ (err).code === 11000) continue
++         if (attempt === 0 || /** @type {{ code?: number }} */err.code === 11000) continue
+
+[NoCoverage] ConditionalExpression
+src/services/loginThrottleService.js:76:11
+-         if (attempt === 0 && /** @type {{ code?: number }} */ (err).code === 11000) continue
++         if (true && /** @type {{ code?: number }} */ (err).code === 11000) continue
+
+[NoCoverage] EqualityOperator
+src/services/loginThrottleService.js:76:11
+-         if (attempt === 0 && /** @type {{ code?: number }} */ (err).code === 11000) continue
++         if (attempt !== 0 && /** @type {{ code?: number }} */ (err).code === 11000) continue
+
+[NoCoverage] ConditionalExpression
+src/services/loginThrottleService.js:76:61
+-         if (attempt === 0 && /** @type {{ code?: number }} */ (err).code === 11000) continue
++         if (attempt === 0 && /** @type {{ code?: number }} */ true) continue
+
+[NoCoverage] EqualityOperator
+src/services/loginThrottleService.js:76:61
+-         if (attempt === 0 && /** @type {{ code?: number }} */ (err).code === 11000) continue
++         if (attempt === 0 && /** @type {{ code?: number }} */ /** @type {{ code?: number }} */err.code !== 11000) continue
+
+[Survived] MethodExpression
+src/services/loginThrottleService.js:31:10
+-     return crypto.createHmac('sha256', env.loginThrottleKey).update(email.trim().toLowerCase()).digest('hex').slice(0, 32)
++     return crypto.createHmac('sha256', env.loginThrottleKey).update(email.trim().toLowerCase()).digest('hex')
+Tests ran:
+    per (account, IP): 5 failures in 15 minutes > the sixth wrong attempt is a 429 LOGIN_RATE_LIMITED with Retry-After; the first five are 401
+    per (account, IP): 5 failures in 15 minutes > refuses even the right password while blocked, and sets no session
+    per (account, IP): 5 failures in 15 minutes > another account from the same IP is unaffected
+  and 24 more tests!
+
+
+[Survived] MethodExpression
+src/services/loginThrottleService.js:31:67
+-     return crypto.createHmac('sha256', env.loginThrottleKey).update(email.trim().toLowerCase()).digest('hex').slice(0, 32)
++     return crypto.createHmac('sha256', env.loginThrottleKey).update(email.trim().toUpperCase()).digest('hex').slice(0, 32)
+Tests ran:
+    per (account, IP): 5 failures in 15 minutes > the sixth wrong attempt is a 429 LOGIN_RATE_LIMITED with Retry-After; the first five are 401
+    per (account, IP): 5 failures in 15 minutes > refuses even the right password while blocked, and sets no session
+    per (account, IP): 5 failures in 15 minutes > another account from the same IP is unaffected
+  and 24 more tests!
+
+
+[Survived] MethodExpression
+src/services/loginThrottleService.js:31:67
+-     return crypto.createHmac('sha256', env.loginThrottleKey).update(email.trim().toLowerCase()).digest('hex').slice(0, 32)
++     return crypto.createHmac('sha256', env.loginThrottleKey).update(email.toLowerCase()).digest('hex').slice(0, 32)
+Tests ran:
+    per (account, IP): 5 failures in 15 minutes > the sixth wrong attempt is a 429 LOGIN_RATE_LIMITED with Retry-After; the first five are 401
+    per (account, IP): 5 failures in 15 minutes > refuses even the right password while blocked, and sets no session
+    per (account, IP): 5 failures in 15 minutes > another account from the same IP is unaffected
+  and 24 more tests!
+
+
+[Survived] CallExpression
+src/services/loginThrottleService.js:94:3
+-     loginThrottled.inc()
++     ;
+Tests ran:
+    per (account, IP): 5 failures in 15 minutes > the sixth wrong attempt is a 429 LOGIN_RATE_LIMITED with Retry-After; the first five are 401
+    per (account, IP): 5 failures in 15 minutes > refuses even the right password while blocked, and sets no session
+    per (account, IP): 5 failures in 15 minutes > another account from the same IP is unaffected
+  and 16 more tests!
+
+
+[Survived] StringLiteral
+src/services/loginThrottleService.js:98:5
+-       'Too many failed sign-in attempts. Please wait and try again.',
++       "",
+Tests ran:
+    per (account, IP): 5 failures in 15 minutes > the sixth wrong attempt is a 429 LOGIN_RATE_LIMITED with Retry-After; the first five are 401
+    per (account, IP): 5 failures in 15 minutes > refuses even the right password while blocked, and sets no session
+    per (account, IP): 5 failures in 15 minutes > another account from the same IP is unaffected
+  and 16 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/loginThrottleService.js:18:29
+-   export const LOGIN_LIMITS = { accountIp: 5, account: 20, ip: 50 }
++   export const LOGIN_LIMITS = {}
+Ran all tests for this mutant.
+
+[Survived] ArithmeticOperator
+src/services/loginThrottleService.js:20:32
+-   export const LOGIN_WINDOW_MS = 15 * 60 * 1000
++   export const LOGIN_WINDOW_MS = 15 * 60 / 1000
+Ran all tests for this mutant.
+
+[Survived] ArithmeticOperator
+src/services/loginThrottleService.js:20:32
+-   export const LOGIN_WINDOW_MS = 15 * 60 * 1000
++   export const LOGIN_WINDOW_MS = 15 / 60 * 1000
+Ran all tests for this mutant.
+
+Ran 3.16 tests per mutant on average.
+-------------------------|------------------|----------|-----------|------------|----------|----------|
+                         | % Mutation score |          |           |            |          |          |
+File                     |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+-------------------------|--------|---------|----------|-----------|------------|----------|----------|
+All files                |  81.52 |   90.36 |       73 |         2 |          8 |        9 |        0 |
+ loginThrottleService.js |  81.52 |   90.36 |       73 |         2 |          8 |        9 |        0 |
+-------------------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m18:11:05 (24852) INFO JsonReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/mutation.json
+[91m18:11:05 (24852) ERROR MutationTestReportHelper[39m Final mutation score 81.52 under breaking threshold 90, setting exit code to 1 (failure).
+[32m18:11:05 (24852) INFO MutationTestReportHelper[39m (improve mutation score or set `thresholds.break = null` to prevent this error in the future)
+[32m18:11:05 (24852) INFO HtmlReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/index.html
+[32m18:11:05 (24852) INFO MutationTestExecutor[39m Done in 9 minutes and 9 seconds.

@@ -1,0 +1,641 @@
+[32m20:23:59 (29448) INFO ProjectReader[39m No incremental result file found at reports/inc-activitiesService.json, a full mutation testing run will be performed.
+[32m20:23:59 (29448) INFO ProjectReader[39m Found 1 of 382 file(s) to be mutated.
+[32m20:23:59 (29448) INFO Instrumenter[39m Instrumented 1 source file(s) with 131 mutant(s)
+[32m20:24:00 (29448) INFO ConcurrencyTokenProvider[39m Creating 2 test runner process(es).
+[32m20:24:02 (29448) INFO DryRunExecutor[39m Starting initial test run (vitest test runner with "perTest" coverage analysis). This may take a while.
+[32m20:24:25 (29448) INFO DryRunExecutor[39m Initial test run succeeded. Ran 178 tests in 23 seconds (net 5238.018600000001 ms, overhead 17939.981399999997 ms).
+
+All tests
+  activities-list.test.js
+    ✓ filters > filters by type [line 47] (killed 8)
+    ✓ filters > filters by status [line 52] (killed 6)
+    ✓ filters > filters by assignee [line 57] (killed 1)
+    ~ filters > combines filters [line 61] (covered 37)
+    ✓ filters > returns every type when none is given [line 67] (killed 2)
+    ✓ date range > ranges over a task's dueDate, both bounds inclusive [line 75] (killed 6)
+    ✓ date range > supports an open-ended range on either side [line 79] (killed 4)
+    ✓ date range > ranges over startAt for every non-task type [line 84] (killed 1)
+    ~ sort and pagination > sorts by the date field ascending, newest-created first on ties [line 93] (covered 37)
+    ✓ sort and pagination > pages with accurate meta [line 97] (killed 6)
+    ~ sort and pagination > populates the assignee name [line 107] (covered 37)
+    ~ isolation and validation > never returns another org's activities [line 114] (covered 38)
+    ✘ isolation and validation > rejects an unknown type or a malformed assignee id [line 119] (covered 0)
+    ✓ one record's activities (?entityType=&entityId=, what the lead page's timeline reads) > lists only the activities linked to that record [line 149] (killed 2)
+    ~ one record's activities (?entityType=&entityId=, what the lead page's timeline reads) > combines with the other filters [line 156] (covered 38)
+    ✘ one record's activities (?entityType=&entityId=, what the lead page's timeline reads) > needs both parameters, and valid ones [line 161] (covered 0)
+    ~ one record's activities (?entityType=&entityId=, what the lead page's timeline reads) > another org's record id finds nothing [line 168] (covered 38)
+  activity-log-visibility.test.js
+    ✘ GET /notifications/activity-log > owner sees the admin entries and the CRM entries [line 34] (covered 0)
+    ✘ GET /notifications/activity-log > admin sees the admin entries and the CRM entries [line 34] (covered 0)
+    ✘ GET /notifications/activity-log > manager sees the CRM entries and none of the admin ones [line 44] (covered 0)
+    ✘ GET /notifications/activity-log > member sees the CRM entries and none of the admin ones [line 44] (covered 0)
+  clear-fields.test.js
+    ✘ every read agrees on a cleared field (ADR 0043) > leads.email: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ every read agrees on a cleared field (ADR 0043) > leads.phone: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ every read agrees on a cleared field (ADR 0043) > leads.source: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ every read agrees on a cleared field (ADR 0043) > leads.companyId: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ every read agrees on a cleared field (ADR 0043) > contacts.email: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ every read agrees on a cleared field (ADR 0043) > contacts.phone: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ every read agrees on a cleared field (ADR 0043) > contacts.title: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ every read agrees on a cleared field (ADR 0043) > contacts.companyId: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ every read agrees on a cleared field (ADR 0043) > contacts.tags: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ every read agrees on a cleared field (ADR 0043) > companies.domain: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ every read agrees on a cleared field (ADR 0043) > companies.industry: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ every read agrees on a cleared field (ADR 0043) > companies.size: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ every read agrees on a cleared field (ADR 0043) > deals.probability: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ every read agrees on a cleared field (ADR 0043) > deals.companyId: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✘ every read agrees on a cleared field (ADR 0043) > deals.contactIds: PATCH, GET, the list and the database say the same [line 97] (covered 0)
+    ✓ every read agrees on a cleared field (ADR 0043) > activities.description: PATCH, GET, the list and the database say the same [line 97] (killed 9)
+    ~ every read agrees on a cleared field (ADR 0043) > activities.dueDate: PATCH, GET, the list and the database say the same [line 97] (covered 57)
+    ~ every read agrees on a cleared field (ADR 0043) > activities.priority: PATCH, GET, the list and the database say the same [line 97] (covered 57)
+    ✓ every read agrees on a cleared field (ADR 0043) > activities.startAt: PATCH, GET, the list and the database say the same [line 97] (killed 3)
+    ~ every read agrees on a cleared field (ADR 0043) > activities.endAt: PATCH, GET, the list and the database say the same [line 97] (covered 74)
+    ✘ clearing an optional field in an update > leads.email: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > leads.phone: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > leads.source: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > leads.companyId: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > contacts.email: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > contacts.phone: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > contacts.title: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > contacts.companyId: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > contacts.tags: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > companies.domain: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > companies.industry: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > companies.size: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > deals.probability: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > deals.companyId: "" and null both remove it from the database [line 116] (covered 0)
+    ✘ clearing an optional field in an update > deals.contactIds: "" and null both remove it from the database [line 116] (covered 0)
+    ~ clearing an optional field in an update > activities.description: "" and null both remove it from the database [line 116] (covered 20)
+    ~ clearing an optional field in an update > activities.dueDate: "" and null both remove it from the database [line 116] (covered 20)
+    ~ clearing an optional field in an update > activities.priority: "" and null both remove it from the database [line 116] (covered 20)
+    ~ clearing an optional field in an update > activities.startAt: "" and null both remove it from the database [line 116] (covered 37)
+    ~ clearing an optional field in an update > activities.endAt: "" and null both remove it from the database [line 116] (covered 37)
+    ✘ clearing an optional field in an update > leads.email: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > leads.phone: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > leads.source: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > leads.companyId: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > contacts.email: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > contacts.phone: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > contacts.title: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > contacts.companyId: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > contacts.tags: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > companies.domain: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > companies.industry: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > companies.size: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > deals.probability: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > deals.companyId: "" in a create still means "not given" [line 134] (covered 0)
+    ✘ clearing an optional field in an update > deals.contactIds: "" in a create still means "not given" [line 134] (covered 0)
+    ~ clearing an optional field in an update > activities.description: "" in a create still means "not given" [line 134] (covered 7)
+    ~ clearing an optional field in an update > activities.dueDate: "" in a create still means "not given" [line 134] (covered 7)
+    ~ clearing an optional field in an update > activities.priority: "" in a create still means "not given" [line 134] (covered 7)
+    ~ clearing an optional field in an update > activities.startAt: "" in a create still means "not given" [line 134] (covered 7)
+    ~ clearing an optional field in an update > activities.endAt: "" in a create still means "not given" [line 134] (covered 7)
+    ✘ clearing an optional field in an update > leads.name is required: "" and null are refused and nothing changes [line 147] (covered 0)
+    ✘ clearing an optional field in an update > contacts.name is required: "" and null are refused and nothing changes [line 147] (covered 0)
+    ✘ clearing an optional field in an update > companies.name is required: "" and null are refused and nothing changes [line 147] (covered 0)
+    ✘ clearing an optional field in an update > deals.title is required: "" and null are refused and nothing changes [line 147] (covered 0)
+    ✘ clearing an optional field in an update > deals.value is required: "" and null are refused and nothing changes [line 147] (covered 0)
+    ~ clearing an optional field in an update > activities.title is required: "" and null are refused and nothing changes [line 147] (covered 7)
+    ~ clearing an optional field in an update > activities.type is required: "" and null are refused and nothing changes [line 147] (covered 7)
+    ✘ clearing an optional field in an update > leads: the owner can never be cleared (null is 400) [line 159] (covered 0)
+    ✘ clearing an optional field in an update > deals: the owner can never be cleared (null is 400) [line 159] (covered 0)
+    ✘ clearing an optional field in an update > contacts: the owner can never be cleared (null is 400) [line 159] (covered 0)
+    ✘ clearing an optional field in an update > companies: the owner can never be cleared (null is 400) [line 159] (covered 0)
+    ✘ clearing an optional field in an update > a member who sends ownerId is still not reassigned; a manager can, but only to someone in the org [line 168] (covered 0)
+    ✘ an event cannot end before it starts (D19) > a create with endAt before startAt is 400 and saves nothing [line 186] (covered 0)
+    ~ an event cannot end before it starts (D19) > endAt equal to startAt is allowed [line 192] (covered 7)
+    ✓ an event cannot end before it starts (D19) > a PATCH that sends only endAt is checked against the stored startAt, and only startAt against the stored endAt [line 195] (killed 20)
+    ~ an event cannot end before it starts (D19) > clearing the start of an event that has an end is allowed [line 203] (covered 37)
+    ✘ a cleared field is a write like any other (D16) > leaves its audit entry and its outbox event, and queues the search-index and score jobs [line 210] (covered 0)
+  other-resources.test.js
+    ✘ ownership on contacts, companies, activities, notes > contacts: member update on own record -> 200 [line 23] (covered 0)
+    ✘ ownership on contacts, companies, activities, notes > contacts: member update on others record -> 403 [line 23] (covered 0)
+    ✘ ownership on contacts, companies, activities, notes > contacts: manager update on others record -> 200 [line 23] (covered 0)
+    ✘ ownership on contacts, companies, activities, notes > companies: member update on own record -> 200 [line 23] (covered 0)
+    ✘ ownership on contacts, companies, activities, notes > companies: member update on others record -> 403 [line 23] (covered 0)
+    ✘ ownership on contacts, companies, activities, notes > companies: manager update on others record -> 200 [line 23] (covered 0)
+    ~ ownership on contacts, companies, activities, notes > activities: member update on own record -> 200 [line 23] (covered 19)
+    ~ ownership on contacts, companies, activities, notes > activities: member update on others record -> 403 [line 23] (covered 18)
+    ~ ownership on contacts, companies, activities, notes > activities: manager update on others record -> 200 [line 23] (covered 19)
+    ✘ ownership on contacts, companies, activities, notes > notes: member update on own record -> 200 [line 23] (covered 0)
+    ✘ ownership on contacts, companies, activities, notes > notes: member update on others record -> 403 [line 23] (covered 0)
+    ✘ ownership on contacts, companies, activities, notes > notes: manager update on others record -> 200 [line 23] (covered 0)
+    ✘ company size > treats '' as omitted [line 43] (covered 0)
+    ✘ company size > still refuses a size that is not on the scale [line 49] (covered 0)
+    ✘ company size > keeps a valid size [line 55] (covered 0)
+  ownership.matrix.test.js
+    ✘ ownership matrix > covers every role x action x ownership combination [line 34] (covered 0)
+    ✘ ownership matrix > leads: owner list on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: owner list on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: owner get on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: owner get on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: owner update on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: owner update on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: owner delete on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: owner delete on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: admin list on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: admin list on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: admin get on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: admin get on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: admin update on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: admin update on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: admin delete on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: admin delete on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: manager list on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: manager list on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: manager get on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: manager get on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: manager update on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: manager update on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: manager delete on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: manager delete on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: member list on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: member list on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: member get on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: member get on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: member update on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > leads: member update on others record -> 403 [line 38] (covered 0)
+    ✘ ownership matrix > leads: member delete on own record -> 403 [line 38] (covered 0)
+    ✘ ownership matrix > leads: member delete on others record -> 403 [line 38] (covered 0)
+    ✘ ownership matrix > deals: owner list on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: owner list on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: owner get on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: owner get on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: owner update on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: owner update on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: owner delete on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: owner delete on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: admin list on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: admin list on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: admin get on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: admin get on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: admin update on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: admin update on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: admin delete on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: admin delete on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: manager list on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: manager list on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: manager get on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: manager get on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: manager update on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: manager update on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: manager delete on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: manager delete on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: member list on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: member list on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: member get on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: member get on others record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: member update on own record -> 200 [line 38] (covered 0)
+    ✘ ownership matrix > deals: member update on others record -> 403 [line 38] (covered 0)
+    ✘ ownership matrix > deals: member delete on own record -> 403 [line 38] (covered 0)
+    ✘ ownership matrix > deals: member delete on others record -> 403 [line 38] (covered 0)
+
+[NoCoverage] StringLiteral
+src/services/activitiesService.js:25:31
+-       const model = entityModel('linkedTo.entityType', linkedTo.entityType)
++       const model = entityModel("", linkedTo.entityType)
+
+[NoCoverage] ArrayDeclaration
+src/services/activitiesService.js:26:12
+-       return [{ field: 'linkedTo.entityId', model, ids: linkedTo.entityId, lock: true }]
++       return []
+
+[NoCoverage] ObjectLiteral
+src/services/activitiesService.js:26:13
+-       return [{ field: 'linkedTo.entityId', model, ids: linkedTo.entityId, lock: true }]
++       return [{}]
+
+[NoCoverage] StringLiteral
+src/services/activitiesService.js:26:22
+-       return [{ field: 'linkedTo.entityId', model, ids: linkedTo.entityId, lock: true }]
++       return [{ field: "", model, ids: linkedTo.entityId, lock: true }]
+
+[NoCoverage] BooleanLiteral
+src/services/activitiesService.js:26:80
+-       return [{ field: 'linkedTo.entityId', model, ids: linkedTo.entityId, lock: true }]
++       return [{ field: 'linkedTo.entityId', model, ids: linkedTo.entityId, lock: false }]
+
+[NoCoverage] BlockStatement
+src/services/activitiesService.js:114:47
+-   export async function toggleStatus(actor, id) {
+-     // Mongoose reruns the callback after a transient error: it reads the status afresh each time and keeps no state.
+-     return Activity.db.transaction(async (session) => {
+-       const doc = await Activity.findOne({
+-         _id: id,
+-         orgId: actor.orgId,
+-         ...scopeFor(actor, 'activity', 'write'),
+-       }).session(session)
+-       if (!doc) throw await missOrForbidden(Activity, actor, id)
+-       doc.status = doc.status === 'done' ? 'open' : 'done'
+-       doc.version = (doc.version ?? 1) + 1
+-       await doc.save({ session })
+-       await logActivity(
+-         {
+-           orgId: actor.orgId,
+-           userId: actor.id,
+-           action: 'toggle',
+-           entityType: 'activity',
+-           entityId: doc._id,
+-           record: doc,
+-           message: `${doc.status === 'done' ? 'Marked' : 'Reopened'} ${doc.type} "${doc.title}"${doc.status === 'done' ? ' as done' : ''}`,
+-         },
+-         { session },
+-       )
+-       return doc
+-     })
+-   }
++   export async function toggleStatus(actor, id) {}
+
+[NoCoverage] BlockStatement
+src/services/activitiesService.js:116:53
+-     return Activity.db.transaction(async (session) => {
+-       const doc = await Activity.findOne({
+-         _id: id,
+-         orgId: actor.orgId,
+-         ...scopeFor(actor, 'activity', 'write'),
+-       }).session(session)
+-       if (!doc) throw await missOrForbidden(Activity, actor, id)
+-       doc.status = doc.status === 'done' ? 'open' : 'done'
+-       doc.version = (doc.version ?? 1) + 1
+-       await doc.save({ session })
+-       await logActivity(
+-         {
+-           orgId: actor.orgId,
+-           userId: actor.id,
+-           action: 'toggle',
+-           entityType: 'activity',
+-           entityId: doc._id,
+-           record: doc,
+-           message: `${doc.status === 'done' ? 'Marked' : 'Reopened'} ${doc.type} "${doc.title}"${doc.status === 'done' ? ' as done' : ''}`,
+-         },
+-         { session },
+-       )
+-       return doc
+-     })
++     return Activity.db.transaction(async (session) => {})
+
+[NoCoverage] ObjectLiteral
+src/services/activitiesService.js:117:40
+-       const doc = await Activity.findOne({
+-         _id: id,
+-         orgId: actor.orgId,
+-         ...scopeFor(actor, 'activity', 'write'),
+-       }).session(session)
++       const doc = await Activity.findOne({}).session(session)
+
+[NoCoverage] StringLiteral
+src/services/activitiesService.js:120:26
+-         ...scopeFor(actor, 'activity', 'write'),
++         ...scopeFor(actor, "", 'write'),
+
+[NoCoverage] StringLiteral
+src/services/activitiesService.js:120:38
+-         ...scopeFor(actor, 'activity', 'write'),
++         ...scopeFor(actor, 'activity', ""),
+
+[NoCoverage] BooleanLiteral
+src/services/activitiesService.js:122:9
+-       if (!doc) throw await missOrForbidden(Activity, actor, id)
++       if (doc) throw await missOrForbidden(Activity, actor, id)
+
+[NoCoverage] ConditionalExpression
+src/services/activitiesService.js:122:9
+-       if (!doc) throw await missOrForbidden(Activity, actor, id)
++       if (true) throw await missOrForbidden(Activity, actor, id)
+
+[NoCoverage] ConditionalExpression
+src/services/activitiesService.js:122:9
+-       if (!doc) throw await missOrForbidden(Activity, actor, id)
++       if (false) throw await missOrForbidden(Activity, actor, id)
+
+[NoCoverage] ConditionalExpression
+src/services/activitiesService.js:123:18
+-       doc.status = doc.status === 'done' ? 'open' : 'done'
++       doc.status = true ? 'open' : 'done'
+
+[NoCoverage] ConditionalExpression
+src/services/activitiesService.js:123:18
+-       doc.status = doc.status === 'done' ? 'open' : 'done'
++       doc.status = false ? 'open' : 'done'
+
+[NoCoverage] EqualityOperator
+src/services/activitiesService.js:123:18
+-       doc.status = doc.status === 'done' ? 'open' : 'done'
++       doc.status = doc.status !== 'done' ? 'open' : 'done'
+
+[NoCoverage] StringLiteral
+src/services/activitiesService.js:123:33
+-       doc.status = doc.status === 'done' ? 'open' : 'done'
++       doc.status = doc.status === "" ? 'open' : 'done'
+
+[NoCoverage] StringLiteral
+src/services/activitiesService.js:123:42
+-       doc.status = doc.status === 'done' ? 'open' : 'done'
++       doc.status = doc.status === 'done' ? "" : 'done'
+
+[NoCoverage] StringLiteral
+src/services/activitiesService.js:123:51
+-       doc.status = doc.status === 'done' ? 'open' : 'done'
++       doc.status = doc.status === 'done' ? 'open' : ""
+
+[NoCoverage] ArithmeticOperator
+src/services/activitiesService.js:124:19
+-       doc.version = (doc.version ?? 1) + 1
++       doc.version = (doc.version ?? 1) - 1
+
+[NoCoverage] LogicalOperator
+src/services/activitiesService.js:124:20
+-       doc.version = (doc.version ?? 1) + 1
++       doc.version = (doc.version && 1) + 1
+
+[NoCoverage] ObjectLiteral
+src/services/activitiesService.js:125:20
+-       await doc.save({ session })
++       await doc.save({})
+
+[NoCoverage] ObjectLiteral
+src/services/activitiesService.js:127:7
+-         {
+-           orgId: actor.orgId,
+-           userId: actor.id,
+-           action: 'toggle',
+-           entityType: 'activity',
+-           entityId: doc._id,
+-           record: doc,
+-           message: `${doc.status === 'done' ? 'Marked' : 'Reopened'} ${doc.type} "${doc.title}"${doc.status === 'done' ? ' as done' : ''}`,
+-         },
++         {},
+
+[NoCoverage] StringLiteral
+src/services/activitiesService.js:130:17
+-           action: 'toggle',
++           action: "",
+
+[NoCoverage] StringLiteral
+src/services/activitiesService.js:131:21
+-           entityType: 'activity',
++           entityType: "",
+
+[NoCoverage] StringLiteral
+src/services/activitiesService.js:134:18
+-           message: `${doc.status === 'done' ? 'Marked' : 'Reopened'} ${doc.type} "${doc.title}"${doc.status === 'done' ? ' as done' : ''}`,
++           message: ``,
+
+[NoCoverage] ConditionalExpression
+src/services/activitiesService.js:134:21
+-           message: `${doc.status === 'done' ? 'Marked' : 'Reopened'} ${doc.type} "${doc.title}"${doc.status === 'done' ? ' as done' : ''}`,
++           message: `${true ? 'Marked' : 'Reopened'} ${doc.type} "${doc.title}"${doc.status === 'done' ? ' as done' : ''}`,
+
+[NoCoverage] ConditionalExpression
+src/services/activitiesService.js:134:21
+-           message: `${doc.status === 'done' ? 'Marked' : 'Reopened'} ${doc.type} "${doc.title}"${doc.status === 'done' ? ' as done' : ''}`,
++           message: `${false ? 'Marked' : 'Reopened'} ${doc.type} "${doc.title}"${doc.status === 'done' ? ' as done' : ''}`,
+
+[NoCoverage] EqualityOperator
+src/services/activitiesService.js:134:21
+-           message: `${doc.status === 'done' ? 'Marked' : 'Reopened'} ${doc.type} "${doc.title}"${doc.status === 'done' ? ' as done' : ''}`,
++           message: `${doc.status !== 'done' ? 'Marked' : 'Reopened'} ${doc.type} "${doc.title}"${doc.status === 'done' ? ' as done' : ''}`,
+
+[NoCoverage] StringLiteral
+src/services/activitiesService.js:134:36
+-           message: `${doc.status === 'done' ? 'Marked' : 'Reopened'} ${doc.type} "${doc.title}"${doc.status === 'done' ? ' as done' : ''}`,
++           message: `${doc.status === "" ? 'Marked' : 'Reopened'} ${doc.type} "${doc.title}"${doc.status === 'done' ? ' as done' : ''}`,
+
+[NoCoverage] StringLiteral
+src/services/activitiesService.js:134:45
+-           message: `${doc.status === 'done' ? 'Marked' : 'Reopened'} ${doc.type} "${doc.title}"${doc.status === 'done' ? ' as done' : ''}`,
++           message: `${doc.status === 'done' ? "" : 'Reopened'} ${doc.type} "${doc.title}"${doc.status === 'done' ? ' as done' : ''}`,
+
+[NoCoverage] StringLiteral
+src/services/activitiesService.js:134:56
+-           message: `${doc.status === 'done' ? 'Marked' : 'Reopened'} ${doc.type} "${doc.title}"${doc.status === 'done' ? ' as done' : ''}`,
++           message: `${doc.status === 'done' ? 'Marked' : ""} ${doc.type} "${doc.title}"${doc.status === 'done' ? ' as done' : ''}`,
+
+[NoCoverage] ConditionalExpression
+src/services/activitiesService.js:134:96
+-           message: `${doc.status === 'done' ? 'Marked' : 'Reopened'} ${doc.type} "${doc.title}"${doc.status === 'done' ? ' as done' : ''}`,
++           message: `${doc.status === 'done' ? 'Marked' : 'Reopened'} ${doc.type} "${doc.title}"${true ? ' as done' : ''}`,
+
+[NoCoverage] ConditionalExpression
+src/services/activitiesService.js:134:96
+-           message: `${doc.status === 'done' ? 'Marked' : 'Reopened'} ${doc.type} "${doc.title}"${doc.status === 'done' ? ' as done' : ''}`,
++           message: `${doc.status === 'done' ? 'Marked' : 'Reopened'} ${doc.type} "${doc.title}"${false ? ' as done' : ''}`,
+
+[NoCoverage] EqualityOperator
+src/services/activitiesService.js:134:96
+-           message: `${doc.status === 'done' ? 'Marked' : 'Reopened'} ${doc.type} "${doc.title}"${doc.status === 'done' ? ' as done' : ''}`,
++           message: `${doc.status === 'done' ? 'Marked' : 'Reopened'} ${doc.type} "${doc.title}"${doc.status !== 'done' ? ' as done' : ''}`,
+
+[NoCoverage] StringLiteral
+src/services/activitiesService.js:134:111
+-           message: `${doc.status === 'done' ? 'Marked' : 'Reopened'} ${doc.type} "${doc.title}"${doc.status === 'done' ? ' as done' : ''}`,
++           message: `${doc.status === 'done' ? 'Marked' : 'Reopened'} ${doc.type} "${doc.title}"${doc.status === "" ? ' as done' : ''}`,
+
+[NoCoverage] StringLiteral
+src/services/activitiesService.js:134:120
+-           message: `${doc.status === 'done' ? 'Marked' : 'Reopened'} ${doc.type} "${doc.title}"${doc.status === 'done' ? ' as done' : ''}`,
++           message: `${doc.status === 'done' ? 'Marked' : 'Reopened'} ${doc.type} "${doc.title}"${doc.status === 'done' ? "" : ''}`,
+
+[NoCoverage] StringLiteral
+src/services/activitiesService.js:134:133
+-           message: `${doc.status === 'done' ? 'Marked' : 'Reopened'} ${doc.type} "${doc.title}"${doc.status === 'done' ? ' as done' : ''}`,
++           message: `${doc.status === 'done' ? 'Marked' : 'Reopened'} ${doc.type} "${doc.title}"${doc.status === 'done' ? ' as done' : "Stryker was here!"}`,
+
+[NoCoverage] ObjectLiteral
+src/services/activitiesService.js:136:7
+-         { session },
++         {},
+
+[Survived] StringLiteral
+src/services/activitiesService.js:20:22
+-     describe: (doc) => `${doc.type} "${doc.title}"`,
++     describe: (doc) => ``,
+Tests ran:
+    every read agrees on a cleared field (ADR 0043) > activities.description: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > activities.dueDate: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > activities.priority: PATCH, GET, the list and the database say the same
+  and 19 more tests!
+
+
+[Survived] ConditionalExpression
+src/services/activitiesService.js:24:9
+-       if (!linkedTo) return []
++       if (true) return []
+Tests ran:
+    every read agrees on a cleared field (ADR 0043) > activities.description: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > activities.dueDate: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > activities.priority: PATCH, GET, the list and the database say the same
+  and 20 more tests!
+
+
+[Survived] ArrayDeclaration
+src/services/activitiesService.js:24:27
+-       if (!linkedTo) return []
++       if (!linkedTo) return ["Stryker was here"]
+Tests ran:
+    every read agrees on a cleared field (ADR 0043) > activities.description: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > activities.dueDate: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > activities.priority: PATCH, GET, the list and the database say the same
+  and 20 more tests!
+
+
+[Survived] StringLiteral
+src/services/activitiesService.js:38:71
+-     const filter = { orgId: actor.orgId, ...scopeFor(actor, 'activity', 'read') }
++     const filter = { orgId: actor.orgId, ...scopeFor(actor, 'activity', "") }
+Tests ran:
+    every read agrees on a cleared field (ADR 0043) > activities.description: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > activities.dueDate: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > activities.priority: PATCH, GET, the list and the database say the same
+  and 17 more tests!
+
+
+[Survived] ConditionalExpression
+src/services/activitiesService.js:42:7
+-     if (entityType && entityId)
++     if (true)
+Tests ran:
+    every read agrees on a cleared field (ADR 0043) > activities.description: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > activities.dueDate: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > activities.priority: PATCH, GET, the list and the database say the same
+  and 17 more tests!
+
+
+[Survived] LogicalOperator
+src/services/activitiesService.js:42:7
+-     if (entityType && entityId)
++     if (entityType || entityId)
+Tests ran:
+    every read agrees on a cleared field (ADR 0043) > activities.description: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > activities.dueDate: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > activities.priority: PATCH, GET, the list and the database say the same
+  and 17 more tests!
+
+
+[Survived] StringLiteral
+src/services/activitiesService.js:62:62
+-         .populate(scopedPopulate({ path: 'assigneeId', select: 'name' }, actor.orgId)),
++         .populate(scopedPopulate({ path: 'assigneeId', select: "" }, actor.orgId)),
+Tests ran:
+    every read agrees on a cleared field (ADR 0043) > activities.description: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > activities.dueDate: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > activities.priority: PATCH, GET, the list and the database say the same
+  and 17 more tests!
+
+
+[Survived] ConditionalExpression
+src/services/activitiesService.js:92:19
+-     const oneSide = (body.startAt === undefined) !== (body.endAt === undefined)
++     const oneSide = true
+Tests ran:
+    every read agrees on a cleared field (ADR 0043) > activities.description: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > activities.dueDate: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > activities.priority: PATCH, GET, the list and the database say the same
+  and 12 more tests!
+
+
+[Survived] ConditionalExpression
+src/services/activitiesService.js:93:7
+-     if (!oneSide) return crud.update(actor, id, body, options)
++     if (false) return crud.update(actor, id, body, options)
+Tests ran:
+    every read agrees on a cleared field (ADR 0043) > activities.description: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > activities.dueDate: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > activities.priority: PATCH, GET, the list and the database say the same
+  and 12 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/activitiesService.js:95:76
+-       const stored = await Activity.findOne({ _id: id, orgId: actor.orgId }, { startAt: 1, endAt: 1 })
++       const stored = await Activity.findOne({ _id: id, orgId: actor.orgId }, {})
+Tests ran:
+    every read agrees on a cleared field (ADR 0043) > activities.startAt: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > activities.endAt: PATCH, GET, the list and the database say the same
+    clearing an optional field in an update > activities.startAt: "" and null both remove it from the database
+  and 3 more tests!
+
+
+[Survived] LogicalOperator
+src/services/activitiesService.js:96:16
+-         .session(options.session ?? session)
++         .session(options.session && session)
+Tests ran:
+    every read agrees on a cleared field (ADR 0043) > activities.startAt: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > activities.endAt: PATCH, GET, the list and the database say the same
+    clearing an optional field in an update > activities.startAt: "" and null both remove it from the database
+  and 3 more tests!
+
+
+[Survived] OptionalChaining
+src/services/activitiesService.js:98:50
+-       const startAt = body.startAt === undefined ? stored?.startAt : body.startAt
++       const startAt = body.startAt === undefined ? stored.startAt : body.startAt
+Tests ran:
+    every read agrees on a cleared field (ADR 0043) > activities.endAt: PATCH, GET, the list and the database say the same
+    clearing an optional field in an update > activities.endAt: "" and null both remove it from the database
+    an event cannot end before it starts (D19) > a PATCH that sends only endAt is checked against the stored startAt, and only startAt against the stored endAt
+
+
+[Survived] OptionalChaining
+src/services/activitiesService.js:99:46
+-       const endAt = body.endAt === undefined ? stored?.endAt : body.endAt
++       const endAt = body.endAt === undefined ? stored.endAt : body.endAt
+Tests ran:
+    every read agrees on a cleared field (ADR 0043) > activities.startAt: PATCH, GET, the list and the database say the same
+    clearing an optional field in an update > activities.startAt: "" and null both remove it from the database
+    an event cannot end before it starts (D19) > a PATCH that sends only endAt is checked against the stored startAt, and only startAt against the stored endAt
+  and 1 more test!
+
+
+[Survived] StringLiteral
+src/services/activitiesService.js:101:24
+-         throw badRequest('endAt: must not be before startAt', 'VALIDATION_ERROR')
++         throw badRequest("", 'VALIDATION_ERROR')
+Tests ran:
+    an event cannot end before it starts (D19) > a PATCH that sends only endAt is checked against the stored startAt, and only startAt against the stored endAt
+
+
+[Survived] StringLiteral
+src/services/activitiesService.js:101:61
+-         throw badRequest('endAt: must not be before startAt', 'VALIDATION_ERROR')
++         throw badRequest('endAt: must not be before startAt', "")
+Tests ran:
+    an event cannot end before it starts (D19) > a PATCH that sends only endAt is checked against the stored startAt, and only startAt against the stored endAt
+
+
+[Survived] ObjectLiteral
+src/services/activitiesService.js:103:41
+-       return crud.update(actor, id, body, { session: options.session ?? session })
++       return crud.update(actor, id, body, {})
+Tests ran:
+    every read agrees on a cleared field (ADR 0043) > activities.startAt: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > activities.endAt: PATCH, GET, the list and the database say the same
+    clearing an optional field in an update > activities.startAt: "" and null both remove it from the database
+  and 3 more tests!
+
+
+[Survived] LogicalOperator
+src/services/activitiesService.js:103:52
+-       return crud.update(actor, id, body, { session: options.session ?? session })
++       return crud.update(actor, id, body, { session: options.session && session })
+Tests ran:
+    every read agrees on a cleared field (ADR 0043) > activities.startAt: PATCH, GET, the list and the database say the same
+    every read agrees on a cleared field (ADR 0043) > activities.endAt: PATCH, GET, the list and the database say the same
+    clearing an optional field in an update > activities.startAt: "" and null both remove it from the database
+  and 3 more tests!
+
+
+Ran 4.21 tests per mutant on average.
+----------------------|------------------|----------|-----------|------------|----------|----------|
+                      | % Mutation score |          |           |            |          |          |
+File                  |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+----------------------|--------|---------|----------|-----------|------------|----------|----------|
+All files             |  54.84 |   80.00 |       68 |         0 |         17 |       39 |        0 |
+ activitiesService.js |  54.84 |   80.00 |       68 |         0 |         17 |       39 |        0 |
+----------------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m20:28:14 (29448) INFO JsonReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/mutation.json
+[91m20:28:14 (29448) ERROR MutationTestReportHelper[39m Final mutation score 54.84 under breaking threshold 90, setting exit code to 1 (failure).
+[32m20:28:14 (29448) INFO MutationTestReportHelper[39m (improve mutation score or set `thresholds.break = null` to prevent this error in the future)
+[32m20:28:14 (29448) INFO HtmlReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/index.html
+[32m20:28:14 (29448) INFO MutationTestExecutor[39m Done in 4 minutes and 15 seconds.

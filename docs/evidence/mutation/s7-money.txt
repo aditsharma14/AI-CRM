@@ -1,0 +1,64 @@
+[32m16:43:14 (8640) INFO ProjectReader[39m No incremental result file found at reports/inc-money.json, a full mutation testing run will be performed.
+[32m16:43:14 (8640) INFO ProjectReader[39m Found 1 of 354 file(s) to be mutated.
+[32m16:43:14 (8640) INFO Instrumenter[39m Instrumented 1 source file(s) with 48 mutant(s)
+[32m16:43:15 (8640) INFO ConcurrencyTokenProvider[39m Creating 2 test runner process(es).
+[32m16:43:18 (8640) INFO DryRunExecutor[39m Starting initial test run (vitest test runner with "perTest" coverage analysis). This may take a while.
+[32m16:43:55 (8640) INFO DryRunExecutor[39m Initial test run succeeded. Ran 37 tests in 37 seconds (net 10402.368600000013 ms, overhead 26661.631399999987 ms).
+
+All tests
+  deal-money-minor.test.js
+    ~ toMinor and fromMinor > are exact for every 2-decimal amount that is awkward in binary [line 15] (covered 2)
+    ~ a deal stores whole minor units > create, update and convert write an integer valueMinor next to the decimal value [line 25] (covered 10)
+    ~ a deal stores whole minor units > 0.1 and 0.2 in one stage total 0.3 on the board and in the counter, as an integer [line 40] (covered 11)
+  deal-save.test.js
+    ~ move-stage with fields > moves the deal and updates its fields in one call, with the counters following both [line 38] (covered 10)
+    ~ move-stage with fields > updates the fields alone when the deal is already in that stage [line 52] (covered 10)
+    ~ move-stage with fields > rolls the move back when the fields are refused (a company outside the org) [line 61] (covered 10)
+    ~ move-stage with fields > refuses a stageKey inside fields (the stage has one place to be set) [line 74] (covered 10)
+    ~ move-stage with fields > keeps the ownership policy: a member cannot save fields on another member`s deal [line 83] (covered 10)
+  insights-currency.test.js
+    ~ GET /dashboard/overview, mixed currencies > sums each currency on its own, never together [line 47] (covered 1)
+    ~ GET /dashboard/overview, mixed currencies > has no flat value left to misread [line 81] (covered 1)
+    ~ GET /dashboard/reports, mixed currencies > splits each month and status by currency [line 89] (covered 1)
+    ~ a single-currency org > gets one entry per total, holding the same numbers as before [line 108] (covered 1)
+    ✘ a single-currency org > an org with no deals has no totals [line 124] (covered 0)
+    ~ isolation > never adds another org's deals, or its currency, to a total [line 132] (covered 1)
+    ~ a deal must carry its currency > is rejected without one, so every total has a currency to group on [line 144] (covered 9)
+  money-rounding.test.js
+    ~ MINOR_OF_DEAL and storableMinor round alike > on 1,000 amounts, exact halves included [line 33] (covered 9)
+  money.unit.test.js
+    ✓ storableMinor > turns a decimal into whole minor units [line 7] (killed 2)
+    ✓ storableMinor > refuses a string [line 22] (killed 1)
+    ~ storableMinor > refuses null [line 22] (covered 4)
+    ~ storableMinor > refuses undefined [line 22] (covered 4)
+    ~ storableMinor > refuses a boolean [line 22] (covered 4)
+    ~ storableMinor > refuses NaN [line 22] (covered 4)
+    ~ storableMinor > refuses Infinity [line 22] (covered 4)
+    ✓ storableMinor > refuses a negative amount [line 22] (killed 1)
+    ~ storableMinor > refuses a negative amount with no cents [line 22] (covered 8)
+    ~ storableMinor > refuses more than 2^53 minor units [line 22] (covered 9)
+    ~ storableMinor > a refused amount adds 0 to a sum, a stored one adds itself [line 26] (covered 10)
+    ✓ storableMinor > an org reads the stored field once it is ready, and falls back to the decimal until then [line 32] (killed 1)
+  stage-totals.test.js
+    ✓ stage counters > equal the grouped deals after a random run of writes (seed 1) [line 64] (killed 1)
+    ~ stage counters > equal the grouped deals after a random run of writes (seed 2) [line 64] (covered 10)
+    ~ stage counters > equal the grouped deals after a random run of writes (seed 3) [line 64] (covered 10)
+    ✓ stage counters > stay put when a write is refused (a move to an unknown stage, an update that fails validation) [line 103] (killed 5)
+    ~ stage counters > are per org: another org's deals never touch them [line 120] (covered 10)
+    ✓ an existing database after deploy, before reconcile > a write before reconcile does not make the board show the few rows it made [line 169] (killed 1)
+    ~ an existing database after deploy, before reconcile > after reconcile the counters are what is read, not the deals [line 180] (covered 1)
+    ~ an existing database after deploy, before reconcile > a negative counter is drift: it is logged with its org, stage and currency [line 198] (covered 1)
+    ✘ an existing database after deploy, before reconcile > a new org (register) starts ready [line 215] (covered 0)
+
+Ran 0.85 tests per mutant on average.
+----------|------------------|----------|-----------|------------|----------|----------|
+          | % Mutation score |          |           |            |          |          |
+File      |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+----------|--------|---------|----------|-----------|------------|----------|----------|
+All files | 100.00 |  100.00 |       12 |         0 |          0 |        0 |        0 |
+ money.js | 100.00 |  100.00 |       12 |         0 |          0 |        0 |        0 |
+----------|--------|---------|----------|-----------|------------|----------|----------|
+[32m16:44:56 (8640) INFO JsonReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/mutation.json
+[32m16:44:56 (8640) INFO MutationTestReportHelper[39m Final mutation score of 100.00 is greater than or equal to break threshold 90
+[32m16:44:56 (8640) INFO HtmlReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/index.html
+[32m16:44:56 (8640) INFO MutationTestExecutor[39m Done in 1 minute and 42 seconds.

@@ -1,0 +1,232 @@
+[32m17:36:34 (30696) INFO ProjectReader[39m No incremental result file found at reports/inc-referenceCleanupService.json, a full mutation testing run will be performed.
+[32m17:36:34 (30696) INFO ProjectReader[39m Found 1 of 361 file(s) to be mutated.
+[32m17:36:34 (30696) INFO Instrumenter[39m Instrumented 1 source file(s) with 59 mutant(s)
+[32m17:36:36 (30696) INFO ConcurrencyTokenProvider[39m Creating 2 test runner process(es).
+[32m17:36:39 (30696) INFO DryRunExecutor[39m Starting initial test run (vitest test runner with "perTest" coverage analysis). This may take a while.
+[32m17:37:22 (30696) INFO DryRunExecutor[39m Initial test run succeeded. Ran 31 tests in 43 seconds (net 20238.500999999993 ms, overhead 23057.499000000007 ms).
+
+All tests
+  cascade-delete.test.js
+    ~ deleting a lead > removes its notes and linked activities, and queues an index delete for each note [line 63] (covered 23)
+    ~ deleting a lead > leaves another org's notes on a record with the same id alone [line 93] (covered 23)
+    ~ deleting a lead > is all or nothing: a failed audit write keeps the record, its notes and its activities [line 101] (covered 23)
+    ~ deleting a deal > removes its notes and linked activities, and queues an index delete for each note [line 63] (covered 19)
+    ~ deleting a deal > leaves another org's notes on a record with the same id alone [line 93] (covered 19)
+    ~ deleting a deal > is all or nothing: a failed audit write keeps the record, its notes and its activities [line 101] (covered 19)
+    ~ deleting a contact > removes its notes and linked activities, and queues an index delete for each note [line 63] (covered 14)
+    ~ deleting a contact > leaves another org's notes on a record with the same id alone [line 93] (covered 14)
+    ~ deleting a contact > is all or nothing: a failed audit write keeps the record, its notes and its activities [line 101] (covered 14)
+    ~ deleting a company > removes its notes and linked activities, and queues an index delete for each note [line 63] (covered 18)
+    ~ deleting a company > leaves another org's notes on a record with the same id alone [line 93] (covered 18)
+    ~ deleting a company > is all or nothing: a failed audit write keeps the record, its notes and its activities [line 101] (covered 18)
+    ✘ a member who may not delete the record (403) deletes nothing of it [line 119] (covered 0)
+  delete-links.test.js
+    ✓ deleting a company > unlinks its leads, contacts and deals, and the lead then converts [line 42] (killed 11)
+    ✓ deleting a company > touches only its own org [line 59] (killed 1)
+    ✓ deleting a company > says how many records it will unlink: GET /companies/:id/links [line 66] (killed 5)
+    ✓ deleting a company > is all or nothing: a failure while unlinking keeps the company and every link [line 73] (killed 1)
+    ✓ deleting a contact > takes it out of its deals [line 85] (killed 7)
+    ✓ deleting a contact > says how many deals it will leave: GET /contacts/:id/links [line 91] (killed 3)
+    ✓ deleting what a conversion points at > a deal: the lead it was converted from forgets it [line 99] (killed 7)
+    ✓ deleting what a conversion points at > a lead: the deal made from it forgets it [line 111] (killed 7)
+  dependents-race.test.js
+    ~ create against a parent that is being deleted > 50 runs: a note and an activity racing a lead delete leave no orphan [line 40] (covered 23)
+    ~ create against a parent that is being deleted > 50 runs: a note and an activity racing a contact delete leave no orphan [line 40] (covered 14)
+    ~ create against a parent that is being deleted > 50 runs: a note and an activity racing a company delete leave no orphan [line 40] (covered 18)
+    ✘ create against a parent that is being deleted > the orphan backfill, run as a dry run afterwards, finds nothing [line 70] (covered 0)
+    ~ convert against a lead that is being deleted > 50 runs: two converts and a delete never answer ALREADY_CONVERTED for a lead nobody converted [line 76] (covered 23)
+  member-removal.test.js
+    ✘ after DELETE /org/members/:id the old access token is refused at once > a write, an export, the chat and a plain read all get 401 [line 33] (covered 0)
+    ✘ after DELETE /org/members/:id the old access token is refused at once > the rest of the org is not affected: the owner's own token still works [line 48] (covered 0)
+    ✘ after DELETE /org/members/:id the old access token is refused at once > a revocation expires with the access token, as the record says [line 53] (covered 0)
+    ✘ the audit trail keeps naming a removed member > GET /notifications/activity-log still shows who did it, and that they were removed [line 64] (covered 0)
+    ✘ the audit trail keeps naming a removed member > a removed member can be invited again, and the new account is not marked removed [line 78] (covered 0)
+
+[Survived] StringLiteral
+src/services/referenceCleanupService.js:22:8
+-         ['leads', Lead],
++         ["", Lead],
+Tests ran:
+    create against a parent that is being deleted > 50 runs: a note and an activity racing a company delete leave no orphan
+    deleting a company > unlinks its leads, contacts and deals, and the lead then converts
+    deleting a company > touches only its own org
+  and 4 more tests!
+
+
+[Survived] StringLiteral
+src/services/referenceCleanupService.js:23:8
+-         ['contacts', Contact],
++         ["", Contact],
+Tests ran:
+    create against a parent that is being deleted > 50 runs: a note and an activity racing a company delete leave no orphan
+    deleting a company > unlinks its leads, contacts and deals, and the lead then converts
+    deleting a company > touches only its own org
+  and 4 more tests!
+
+
+[Survived] StringLiteral
+src/services/referenceCleanupService.js:24:8
+-         ['deals', Deal],
++         ["", Deal],
+Tests ran:
+    create against a parent that is being deleted > 50 runs: a note and an activity racing a company delete leave no orphan
+    deleting a company > unlinks its leads, contacts and deals, and the lead then converts
+    deleting a company > touches only its own org
+  and 4 more tests!
+
+
+[Survived] StringLiteral
+src/services/referenceCleanupService.js:29:34
+-             { $unset: { companyId: '' } },
++             { $unset: { companyId: "Stryker was here!" } },
+Tests ran:
+    create against a parent that is being deleted > 50 runs: a note and an activity racing a company delete leave no orphan
+    deleting a company > unlinks its leads, contacts and deals, and the lead then converts
+    deleting a company > touches only its own org
+  and 4 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/referenceCleanupService.js:35:29
+-         await Deal.updateMany({ orgId, contactIds: id }, { $pull: { contactIds: id } }, { session })
++         await Deal.updateMany({}, { $pull: { contactIds: id } }, { session })
+Tests ran:
+    create against a parent that is being deleted > 50 runs: a note and an activity racing a contact delete leave no orphan
+    deleting a contact > takes it out of its deals
+    deleting a contact > removes its notes and linked activities, and queues an index delete for each note
+  and 2 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/referenceCleanupService.js:35:87
+-         await Deal.updateMany({ orgId, contactIds: id }, { $pull: { contactIds: id } }, { session })
++         await Deal.updateMany({ orgId, contactIds: id }, { $pull: { contactIds: id } }, {})
+Tests ran:
+    create against a parent that is being deleted > 50 runs: a note and an activity racing a contact delete leave no orphan
+    deleting a contact > takes it out of its deals
+    deleting a contact > removes its notes and linked activities, and queues an index delete for each note
+  and 2 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/referenceCleanupService.js:39:29
+-         await Lead.updateMany({ orgId, convertedToDealId: id }, { $unset: { convertedToDealId: '' } }, { session })
++         await Lead.updateMany({}, { $unset: { convertedToDealId: '' } }, { session })
+Tests ran:
+    deleting what a conversion points at > a deal: the lead it was converted from forgets it
+    deleting a deal > removes its notes and linked activities, and queues an index delete for each note
+    deleting a deal > leaves another org's notes on a record with the same id alone
+  and 1 more test!
+
+
+[Survived] StringLiteral
+src/services/referenceCleanupService.js:39:94
+-         await Lead.updateMany({ orgId, convertedToDealId: id }, { $unset: { convertedToDealId: '' } }, { session })
++         await Lead.updateMany({ orgId, convertedToDealId: id }, { $unset: { convertedToDealId: "Stryker was here!" } }, { session })
+Tests ran:
+    deleting what a conversion points at > a deal: the lead it was converted from forgets it
+    deleting a deal > removes its notes and linked activities, and queues an index delete for each note
+    deleting a deal > leaves another org's notes on a record with the same id alone
+  and 1 more test!
+
+
+[Survived] ObjectLiteral
+src/services/referenceCleanupService.js:39:102
+-         await Lead.updateMany({ orgId, convertedToDealId: id }, { $unset: { convertedToDealId: '' } }, { session })
++         await Lead.updateMany({ orgId, convertedToDealId: id }, { $unset: { convertedToDealId: '' } }, {})
+Tests ran:
+    deleting what a conversion points at > a deal: the lead it was converted from forgets it
+    deleting a deal > removes its notes and linked activities, and queues an index delete for each note
+    deleting a deal > leaves another org's notes on a record with the same id alone
+  and 1 more test!
+
+
+[Survived] ConditionalExpression
+src/services/referenceCleanupService.js:41:14
+-     } else if (type === 'lead') {
++     } else if (true) {
+Tests ran:
+    create against a parent that is being deleted > 50 runs: a note and an activity racing a lead delete leave no orphan
+    convert against a lead that is being deleted > 50 runs: two converts and a delete never answer ALREADY_CONVERTED for a lead nobody converted
+    deleting what a conversion points at > a lead: the deal made from it forgets it
+  and 3 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/referenceCleanupService.js:43:29
+-         await Deal.updateMany({ orgId, convertedFromLeadId: id }, { $unset: { convertedFromLeadId: '' } }, { session })
++         await Deal.updateMany({}, { $unset: { convertedFromLeadId: '' } }, { session })
+Tests ran:
+    create against a parent that is being deleted > 50 runs: a note and an activity racing a lead delete leave no orphan
+    convert against a lead that is being deleted > 50 runs: two converts and a delete never answer ALREADY_CONVERTED for a lead nobody converted
+    deleting what a conversion points at > a lead: the deal made from it forgets it
+  and 3 more tests!
+
+
+[Survived] StringLiteral
+src/services/referenceCleanupService.js:43:98
+-         await Deal.updateMany({ orgId, convertedFromLeadId: id }, { $unset: { convertedFromLeadId: '' } }, { session })
++         await Deal.updateMany({ orgId, convertedFromLeadId: id }, { $unset: { convertedFromLeadId: "Stryker was here!" } }, { session })
+Tests ran:
+    create against a parent that is being deleted > 50 runs: a note and an activity racing a lead delete leave no orphan
+    convert against a lead that is being deleted > 50 runs: two converts and a delete never answer ALREADY_CONVERTED for a lead nobody converted
+    deleting what a conversion points at > a lead: the deal made from it forgets it
+  and 3 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/referenceCleanupService.js:43:106
+-         await Deal.updateMany({ orgId, convertedFromLeadId: id }, { $unset: { convertedFromLeadId: '' } }, { session })
++         await Deal.updateMany({ orgId, convertedFromLeadId: id }, { $unset: { convertedFromLeadId: '' } }, {})
+Tests ran:
+    create against a parent that is being deleted > 50 runs: a note and an activity racing a lead delete leave no orphan
+    convert against a lead that is being deleted > 50 runs: two converts and a delete never answer ALREADY_CONVERTED for a lead nobody converted
+    deleting what a conversion points at > a lead: the deal made from it forgets it
+  and 3 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/referenceCleanupService.js:57:69
+-     if (type === 'contact') return { deals: await Deal.countDocuments({ orgId, contactIds: id }) }
++     if (type === 'contact') return { deals: await Deal.countDocuments({}) }
+Tests ran:
+    deleting a contact > says how many deals it will leave: GET /contacts/:id/links
+
+
+[Survived] ObjectLiteral
+src/services/referenceCleanupService.js:59:25
+-       Lead.countDocuments({ orgId, companyId: id }),
++       Lead.countDocuments({}),
+Tests ran:
+    deleting a company > says how many records it will unlink: GET /companies/:id/links
+
+
+[Survived] ObjectLiteral
+src/services/referenceCleanupService.js:61:25
+-       Deal.countDocuments({ orgId, companyId: id }),
++       Deal.countDocuments({}),
+Tests ran:
+    deleting a company > says how many records it will unlink: GET /companies/:id/links
+
+
+[Survived] ObjectLiteral
+src/services/referenceCleanupService.js:60:28
+-       Contact.countDocuments({ orgId, companyId: id }),
++       Contact.countDocuments({}),
+Tests ran:
+    deleting a company > says how many records it will unlink: GET /companies/:id/links
+
+
+Ran 2.37 tests per mutant on average.
+----------------------------|------------------|----------|-----------|------------|----------|----------|
+                            | % Mutation score |          |           |            |          |          |
+File                        |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+----------------------------|--------|---------|----------|-----------|------------|----------|----------|
+All files                   |  71.19 |   71.19 |       42 |         0 |         17 |        0 |        0 |
+ referenceCleanupService.js |  71.19 |   71.19 |       42 |         0 |         17 |        0 |        0 |
+----------------------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m17:43:54 (30696) INFO JsonReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/mutation.json
+[91m17:43:54 (30696) ERROR MutationTestReportHelper[39m Final mutation score 71.19 under breaking threshold 90, setting exit code to 1 (failure).
+[32m17:43:54 (30696) INFO MutationTestReportHelper[39m (improve mutation score or set `thresholds.break = null` to prevent this error in the future)
+[32m17:43:54 (30696) INFO HtmlReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/index.html
+[32m17:43:54 (30696) INFO MutationTestExecutor[39m Done in 7 minutes and 20 seconds.

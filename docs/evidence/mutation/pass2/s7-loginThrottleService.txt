@@ -1,0 +1,106 @@
+[32m20:57:16 (43256) INFO ProjectReader[39m Found 1 of 385 file(s) to be mutated using incremental report with 92 mutant(s), and 33 test(s).
+[32m20:57:16 (43256) INFO Instrumenter[39m Instrumented 1 source file(s) with 92 mutant(s)
+[32m20:57:17 (43256) INFO ConcurrencyTokenProvider[39m Creating 2 test runner process(es).
+[32m20:57:19 (43256) INFO DryRunExecutor[39m Starting initial test run (vitest test runner with "perTest" coverage analysis). This may take a while.
+[32m20:58:08 (43256) INFO DryRunExecutor[39m Initial test run succeeded. Ran 39 tests in 49 seconds (net 34808.46269999999 ms, overhead 14594.53730000001 ms).
+[32m20:58:08 (43256) INFO IncrementalDiffer[39m Incremental report:
+	Mutants:	0 files changed (+0 -0)
+	Tests:		1 files changed (+6 -0)
+	Result:		76 of 92 mutant result(s) are reused.
+
+All tests
+  ipv6-limits.test.js
+    ~ the /api limiter, guests > three addresses of one /64 spend one budget of three; the fourth request is refused whatever its address [line 35] (covered 3)
+    ~ the /api limiter, guests > another /64, and an IPv4 visitor, have budgets of their own [line 45] (covered 3)
+    ~ the /api limiter, guests > an IPv4 visitor is still counted by the exact address [line 53] (covered 3)
+    ~ the mail limits > resend: addresses of one /64 share the per-IP limit [line 63] (covered 32)
+    ~ the mail limits > verify: addresses of one /64 share the per-IP limit, another /64 does not [line 77] (covered 26)
+  login-throttle-reset.test.js
+    ✓ after a successful reset > 5 wrong passwords, then the reset, then the new password signs in (it was a 429) [line 35] (killed 3)
+    ✓ after a successful reset > with the account-wide limit reached from many addresses, the person still signs in, from any address [line 43] (killed 2)
+    ✓ after a successful reset > gives nobody else more guesses: an address at its own limit stays blocked for other accounts, and another account keeps its count [line 52] (killed 2)
+    ~ after a successful reset > a reset that fails (a spent link) clears nothing [line 66] (covered 60)
+  login-throttle-unit.test.js
+    ✘ the limits > are 5 per (account, IP), 20 per account, 50 per IP, in a 15 minute window [line 19] (covered 0)
+    ✓ accountHash > is 32 hex characters, the same for any case and surrounding spaces, and differs per address [line 26] (killed 2)
+    ~ countAttempt > counts 1, 2, 3 on one key and starts a window of 15 minutes [line 36] (covered 26)
+    ✓ countAttempt > retries once when two first attempts collide on the unique key [line 46] (killed 3)
+    ✓ countAttempt > gives up on a second collision, and does not retry any other error [line 57] (killed 1)
+    ✓ reserveLoginAttempt > lets the 5th attempt through, refuses the 6th with the exact words and a wait, and counts the metric [line 76] (killed 2)
+  login-throttle.test.js
+    ✘ the documented limits > are 5 per (account, IP), 20 per account and 50 per IP, in a 15-minute window [line 41] (covered 0)
+    ✓ per (account, IP): 5 failures in 15 minutes > the sixth wrong attempt is a 429 LOGIN_RATE_LIMITED with Retry-After; the first five are 401 [line 48] (killed 43)
+    ~ per (account, IP): 5 failures in 15 minutes > refuses even the right password while blocked, and sets no session [line 60] (covered 60)
+    ✓ per (account, IP): 5 failures in 15 minutes > another account from the same IP is unaffected [line 69] (killed 4)
+    ✓ per (account, IP): 5 failures in 15 minutes > Retry-After is the longest wait among the counters that are over their limit [line 76] (killed 4)
+    ✓ per (account, IP): 5 failures in 15 minutes > a success clears this (account, IP) counter: four failures, a success, four more are still 401s [line 91] (killed 3)
+    ~ per (account, IP): 5 failures in 15 minutes > counts an unknown email like a known one, and answers it the same way [line 98] (covered 60)
+    ~ per (account, IP): 5 failures in 15 minutes > exactly five of twelve simultaneous wrong attempts get through: the limit holds under concurrency [line 106] (covered 60)
+    ✓ per (account, IP): 5 failures in 15 minutes > starts a fresh window once the old one has ended [line 114] (killed 1)
+    ~ per account across all IPs: 20 failures in 15 minutes > blocks the account from a fresh IP once twenty failures have come from anywhere [line 126] (covered 60)
+    ✓ per account across all IPs: 20 failures in 15 minutes > a success does not clear it: it counts the failures that came before and after [line 134] (killed 4)
+    ✓ per IP across all accounts: 50 failures in 15 minutes > blocks the IP for every account, and only that IP [line 145] (killed 2)
+    ✓ successes are not failures > 3 successes between 49 failures and the 50th leave the IP at 50: the 50th is a 401, the 51st a 429 [line 157] (killed 4)
+    ~ the keyed hash > is keyed by LOGIN_THROTTLE_KEY: another key gives other counters, the same key the same ones [line 178] (covered 53)
+    ~ the keyed hash > does not depend on the JWT signing secret [line 193] (covered 53)
+    ✓ what is stored > keeps no email address in the counters [line 207] (killed 1)
+    ~ what is stored > expires each counter at the end of its window [line 216] (covered 53)
+    ~ the answer for an unknown email and a wrong password > is the same status, code and message [line 229] (covered 53)
+    ~ IPv6 visitors are counted by /64 (audit R1-12) > 50 failures spread over one /64 and many accounts block the whole /64, as 50 from one IPv4 address would [line 243] (covered 60)
+    ~ IPv6 visitors are counted by /64 (audit R1-12) > another /64 is not blocked by it [line 250] (covered 60)
+    ~ IPv6 visitors are counted by /64 (audit R1-12) > the per (account, IP) counter follows the /64 too: six wrong tries from six addresses of one /64 are blocked [line 255] (covered 60)
+    ~ IPv6 visitors are counted by /64 (audit R1-12) > IPv4 is unchanged: 50 failures from one address block it, another address is free [line 263] (covered 60)
+  login-timing.test.js
+    ~ login timing > an unknown email takes about as long as a known one with a wrong password (median of 20 runs each) [line 37] (covered 53)
+    ✘ login timing > the dummy hash is a real bcrypt hash at the same cost as stored passwords [line 55] (covered 0)
+
+[Survived] ObjectLiteral
+src/services/loginThrottleService.js:18:29
+-   export const LOGIN_LIMITS = { accountIp: 5, account: 20, ip: 50 }
++   export const LOGIN_LIMITS = {}
+Ran all tests for this mutant.
+
+[Survived] ArithmeticOperator
+src/services/loginThrottleService.js:20:32
+-   export const LOGIN_WINDOW_MS = 15 * 60 * 1000
++   export const LOGIN_WINDOW_MS = 15 * 60 / 1000
+Ran all tests for this mutant.
+
+[Survived] ArithmeticOperator
+src/services/loginThrottleService.js:20:32
+-   export const LOGIN_WINDOW_MS = 15 * 60 * 1000
++   export const LOGIN_WINDOW_MS = 15 / 60 * 1000
+Ran all tests for this mutant.
+
+[Survived] MethodExpression
+src/services/loginThrottleService.js:31:67
+-     return crypto.createHmac('sha256', env.loginThrottleKey).update(email.trim().toLowerCase()).digest('hex').slice(0, 32)
++     return crypto.createHmac('sha256', env.loginThrottleKey).update(email.trim().toUpperCase()).digest('hex').slice(0, 32)
+Tests ran:
+    after a successful reset > 5 wrong passwords, then the reset, then the new password signs in (it was a 429)
+    after a successful reset > with the account-wide limit reached from many addresses, the person still signs in, from any address
+    after a successful reset > gives nobody else more guesses: an address at its own limit stays blocked for other accounts, and another account keeps its count
+  and 26 more tests!
+
+
+[Survived] AssignmentOperator
+src/services/loginThrottleService.js:68:27
+-     for (let attempt = 0; ; attempt += 1) {
++     for (let attempt = 0; ; attempt -= 1) {
+Tests ran:
+    countAttempt > retries once when two first attempts collide on the unique key
+    countAttempt > gives up on a second collision, and does not retry any other error
+
+
+Ran 2.89 tests per mutant on average.
+-------------------------|------------------|----------|-----------|------------|----------|----------|
+                         | % Mutation score |          |           |            |          |          |
+File                     |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+-------------------------|--------|---------|----------|-----------|------------|----------|----------|
+All files                |  94.57 |   94.57 |       81 |         6 |          5 |        0 |        0 |
+ loginThrottleService.js |  94.57 |   94.57 |       81 |         6 |          5 |        0 |        0 |
+-------------------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m20:59:51 (43256) INFO JsonReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/mutation.json
+[32m20:59:51 (43256) INFO MutationTestReportHelper[39m Final mutation score of 94.57 is greater than or equal to break threshold 90
+[32m20:59:51 (43256) INFO HtmlReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/index.html
+[32m20:59:51 (43256) INFO MutationTestExecutor[39m Done in 2 minutes and 35 seconds.

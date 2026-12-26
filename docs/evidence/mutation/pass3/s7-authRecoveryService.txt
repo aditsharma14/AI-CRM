@@ -1,0 +1,197 @@
+[32m21:29:21 (42776) INFO ProjectReader[39m No incremental result file found at reports/inc-authRecoveryService.json, a full mutation testing run will be performed.
+[32m21:29:21 (42776) INFO ProjectReader[39m Found 1 of 389 file(s) to be mutated.
+[32m21:29:21 (42776) INFO Instrumenter[39m Instrumented 1 source file(s) with 99 mutant(s)
+[32m21:29:22 (42776) INFO ConcurrencyTokenProvider[39m Creating 2 test runner process(es).
+[32m21:29:24 (42776) INFO DryRunExecutor[39m Starting initial test run (vitest test runner with "perTest" coverage analysis). This may take a while.
+[32m21:31:47 (42776) INFO DryRunExecutor[39m Initial test run succeeded. Ran 91 tests in 2 minutes and 22 seconds (net 119639.3384 ms, overhead 23289.661600000007 ms).
+
+All tests
+  auth-recovery-details.test.js
+    ✓ accept-invite > an unknown, an expired and a spent invite each say so in the same words [line 33] (killed 1)
+    ✓ accept-invite > an invite that is still good a moment before it expires works, and the account is confirmed with the invited role [line 46] (killed 4)
+    ✓ accept-invite > accepting one invite leaves the other pending invites of the org in place, and the join is on the trail [line 60] (killed 1)
+    ✓ accept-invite > an address that already has an account is told so, in words, and the invite stays [line 72] (killed 1)
+    ~ accept-invite > an invite is found in its own org, not in the first org there is [line 81] (covered 43)
+    ~ accept-invite > the session it returns holds the new user, with a refresh cookie [line 90] (covered 43)
+    ✓ accept-invite used in parallel and when it fails > five accepts of one invite: exactly one account is made, and the rest are refused [line 99] (killed 3)
+    ✓ accept-invite used in parallel and when it fails > if the account cannot be made, the invite is not used up [line 117] (killed 1)
+    ✓ forgot-password: what is printed and what is stored > with email off in development, the link is printed once with the address and the raw token [line 133] (killed 4)
+    ✓ forgot-password: what is printed and what is stored > in production nothing with a token is printed [line 146] (killed 2)
+    ~ forgot-password: what is printed and what is stored > with email on the console line is not printed (the link goes by mail) [line 154] (covered 33)
+    ~ forgot-password: what is printed and what is stored > a demo account gets no token at all, while DEMO_MODE is on; with it off the same account gets one [line 162] (covered 37)
+    ~ reset-password: the answer > a bad token is a 400 with its code and words [line 183] (covered 1)
+    ✓ reset-password: the answer > a confirmed account is told to sign in; the token and expiry fields are removed from the user [line 192] (killed 1)
+    ~ reset-password: the answer > with verification on, a confirmed account is told to sign in [line 202] (covered 4)
+    ~ reset-password: the answer > with verification on, an unconfirmed account that resets is confirmed by it (ADR 0044) [line 210] (covered 4)
+  auth.test.js
+    ✘ POST /auth/register-org > creates the org and its owner, returns a session and sets a locked-down refresh cookie [line 35] (covered 0)
+    ✘ POST /auth/register-org > rejects an email that is already registered [line 56] (covered 0)
+    ✘ POST /auth/register-org > rejects a name over 120 characters (the User model refuses it; now zod says so by field) [line 65] (covered 0)
+    ✘ POST /auth/register-org > rejects a password shorter than 8 characters [line 77] (covered 0)
+    ✘ POST /auth/login > returns a session for the right password [line 87] (covered 0)
+    ✘ POST /auth/login > answers a wrong password and an unknown email identically, so emails cannot be enumerated [line 95] (covered 0)
+    ✘ POST /auth/refresh > rotates the refresh token: a new one is issued and the old one is no longer live [line 111] (covered 0)
+    ✘ POST /auth/refresh > returns 401 with no cookie at all [line 125] (covered 0)
+    ✘ POST /auth/logout > revokes the refresh token and clears the cookie [line 131] (covered 0)
+    ✘ POST /auth/logout > succeeds even without a cookie [line 142] (covered 0)
+    ✓ POST /auth/accept-invite > joins the inviter's org with the invited role, and the token is single-use [line 148] (killed 17)
+    ✓ POST /auth/accept-invite > rejects an expired invite [line 163] (killed 1)
+    ~ POST /auth/accept-invite > rejects an unknown token [line 174] (covered 13)
+    ✓ POST /auth/accept-invite > rejects an invite for an email that already has an account [line 182] (killed 5)
+    ~ POST /auth/forgot-password > answers 200 for an unknown email (never reveals who is registered) [line 192] (covered 25)
+    ~ POST /auth/forgot-password > stores only a hash of the reset token, expiring in about 15 minutes [line 199] (covered 35)
+    ~ POST /auth/reset-password > sets the new password and logs out every device [line 216] (covered 4)
+    ~ POST /auth/reset-password > rejects an expired token and leaves the password alone [line 241] (covered 1)
+  credential-version.test.js
+    ✘ changing the password (D12, D13, D14) > refuses every older access token at once, and the old refresh token, but not a new sign-in in the same second [line 27] (covered 0)
+    ~ changing the password (D12, D13, D14) > kills a reset link asked for before the change [line 42] (covered 1)
+    ✘ changing the password (D12, D13, D14) > with the wrong current password changes nothing [line 55] (covered 0)
+    ✘ changing the password (D12, D13, D14) > two changes at once: one wins, the other is refused [line 67] (covered 0)
+    ✘ changing the password (D12, D13, D14) > writes one audit entry that holds no password, hash or token [line 77] (covered 0)
+    ~ resetting the password (D13) > refuses the old access token at once, and a new sign-in works in the same second [line 96] (covered 4)
+    ✘ beside role changes and removals > a demotion and then a password change: the old token is refused, a new sign-in carries the new role [line 110] (covered 0)
+    ✘ beside role changes and removals > a password change and then a demotion: both are remembered, the newest token works [line 124] (covered 0)
+    ✘ beside role changes and removals > a removal after a password change still refuses every token [line 136] (covered 0)
+    ✘ a second process > refuses the old token within the cache time, by the same rule as a removal [line 147] (covered 0)
+  email-takeover.test.js
+    ✘ a stranger registers an address that is not theirs > the owner of the address cannot activate the stranger password; only the registrant can [line 80] (covered 0)
+    ✘ a stranger registers an address that is not theirs > five wrong passwords spend the link: asking for a new one is the way on [line 98] (covered 0)
+    ✘ a stranger registers an address that is not theirs > an expired link is refused even with the right password, and a resend gives a working one [line 110] (covered 0)
+    ✘ a stranger registers an address that is not theirs > a resent link needs the password too, and the old link stops working [line 122] (covered 0)
+    ✘ the real owner registers later, and two registrations wait for one address > a new registration replaces the pending one: one account, the first link is dead, the first password does not work [line 137] (covered 0)
+    ✘ the real owner registers later, and two registrations wait for one address > two registrations at once leave one pending account that one of the two passwords confirms [line 158] (covered 0)
+    ✘ the real owner registers later, and two registrations wait for one address > an address that is already confirmed is never replaced: the owner is mailed, nothing is created [line 165] (covered 0)
+    ✘ signing in says the same for every refusal > unknown address, wrong password, and an unconfirmed address with the right password: one answer, one bcrypt compare, the same counters [line 191] (covered 0)
+    ✘ signing in says the same for every refusal > a right password for an unconfirmed address does not clear the throttle, as a wrong one does not [line 213] (covered 0)
+    ✓ the public routes that take an address answer alike: confirmed, unconfirmed, unknown > resend-verification and forgot-password: same status, body and time, whatever the address [line 224] (killed 3)
+    ✘ the public routes that take an address answer alike: confirmed, unconfirmed, unknown > register-org answers a new, an unconfirmed and a confirmed address the same way [line 251] (covered 0)
+    ✓ invites and password resets settle an address nobody confirmed > an invite for an address with a pending registration is accepted, and the pending one goes [line 266] (killed 13)
+    ✘ invites and password resets settle an address nobody confirmed > an invite for an address that is confirmed in another organisation is still refused [line 286] (covered 0)
+    ✓ invites and password resets settle an address nobody confirmed > a reset by an unconfirmed account confirms the address: the mailbox is proven and the new password is theirs [line 299] (killed 33)
+    ✘ with email off nothing changes > registering signs in at once, a second registration says EMAIL_TAKEN, and an unconfirmed flag blocks nothing [line 316] (covered 0)
+  email-verification.test.js
+    ✘ registering with email on > answers 202 with no session, mails one link, and stores only the hash [line 75] (covered 0)
+    ✘ registering with email on > cannot sign in until the link is used; the link works once [line 91] (covered 0)
+    ✘ registering with email on > an expired or invented token is refused [line 107] (covered 0)
+    ✘ registering with email on > still registers when the mail cannot be sent (the owner asks for another link) [line 123] (covered 0)
+    ✘ registering with email on > an account that was verified before email was switched on keeps signing in [line 131] (covered 0)
+    ~ EMAIL_REQUIRE_VERIFICATION=false (mail without gating sign-up) > registers and signs in at once, sends no verification mail, and still mails a reset [line 139] (covered 33)
+    ✘ EMAIL_REQUIRE_VERIFICATION=false (mail without gating sign-up) > refuses a value that is not true or false at boot [line 151] (covered 0)
+    ✘ registering with an address that already has an account > answers exactly as for a new address, creates nothing, and mails the owner of the address instead [line 159] (covered 0)
+    ✘ registering with an address that already has an account > two registrations of a new address at once give the same answer and leave one account [line 178] (covered 0)
+    ✘ registering with an address that already has an account > without verification (email on but not gating) there is no way to answer alike, so it says EMAIL_TAKEN [line 185] (covered 0)
+    ✘ resending the link > sends a new link, once a minute, and the old one stops working [line 198] (covered 0)
+    ✘ resending the link > parallel requests send one mail [line 215] (covered 0)
+    ✘ resending the link > says the same, and sends nothing, for an unknown address or a verified one [line 226] (covered 0)
+    ~ reset and invite mails > a password reset goes by mail and is never printed [line 239] (covered 37)
+    ~ reset and invite mails > a reset by an unconfirmed account confirms the address: the link proved the mailbox (ADR 0044, was audit R1-21) [line 249] (covered 37)
+    ~ reset and invite mails > a reset by a confirmed account says nothing about confirmation [line 262] (covered 37)
+    ~ reset and invite mails > an invite goes by mail, the response carries no link, and accepting it signs the invitee in verified [line 273] (covered 43)
+    ✘ reset and invite mails > when the invite mail cannot be sent, the inviting admin gets the link instead [line 291] (covered 0)
+    ✘ the transports and their settings > the console transport prints the mail in development and never its body in production [line 305] (covered 0)
+    ✘ the transports and their settings > refuses {"EMAIL_TRANSPORT":"pigeon"} at boot [line 322] (covered 0)
+    ✘ the transports and their settings > refuses {"EMAIL_TRANSPORT":"smtp"} at boot [line 322] (covered 0)
+    ✘ the transports and their settings > refuses {"SMTP_PORT":"99999"} at boot [line 322] (covered 0)
+    ✘ the transports and their settings > refuses {"SMTP_PORT":"abc"} at boot [line 322] (covered 0)
+    ✘ the transports and their settings > refuses {"SMTP_SECURE":"yes"} at boot [line 322] (covered 0)
+    ✘ the transports and their settings > production with email on needs the smtp transport [line 326] (covered 0)
+    ✘ the transports and their settings > links point at APP_URL, else the client origin, without a trailing slash [line 334] (covered 0)
+    ✘ limits beyond the cooldown (verify and resend) > a sixth resend for one address in the window is a 429 with Retry-After, whether or not the address exists [line 344] (covered 0)
+    ✘ limits beyond the cooldown (verify and resend) > one IP asking for many addresses is stopped at 20 a window, and its limit does not depend on the address [line 360] (covered 0)
+    ✘ limits beyond the cooldown (verify and resend) > guessing verification tokens from one IP is a 429 after 30 tries [line 365] (covered 0)
+  forgot-password-timing.test.js
+    ~ forgot-password timing (D15) > a known and an unknown address take the same time, within 10% at the median [line 16] (covered 35)
+  reset-token-race.test.js
+    ~ POST /auth/reset-password used in parallel > ten requests with one token: exactly one succeeds, and the password is that one [line 19] (covered 4)
+    ~ POST /auth/reset-password used in parallel > a refresh token held by the old session no longer works after the reset [line 45] (covered 4)
+
+[NoCoverage] ObjectLiteral
+src/services/authRecoveryService.js:111:38
+-           .catch((err) => logger.error({ err }, 'password reset mail failed')),
++           .catch((err) => logger.error({}, 'password reset mail failed')),
+
+[NoCoverage] StringLiteral
+src/services/authRecoveryService.js:111:47
+-           .catch((err) => logger.error({ err }, 'password reset mail failed')),
++           .catch((err) => logger.error({ err }, "")),
+
+[Survived] LogicalOperator
+src/services/authRecoveryService.js:30:7
+-     if (!org || !invite || invite.expiresAt < new Date()) {
++     if (!org && !invite || invite.expiresAt < new Date()) {
+Tests ran:
+    invites and password resets settle an address nobody confirmed > an invite for an address with a pending registration is accepted, and the pending one goes
+    reset and invite mails > an invite goes by mail, the response carries no link, and accepting it signs the invitee in verified
+    POST /auth/accept-invite > joins the inviter's org with the invited role, and the token is single-use
+  and 11 more tests!
+
+
+[Survived] EqualityOperator
+src/services/authRecoveryService.js:30:26
+-     if (!org || !invite || invite.expiresAt < new Date()) {
++     if (!org || !invite || invite.expiresAt <= new Date()) {
+Tests ran:
+    invites and password resets settle an address nobody confirmed > an invite for an address with a pending registration is accepted, and the pending one goes
+    reset and invite mails > an invite goes by mail, the response carries no link, and accepting it signs the invitee in verified
+    POST /auth/accept-invite > joins the inviter's org with the invited role, and the token is single-use
+  and 10 more tests!
+
+
+[Survived] StringLiteral
+src/services/authRecoveryService.js:50:56
+-       if (consumed.modifiedCount !== 1) throw badRequest('This invite is invalid or has expired.', 'INVALID_INVITE')
++       if (consumed.modifiedCount !== 1) throw badRequest("", 'INVALID_INVITE')
+Tests ran:
+    accept-invite used in parallel and when it fails > five accepts of one invite: exactly one account is made, and the rest are refused
+
+
+[Survived] ConditionalExpression
+src/services/authRecoveryService.js:51:9
+-       if (existing) await discardPending(invite.email, session)
++       if (true) await discardPending(invite.email, session)
+Tests ran:
+    invites and password resets settle an address nobody confirmed > an invite for an address with a pending registration is accepted, and the pending one goes
+    reset and invite mails > an invite goes by mail, the response carries no link, and accepting it signs the invitee in verified
+    POST /auth/accept-invite > joins the inviter's org with the invited role, and the token is single-use
+  and 6 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/authRecoveryService.js:71:7
+-         { session },
++         {},
+Tests ran:
+    invites and password resets settle an address nobody confirmed > an invite for an address with a pending registration is accepted, and the pending one goes
+    reset and invite mails > an invite goes by mail, the response carries no link, and accepting it signs the invitee in verified
+    POST /auth/accept-invite > joins the inviter's org with the invited role, and the token is single-use
+  and 6 more tests!
+
+
+[Survived] ObjectLiteral
+src/services/authRecoveryService.js:95:7
+-       ? { $set: { updatedAt: new Date() } }
++       ? {}
+Tests ran:
+    forgot-password: what is printed and what is stored > a demo account gets no token at all, while DEMO_MODE is on; with it off the same account gets one
+
+
+[Survived] ObjectLiteral
+src/services/authRecoveryService.js:95:15
+-       ? { $set: { updatedAt: new Date() } }
++       ? { $set: {} }
+Tests ran:
+    forgot-password: what is printed and what is stored > a demo account gets no token at all, while DEMO_MODE is on; with it off the same account gets one
+
+
+Ran 2.08 tests per mutant on average.
+------------------------|------------------|----------|-----------|------------|----------|----------|
+                        | % Mutation score |          |           |            |          |          |
+File                    |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+------------------------|--------|---------|----------|-----------|------------|----------|----------|
+All files               |  90.91 |   92.78 |       90 |         0 |          7 |        2 |        0 |
+ authRecoveryService.js |  90.91 |   92.78 |       90 |         0 |          7 |        2 |        0 |
+------------------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m21:39:15 (42776) INFO JsonReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/mutation.json
+[32m21:39:15 (42776) INFO MutationTestReportHelper[39m Final mutation score of 90.91 is greater than or equal to break threshold 90
+[32m21:39:15 (42776) INFO HtmlReporter[39m Your report can be found at: file:///C:/MyCode/AI-CRM/backend/reports/mutation/index.html
+[32m21:39:15 (42776) INFO MutationTestExecutor[39m Done in 9 minutes and 54 seconds.

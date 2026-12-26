@@ -160,3 +160,16 @@ Stage 6 CI: 7d0a31e was green in CI but red in Pages (run 51930681283, `demo-e2e
 
 Design and limits: [ADR 0044](../adr/0044-a-link-alone-does-not-confirm-an-address-and-every-sign-in-refusal-looks-the-same.md). Deploy: accounts from before verification existed are unconfirmed with no mail pending; run `backend/scripts/backfill-email-verified.js` (dry run, then `--apply`) before switching email on (OWNER-TASKS 11). Already-mailed links keep working but now ask for the registration password. With email off nothing changes (e2e runs with it off: 66 passed).
 Gates: backend 4 shards exit 0 (698, 406, 610, 497 tests; [exits](../evidence/plan80/email-shard-exits.txt)), frontend 1167-test suite exit 0, build and budget ok (entry 7.5 kB gzip), e2e 66 passed, lint, typecheck, docs, any, size exit 0, format after prettier on 2 files.
+
+## Stage 7 (mutation floors)
+
+| Item | Status | Evidence |
+|---|---|---|
+| 21 files changed by prompts 01 to 04 and the two email fixes measured one at a time with Stryker, each with its own tests (`npm run mutation:file -- <file>`) | done | [first runs](../evidence/mutation/pass1/), [final](../evidence/mutation/) |
+| Every file has a floor at its measured score (20 new entries; `authRecoveryService.js` raised from 89.5 to 90.9; no floor lowered) | done | [mutation-floors.json](../../scripts/ci/mutation-floors.json) |
+| Scores, first run to final: money 64.7 to 100; stageTotals 64.8 to 97.7; deals 81.9 to 95.0; dealBoard 83.3 to 94.4; memberRemoval 71.0 to 93.5; ownedRecords 68.2 to 88.6; referenceCleanup 71.2 to 93.2; dependents 76.5 to 88.2; revocation 77.7 to 92.9; loginThrottle 81.5 to 94.6; credential 67.6 to 93.0; authSession 63.3 to 92.5; authService 81.3 to 91.5; authEmail 70.0 to 90.0; pendingRegistration 79.3 to 100; agentConfirm 71.6 to 92.0; orgAdmin 59.6 to 91.4; crud 71.3 to 86.7; activities 54.8 to 91.1; notes 12.9 to 90.3 | done | [testing.md](../testing.md#mutation-testing) |
+| Surviving mutants in tenancy, ownership, sessions, money and member removal: 13 new test files kill them (a write undone with its audit entry, nothing crossing an org, exact refusals, the refresh grace window to the millisecond); what is left is listed by class with one reason each | done | [testing.md](../testing.md#mutation-testing) |
+| A weekly matrix job runs each file on its own (a run is 10 to 40 minutes); `npm run mutation:floors -- --present` checks only the floors of files in the report | done, **not yet run in CI** | [weekly.yml](../../.github/workflows/weekly.yml) |
+| Code changed for a survivor | `utils/money.js`: a type check that `Number.isFinite` already makes was removed | |
+
+Not done: webhook files (`webhookService.js`, `webhookSupport.js`, `webhookDeliveryAdminService.js`), `agentService.js`, `agentToolsService.js`, `insightsService.js`, and the schemas, models and routes that prompts 01 to 04 touched are not in the mutation targets: they are request shapes, wiring or webhook delivery, not a data, money or session rule, and the 21 files already took many hours of local Stryker time. Static survivors (a constant evaluated at import) cannot be switched by the Vitest runner.
