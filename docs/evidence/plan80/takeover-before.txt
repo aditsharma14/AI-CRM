@@ -1,0 +1,191 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+ ❯ tests/email-takeover.test.js (15 tests | 9 failed) 41569ms
+   ❯ a stranger registers an address that is not theirs (4)
+     × the owner of the address cannot activate the stranger password; only the registrant can 2443ms
+     × five wrong passwords spend the link: asking for a new one is the way on 1733ms
+     × a resent link needs the password too, and the old link stops working 3398ms
+   ❯ the real owner registers later, and two registrations wait for one address (3)
+     × a new registration replaces the pending one: one account, the first link is dead, the first password does not work 3440ms
+   ❯ signing in says the same for every refusal (2)
+     × unknown address, wrong password, and an unconfirmed address with the right password: one answer, one bcrypt compare, the same counters 2046ms
+     × a right password for an unconfirmed address does not clear the throttle, as a wrong one does not 1769ms
+   ❯ the public routes that take an address answer alike: confirmed, unconfirmed, unknown (2)
+     × resend-verification and forgot-password: same status, body and time, whatever the address 4277ms
+   ❯ invites and password resets settle an address nobody confirmed (3)
+     × an invite for an address with a pending registration is accepted, and the pending one goes 1719ms
+     × a reset by an unconfirmed account confirms the address: the mailbox is proven and the new password is theirs 3414ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/email-takeover.test.js > a stranger registers an address that is not theirs > the owner of the address cannot activate the stranger password; only the registrant can
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ tests/email-takeover.test.js:84:49
+     82|
+     83|     // The owner follows the link. They do not know the password the r…
+     84|     expect((await verify(token, OWNER)).status).toBe(400)
+       |                                                 ^
+     85|     expect((await verify(token)).status).toBe(400)
+     86|     // Nothing was confirmed: neither password signs in.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  tests/email-takeover.test.js > a stranger registers an address that is not theirs > five wrong passwords spend the link: asking for a new one is the way on
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ tests/email-takeover.test.js:100:93
+     98|     await register(email, STRANGER)
+     99|     const token = lastLink()
+    100|     for (let i = 0; i < 5; i += 1) expect((await verify(token, `wrong-…
+       |                                                                                             ^
+    101|     expect((await verify(token, STRANGER)).status).toBe(400) // even t…
+    102|     await User.updateOne({ email }, { $set: { emailVerificationSentAt:…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  tests/email-takeover.test.js > a stranger registers an address that is not theirs > a resent link needs the password too, and the old link stops working
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ tests/email-takeover.test.js:126:50
+    124|     const second = lastLink()
+    125|     expect((await verify(first, STRANGER)).status).toBe(400)
+    126|     expect((await verify(second, OWNER)).status).toBe(400)
+       |                                                  ^
+    127|     expect((await verify(second, STRANGER)).status).toBe(200)
+    128|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  tests/email-takeover.test.js > the real owner registers later, and two registrations wait for one address > a new registration replaces the pending one: one account, the first link is dead, the first password does not work
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ tests/email-takeover.test.js:143:72
+    141|     expect(await User.countDocuments({ email })).toBe(1)
+    142|     expect(await Organization.countDocuments()).toBe(orgs) // the stra…
+    143|     expect(await Organization.countDocuments({ name: 'Stranger Co' }))…
+       |                                                                        ^
+    144|
+    145|     expect((await verify(strangerLink, STRANGER)).status).toBe(400)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  tests/email-takeover.test.js > signing in says the same for every refusal > unknown address, wrong password, and an unconfirmed address with the right password: one answer, one bcrypt compare, the same counters
+AssertionError: expected 403 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 403
+
+ ❯ tests/email-takeover.test.js:199:24
+    197|     ]
+    198|     for (const a of answers) {
+    199|       expect(a.status).toBe(401)
+       |                        ^
+    200|       expect(a.body.error.code).toBe('INVALID_CREDENTIALS')
+    201|       expect(a.calls).toBe(1)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  tests/email-takeover.test.js > signing in says the same for every refusal > a right password for an unconfirmed address does not clear the throttle, as a wrong one does not
+AssertionError: expected 403 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 403
+
+ ❯ tests/email-takeover.test.js:211:84
+    209|     const pending = address()
+    210|     await register(pending, STRANGER)
+    211|     for (let i = 0; i < 5; i += 1) expect((await login(pending, STRANG…
+       |                                                                                    ^
+    212|     const blocked = await login(pending, STRANGER)
+    213|     expect(blocked.status).toBe(429)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  tests/email-takeover.test.js > the public routes that take an address answer alike: confirmed, unconfirmed, unknown > resend-verification and forgot-password: same status, body and time, whatever the address
+AssertionError: /api/v1/auth/resend-verification 2050,12,11: expected 2038.8387999999977 to be less than 150
+ ❯ tests/email-takeover.test.js:240:91
+    238|       expect(new Set(timed.map((t) => JSON.stringify([t.status, t.body…
+    239|       const ms = timed.map((t) => t.ms)
+    240|       expect(Math.max(...ms) - Math.min(...ms), `${path} ${ms.map((m) …
+       |                                                                                           ^
+    241|     }
+    242|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  tests/email-takeover.test.js > invites and password resets settle an address nobody confirmed > an invite for an address with a pending registration is accepted, and the pending one goes
+AssertionError: expected 400 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 400
+
+ ❯ tests/email-takeover.test.js:267:24
+    265|       .set(bearer(org.tokens.owner))
+    266|       .send({ email, role: 'member' })
+    267|     expect(res.status).toBe(201)
+       |                        ^
+    268|     const token = /\/invite\/([0-9a-f]{64})/.exec(inbox[inbox.length -…
+    269|     const accepted = await request(app)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  tests/email-takeover.test.js > invites and password resets settle an address nobody confirmed > a reset by an unconfirmed account confirms the address: the mailbox is proven and the new password is theirs
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/email-takeover.test.js:302:41
+    300|     const res = await request(app).post('/api/v1/auth/reset-password')…
+    301|     expect(res.status).toBe(200)
+    302|     expect(res.body.data.emailVerified).toBe(true)
+       |                                         ^
+    303|     expect((await login(email, OWNER)).status).toBe(200)
+    304|     expect((await login(email, STRANGER)).status).toBe(401)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  9 failed | 6 passed (15)
+   Start at  15:49:11
+   Duration  44.17s (tests 95%, import 2%, setup 2%, transform 1%)
+

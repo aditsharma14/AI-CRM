@@ -207,15 +207,12 @@ describe('reset-password: the answer', () => {
     expect(res.body.data).toEqual({ emailVerified: true, message: 'Password changed. Sign in with your new password.' })
   })
 
-  it('with verification on, an unconfirmed account is told how to confirm', async () => {
+  it('with verification on, an unconfirmed account that resets is confirmed by it (ADR 0044)', async () => {
     env.emailEnabled = true
     const { user } = await createUserWithPassword(org, { email: uniqueEmail('unver') })
     await User.updateOne({ _id: user._id }, { $set: { isEmailVerified: false } })
     const res = await reset(await issueResetToken(user._id))
-    expect(res.body.data).toEqual({
-      emailVerified: false,
-      message:
-        'Password changed. Your email address is not confirmed yet, so you cannot sign in until it is: sign in once, then ask for a new link.',
-    })
+    expect(res.body.data).toEqual({ emailVerified: true, message: 'Password changed. Sign in with your new password.' })
+    expect((await User.findById(user._id)).isEmailVerified).toBe(true)
   })
 })

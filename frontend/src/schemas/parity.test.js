@@ -394,6 +394,16 @@ const SUITES = [
     ],
   },
   {
+    name: 'confirm email',
+    fe: auth.verifyEmailSchema,
+    be: backendAuth.verifyEmail,
+    api: (v) => ({ token: 't', password: v.password }),
+    rows: [
+      ['valid', { password: 'x' }, true],
+      ['password empty', { password: '' }, false],
+    ],
+  },
+  {
     name: 'reset password',
     fe: auth.resetSchema,
     be: backendAuth.resetPassword,

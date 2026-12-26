@@ -54,13 +54,23 @@ const first = await mailed(email, /verify-email\?token=([0-9a-f]{64})/)
 check(Boolean(first), 'the verification mail arrived through SMTP')
 
 const early = await call('POST', '/auth/login', { email, password })
-check(early.status === 403 && early.body.error.code === 'EMAIL_NOT_VERIFIED', 'sign-in is refused before verifying')
+check(
+  early.status === 401 && early.body.error.code === 'INVALID_CREDENTIALS',
+  'sign-in is refused before verifying, as a wrong password is',
+)
 
 const cooldown = await call('POST', '/auth/resend-verification', { email })
 check(cooldown.status === 200, 'a resend inside the cooldown answers the same (and sends nothing)')
 
-check((await call('POST', '/auth/verify-email', { token: first })).status === 200, 'the link verifies the address')
-check((await call('POST', '/auth/verify-email', { token: first })).status === 400, 'the link works once')
+check(
+  (await call('POST', '/auth/verify-email', { token: first, password: 'not-the-sign-up-password' })).status === 400,
+  'the link alone, or with another password, confirms nothing',
+)
+check(
+  (await call('POST', '/auth/verify-email', { token: first, password })).status === 200,
+  'the link and the sign-up password verify the address',
+)
+check((await call('POST', '/auth/verify-email', { token: first, password })).status === 400, 'the link works once')
 const login = await call('POST', '/auth/login', { email, password })
 check(login.status === 200 && Boolean(login.body.data.accessToken), 'sign-in works after verifying')
 

@@ -17,6 +17,10 @@ export const registerSchema = z.object({
 
 export const acceptInviteSchema = z.object({ name: personName('Your name is required'), password: passwordRule })
 
+// The page the confirmation link opens asks for the password the registration was made with (ADR 0044); like sign-in,
+// it only checks that one was typed.
+export const verifyEmailSchema = z.object({ password: z.string().min(1, 'Password is required') })
+
 export const forgotSchema = z.object({ email })
 
 export const resetSchema = z

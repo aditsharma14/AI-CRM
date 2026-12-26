@@ -21,8 +21,22 @@ async function commit(filter, hashed, action) {
     const changed = await User.findOneAndUpdate(
       filter,
       {
-        $set: { password: hashed, refreshTokens: [] }, // sign-in again on every device
-        $unset: { passwordResetTokenHash: '', passwordResetExpires: '' }, // a link asked for before is dead too
+        // Sign in again on every device. A reset also confirms the address: the link proved the mailbox and the password is
+        // the one its holder just chose (ADR 0044).
+        $set:
+          action === 'password_reset'
+            ? { password: hashed, refreshTokens: [], isEmailVerified: true }
+            : { password: hashed, refreshTokens: [] },
+        // A link asked for before is dead too, a confirmation link with it.
+        $unset: {
+          passwordResetTokenHash: '',
+          passwordResetExpires: '',
+          ...(action === 'password_reset' && {
+            emailVerificationTokenHash: '',
+            emailVerificationExpires: '',
+            emailVerificationAttempts: '',
+          }),
+        },
         $inc: { tokenVersion: 1 },
       },
       { returnDocument: 'after', session },

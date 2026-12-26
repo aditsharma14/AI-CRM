@@ -25,7 +25,7 @@ function AuthRoutes() {
 beforeEach(() => server.use(http.get(`${API}/config`, () => ok({ emailEnabled: true }))))
 
 describe('the verify-email page', () => {
-  it('sends the token once and says the address is confirmed', async () => {
+  it('sends nothing on arrival, asks for the password, then sends it with the token once and says the address is confirmed', async () => {
     const bodies = []
     server.use(
       http.post(`${API}/auth/verify-email`, async ({ request }) => {
@@ -33,21 +33,48 @@ describe('the verify-email page', () => {
         return ok(null)
       }),
     )
+    const user = userEvent.setup()
     renderWithProviders(<AuthRoutes />, { route: `/verify-email?token=${TOKEN}`, strict: true })
+    expect(await screen.findByText('Enter the password you chose when you signed up.')).toBeInTheDocument()
+    expect(bodies).toEqual([]) // a mail scanner opening the link spends nothing
+    await user.type(screen.getByLabelText('Password'), 'chosen-at-signup')
+    await user.click(screen.getByRole('button', { name: 'Confirm email' }))
     expect(await screen.findByText('Email confirmed')).toBeInTheDocument()
-    expect(bodies).toEqual([{ token: TOKEN }])
+    expect(bodies).toEqual([{ token: TOKEN, password: 'chosen-at-signup' }])
     expect(screen.getByRole('link', { name: 'Go to sign in' })).toHaveAttribute('href', '/login')
   })
 
-  it('shows the API reason when the link is spent or expired', async () => {
+  it('does not send an empty password', async () => {
+    let called = false
+    server.use(
+      http.post(`${API}/auth/verify-email`, () => {
+        called = true
+        return ok(null)
+      }),
+    )
+    const user = userEvent.setup()
+    renderWithProviders(<AuthRoutes />, { route: `/verify-email?token=${TOKEN}` })
+    await user.click(await screen.findByRole('button', { name: 'Confirm email' }))
+    expect(await screen.findByText('Password is required')).toBeInTheDocument()
+    expect(called).toBe(false)
+  })
+
+  it('shows the API reason, and a way on, when the link is spent or expired or the password is not the registrant’s', async () => {
     server.use(
       http.post(`${API}/auth/verify-email`, () =>
-        fail(400, 'INVALID_VERIFICATION_TOKEN', 'This verification link is invalid or has expired.'),
+        fail(
+          400,
+          'INVALID_VERIFICATION_TOKEN',
+          'This link is invalid, has expired, or the password is not the one chosen.',
+        ),
       ),
     )
+    const user = userEvent.setup()
     renderWithProviders(<AuthRoutes />, { route: `/verify-email?token=${TOKEN}` })
-    expect(await screen.findByText('This link doesn’t work')).toBeInTheDocument()
-    expect(screen.getByText(/invalid or has expired/)).toBeInTheDocument()
+    await user.type(await screen.findByLabelText('Password'), 'not-the-one')
+    await user.click(screen.getByRole('button', { name: 'Confirm email' }))
+    expect(await screen.findByText(/invalid, has expired, or the password is not the one chosen/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /ask for a new one/ })).toHaveAttribute('href', '/login')
   })
 
   it('without a token it does not call the API', async () => {
@@ -89,15 +116,40 @@ describe('registering and signing in with email on', () => {
     expect(await screen.findByText(/a new one is on its way/)).toBeInTheDocument()
   })
 
-  it('a sign-in refused as unconfirmed shows the same notice instead of a dead end', async () => {
+  it('every refused sign-in offers the confirmation mail again, with email on, and the offer answers the same', async () => {
+    const asked = []
     server.use(
-      http.post(`${API}/auth/login`, () => fail(403, 'EMAIL_NOT_VERIFIED', 'Confirm your email address first.')),
+      http.get(`${API}/config`, () => ok({ emailEnabled: true, aiEnabled: false })),
+      http.post(`${API}/auth/login`, () =>
+        fail(401, 'INVALID_CREDENTIALS', 'Invalid email or password, or the address is not confirmed yet.'),
+      ),
+      http.post(`${API}/auth/resend-verification`, async ({ request }) => {
+        asked.push(await request.json())
+        return ok(null)
+      }),
     )
     const user = userEvent.setup()
     renderWithProviders(<AuthRoutes />, { route: '/login' })
     await user.type(await screen.findByLabelText('Email'), 'vera@verify.test')
     await user.type(screen.getByLabelText('Password'), 'correct-horse-battery')
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
-    expect(await screen.findByText('Check your email')).toBeInTheDocument()
+    expect(await screen.findByText(/not confirmed yet/)).toBeInTheDocument()
+    await user.click(await screen.findByRole('button', { name: 'Send the confirmation link again' }))
+    await waitFor(() => expect(asked).toEqual([{ email: 'vera@verify.test' }]))
+    expect(await screen.findByText(/If that address has a sign-up waiting/)).toBeInTheDocument()
+  })
+
+  it('with email off a refused sign-in is just the message: no resend offer', async () => {
+    server.use(
+      http.get(`${API}/config`, () => ok({ emailEnabled: false, aiEnabled: false })),
+      http.post(`${API}/auth/login`, () => fail(401, 'INVALID_CREDENTIALS', 'Invalid email or password.')),
+    )
+    const user = userEvent.setup()
+    renderWithProviders(<AuthRoutes />, { route: '/login' })
+    await user.type(await screen.findByLabelText('Email'), 'vera@verify.test')
+    await user.type(screen.getByLabelText('Password'), 'correct-horse-battery')
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+    expect(await screen.findByText('Invalid email or password.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Send the confirmation link again' })).not.toBeInTheDocument()
   })
 })

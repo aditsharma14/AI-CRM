@@ -38,6 +38,8 @@ const userSchema = new Schema(
     emailVerificationExpires: { type: Date, select: false },
     // When a verification mail was last asked for: the resend cooldown.
     emailVerificationSentAt: { type: Date, select: false },
+    // Wrong passwords tried against the current link; the fifth spends it (ADR 0044).
+    emailVerificationAttempts: { type: Number, select: false },
     passwordResetTokenHash: { type: String, select: false },
     passwordResetExpires: { type: Date, select: false },
     // Raised by every password change or reset; an access token carries the value it was signed with (`tv`), and one below it

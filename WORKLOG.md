@@ -147,3 +147,15 @@ root in the base compose file.
 
 **Next:** stage 7.
 
+
+---
+
+## 2026-12-26 · Two email gaps with EMAIL_ENABLED=true (ADR 0044)
+
+**Goal:** a link must not activate a password chosen by a stranger; a sign-in must not reveal whether an address has an account.
+
+**Changed:** the verification link now also takes the registration password (5 wrong tries spend it); registering over an unconfirmed address replaces the pending registration, a confirmed one is never touched; a reset confirms the address; unknown, wrong and unconfirmed sign-ins are one 401; resend and forgot answer alike for every address (a timing bug in forgot fixed); `backfill-email-verified.js` for accounts from before email.
+
+**Verified:** see progress.md (new tests failed before, 4 backend shards, frontend, e2e, root checks).
+
+**Limits:** unconfirmed pending registrations are never expired; with email off `EMAIL_TAKEN` still shows a known address. **Next:** stage 7.

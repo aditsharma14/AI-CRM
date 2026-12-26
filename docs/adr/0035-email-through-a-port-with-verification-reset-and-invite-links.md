@@ -19,8 +19,7 @@ only for a developer reading a terminal.
 - **`EMAIL_ENABLED` still decides everything.** Off (the default): registration signs in at once, an invite returns its link to
   the admin, reset is not offered, as before. On: the flows below.
 - **Verification, unless switched off.** `EMAIL_REQUIRE_VERIFICATION=false` keeps reset and invite mail but does not gate sign-up (the end-to-end suite runs this way, because every spec registers through the UI and the owner's accessibility spec must not change). Registering with email on creates an unverified owner, answers **202** with no session and no cookie, and
-  mails a link (`/verify-email?token=…`). Sign-in is refused with 403 `EMAIL_NOT_VERIFIED` until it is used, and only after the
-  password was right, so only the account's owner learns it is unconfirmed. The token is 32 random bytes; only its SHA-256 is
+  mails a link (`/verify-email?token=…`). Sign-in is refused until it is used. *(Amended by [ADR 0044](0044-a-link-alone-does-not-confirm-an-address-and-every-sign-in-refusal-looks-the-same.md): the refusal is the same 401 as a wrong password, because a stranger who registers an address supplies the right password; and the link also needs the sign-up password.)* The token is 32 random bytes; only its SHA-256 is
   stored, with a 24 hour expiry. `POST /auth/verify-email` consumes it with one atomic update, so it works once.
 - **Resend.** `POST /auth/resend-verification` answers 200 whether or not the address exists, is verified, or asked too soon. A
   new link at most once a minute per account, and at most five asks per address and 20 per IP in a 15-minute window (a 429

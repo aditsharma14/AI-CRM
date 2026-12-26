@@ -44,6 +44,7 @@ export async function sendVerification(user) {
         emailVerificationExpires: new Date(now.getTime() + VERIFICATION_TTL_MS),
         emailVerificationSentAt: now,
       },
+      $unset: { emailVerificationAttempts: '' },
     },
   )
   await trySend({
@@ -53,42 +54,78 @@ export async function sendVerification(user) {
   })
 }
 
-/**
- * Single use: the token is cleared by the same atomic update that verifies the account.
- * @param {string} token
- * @returns {Promise<void>}
- * @throws {import('../utils/http.js').AppError} 400 INVALID_VERIFICATION_TOKEN
- */
-export async function verifyEmail(token) {
-  const verified = await User.findOneAndUpdate(
-    { emailVerificationTokenHash: hashToken(token), emailVerificationExpires: { $gt: new Date() } },
-    {
-      $set: { isEmailVerified: true },
-      $unset: { emailVerificationTokenHash: '', emailVerificationExpires: '' },
-    },
-    { returnDocument: 'after' },
-  )
-  if (!verified) throw badRequest('This verification link is invalid or has expired.', 'INVALID_VERIFICATION_TOKEN')
-}
+/** Wrong passwords a link survives. The fifth spends it, so the link cannot be used to guess the password. */
+export const MAX_VERIFY_ATTEMPTS = 5
+const INVALID_LINK = 'This link is invalid, has expired, or the password is not the one chosen when signing up.'
 
 /**
- * Asks for a new link. Answers the same for an unknown address, a verified one and one asked too soon, so it reveals
- * nothing; the cooldown is one conditional write, so parallel requests send one mail.
+ * Confirms an address. The link is not enough: it also takes the password the registration was made with, so the owner of
+ * an address someone else registered cannot turn that person's password on, and the registrant (who never gets the mail)
+ * cannot confirm what they do not own (ADR 0044). Single use: the token is cleared by the update that confirms.
+ * @param {string} token
+ * @param {string} password
+ * @returns {Promise<void>}
+ * @throws {import('../utils/http.js').AppError} 400 INVALID_VERIFICATION_TOKEN (no link, an old one, or a wrong password: one answer)
+ */
+export async function verifyEmail(token, password) {
+  const tokenHash = hashToken(token)
+  const user = await User.findOne({
+    emailVerificationTokenHash: tokenHash,
+    emailVerificationExpires: { $gt: new Date() },
+  }).select('+password +emailVerificationTokenHash +emailVerificationAttempts')
+  if (!user) throw badRequest(INVALID_LINK, 'INVALID_VERIFICATION_TOKEN')
+  if (!(await user.comparePassword(password))) {
+    const after = await User.findOneAndUpdate(
+      { _id: user._id, emailVerificationTokenHash: tokenHash },
+      { $inc: { emailVerificationAttempts: 1 } },
+      { returnDocument: 'after' },
+    ).select('+emailVerificationAttempts')
+    if ((after?.emailVerificationAttempts ?? 0) >= MAX_VERIFY_ATTEMPTS) {
+      await User.updateOne(
+        { _id: user._id, emailVerificationTokenHash: tokenHash },
+        { $unset: { emailVerificationTokenHash: '', emailVerificationExpires: '' } },
+      )
+    }
+    throw badRequest(INVALID_LINK, 'INVALID_VERIFICATION_TOKEN')
+  }
+  const confirmed = await User.findOneAndUpdate(
+    { _id: user._id, emailVerificationTokenHash: tokenHash },
+    {
+      $set: { isEmailVerified: true },
+      $unset: { emailVerificationTokenHash: '', emailVerificationExpires: '', emailVerificationAttempts: '' },
+    },
+  )
+  if (!confirmed) throw badRequest(INVALID_LINK, 'INVALID_VERIFICATION_TOKEN')
+}
+
+/** The least time a resend takes to answer, whatever the address: above the work, so the answer's speed says nothing. */
+export const RESEND_ANSWER_FLOOR_MS = 60
+
+/**
+ * Asks for a new link. Answers the same, at the same moment, for an unknown address, a confirmed one and one asked too
+ * soon, so it reveals nothing; the cooldown is one conditional write, so parallel requests send one mail. The mail gets
+ * the time up to the floor and no more: a slow mail server must not show through the answer.
  * @param {string} email
  * @returns {Promise<void>}
  */
 export async function resendVerification(email) {
+  const floor = new Promise((resolve) => setTimeout(resolve, RESEND_ANSWER_FLOOR_MS))
   const cutoff = new Date(Date.now() - RESEND_COOLDOWN_MS)
-  const user = await User.findOneAndUpdate(
-    {
-      email,
-      isEmailVerified: false,
-      $or: [{ emailVerificationSentAt: { $exists: false } }, { emailVerificationSentAt: { $lte: cutoff } }],
-    },
-    { $set: { emailVerificationSentAt: new Date() } },
-    { returnDocument: 'after' },
-  )
-  if (user) await sendVerification(user)
+  const work = (async () => {
+    const user = await User.findOneAndUpdate(
+      {
+        email,
+        isEmailVerified: false,
+        // Only a registration that was mailed a link has a time here: an account from before email was switched on is
+        // not asked to confirm by this route (scripts/backfill-email-verified.js settles those, ADR 0044).
+        emailVerificationSentAt: { $lte: cutoff },
+      },
+      { $set: { emailVerificationSentAt: new Date() } },
+      { returnDocument: 'after' },
+    )
+    if (user) await sendVerification(user)
+  })().catch((err) => logger.error({ err: { name: /** @type {Error} */ (err).name } }, 'verification resend failed'))
+  await Promise.all([floor, Promise.race([work, floor])])
 }
 
 /**

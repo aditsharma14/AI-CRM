@@ -66,6 +66,10 @@ const register = (email) =>
     .send({ orgName: 'Verify Co', name: 'Vera', email, password: 'password123' })
 const tokenIn = (mail, path) => new RegExp(`${path}\\?token=([0-9a-f]{64})`).exec(mail.text)?.[1]
 const login = (email) => request(app).post('/api/v1/auth/login').send({ email, password: 'password123' })
+// Confirming takes the link and the password the registration was made with (ADR 0044).
+const confirm = (token) => request(app).post('/api/v1/auth/verify-email').send({ token, password: 'password123' })
+// Mail that follows an answer goes out after it (a slow mail server must not show through the answer): wait for it.
+const mails = (count) => expect.poll(() => inbox.length, { timeout: 5000 }).toBe(count)
 
 describe('registering with email on', () => {
   it('answers 202 with no session, mails one link, and stores only the hash', async () => {
@@ -88,14 +92,14 @@ describe('registering with email on', () => {
     const email = address()
     await register(email)
     const blocked = await login(email)
-    expect(blocked.status).toBe(403)
-    expect(blocked.body.error.code).toBe('EMAIL_NOT_VERIFIED')
+    expect(blocked.status).toBe(401) // refused as a wrong password is (ADR 0044)
+    expect(blocked.body.error.code).toBe('INVALID_CREDENTIALS')
 
     const token = tokenIn(inbox[0], '/verify-email')
-    await request(app).post('/api/v1/auth/verify-email').send({ token }).expect(200)
+    await confirm(token).expect(200)
     expect((await login(email)).status).toBe(200)
 
-    const again = await request(app).post('/api/v1/auth/verify-email').send({ token })
+    const again = await confirm(token)
     expect(again.status).toBe(400)
     expect(again.body.error.code).toBe('INVALID_VERIFICATION_TOKEN')
   })
@@ -105,12 +109,12 @@ describe('registering with email on', () => {
     await register(email)
     const token = tokenIn(inbox[0], '/verify-email')
     await User.updateOne({ email }, { $set: { emailVerificationExpires: new Date(Date.now() - 1000) } })
-    expect((await request(app).post('/api/v1/auth/verify-email').send({ token })).status).toBe(400)
+    expect((await confirm(token)).status).toBe(400)
     expect(
       (
         await request(app)
           .post('/api/v1/auth/verify-email')
-          .send({ token: 'f'.repeat(64) })
+          .send({ token: 'f'.repeat(64), password: 'password123' })
       ).status,
     ).toBe(400)
     expect((await User.findOne({ email })).isEmailVerified).toBe(false)
@@ -141,6 +145,7 @@ describe('EMAIL_REQUIRE_VERIFICATION=false (mail without gating sign-up)', () =>
     expect(inbox).toHaveLength(0)
     expect((await User.findOne({ email })).isEmailVerified).toBe(true)
     await request(app).post('/api/v1/auth/forgot-password').send({ email }).expect(200)
+    await mails(1)
     expect(tokenIn(inbox[0], '/reset-password')).toBeTruthy()
   })
   it('refuses a value that is not true or false at boot', () => {
@@ -154,6 +159,7 @@ describe('registering with an address that already has an account', () => {
   it('answers exactly as for a new address, creates nothing, and mails the owner of the address instead', async () => {
     const email = address()
     const first = await register(email)
+    await confirm(tokenIn(inbox[0], '/verify-email')) // a registration nobody confirmed is replaced, not refused (ADR 0044)
     inbox = []
     const orgs = await Organization.countDocuments()
     const again = await register(email)
@@ -199,11 +205,11 @@ describe('resending the link', () => {
 
     await User.updateOne({ email }, { $set: { emailVerificationSentAt: new Date(Date.now() - 61_000) } })
     expect((await resend(email)).status).toBe(200)
-    expect(inbox).toHaveLength(2)
+    await mails(2)
     const second = tokenIn(inbox[1], '/verify-email')
     expect(second).not.toBe(first)
-    expect((await request(app).post('/api/v1/auth/verify-email').send({ token: first })).status).toBe(400)
-    expect((await request(app).post('/api/v1/auth/verify-email').send({ token: second })).status).toBe(200)
+    expect((await confirm(first)).status).toBe(400)
+    expect((await confirm(second)).status).toBe(200)
   }, 90_000)
 
   it('parallel requests send one mail', async () => {
@@ -212,6 +218,8 @@ describe('resending the link', () => {
     await User.updateOne({ email }, { $set: { emailVerificationSentAt: new Date(Date.now() - 61_000) } })
     inbox = []
     await Promise.all([resend(email), resend(email), resend(email)])
+    await mails(1)
+    await new Promise((resolve) => setTimeout(resolve, 300)) // a second mail would have arrived by now
     expect(inbox).toHaveLength(1)
   })
 
@@ -231,34 +239,31 @@ describe('reset and invite mails', () => {
   it('a password reset goes by mail and is never printed', async () => {
     const { email } = await createUserWithPassword((await seedOrg('P')).org)
     await request(app).post('/api/v1/auth/forgot-password').send({ email }).expect(200)
-    expect(inbox).toHaveLength(1)
+    await mails(1)
     const token = tokenIn(inbox[0], '/reset-password')
     expect(token).toBeTruthy()
     expect(consoleLog).not.toHaveBeenCalled()
     await request(app).post('/api/v1/auth/reset-password').send({ token, password: 'brand-new-pass1' }).expect(200)
   })
 
-  it('a reset by an unconfirmed account says the address is still unconfirmed and how to get a new link (audit R1-21)', async () => {
+  it('a reset by an unconfirmed account confirms the address: the link proved the mailbox (ADR 0044, was audit R1-21)', async () => {
     const email = address()
     await register(email)
     await request(app).post('/api/v1/auth/forgot-password').send({ email }).expect(200)
+    await mails(2)
     const token = tokenIn(inbox[1], '/reset-password')
     const res = await request(app).post('/api/v1/auth/reset-password').send({ token, password: 'brand-new-pass1' })
     expect(res.status).toBe(200)
-    expect(res.body.data.emailVerified).toBe(false)
-    expect(res.body.data.message).toMatch(/not confirmed/i)
-    expect(res.body.data.message).toMatch(/new (confirmation )?link/i)
-
-    const blocked = await request(app).post('/api/v1/auth/login').send({ email, password: 'brand-new-pass1' })
-    expect(blocked.status).toBe(403)
-    expect(blocked.body.error.code).toBe('EMAIL_NOT_VERIFIED')
-    expect(blocked.body.error.message).toMatch(/new link/i)
+    expect(res.body.data).toEqual({ emailVerified: true, message: 'Password changed. Sign in with your new password.' })
+    const signedIn = await request(app).post('/api/v1/auth/login').send({ email, password: 'brand-new-pass1' })
+    expect(signedIn.status).toBe(200)
   })
 
   it('a reset by a confirmed account says nothing about confirmation', async () => {
     const { email, user } = await createUserWithPassword((await seedOrg('Q')).org)
     await User.updateOne({ _id: user._id }, { isEmailVerified: true })
     await request(app).post('/api/v1/auth/forgot-password').send({ email }).expect(200)
+    await mails(1)
     const token = tokenIn(inbox[0], '/reset-password')
     const res = await request(app).post('/api/v1/auth/reset-password').send({ token, password: 'brand-new-pass1' })
     expect(res.status).toBe(200)
@@ -334,7 +339,7 @@ describe('the transports and their settings', () => {
 
 describe('limits beyond the cooldown (verify and resend)', () => {
   const resend = (email) => request(app).post('/api/v1/auth/resend-verification').send({ email })
-  const verify = (token) => request(app).post('/api/v1/auth/verify-email').send({ token })
+  const verify = (token) => request(app).post('/api/v1/auth/verify-email').send({ token, password: 'password123' })
 
   it('a sixth resend for one address in the window is a 429 with Retry-After, whether or not the address exists', async () => {
     const known = address()

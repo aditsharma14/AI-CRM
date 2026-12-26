@@ -149,3 +149,14 @@ Gates: backend 4 shards exit 0 (698, 401, 598, 497 tests), frontend coverage exi
 
 Stage 6 CI: 7d0a31e was green in CI but red in Pages (run 51930681283, `demo-e2e`: the touch-target spec opened the search palette and checked it at once; the palette had become a lazy chunk). Fixed forward: the chunk is warmed with the shell overlays (idle, hover, focus), and the spec waits for the dialog ([demo e2e 7 passed](../evidence/plan80/s6b-demo-e2e.txt), [budget](../evidence/plan80/s6b-budget.txt)).
 
+
+## Before stage 7: two email gaps (EMAIL_ENABLED=true)
+
+| Finding | Test | Failing before | Passing after |
+|---|---|---|---|
+| HIGH: a stranger registers with your address and password P; your link activated P | `backend/tests/email-takeover.test.js` (15 tests: link needs the registration password, 5 wrong tries spend the link, real owner registering later, two pending registrations, expired link, resend, invite, reset on an unconfirmed account) | 9 failed ([before](../evidence/plan80/takeover-before.txt)) | all pass ([after](../evidence/plan80/takeover-after.txt)) |
+| MEDIUM: 401 vs 403 told whether an address had an account | same file + `email-verification.test.js` (unknown, wrong password, unconfirmed: same status, code, body, one bcrypt, throttle counted; same for forgot/resend/register) | failed before | pass |
+| `forgotPassword` answered after the SMTP send (2028 ms vs 70 ms for an unknown address) | timing tests in email-takeover | failed | pass |
+
+Design and limits: [ADR 0044](../adr/0044-a-link-alone-does-not-confirm-an-address-and-every-sign-in-refusal-looks-the-same.md). Deploy: accounts from before verification existed are unconfirmed with no mail pending; run `backend/scripts/backfill-email-verified.js` (dry run, then `--apply`) before switching email on (OWNER-TASKS 11). Already-mailed links keep working but now ask for the registration password. With email off nothing changes (e2e runs with it off: 66 passed).
+Gates: backend 4 shards exit 0 (698, 406, 610, 497 tests; [exits](../evidence/plan80/email-shard-exits.txt)), frontend 1167-test suite exit 0, build and budget ok (entry 7.5 kB gzip), e2e 66 passed, lint, typecheck, docs, any, size exit 0, format after prettier on 2 files.

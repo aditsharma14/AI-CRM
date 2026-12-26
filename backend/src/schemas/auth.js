@@ -19,7 +19,9 @@ export const acceptInvite = z.object({ token: z.string().min(1), name: personNam
 
 export const forgotPassword = z.object({ email })
 
-export const verifyEmail = z.object({ token: z.string().min(1) })
+// The password the registration was made with: the link alone does not confirm an address (ADR 0044). Any non-empty text
+// here, like login: the check is against the stored hash, not the password rule.
+export const verifyEmail = z.object({ token: z.string().min(1), password: z.string().min(1) })
 
 export const resendVerification = z.object({ email })
 

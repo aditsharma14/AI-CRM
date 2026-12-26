@@ -15,7 +15,7 @@ import { demoUi } from '../../lib/demo.js'
 import { PASSWORD_HINT } from '../../lib/password.js'
 import { apiErrorMessage } from '../../lib/utils.js'
 import { acceptInviteSchema, loginSchema, registerSchema } from '../../schemas/auth.js'
-import { CheckEmail } from './VerifyEmailPages.jsx'
+import { CheckEmail, ResendOffer } from './VerifyEmailPages.jsx'
 
 const linkClasses = 'text-primary'
 
@@ -27,8 +27,8 @@ export function LoginPage() {
   const { SignIn: DemoSignIn } = demoUi()
   const demoAccounts = useDemoAccounts(Boolean(DemoSignIn))
   const [serverError, setServerError] = useState(null)
-  // A sign-in refused as unconfirmed offers the mail again instead of a dead end.
-  const [unconfirmed, setUnconfirmed] = useState(null)
+  // The address of a refused sign-in: with email on, the refusal also offers the confirmation mail again, for every refusal.
+  const [refusedEmail, setRefusedEmail] = useState(null)
   // A page that sends the user here (e.g. after a password reset) can pass a one-time notice in router state.
   const [notice, setNotice] = useState(() => location.state?.notice ?? null)
   const dismissNotice = useCallback(() => setNotice(null), [])
@@ -46,16 +46,15 @@ export function LoginPage() {
 
   const onSubmit = async (values) => {
     setServerError(null)
+    setRefusedEmail(null)
     try {
       await login(values)
       navigate(location.state?.from?.pathname ?? '/', { replace: true })
     } catch (err) {
-      if (err?.response?.data?.error?.code === 'EMAIL_NOT_VERIFIED') return setUnconfirmed(values.email)
       setServerError(apiErrorMessage(err))
+      if (err?.response?.data?.error?.code === 'INVALID_CREDENTIALS') setRefusedEmail(values.email)
     }
   }
-
-  if (unconfirmed) return <CheckEmail email={unconfirmed} />
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
@@ -81,6 +80,7 @@ export function LoginPage() {
         </div>
       )}
       <ErrorAlert message={serverError} />
+      {emailEnabled && refusedEmail && <ResendOffer email={refusedEmail} />}
       <FormField label="Email" htmlFor="email" error={errors.email}>
         <input id="email" type="email" className={inputClasses(errors.email)} {...register('email')} />
       </FormField>

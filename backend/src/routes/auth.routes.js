@@ -66,7 +66,7 @@ router.post(
   validate({ body: verifyEmail }),
   asyncHandler(async (req, res) => {
     await reserveVerify({ ip: req.ip ?? 'unknown' })
-    await authEmail.verifyEmail(req.body.token)
+    await authEmail.verifyEmail(req.body.token, req.body.password)
     apiResponse(res, null)
   }),
 )

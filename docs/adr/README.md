@@ -54,3 +54,4 @@ table below ([checker](../../scripts/ci/check-doc-links.mjs)). The system as a w
 | [0041](0041-a-password-change-or-reset-ends-every-older-session-and-link.md) | A password change or reset ends every older session and link (plan 80, D12-D15) | Security |
 | [0042](0042-a-successful-reset-clears-that-accounts-login-counters-and-nobody-elses.md) | A successful reset clears that account's login counters, and nobody else's (plan 80 review of stage 3) | Security |
 | [0043](0043-a-blank-clears-in-an-update-is-not-given-in-a-create-and-every-daily-field-has-a-control.md) | A blank clears in an update and is "not given" in a create; owner, company, contacts and currency have controls (plan 80, D16-D20) | API |
+| [0044](0044-a-link-alone-does-not-confirm-an-address-and-every-sign-in-refusal-looks-the-same.md) | A link alone does not confirm an address, and every sign-in refusal looks the same (plan 80, review of stage 6) | Security |

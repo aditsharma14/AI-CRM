@@ -12,6 +12,7 @@ import { logAdmin } from './activityLogService.js'
 import { assertActorStillMay, rolesThatMay } from './actorStanding.js'
 import { sendInvite } from './authEmailService.js'
 import { describeTaken, takeBackPower } from './memberPowerService.js'
+import { findPending } from './pendingRegistration.js'
 import { noteRevoked, revoke } from './revocationService.js'
 
 /** @typedef {import('../types/index.js').Role} Role */
@@ -55,7 +56,9 @@ export async function inviteMember(actor, { email, role }) {
   assertCanAssign(actor, role)
   const orgId = actor.orgId
   const existing = await User.findOne({ email })
-  if (existing) throw badRequest('An account with this email already exists.', 'EMAIL_TAKEN')
+  // A pending registration does not hold the address: accepting the invite replaces it (ADR 0044).
+  if (existing && !(await findPending(email)))
+    throw badRequest('An account with this email already exists.', 'EMAIL_TAKEN')
 
   const rawToken = crypto.randomBytes(32).toString('hex')
   const org = await Organization.db.transaction(async (session) => {

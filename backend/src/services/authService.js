@@ -5,12 +5,13 @@ import bcrypt from 'bcrypt'
 
 import Organization from '../models/Organization.js'
 import User from '../models/User.js'
-import { badRequest, forbidden, unauthorized } from '../utils/http.js'
+import { badRequest, unauthorized } from '../utils/http.js'
 import { hashToken } from '../utils/tokens.js'
 import { sendAccountExists, sendVerification } from './authEmailService.js'
 import { expiredEntries, familyOf, isExpired, issueSession, REFRESH_REUSE_GRACE_MS } from './authSession.js'
 import { verificationRequired } from './emailService.js'
 import { recordLoginSuccess, reserveLoginAttempt } from './loginThrottleService.js'
+import { discardPending } from './pendingRegistration.js'
 
 export { acceptInvite, forgotPassword, resetPassword } from './authRecoveryService.js'
 export { MAX_REFRESH_FAMILIES, REFRESH_REUSE_GRACE_MS } from './authSession.js'
@@ -28,12 +29,14 @@ export { MAX_REFRESH_FAMILIES, REFRESH_REUSE_GRACE_MS } from './authSession.js'
 export async function registerOrg({ orgName, name, email, password }) {
   const mustVerify = verificationRequired()
   const existing = await User.findOne({ email })
-  if (existing) return knownAddress(email, password, mustVerify)
+  // With verification on, an address nobody confirmed is not a claim on it: the registration below replaces it (ADR 0044).
+  if (existing && !(mustVerify && !existing.isEmailVerified)) return knownAddress(email, password, mustVerify)
 
   // The org, its owner, the org's ownerId and the first session commit together, so a failure
   // partway never leaves an org without an owner.
   const created = await Organization.db
     .transaction(async (session) => {
+      if (existing) await discardPending(email, session)
       // Array form: it's the only way Model.create takes a session.
       // Boundary casts: create([one doc]) resolves to exactly that one document, but tsc only sees the
       // array overload's loosely typed, possibly-undefined element (as in crudService.create).
@@ -42,9 +45,21 @@ export async function registerOrg({ orgName, name, email, password }) {
       )
       const user = /** @type {UserDoc} */ (
         (
-          await User.create([{ orgId: org._id, name, email, password, role: 'owner', isEmailVerified: !mustVerify }], {
-            session,
-          })
+          await User.create(
+            [
+              {
+                orgId: org._id,
+                name,
+                email,
+                password,
+                role: 'owner',
+                isEmailVerified: !mustVerify,
+                // The mark of a pending registration (pendingRegistration.js), written with the user so no gap exists.
+                ...(mustVerify && { emailVerificationSentAt: new Date() }),
+              },
+            ],
+            { session },
+          )
         )[0]
       )
       org.ownerId = user._id
@@ -98,18 +113,22 @@ export async function login({ email, password }, { ip }) {
   const user = await User.findOne({ email }).select('+password +refreshTokens')
   // Unknown email: still one bcrypt compare, so the response time is the same as for a wrong password.
   const ok = user ? await user.comparePassword(password) : (await bcrypt.compare(password, DUMMY_PASSWORD_HASH), false)
-  // One message for both, so the answer doesn't reveal which emails are registered.
-  if (!user || !ok) throw unauthorized('Invalid email or password.', 'INVALID_CREDENTIALS')
+  // An address nobody confirmed is refused exactly like a wrong password, right password or not (ADR 0044): a different
+  // answer would tell a stranger which addresses have an account, and a registration over a known address would reveal it.
+  const confirmed = !verificationRequired() || Boolean(user?.isEmailVerified)
+  if (!user || !ok || !confirmed) throw unauthorized(refusal(), 'INVALID_CREDENTIALS')
   await recordLoginSuccess({ email, ip })
-  // Checked after the password, so only its owner learns the account is unconfirmed.
-  if (verificationRequired() && !user.isEmailVerified) {
-    throw forbidden(
-      'Confirm your email address first: use the link we sent you, or ask for a new link.',
-      'EMAIL_NOT_VERIFIED',
-    )
-  }
   return issueSession(user)
 }
+
+/**
+ * One message for every refusal. With verification on it also says what to do when the address was never confirmed.
+ * @returns {string}
+ */
+const refusal = () =>
+  verificationRequired()
+    ? 'Invalid email or password, or the address is not confirmed yet. Use the link we mailed you, or ask for a new one.'
+    : 'Invalid email or password.'
 
 /**
  * Rotates a refresh token. A live token is marked rotated and replaced by the next one in its family. A rotated token
