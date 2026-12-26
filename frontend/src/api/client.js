@@ -169,11 +169,7 @@ api.interceptors.response.use(
     config._retried = true
 
     // Multiple 401s in flight share one refresh call instead of racing; a failed one has already logged out.
-    try {
-      await refreshAccessToken()
-    } catch (refreshError) {
-      return Promise.reject(refreshError)
-    }
+    await refreshAccessToken() // a failure rejects this interceptor's promise with the refresh error
     return api(config)
   },
 )

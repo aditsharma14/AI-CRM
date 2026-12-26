@@ -1,0 +1,4 @@
+ok   entryChunk raw: 28.1 kB (budget 31.8 kB)
+ok   entryChunk gzip: 9.5 kB (budget 9.5 kB)
+ok   initialJs raw: 395.2 kB (budget 407.8 kB)
+ok   initialJs gzip: 128.3 kB (budget 130.5 kB)
