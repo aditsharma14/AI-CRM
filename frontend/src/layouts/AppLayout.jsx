@@ -130,6 +130,7 @@ export default function AppLayout() {
             <button
               type="button"
               onClick={() => setIsSearchOpen(true)}
+              {...warmUp}
               aria-label="Search"
               className="flex h-touch w-touch items-center justify-center gap-2 rounded-md border border-transparent text-sm text-text hover:bg-text/5 sm:w-auto sm:border-border-strong sm:px-3 sm:text-muted sm:hover:bg-text/[0.03] md:h-9"
             >

@@ -147,3 +147,5 @@ Open: the budget script gives 9731 against 9728 bytes gzip for the entry chunk o
 
 Gates: backend 4 shards exit 0 (698, 401, 598, 497 tests), frontend coverage exit 0 (1167 tests), build and budget exit 0, full e2e 66 passed, lint, typecheck, docs, any, size exit 0, format after `prettier --write` on 8 files ([exit codes](../evidence/plan80/s6-exit.txt)).
 
+Stage 6 CI: 7d0a31e was green in CI but red in Pages (run 51930681283, `demo-e2e`: the touch-target spec opened the search palette and checked it at once; the palette had become a lazy chunk). Fixed forward: the chunk is warmed with the shell overlays (idle, hover, focus), and the spec waits for the dialog ([demo e2e 7 passed](../evidence/plan80/s6b-demo-e2e.txt), [budget](../evidence/plan80/s6b-budget.txt)).
+

@@ -1,0 +1,17 @@
+
+> frontend@0.0.0 e2e:demo
+> playwright test -c playwright.demo.config.js
+
+
+Running 7 tests using 1 worker
+
+  ok 1 [chromium] › e2e-demo\demo.spec.js:11:1 › sign in as the Sales Manager, close a deal as Won from the Pipeline, the Dashboard follows (3.1s)
+  ok 2 [chromium] › e2e-demo\demo.spec.js:52:1 › the chat streams an answer from the demo records with a citation that opens the record, and refuses what it cannot find (3.5s)
+  ok 3 [chromium] › e2e-demo\demo.spec.js:86:3 › a hard reload of /AI-CRM/pipeline loads the app with status 200 (3.0s)
+  ok 4 [chromium] › e2e-demo\demo.spec.js:86:3 › a hard reload of /AI-CRM/deals loads the app with status 200 (3.3s)
+  ok 5 [chromium] › e2e-demo\demo.spec.js:107:1 › a hard reload of a route with a parameter still loads the app, through 404.html (319ms)
+  ok 6 [chromium] › e2e-demo\responsive.spec.js:7:1 › no horizontal overflow on the main pages at 360px, and the drawer opens and closes (9.3s)
+  ok 7 [chromium] › e2e-demo\touch-targets.spec.js:9:1 › every control is at least 44 x 44 px on a phone, except the listed ones (7.7s)
+[e2e teardown] port 4176 was still in use: killed pid 13748 (and its children)
+
+  7 passed (33.4s)

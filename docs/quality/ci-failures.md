@@ -7,6 +7,8 @@ used for none of them. Two causes were found in this stage and are fixed in its 
 
 | Run | Commit | Job | Cause | Fixed by |
 |---|---|---|---|---|
+| 51930681283 (Pages workflow) | 7d0a31e | demo-e2e | The search palette became a lazy chunk and the touch-target spec checked it before it appeared | the next commit (the chunk is warmed with the overlays; the spec waits for the dialog) |
+| 51895229114 | 679f765 | frontend | Entry chunk 9731 bytes gzip, 3 over the 9728 budget (the stage 5 retry code) | 2e448ff, then 7d0a31e (7678 bytes) |
 | 51839345180 | 8431760 | visual | Screenshots changed on purpose (Owner column, Email this lead); baselines are Linux-only | 2788979 (baselines from `visual-baselines.yml`) |
 | 51830049622 | a997a21 | frontend | Entry chunk 9.6 kB gzip over the 9.5 budget (stage 3 retry code) | 65e2875 |
 | 51783849147 | 6650b6a | frontend | Entry chunk 9.9 kB over 9.5 (stale-save hook in the entry) | 874851d |

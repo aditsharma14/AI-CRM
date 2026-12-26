@@ -6,6 +6,8 @@ let pending
 
 /** Starts (once) and returns the import of the overlays chunk. A failed import can be tried again. */
 export function preloadOverlays() {
+  // The search palette is a lazy chunk too and is warmed with them, so its first open does not wait for a download.
+  void import('../components/GlobalSearch.jsx').catch(() => {})
   pending ??= import('./ShellOverlays.jsx').catch((error) => {
     pending = undefined
     throw error

@@ -48,6 +48,7 @@ test('every control is at least 44 x 44 px on a phone, except the listed ones', 
   await check('drawer', '[role=dialog]')
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Search' }).click()
+  await page.getByRole('dialog', { name: 'Search' }).waitFor() // the palette is a lazy chunk
   await check('search palette', '[role=dialog][aria-label=Search]')
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Account menu' }).click()

@@ -1,0 +1,7 @@
+
+Running 1 test using 1 worker
+
+  ok 1 [chromium] › e2e-demo\touch-targets.spec.js:9:1 › every control is at least 44 x 44 px on a phone, except the listed ones (9.6s)
+[e2e teardown] port 4176 was still in use: killed pid 27616 (and its children)
+
+  1 passed (12.3s)
