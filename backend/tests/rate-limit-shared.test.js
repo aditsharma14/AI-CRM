@@ -159,6 +159,10 @@ describe('batched counting (limits of 20 and more)', () => {
 
   it('two instances admit at most the limit plus a bounded overshoot', async () => {
     const max = 100 // batch = 10
+    // The limiter's windows are aligned to the wall clock: a run that straddled a minute boundary admitted ~2x the limit
+    // (CI shard failure, 175 > 140; reproduced by moving the clock across a window). Pin it mid-window.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(Math.floor(Date.now() / 60_000) * 60_000 + 5_000)
     const a = await instance({ max })
     const b = await instance({ max })
     let admitted = 0

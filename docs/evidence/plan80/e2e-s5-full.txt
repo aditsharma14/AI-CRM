@@ -1,0 +1,85 @@
+
+> frontend@0.0.0 e2e
+> playwright test
+
+[WebServer] INFO:     Started server process [24808]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:5057 (Press CTRL+C to quit)
+
+Running 64 tests using 1 worker
+
+  ok  1 [chromium] › e2e\accessibility.spec.js:43:1 › no page has a serious or critical accessibility violation (28.3s)
+  ok  2 [chromium] › e2e\accessibility.spec.js:83:1 › the sign-in and register pages have no serious or critical violation either (6.7s)
+  ok  3 [chromium] › e2e\accessibility.spec.js:107:1 › keyboard only: sign in, open a lead, move a deal, ask the chat for a note and confirm it (10.2s)
+  ok  4 [chromium] › e2e\ai-brief.spec.js:6:1 › a lead brief cites the lead history and regenerates (7.3s)
+  ok  5 [chromium] › e2e\chat.spec.js:24:1 › chat answers from a record, cites it, takes feedback, stops, and deletes a thread (10.5s)
+  ok  6 [chromium] › e2e\demo-login.spec.js:8:3 › Try as Owner signs in as that role (2.0s)
+  ok  7 [chromium] › e2e\demo-login.spec.js:8:3 › Try as Manager signs in as that role (1.9s)
+  ok  8 [chromium] › e2e\demo-login.spec.js:8:3 › Try as Member signs in as that role (1.8s)
+  ok  9 [chromium] › e2e\forms.spec.js:24:1 › a cleared phone number is still cleared after a reload (4.9s)
+[WebServer] 9:36:03 am [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../@vite/client:370:50
+[WebServer] 
+  ok 10 [chromium] › e2e\forms.spec.js:56:1 › a manager gives a lead to a colleague with the keyboard, and the colleague sees it as theirs (8.0s)
+  ok 11 [chromium] › e2e\forms.spec.js:109:1 › a deal is created with a company found by searching, and the picker is touch-sized on a phone (4.7s)
+  ok 12 [chromium] › e2e\forms.spec.js:150:1 › the lead dialog with its owner and company pickers has no serious or critical accessibility violations, open or closed (5.5s)
+  ok 13 [chromium] › e2e\integrations.spec.js:7:1 › a CSV import creates the leads, and a private webhook URL is refused at save (7.7s)
+  ok 14 [chromium] › e2e\journeys.spec.js:44:1 › the owner invites a member, who accepts, signs in and sees only what a member may do (9.8s)
+[WebServer] 9:36:41 am [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../@vite/client:370:50
+[WebServer] 
+  ok 15 [chromium] › e2e\journeys.spec.js:107:1 › a manager gives a lead to a member, who works it and converts it (11.0s)
+  ok 16 [chromium] › e2e\journeys.spec.js:173:1 › create, edit, clear and reload, for every record type (16.8s)
+  ok 17 [chromium] › e2e\journeys.spec.js:297:1 › the worker stops, a brief is requested, the worker comes back and the brief arrives (10.9s)
+  ok 18 [chromium] › e2e\member-removal.spec.js:8:1 › removing a member hands their leads to the colleague the owner picks, and a moved lead converts (6.9s)
+  ok 19 [chromium] › e2e\pipeline-board.spec.js:57:1 › dragging a card to another stage moves it, its count and its totals, with an Idempotency-Key, and survives a reload (6.0s)
+  ok 20 [chromium] › e2e\pipeline-board.spec.js:80:1 › keyboard: space lifts, arrow keys choose the stage, space drops; a closing column accepts the drop and closes the deal (3.6s)
+  ok 21 [chromium] › e2e\pipeline-board.spec.js:102:1 › keyboard: escape cancels and the card stays (2.7s)
+  ok 22 [chromium] › e2e\pipeline-board.spec.js:112:1 › 409: the move is refused because someone else moved the deal first: the card goes back, a toast says why, the board shows where the deal really is (3.7s)
+  ok 23 [chromium] › e2e\reconnect.spec.js:6:1 › 401 ends the session; 503, 429 and offline keep it, show "Reconnecting" and recover (13.3s)
+  ok 24 [chromium] › e2e\reset-password.spec.js:9:1 › forgot password → reset with the emailed link → old sessions signed out → new password works (7.4s)
+  ok 25 [chromium] › e2e\reset-password.spec.js:95:1 › change password in Settings → this device and every other are signed out → the new password works, the old one does not (7.3s)
+  ok 26 [chromium] › e2e\responsive.spec.js:69:7 › at 360px › Dashboard has no horizontal overflow (3.0s)
+  ok 27 [chromium] › e2e\responsive.spec.js:69:7 › at 360px › Leads has no horizontal overflow (3.5s)
+  ok 28 [chromium] › e2e\responsive.spec.js:69:7 › at 360px › Contacts has no horizontal overflow (3.0s)
+  ok 29 [chromium] › e2e\responsive.spec.js:69:7 › at 360px › Companies has no horizontal overflow (2.9s)
+  ok 30 [chromium] › e2e\responsive.spec.js:69:7 › at 360px › Pipeline has no horizontal overflow (2.9s)
+  ok 31 [chromium] › e2e\responsive.spec.js:69:7 › at 360px › Tasks has no horizontal overflow (3.0s)
+  ok 32 [chromium] › e2e\responsive.spec.js:69:7 › at 360px › Calendar has no horizontal overflow (2.9s)
+  ok 33 [chromium] › e2e\responsive.spec.js:69:7 › at 360px › Chat has no horizontal overflow (2.8s)
+  ok 34 [chromium] › e2e\responsive.spec.js:69:7 › at 360px › Settings has no horizontal overflow (2.7s)
+  ok 35 [chromium] › e2e\responsive.spec.js:79:5 › at 360px › the lead page has no horizontal overflow (2.9s)
+  ok 36 [chromium] › e2e\responsive.spec.js:69:7 › at 768px › Dashboard has no horizontal overflow (3.1s)
+  ok 37 [chromium] › e2e\responsive.spec.js:69:7 › at 768px › Leads has no horizontal overflow (3.3s)
+  ok 38 [chromium] › e2e\responsive.spec.js:69:7 › at 768px › Contacts has no horizontal overflow (3.0s)
+  ok 39 [chromium] › e2e\responsive.spec.js:69:7 › at 768px › Companies has no horizontal overflow (2.9s)
+  ok 40 [chromium] › e2e\responsive.spec.js:69:7 › at 768px › Pipeline has no horizontal overflow (3.0s)
+  ok 41 [chromium] › e2e\responsive.spec.js:69:7 › at 768px › Tasks has no horizontal overflow (3.1s)
+  ok 42 [chromium] › e2e\responsive.spec.js:69:7 › at 768px › Calendar has no horizontal overflow (3.0s)
+  ok 43 [chromium] › e2e\responsive.spec.js:69:7 › at 768px › Chat has no horizontal overflow (3.0s)
+  ok 44 [chromium] › e2e\responsive.spec.js:69:7 › at 768px › Settings has no horizontal overflow (2.8s)
+  ok 45 [chromium] › e2e\responsive.spec.js:79:5 › at 768px › the lead page has no horizontal overflow (3.0s)
+  ok 46 [chromium] › e2e\responsive.spec.js:69:7 › at 1280px › Dashboard has no horizontal overflow (2.9s)
+  ok 47 [chromium] › e2e\responsive.spec.js:69:7 › at 1280px › Leads has no horizontal overflow (3.0s)
+  ok 48 [chromium] › e2e\responsive.spec.js:69:7 › at 1280px › Contacts has no horizontal overflow (3.0s)
+  ok 49 [chromium] › e2e\responsive.spec.js:69:7 › at 1280px › Companies has no horizontal overflow (3.0s)
+  ok 50 [chromium] › e2e\responsive.spec.js:69:7 › at 1280px › Pipeline has no horizontal overflow (3.0s)
+  ok 51 [chromium] › e2e\responsive.spec.js:69:7 › at 1280px › Tasks has no horizontal overflow (2.9s)
+  ok 52 [chromium] › e2e\responsive.spec.js:69:7 › at 1280px › Calendar has no horizontal overflow (3.0s)
+  ok 53 [chromium] › e2e\responsive.spec.js:69:7 › at 1280px › Chat has no horizontal overflow (3.0s)
+  ok 54 [chromium] › e2e\responsive.spec.js:69:7 › at 1280px › Settings has no horizontal overflow (2.8s)
+  ok 55 [chromium] › e2e\responsive.spec.js:79:5 › at 1280px › the lead page has no horizontal overflow (3.4s)
+  ok 56 [chromium] › e2e\responsive.spec.js:92:3 › below md: the drawer › opens from the menu button, traps focus, closes on Escape and returns focus (2.6s)
+  ok 57 [chromium] › e2e\responsive.spec.js:108:3 › below md: the drawer › closes when a link is followed (2.1s)
+  ok 58 [chromium] › e2e\responsive.spec.js:116:3 › below md: the drawer › search works on a phone (2.0s)
+  ok 59 [chromium] › e2e\responsive.spec.js:125:3 › md and lg › md shows the icon rail, with no menu button (1.5s)
+  ok 60 [chromium] › e2e\responsive.spec.js:134:3 › md and lg › lg shows the full sidebar, and a collapse is remembered across a reload (2.6s)
+  ok 61 [chromium] › e2e\responsive.spec.js:148:3 › lists › a phone gets cards with an actions menu; md and up get the table (2.6s)
+  ok 62 [chromium] › e2e\touch-targets.spec.js:10:1 › an owner’s Settings rows (members, teams, templates) are at least 44 x 44 px on a phone (4.0s)
+  ok 63 [chromium] › e2e\two-sessions.spec.js:18:1 › a second session that saves a deal after the first gets the conflict, keeps its typed text, and loses nothing (7.3s)
+  ok 64 [chromium] › e2e\win-rate.spec.js:5:1 › register → create lead → convert → move deal to Won → dashboard win rate updates (4.4s)
+[e2e teardown] port 5055 was still in use: killed pid 35584 (and its children)
+[e2e teardown] port 5057 was still in use: killed pid 24808 (and its children)
+
+  64 passed (5.9m)

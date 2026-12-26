@@ -1,0 +1,7 @@
+﻿
+shard1 exit 1
+shard2 exit 0
+shard 1 exit 0
+shard 3 exit 1
+shard 4 exit 0
+shard 3 rerun exit 0

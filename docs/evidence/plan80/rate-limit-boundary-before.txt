@@ -1,0 +1,27 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+ ❯ tests/rate-limit-shared.test.js (20 tests | 1 failed) 10547ms
+   ❯ batched counting (limits of 20 and more) (5)
+     × two instances admit at most the limit plus a bounded overshoot 1323ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rate-limit-shared.test.js > batched counting (limits of 20 and more) > two instances admit at most the limit plus a bounded overshoot
+AssertionError: expected 200 to be less than or equal to 140
+ ❯ tests/rate-limit-shared.test.js:173:22
+    171|     }
+    172|     expect(admitted).toBeGreaterThanOrEqual(max)
+    173|     expect(admitted).toBeLessThanOrEqual(max + 2 * 2 * 10) // instance…
+       |                      ^
+    174|   })
+    175|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 passed (20)
+   Start at  03:08:11
+   Duration  12.68s (tests 86%, setup 10%, import 3%, transform 1%)
+

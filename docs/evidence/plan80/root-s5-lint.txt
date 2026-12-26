@@ -1,0 +1,13 @@
+
+> lint
+> npm --prefix backend run lint && npm --prefix frontend run lint && node scripts/ruff.mjs check AI
+
+
+> backend@1.0.0 lint
+> eslint . --max-warnings 0
+
+
+> frontend@0.0.0 lint
+> eslint . --max-warnings 0
+
+All checks passed!

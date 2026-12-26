@@ -1,0 +1,12 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+
+ Test Files  36 passed (36)
+      Tests  698 passed | 1 skipped (699)
+   Start at  03:08:53
+   Duration  248.39s (tests 66%, setup 19%, import 14%, transform 1%)
+
+    Isolate  36 workers spawned · ~296ms startup each (spawn + environment, per file)
+             at least ~10.35s faster with isolate: false — reuses workers across files instead of one per file
+

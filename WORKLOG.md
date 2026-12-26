@@ -1492,3 +1492,18 @@ root in the base compose file.
 **Limits:** the visual baselines (Linux only) need `visual-baselines.yml` for the changed dialogs; email templates are on the recommended option and the owner may still choose to remove them ([OWNER-TASKS 12](docs/OWNER-TASKS.md)).
 
 **Next:** push, read CI; stage 5 (walk it as users).
+
+---
+
+## 2026-12-26 · Plan 80, stage 5: walk it as users, and why CI failed
+
+**Goal:** browser journeys for what stages 1 to 4 changed, and an explanation of every failed CI run.
+
+**Changed:** one shared refresh retry loop and banner; a cleared field with a default goes back to it (ADR 0043); four journeys in `frontend/e2e/journeys.spec.js` (the control port got `/worker` and `/issue-invite`); an event's cleared end is now sent (found by the journey); the step-down test keeps the old primary out 60 s; the brief leak check looks for the whole phone number; the rate-limit overshoot test pins the clock mid-window; [ci-failures.md](docs/quality/ci-failures.md) and a workflow-to-spec map in [docs/testing.md](docs/testing.md).
+
+**Verified:** each journey fails with its protection undone (scratch copy). Backend 4 shards exit 0, frontend coverage gate, e2e 64 passed, root checks. Evidence in docs/evidence/plan80/.
+
+**Limits:** one unexplained journeys failure (1 in the first 10 runs; log lost); the board keyboard flake is open; the entry chunk is 3 bytes over its budget on this Windows build (CI passed); mutation floors wait for stage 7.
+
+**Next:** stage 6.
+

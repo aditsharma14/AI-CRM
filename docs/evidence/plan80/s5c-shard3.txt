@@ -1,0 +1,14 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+(node:41484) Warning: The 'import-in-the-middle' hook has already been initialized
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ Test Files  35 passed (35)
+      Tests  598 passed | 1 skipped (599)
+   Start at  09:26:14
+   Duration  353.59s (tests 69%, setup 17%, import 13%, transform 1%)
+
+    Isolate  35 workers spawned · ~373ms startup each (spawn + environment, per file)
+             at least ~12.69s faster with isolate: false — reuses workers across files instead of one per file
+

@@ -1,0 +1,5 @@
+
+> docs:check
+> node scripts/ci/check-doc-links.mjs
+
+docs check: ok

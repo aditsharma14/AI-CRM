@@ -1,0 +1,5 @@
+
+> any:check
+> node scripts/ci/check-any.mjs
+
+no more `any` in backend/src JSDoc than the baseline (32 in 19 files)

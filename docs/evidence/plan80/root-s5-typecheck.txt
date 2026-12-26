@@ -1,0 +1,13 @@
+
+> typecheck
+> npm --prefix backend run typecheck && npm --prefix frontend run typecheck
+
+
+> backend@1.0.0 typecheck
+> node scripts/check-ts-optin.js && tsc --noEmit -p .
+
+@ts-check present in every file of: src
+
+> frontend@0.0.0 typecheck
+> tsc --noEmit -p .
+

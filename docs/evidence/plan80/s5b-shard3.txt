@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-CRM/backend
+
+ ❯ tests/length-caps.test.js (14 tests | 14 skipped) 20798594ms
+(node:32636) Warning: The 'import-in-the-middle' hook has already been initialized
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/length-caps.test.js [ tests/length-caps.test.js ]
+HookTimeoutError: Hook timed out in 120000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ tests/setup.js:10:1
+      8| // A one-node replica set, not a standalone server: lead conversion ru…
+      9| // transaction, and MongoDB only supports transactions on replica sets.
+     10| beforeAll(async () => {
+       | ^
+     11|   replSet = await MongoMemoryReplSet.create({ replSet: { count: 1, sto…
+     12|   // monitorCommands: the driver emits an event for every command it s…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 34 passed (35)
+      Tests  584 passed | 15 skipped (599)
+   Start at  03:13:05
+   Duration  22006.12s (tests 95%, import 4%)
+
+    Isolate  35 workers spawned · ~324ms startup each (spawn + environment, per file)
+             at least ~11.03s faster with isolate: false — reuses workers across files instead of one per file
+
